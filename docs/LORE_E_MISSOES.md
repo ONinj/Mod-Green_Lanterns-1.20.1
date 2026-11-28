@@ -2151,8 +2151,19 @@ Cada emoção tem a sua entidade, um animal feito de energia, como nos quadrinho
   - o Predador: uma fera esquelética de cabeça alongada.
 - É de uma delas que, na próxima saga, o Parallax vai escapar.
 
+## 0.60.4 — As entidades presas
 
-## 0.60.4 — "Duas Luzes" destravada
+- Dentro de cada Fonte, depois do Salão do Conselho (ao norte), fica a **prisão da entidade**, como a cela da Kurama:
+  - uma sala escura com o chão de água;
+  - grades gigantes, de 42 blocos, na cor da Tropa;
+  - um selo de papel no portão do meio.
+- A entidade fica no fundo da cela. Quando alguém se aproxima, ela vem até as grades:
+  - as compridas (Íon, Ofidiano, Açougueiro e Predador) andam de perfil de um lado para o outro, como uma fera enjaulada;
+  - as outras (Parallax, Adara e Prosélito) encaram quem chega.
+- **Clique direito nas grades:** a entidade fala, em 5 falas que aparecem letra por letra. Ela conta quem é, quem a prendeu e o que sofre ali, e **ameaça a Tropa do anel** de quem a ouve.
+- Elas não nadam mais no céu da Fonte: estão presas.
+
+## 0.60.5 — "Duas Luzes" destravada
 
 - O slot do segundo anel (no punho) só abria com o botão "Preparar Dois Anéis" da Árvore das Emoções, que só funciona com o Anel da Vida no dedo. Quem dominou a Vida sem apertar o botão entrava na saga, o Anel da Vida se partia e o slot nunca mais abria: a missão "Duas Luzes" travava. Agora, quem dominou a Vida ganha o corpo preparado para Dois Anéis sozinho (aparece uma mensagem).
 - Durante a "Duas Luzes", a cada 10 segundos o anel diz por que o segundo anel ainda não vale: falta o anel no punho, ele é da mesma Tropa do anel do dedo, está corrompido, é de outro dono, ou é o Preto/Branco.
