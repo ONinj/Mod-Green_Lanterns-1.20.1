@@ -69,6 +69,12 @@ public class BateriaPortalBlock extends Block {
             BateriaTeleporte.voltar(p);
             return;
         }
+        if (com.lanterna.fonte.Selo.banido(p)) {
+            p.displayClientMessage(Component.translatable("selo.lanterna.banido", com.lanterna.fonte.Selo.banidoMin(p)), true);
+            Vec3 fora = p.position().subtract(Vec3.atCenterOf(pos)).normalize().scale(1.2);
+            p.setDeltaMovement(fora.x, 0.4, fora.z); p.hurtMarked = true;
+            return;
+        }
         if (com.lanterna.fonte.FonteDados.bloqueado(p)) {
             p.displayClientMessage(Component.translatable("msg.lanterna.fonte.ainda_pesa"), true);
             Vec3 fora = p.position().subtract(Vec3.atCenterOf(pos)).normalize().scale(1.2);

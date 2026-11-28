@@ -3,6 +3,7 @@ package com.lanterna.fonte;
 import com.lanterna.LanternaMod;
 import com.lanterna.network.ModNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -78,6 +79,30 @@ public final class Prisao {
             ctx.get().setPacketHandled(true);
         }
     }
+
+    /** As correntes: cada uma é uma linha de pontos (ponta no chão ou no pilar → por cima do caixão → outra ponta). */
+    public static java.util.List<Vec3[]> correntes() {
+        java.util.List<Vec3[]> l = new java.util.ArrayList<>();
+        double cz = -92, x = 0.5;
+        // as que cruzam em X por cima, presas em argolas no chão dos dois lados
+        for (int i = -1; i <= 1; i++) {
+            double z1 = cz + i * 15 + 11, z2 = cz + i * 15 - 11;
+            l.add(new Vec3[]{new Vec3(x - 36, 100.5, z1 + 6), new Vec3(x - 18.8, 124.2 - 2, z1), new Vec3(x - 18.8 + 1, 124.2, z1),
+                    new Vec3(x + 18.8 - 1, 124.2, z2), new Vec3(x + 18.8, 124.2 - 2, z2), new Vec3(x + 36, 100.5, z2 - 6)});
+        }
+        for (int i = -1; i <= 1; i += 2) {
+            double z1 = cz + i * 8 - 11, z2 = cz + i * 8 + 11;
+            l.add(new Vec3[]{new Vec3(x - 36, 100.5, z1 - 6), new Vec3(x - 18.8, 124.2 - 2, z1), new Vec3(x - 18.8 + 1, 124.2 + 0.6, z1),
+                    new Vec3(x + 18.8 - 1, 124.2 + 0.6, z2), new Vec3(x + 18.8, 124.2 - 2, z2), new Vec3(x + 36, 100.5, z2 + 6)});
+        }
+        // as que correm ao comprido, dos pilares da frente aos de trás
+        for (int s = -1; s <= 1; s += 2) {
+            double px = x + s * 9;
+            l.add(new Vec3[]{new Vec3(x + s * 30, 131, cz + 36), new Vec3(px, 124.2 + 1.2, cz + 27.8), new Vec3(px, 124.2 + 1.2, cz - 27.8), new Vec3(x + s * 30, 131, cz - 36)});
+        }
+        return l;
+    }
+
 
     private Prisao() {}
 }

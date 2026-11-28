@@ -74,17 +74,25 @@ public final class PrisaoCliente {
     static final class Rend extends GeoObjectRenderer<Ator> {
         final Ator ator = new Ator();
         float cr = 1, cg = 1, cb = 1, brilho = 1;
+        /** 0.60.8: a Tropa da Fonte (o brilho das rachaduras é a lava da cor dela) e a fase da lava (0..1). */
+        String tropa = "verde";
+        float fase;
 
         Rend() {
             super(new Modelo());
             addRenderLayer(new GeoRenderLayer<>(this) {
                 @Override
                 public void render(PoseStack ps, Ator an, BakedGeoModel model, RenderType type, MultiBufferSource bufs, VertexConsumer buffer, float pt, int luz, int ov) {
-                    // as rachaduras brilham na cor da Tropa, pulsando
-                    RenderType olhos = RenderType.eyes(LanternaMod.id("textures/entity/prisao_caixao_glowmask.png"));
+                    // 0.60.8: as rachaduras brilham como lava/energia correndo, na cor da própria Tropa: duas fases da lava
+                    // que se alternam devagar (o calor parece andar pelas rachaduras)
                     ps.pushPose();
                     ps.translate(-0.5, -0.51, -0.5);
-                    getRenderer().reRender(model, ps, bufs, an, olhos, bufs.getBuffer(olhos), pt, LightTexture.FULL_BRIGHT, ov, cr * brilho, cg * brilho, cb * brilho, 1f);
+                    for (int k = 0; k < 2; k++) {
+                        float a = Math.min(1f, brilho) * (k == 0 ? 1 - fase : fase);
+                        if (a < 0.02f) continue;
+                        RenderType lava = RenderType.entityTranslucentEmissive(LanternaMod.id("textures/entity/prisao_lava_" + tropa + (k == 0 ? "_a" : "_b") + ".png"));
+                        getRenderer().reRender(model, ps, bufs, an, lava, bufs.getBuffer(lava), pt, LightTexture.FULL_BRIGHT, ov, 1f, 1f, 1f, a);
+                    }
                     ps.popPose();
                 }
             });
@@ -102,28 +110,10 @@ public final class PrisaoCliente {
 
     // ===================== as correntes =====================
 
-    /** As correntes: cada uma é uma linha de pontos (ponta no chão ou no pilar → por cima do caixão → outra ponta). */
-    public static List<Vec3[]> correntes() {
-        List<Vec3[]> l = new ArrayList<>();
-        double cz = CAIXAO.z, x = CAIXAO.x;
-        // as que cruzam em X por cima, presas em argolas no chão dos dois lados
-        for (int i = -1; i <= 1; i++) {
-            double z1 = cz + i * 15 + 11, z2 = cz + i * 15 - 11;
-            l.add(new Vec3[]{new Vec3(x - 36, 100.5, z1 + 6), new Vec3(x - HX, TOPO - 2, z1), new Vec3(x - HX + 1, TOPO, z1),
-                    new Vec3(x + HX - 1, TOPO, z2), new Vec3(x + HX, TOPO - 2, z2), new Vec3(x + 36, 100.5, z2 - 6)});
-        }
-        for (int i = -1; i <= 1; i += 2) {
-            double z1 = cz + i * 8 - 11, z2 = cz + i * 8 + 11;
-            l.add(new Vec3[]{new Vec3(x - 36, 100.5, z1 - 6), new Vec3(x - HX, TOPO - 2, z1), new Vec3(x - HX + 1, TOPO + 0.6, z1),
-                    new Vec3(x + HX - 1, TOPO + 0.6, z2), new Vec3(x + HX, TOPO - 2, z2), new Vec3(x + 36, 100.5, z2 + 6)});
-        }
-        // as que correm ao comprido, dos pilares da frente aos de trás
-        for (int s = -1; s <= 1; s += 2) {
-            double px = x + s * 9;
-            l.add(new Vec3[]{new Vec3(x + s * 30, 131, cz + 36), new Vec3(px, TOPO + 1.2, cz + HZ), new Vec3(px, TOPO + 1.2, cz - HZ), new Vec3(x + s * 30, 131, cz - 36)});
-        }
-        return l;
-    }
+    /** A força do selo (0..100), mandada pelo servidor: correntes fracas piscam e perdem o brilho. */
+    public static float forcaSelo = 100;
+
+    public static List<Vec3[]> correntes() { return com.lanterna.fonte.Prisao.correntes(); }
 
     /** Desenha a corrente elo por elo ao longo da linha. */
     static void corrente(Luz3D l, Vec3[] pts, float tempo, double estica) {
@@ -155,6 +145,35 @@ public final class PrisaoCliente {
 
     // ===================== o desenho =====================
 
+    /**
+     * 0.60.8: o caixão de pedra é desenhado junto com os blocos sólidos (antes das entidades e dos constructos), para
+     * não tapar o laser e os constructos na frente dele (eles são translúcidos e não marcam profundidade).
+     */
+    @SubscribeEvent
+    public static void desenharCaixao(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        Tropa t = tropaDaFonte();
+        if (t == null) return;
+        float tempo = mc.level.getGameTime() + e.getPartialTick();
+        var cam = e.getCamera().getPosition();
+        PoseStack ps = e.getPoseStack();
+        var buf = mc.renderBuffers().bufferSource();
+        if (rend == null) rend = new Rend();
+        rend.brilho = 0.75f + 0.25f * (float) Math.sin(tempo * 0.05) + 0.4f * falando;
+        rend.tropa = t.nome;
+        rend.fase = 0.5f + 0.5f * (float) Math.sin(tempo * 0.035);
+        rend.ator.tempo = tempo;
+        ps.pushPose();
+        ps.translate(CAIXAO.x - cam.x, CAIXAO.y - cam.y, CAIXAO.z - cam.z);
+        ps.scale(ESCALA, ESCALA, ESCALA);
+        ps.translate(-0.5, -0.51, -0.5);
+        rend.render(ps, rend.ator, buf, null, null, LightTexture.pack(10, 13));
+        ps.popPose();
+        buf.endBatch();
+    }
+
     @SubscribeEvent
     public static void desenhar(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
@@ -168,25 +187,15 @@ public final class PrisaoCliente {
         var cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
         var buf = mc.renderBuffers().bufferSource();
-        // o caixão
-        if (rend == null) rend = new Rend();
-        rend.cr = ((t.cor >> 16) & 255) / 255f; rend.cg = ((t.cor >> 8) & 255) / 255f; rend.cb = (t.cor & 255) / 255f;
-        rend.brilho = 0.55f + 0.35f * (float) Math.sin(tempo * 0.05) + 0.4f * falando;
-        rend.ator.tempo = tempo;
-        ps.pushPose();
-        ps.translate(CAIXAO.x - cam.x, CAIXAO.y - cam.y, CAIXAO.z - cam.z);
-        ps.scale(ESCALA, ESCALA, ESCALA);
-        ps.translate(-0.5, -0.51, -0.5);
-        int luz = LightTexture.pack(10, 13);
-        rend.render(ps, rend.ator, buf, null, null, luz);
-        ps.popPose();
-        buf.endBatch();
         // as correntes, o emblema e a projeção (luz)
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
         VertexConsumer vc = buf.getBuffer(com.lanterna.client.render.LanternaRenderTypes.BRILHO);
         Luz3D l = new Luz3D(ps, vc, t.cor, tempo);
-        l.alfa = 0.85f + 0.15f * (float) Math.sin(tempo * 0.07) + 0.4f * falando;
+        // a força do selo: abaixo de 60% as correntes piscam e perdem o brilho
+        float fraco = Math.max(0, (60 - forcaSelo) / 60f);
+        float pisca = fraco > 0 && Math.sin(tempo * 0.6) * Math.sin(tempo * 0.23) > 0.6 - fraco ? 0.35f : 1f;
+        l.alfa = (0.85f + 0.15f * (float) Math.sin(tempo * 0.07) + 0.4f * falando) * (0.45f + 0.55f * forcaSelo / 100f) * pisca;
         for (Vec3[] c : correntes()) corrente(l, c, tempo, 0.4 + 2.5 * falando);
         emblema(l, t, tempo);
         if (falando > 0.02f) {
@@ -278,21 +287,25 @@ public final class PrisaoCliente {
 
     // ===================== o clique nas correntes =====================
 
-    @SubscribeEvent
+    /** A mira está numa corrente da prisão (dentro da Fonte)? */
+    public static boolean miraCorrente() {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || tropaDaFonte() == null) return false;
+        Vec3 olho = mc.player.getEyePosition(), dir = mc.player.getViewVector(1);
+        for (Vec3[] c : correntes())
+            for (int i = 0; i < c.length - 1; i++) if (distancia(olho, dir, 60, c[i], c[i + 1]) < 1.4) return true;
+        return false;
+    }
+
+    /** O clique nas correntes vem antes do escudo do botão direito. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void clique(InputEvent.InteractionKeyMappingTriggered e) {
         if (!e.isUseItem()) return;
         var mc = Minecraft.getInstance();
-        if (mc.player == null || tropaDaFonte() == null || mc.screen != null) return;
-        Vec3 olho = mc.player.getEyePosition(), dir = mc.player.getViewVector(1);
-        for (Vec3[] c : correntes())
-            for (int i = 0; i < c.length - 1; i++) {
-                if (distancia(olho, dir, 60, c[i], c[i + 1]) < 1.4) {
-                    com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.fonte.Prisao.Pedido());
-                    e.setCanceled(true);
-                    e.setSwingHand(false);
-                    return;
-                }
-            }
+        if (mc.screen != null || !miraCorrente()) return;
+        com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.fonte.Prisao.Pedido());
+        e.setCanceled(true);
+        e.setSwingHand(false);
     }
 
     /** Menor distância entre o raio (olho, dir, alcance) e o segmento a–b. */

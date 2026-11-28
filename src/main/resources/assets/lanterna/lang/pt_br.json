@@ -4100,5 +4100,11 @@
   "cmd.lanterna.rebuild.necron": "A cratera do Necron e o Santuário serão refeitos (a cratera é cavada de novo quando alguém chega perto).",
   "cmd.lanterna.rebuild.progresso": "Refazendo: %s de %s pedaços",
   "cmd.lanterna.rebuild.pronto": "Pronto: tudo refeito.",
-  "cmd.lanterna.rebuild.nada": "Não há estruturas do mod para refazer nesta dimensão."
+  "cmd.lanterna.rebuild.nada": "Não há estruturas do mod para refazer nesta dimensão.",
+  "selo.lanterna.reforca": "Selo da prisão: %s%% · Essência: %s",
+  "selo.lanterna.cheio": "O selo está inteiro. As correntes não precisam de mais luz agora.",
+  "selo.lanterna.outro_anel": "Só o anel desta Tropa reforça estas correntes.",
+  "selo.lanterna.aviso": "Aviso %s de 3: com DOIS anéis a sua luz se mistura e ENFRAQUECE as correntes! Tire o segundo anel antes de mexer no selo.",
+  "selo.lanterna.expulso": "A Bateria Central sente as correntes cedendo e EXPULSA você. Você não pode voltar à Fonte por 10 minutos.",
+  "selo.lanterna.banido": "A Bateria ainda rejeita você (%s min): você enfraqueceu o selo."
 }

@@ -2201,3 +2201,18 @@ Só os blocos voltam: moradores, naves e alvos de treino que já existem não s�
 - O slot do segundo anel (no punho) só abria com o botão "Preparar Dois Anéis" da Árvore das Emoções, que só funciona com o Anel da Vida no dedo. Quem dominou a Vida sem apertar o botão entrava na saga, o Anel da Vida se partia e o slot nunca mais abria: a missão "Duas Luzes" travava. Agora, quem dominou a Vida ganha o corpo preparado para Dois Anéis sozinho (aparece uma mensagem).
 - Durante a "Duas Luzes", a cada 10 segundos o anel diz por que o segundo anel ainda não vale: falta o anel no punho, ele é da mesma Tropa do anel do dedo, está corrompido, é de outro dono, ou é o Preto/Branco.
 - O texto da missão dizia "um segundo anel de qualquer Tropa"; o certo é de outra Tropa (diferente da do anel do dedo).
+
+## 0.60.8 — O selo, a calma e ajustes
+
+- **O selo da prisão:**
+  - As correntes de cada Fonte enfraquecem com o tempo (1% a cada 2 minutos).
+  - O portador reforça mirando o **laser do anel daquela Tropa** nas correntes: +1% a cada meio segundo e **1 de Essência a cada 2%**, enquanto o selo não estiver cheio. Abaixo de 60%, as correntes piscam e perdem o brilho.
+  - **Com dois anéis equipados, o laser enfraquece as correntes.** O anel avisa 3 vezes; na quarta, a Bateria Central expulsa o portador, que fica **10 minutos** sem poder entrar na Fonte.
+- **Instabilidade emocional:**
+  - A prova do juramento nunca vem no meio de uma luta: com a emoção no limite, ela espera **10 minutos sem você ser atacado**.
+  - Entre uma vez e outra: 20 minutos se você resistiu, 30 se entrou em frenesi.
+- **Escudo do botão direito:** só sobe com a mira no vazio. Mirando um bloco ou as correntes da prisão, o clique é deles.
+- **As rachaduras do caixão** brilham como lava, como energia correndo, na cor da própria Tropa.
+- **Constructos e o laser** não somem mais na frente da prisão.
+- **Essência por ficar parado na Fonte:** 1 por minuto (era 2). Vale mais a pena jogar.
+

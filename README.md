@@ -178,6 +178,8 @@ Cada push no GitHub roda o Actions ("Compilar mod"). O `.jar` fica em **Actions 
 1.68.5 ✅ (0.60.5) Missão 'Duas Luzes' destravada: quem dominou a Vida ganha o corpo preparado para Dois Anéis sozinho (quem não apertou 'Preparar Dois Anéis' antes de o Anel da Vida se partir ficava sem o slot do punho para sempre); durante a missão o anel diz por que o segundo anel ainda não vale (mesma Tropa do dedo, corrompido, de outro dono, Preto/Branco); texto da missão corrigido (o segundo anel tem que ser de outra Tropa)
 
 1.68.7 ✅ (0.60.7) Junta a correção da missão 'Duas Luzes' (o 0.60.5 do main, do chat de manutenção) com a 0.60.6 da saga: o caixão com as correntes, os símbolos das entidades, as entidades em luz e o /lantern rebuild em qualquer lugar
+
+1.68.8 ✅ (0.60.8) O selo da prisão: as correntes enfraquecem com o tempo e o laser do anel da Tropa reforça (+1% a cada meio segundo, 1 de Essência a cada 2%); com dois anéis o laser enfraquece: 3 avisos e, na quarta vez, a Bateria expulsa e bloqueia a Fonte por 10 min. Instabilidade emocional só depois de 10 minutos sem ser atacado (nunca no meio da luta) e 20/30 min entre episódios. Escudo do botão direito só com a mira no vazio (mirando um bloco ou as correntes, o clique é deles). Rachaduras do caixão como lava/energia correndo, na cor da própria Tropa. Constructos e o laser não somem mais na frente da prisão (o caixão é desenhado junto com os blocos sólidos). Essência por ficar parado na Fonte: 1 por minuto (era 2)
 5. Estruturas: nave caída (verde), rio de sangue (vermelho)
 
 ## Arte

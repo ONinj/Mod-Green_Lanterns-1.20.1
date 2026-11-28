@@ -19,6 +19,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
+ * 0.60.8: o escudo só sobe com a mira no vazio (mirando um bloco ou as correntes da prisão, o clique é deles).
  * 0.50: defesa no botão direito. Com o anel ligado e a mão vazia, segurar o botão direito levanta o escudo do anel
  * (o mesmo que antes ficava na roda e no Alt+4); soltar, ele some. Olhando para uma porta, baú, alavanca e afins, o
  * botão direito continua abrindo/usando o bloco normalmente.
@@ -67,8 +68,10 @@ public final class DefesaCliente {
         var p = mc.player;
         if (p == null || mc.screen != null || !ClientRingData.hasRing || !ClientRingData.active) return false;
         if (!p.getMainHandItem().isEmpty() || p.isSpectator() || p.getVehicle() != null) return false;
-        // bloco que se usa com a mão (porta, baú, alavanca...): deixa o jogo usar
-        if (mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && usavel(bh.getBlockPos())) return false;
+        // 0.60.8: mirando em qualquer bloco, o botão direito é do bloco (o escudo só sobe mirando o vazio)
+        if (mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) return false;
+        // e mirando nas correntes da prisão da Fonte (o clique abre a fala da entidade)
+        if (com.lanterna.client.entidades.PrisaoCliente.miraCorrente()) return false;
         // NPC ou outro ser na mira que se usa com o botão direito (conversar, negociar): também deixa
         if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.ENTITY
                 && !(((net.minecraft.world.phys.EntityHitResult) mc.hitResult).getEntity() instanceof net.minecraft.world.entity.monster.Enemy)

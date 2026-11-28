@@ -124,6 +124,41 @@ def caixao():
         px, pz = math.cos(a) * (W / 2 + 4), math.sin(a) * (L / 2 + 4)
         m.cubo("root", (px - 2, 0, pz - 2), (3 + k % 3, 1.5 + (k % 4), 3 + (k * 7) % 3), "pedra", D=2)
     m.salvar({"pedra": pedra, "entalhe": entalhe, "ferro": ferro}, {"pedra": pedra_brilho, "entalhe": entalhe_brilho}, vis_w=10, vis_h=6)
+    lava(m)
+
+
+def lava(m):
+    """0.60.8: o brilho das rachaduras como lava/energia correndo, na cor de cada Tropa: duas fases (a e b) que o mod
+    alterna devagar. Fundo escuro da cor, miolo brilhante e os pontos mais quentes quase brancos."""
+    from PIL import Image
+    import modelo_entidades as ent
+    rects = m._rects()
+    pos = m._empacotar(rects, 1024)
+    for tropa, (cor, escura, clara) in ent.CORES.items():
+        for fase, off in (("a", 0.0), ("b", 37.0)):
+            img = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+            px = img.load()
+            for i, (c, o, t, mat, D) in enumerate(m.cubos):
+                if mat not in ("pedra", "entalhe"):
+                    continue
+                for f in base.FACES:
+                    x, y, w, h = pos[(i, f)]
+                    for yy in range(h):
+                        for xx in range(w):
+                            P, N = m._ponto(o, t, f, (xx + 0.5) / w, (yy + 0.5) / h)
+                            if not (racha(P) if mat == "pedra" else racha(P, 7.0, 13)):
+                                continue
+                            # o calor corre ao longo da rachadura: ruído que muda entre as fases
+                            k = base.fbm(P[0] + off, P[1] * 1.7 + off * 0.5, P[2] + off, 2.2, 31, 3)
+                            if k > 0.62:
+                                c2 = base.mistura(clara, (255, 255, 255), (k - 0.62) / 0.38)
+                            elif k > 0.4:
+                                c2 = base.mistura(cor, clara, (k - 0.4) / 0.22)
+                            else:
+                                c2 = base.mistura(escura, cor, k / 0.4)
+                            px[x + xx, y + yy] = base.rgba(c2, 255)
+            img.save(os.path.join(base.RAIZ, "textures", "entity", "prisao_lava_%s_%s.png" % (tropa, fase)), optimize=True)
+        print("lava", tropa)
 
 
 if __name__ == "__main__":

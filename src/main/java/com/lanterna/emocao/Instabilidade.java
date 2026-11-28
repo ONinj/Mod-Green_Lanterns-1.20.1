@@ -39,6 +39,8 @@ import org.jetbrains.annotations.Nullable;
  *    sente mais uma coisa: a Raiva (vermelho) ferve mais rápido; o Medo (amarelo) cresce com pouca vida; a Avareza
  *    (laranja) a cada item recolhido; o Amor (violeta) e a Compaixão (índigo) quando alguém próximo dele é ferido.
  *  - Fora de combate ela baixa sozinha.
+ *  - 0.60.8: a prova nunca vem no meio de uma luta: com a emoção no limite, ela espera o portador ficar 10 minutos
+ *    sem ser atacado; e entre uma vez e outra há 20 minutos (resistiu) ou 30 (frenesi).
  *  - No limite, o anel exige controle: o portador tem 10 s para recitar o juramento da Tropa (a mesma tela do
  *    juramento da Bateria Central). Conseguiu: ganha 1 de maestria daquela emoção. Não conseguiu (ou fugiu): FRENESI
  *    por 20 s — mais força e velocidade, constructos 30% mais fortes, mas a fome dispara e, no fim, vem o cansaço.
@@ -58,6 +60,8 @@ public final class Instabilidade {
     public static final String TIPO = "frenesi";
     public static final int DOMINIO = 10;
     static final int DUR_FRENESI = 20 * 20, DUR_CANSACO = 10 * 20, PRAZO = 10 * 20;
+    /** 0.60.8: a prova só vem depois de 10 minutos sem ser atacado. */
+    static final long CALMA = 20 * 60 * 10;
     /** 0.59.2: 5 min, 15 min, 40 min e 80 min perto da Bateria (era 30 min, 2 h, 5 h e 10 h). */
     static final int[] NIVEIS_IMERSAO = {300, 900, 2400, 4800};
 
@@ -133,6 +137,8 @@ public final class Instabilidade {
         if (v instanceof ServerPlayer p) {
             Tropa t = tropa(p);
             if (t != null) somar(p, dano * (t == Tropa.VERMELHO ? 1.5f : 1f));
+            // 0.60.8: atacado por alguém (NPC, criatura, outro jogador): a prova só vem depois de 10 min de calma
+            if (e.getSource().getEntity() instanceof LivingEntity && e.getSource().getEntity() != p) dados(p).putLong("atacado", agora(p));
         }
         if (e.getSource().getEntity() instanceof ServerPlayer a && a != v) {
             Tropa t = tropa(a);
@@ -196,12 +202,15 @@ public final class Instabilidade {
             return;
         }
         float m = d.getFloat("medidor");
+        float lim = limite(p, t);
         // Medo: com pouca vida, cresce
         if (p.getHealth() < p.getMaxHealth() * 0.3f) m += t == Tropa.AMARELO ? 3 : 1.2f;
-        // fora de combate (10 s sem ferir nem ser ferido), baixa
-        if (agora - d.getLong("combate") > 200) m = Math.max(0, m - 2.5f);
-        d.putFloat("medidor", m);
-        if (m >= limite(p, t) && agora >= d.getLong("pausa")) provar(p, t, d);
+        // fora de combate (10 s sem ferir nem ser ferido), baixa; mas, quando já transbordou, a emoção fica guardada
+        // esperando a calma
+        if (m < lim && agora - d.getLong("combate") > 200) m = Math.max(0, m - 2.5f);
+        d.putFloat("medidor", Math.min(m, lim * 1.2f));
+        // 0.60.8: a prova só aparece em paz: 10 minutos sem ser atacado (nunca no meio de uma luta)
+        if (m >= lim && agora >= d.getLong("pausa") && agora - d.getLong("atacado") >= CALMA) provar(p, t, d);
     }
 
     /** O anel exige controle: abre o juramento com 10 s. */
@@ -233,14 +242,14 @@ public final class Instabilidade {
             int n = ma.getInt(t.nome) + 1;
             ma.putInt(t.nome, n);
             d.put("maestria", ma);
-            d.putLong("pausa", agora + 20 * 60 * 3);
+            d.putLong("pausa", agora + 20 * 60 * 20);   // 0.60.8: 20 min (era 3)
             p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 1.3f);
             ((ServerLevel) p.level()).sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
             if (n == DOMINIO) p.sendSystemMessage(Component.translatable("emocao.lanterna.dominio", nome).withStyle(s -> s.withColor(t2(d, p))));
             else p.sendSystemMessage(Component.translatable("emocao.lanterna.resistiu", nome, Math.min(n, DOMINIO), DOMINIO).withStyle(ChatFormatting.AQUA));
         } else {
             d.putLong("frenesi", agora + DUR_FRENESI);
-            d.putLong("pausa", agora + DUR_FRENESI + 20 * 60 * 5);
+            d.putLong("pausa", agora + DUR_FRENESI + 20 * 60 * 30);   // 0.60.8: 30 min (era 5)
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DUR_FRENESI, 1, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DUR_FRENESI, 0, false, true));
             p.level().playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.2f, 0.8f);
@@ -363,6 +372,7 @@ public final class Instabilidade {
         d.putLong("prova", 0);
         d.putFloat("medidor", limite(p, t));
         d.putLong("combate", agora(p));
+        d.putLong("atacado", agora(p) - CALMA);
     }
 
     public static void definirMaestria(ServerPlayer p, int n) {

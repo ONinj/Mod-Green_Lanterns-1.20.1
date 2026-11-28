@@ -4679,6 +4679,114 @@ public final class DevAutoTest {
         at(10, () -> { mc.options.hideGui = false; glog("FIM necronanim"); mc.stop(); });
     }
 
+    /** 0.60.8: o laser e um construto na frente do caixão da prisão precisam aparecer. */
+    private static void sceneLaserPrisao() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode creative"); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_verde"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 108, -40.5, 180, 4); sp.getAbilities().flying = true; sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        at(200, () -> { mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(180, 4); });
+        at(10, () -> construct("laser", true));
+        at(40, () -> shot("laser_prisao"));
+        at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+        at(10, () -> shot("laser_prisao_1p"));
+        at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        at(5, () -> construct("laser", false));
+        at(10, () -> construct("parede", true));
+        at(5, () -> construct("parede", false));
+        at(20, () -> shot("parede_prisao"));
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = false;
+            server(sp -> { sp.getAbilities().invulnerable = false; sp.onUpdateAbilities(); sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }); });
+        at(20, () -> { glog("FIM laserprisao"); mc.stop(); });
+    }
+
+    /** 0.60.8: botão direito: na corrente abre a fala; num bloco não levanta o escudo; no vazio levanta. */
+    private static void sceneBotaoDireito() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode survival"); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring red");
+            sp.getInventory().selected = 8; sp.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_vermelho"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 101, -48.5, 180, 0); sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        at(120, () -> {
+            // mira uma corrente (o meio da primeira que cruza por cima)
+            var c = com.lanterna.fonte.Prisao.correntes().get(0);
+            var alvo = c[0].add(c[1]).scale(0.5);
+            var d = alvo.subtract(mc.player.getEyePosition());
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z))));
+        });
+        at(5, () -> glog("mirando a corrente: miraCorrente=" + com.lanterna.client.entidades.PrisaoCliente.miraCorrente()));
+        at(2, () -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()));
+        at(15, () -> { glog("corrente: fala aberta=" + (mc.screen instanceof com.lanterna.client.fonte.PrisaoScreen) + " escudo=" + com.lanterna.client.combate.DefesaCliente.defendendo()); mc.setScreen(null); });
+        // um bloco (o chão à frente)
+        at(10, () -> look(180, 60));
+        at(5, () -> { glog("mira no bloco: " + mc.hitResult.getType()); net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()); });
+        at(10, () -> glog("bloco: escudo=" + com.lanterna.client.combate.DefesaCliente.defendendo()));
+        // o vazio (o céu, para longe da prisão)
+        at(10, () -> look(0, -70));
+        at(5, () -> { glog("mira no vazio: " + mc.hitResult.getType() + " corrente=" + com.lanterna.client.entidades.PrisaoCliente.miraCorrente());
+            mc.options.keyUse.setDown(true); net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()); });
+        at(10, () -> { glog("vazio: escudo=" + com.lanterna.client.combate.DefesaCliente.defendendo()); mc.options.keyUse.setDown(false); });
+        at(20, () -> server(sp -> { sp.getAbilities().invulnerable = false; sp.onUpdateAbilities();
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "gamemode creative");
+            sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }));
+        at(20, () -> { glog("FIM botao"); mc.stop(); });
+    }
+
+    /** 0.60.8: o selo (laser nas correntes, dois anéis = aviso e expulsão) e a calma da instabilidade. */
+    private static void sceneSelo() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode creative"); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring red");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY));
+            sp.getPersistentData().remove("lanterna_selo_banido"); sp.getPersistentData().remove("lanterna_selo_avisos");
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_vermelho"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 112, -40.5, 180, 4); sp.getAbilities().flying = true; sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        at(200, () -> server(sp -> { com.lanterna.fonte.Selo.somar(sp.server, "vermelho", -60); glog("selo antes=" + Math.round(com.lanterna.fonte.Selo.forca(sp.server, "vermelho")) + " essencia=" + com.lanterna.fonte.FonteDados.essencia(sp)); }));
+        at(110, () -> { mc.options.hideGui = true; shot("selo_fraco"); });
+        // laser: do olho até um ponto de uma corrente (a do meio, por cima do caixão)
+        java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> laser = sp -> {
+            var c = com.lanterna.fonte.Prisao.correntes().get(1);
+            net.minecraft.world.phys.Vec3 alvo = c[2].add(c[3]).scale(0.5);
+            com.lanterna.fonte.Selo.laser(sp, sp.getEyePosition(), alvo.add(alvo.subtract(sp.getEyePosition()).normalize().scale(3)));
+        };
+        for (int i = 0; i < 20; i++) at(11, () -> server(laser));
+        at(5, () -> server(sp -> glog("selo depois do laser=" + Math.round(com.lanterna.fonte.Selo.forca(sp.server, "vermelho")) + " essencia=" + com.lanterna.fonte.FonteDados.essencia(sp))));
+        at(30, () -> shot("selo_reforcado"));
+        // dois anéis: quatro "vezes" (avisos 1..3 e a expulsão)
+        at(5, () -> server(sp -> { var azul = com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.BLUE.id(), com.lanterna.corps.BuiltinCorps.BLUE.color(), -1);
+            com.lanterna.item.PowerRingItem.setOwner(azul, sp); com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, azul)); }));
+        for (int v = 1; v <= 4; v++) {
+            int vv = v;
+            at(130, () -> server(sp -> { laser.accept(sp);
+                glog("dois aneis, vez " + vv + ": avisos=" + sp.getPersistentData().getInt("lanterna_selo_avisos") + " banido=" + com.lanterna.fonte.Selo.banido(sp)
+                        + " dim=" + sp.level().dimension().location() + " selo=" + Math.round(com.lanterna.fonte.Selo.forca(sp.server, "vermelho"))); }));
+        }
+        // a calma da instabilidade: no limite, mas atacado agora: não pode abrir a prova
+        at(20, () -> server(sp -> { com.lanterna.necron.SagaNecron.tag(sp).putBoolean("dividido", true);
+            com.lanterna.emocao.Instabilidade.provocar(sp);
+            sp.getPersistentData().getCompound("lanterna_emocao").putLong("atacado", sp.serverLevel().getGameTime()); }));
+        at(80, () -> glog("instabilidade logo depois de um ataque: prova aberta=" + (mc.screen instanceof com.lanterna.client.juramento.JuramentoScreen)));
+        at(5, () -> server(sp -> sp.getPersistentData().getCompound("lanterna_emocao").putLong("atacado", sp.serverLevel().getGameTime() - 20 * 60 * 11)));
+        at(60, () -> { glog("depois de 11 min sem ataque: prova aberta=" + (mc.screen instanceof com.lanterna.client.juramento.JuramentoScreen)); mc.setScreen(null); });
+        at(10, () -> server(sp -> { com.lanterna.necron.SagaNecron.tag(sp).putBoolean("dividido", false); sp.getPersistentData().remove("lanterna_emocao");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY));
+            sp.getPersistentData().remove("lanterna_selo_banido"); sp.getAbilities().invulnerable = false; sp.onUpdateAbilities();
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }));
+        at(20, () -> { mc.options.hideGui = false; glog("FIM selo"); mc.stop(); });
+    }
+
     /** 0.60.6: as sete criaturas de luz (vitrine), de lado (3/4). */
     private static void sceneCriaturas() {
         Minecraft mc = Minecraft.getInstance();
@@ -9269,6 +9377,9 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("necronmodelo")) sceneNecronModelo();
         else if (ENABLED && SCENE.equals("necroforma")) sceneNecroforma();
         else if (ENABLED && SCENE.equals("necronanim")) sceneNecronAnim();
+        else if (ENABLED && SCENE.equals("laserprisao")) sceneLaserPrisao();
+        else if (ENABLED && SCENE.equals("botao")) sceneBotaoDireito();
+        else if (ENABLED && SCENE.equals("selo")) sceneSelo();
         else if (ENABLED && SCENE.equals("criaturas")) sceneCriaturas();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();

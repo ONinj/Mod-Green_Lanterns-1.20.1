@@ -559,6 +559,9 @@ public class ConstructEntity extends Entity {
         Vec3 stop = end();
         LivingEntity hit = firstEntityOnLine(owner, owner.getEyePosition(), stop.add(owner.getViewVector(1f).scale(0.5)));
         ServerLevel sl = (ServerLevel) level();
+        // 0.60.8: o laser nas correntes da prisão (dentro da Fonte) reforça o selo (ou, com dois anéis, enfraquece)
+        if (owner instanceof net.minecraft.server.level.ServerPlayer sp && com.lanterna.fonte.Fonte.fonteDe(sl) != null)
+            com.lanterna.fonte.Selo.laser(sp, owner.getEyePosition(), stop);
         sl.sendParticles(dust(), stop.x, stop.y, stop.z, 4, 0.1, 0.1, 0.1, 0);
         // 0.48.12: confere o acerto a cada tick (antes só de 4 em 4: em PvP o alvo tinha que estar na mira justo naquele
         // tick); o dano continua no mesmo ritmo, de 4 em 4 ticks, por alvo.

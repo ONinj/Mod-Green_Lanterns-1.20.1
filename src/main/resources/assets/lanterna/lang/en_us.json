@@ -4100,5 +4100,11 @@
   "cmd.lanterna.rebuild.necron": "The Necron's crater and the Sanctuary will be rebuilt (the crater is dug again when someone gets close).",
   "cmd.lanterna.rebuild.progresso": "Rebuilding: %s of %s chunks",
   "cmd.lanterna.rebuild.pronto": "Done: everything rebuilt.",
-  "cmd.lanterna.rebuild.nada": "There are no mod structures to rebuild in this dimension."
+  "cmd.lanterna.rebuild.nada": "There are no mod structures to rebuild in this dimension.",
+  "selo.lanterna.reforca": "Prison seal: %s%% · Essence: %s",
+  "selo.lanterna.cheio": "The seal is whole. The chains need no more light right now.",
+  "selo.lanterna.outro_anel": "Only this Corps' ring reinforces these chains.",
+  "selo.lanterna.aviso": "Warning %s of 3: with TWO rings your light mixes and WEAKENS the chains! Remove the second ring before touching the seal.",
+  "selo.lanterna.expulso": "The Central Battery feels the chains giving way and EXPELS you. You can't return to the Source for 10 minutes.",
+  "selo.lanterna.banido": "The Battery still rejects you (%s min): you weakened the seal."
 }

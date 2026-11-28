@@ -105,7 +105,8 @@ public final class Fonte {
             com.lanterna.construct.Affinity.add(p, 25);
         }
         // Essência da Fonte: 1 a cada minuto dentro (mais nas provas e chefes)
-        if (FonteDados.banho(p) % (20 * 60) == 0) FonteDados.essencia(p, FonteDados.essencia(p) + 2);
+        // 0.60.8: 1 por minuto (era 2): vale mais a pena jogar (atividades, desafios, o selo) do que esperar
+        if (FonteDados.banho(p) % (20 * 60) == 0) FonteDados.essencia(p, FonteDados.essencia(p) + 1);
     }
 
     /** Pressão no limite: a Fonte expulsa o jogador de volta à Bateria. */
