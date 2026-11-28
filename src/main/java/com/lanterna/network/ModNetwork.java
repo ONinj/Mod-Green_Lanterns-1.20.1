@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "24";
+    private static final String VERSION = "25";
     public static SimpleChannel CHANNEL;
 
     public static void register() {
@@ -307,6 +307,15 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.necron.Tentacao.Pergunta.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.necron.Tentacao.Pergunta::encode).decoder(com.lanterna.necron.Tentacao.Pergunta::decode)
                 .consumerMainThread(com.lanterna.necron.Tentacao.Pergunta::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.fonte.AtividadesFonte.CorridaSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.fonte.AtividadesFonte.CorridaSync::encode).decoder(com.lanterna.fonte.AtividadesFonte.CorridaSync::decode)
+                .consumerMainThread(com.lanterna.fonte.AtividadesFonte.CorridaSync::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.fonte.AtividadesFonte.FragmentosSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.fonte.AtividadesFonte.FragmentosSync::encode).decoder(com.lanterna.fonte.AtividadesFonte.FragmentosSync::decode)
+                .consumerMainThread(com.lanterna.fonte.AtividadesFonte.FragmentosSync::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.fonte.AtividadesFonte.Pedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.fonte.AtividadesFonte.Pedido::encode).decoder(com.lanterna.fonte.AtividadesFonte.Pedido::decode)
+                .consumerMainThread(com.lanterna.fonte.AtividadesFonte.Pedido::handle).add();
         CHANNEL.messageBuilder(com.lanterna.fonte.Selo.Sync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.fonte.Selo.Sync::encode).decoder(com.lanterna.fonte.Selo.Sync::decode)
                 .consumerMainThread(com.lanterna.fonte.Selo.Sync::handle).add();

@@ -123,6 +123,7 @@ public final class Selo {
             return;
         }
         somar(p.server, tropa, 1);
+        Tarefas.contar(p, "selo", 1);
         l.sendParticles(ParticleTypes.END_ROD, ponto.x, ponto.y, ponto.z, 6, 0.3, 0.3, 0.3, 0.05);
         l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.8f + antes / 100f);
         int acum = d.getInt("lanterna_selo_acum") + 1;

@@ -4679,6 +4679,65 @@ public final class DevAutoTest {
         at(10, () -> { mc.options.hideGui = false; glog("FIM necronanim"); mc.stop(); });
     }
 
+    /** depuração: o que tem de água/azul pela Fonte. */
+    private static void sceneAchaAgua() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> server(sp -> {
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_vermelho"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 101, 3.5, 0, 0); }));
+        at(200, () -> server(sp -> { var l = sp.serverLevel(); var m = new net.minecraft.core.BlockPos.MutableBlockPos();
+            java.util.Map<String, Integer> conta = new java.util.HashMap<>(); java.util.Map<String, String> ex = new java.util.HashMap<>();
+            for (int x = -120; x <= 120; x += 1) for (int z = -170; z <= 200; z += 1) for (int y = 0; y <= 99; y++) {
+                m.set(x, y, z); if (!l.hasChunkAt(m)) continue; var st = l.getBlockState(m); if (st.isAir()) continue;
+                String n = st.getBlock().toString(); if (n.contains("deepslate") || n.contains("concrete") || n.contains("blackstone") || n.contains("barrier")) continue;
+                conta.merge(n, 1, Integer::sum); ex.putIfAbsent(n, m.toShortString()); }
+            glog("abaixo de 100: " + conta + " exemplos " + ex); }));
+        at(20, () -> { glog("FIM achaagua"); mc.stop(); });
+    }
+
+    /** 0.61.0: as Fontes reformadas (só o essencial, no estilo de cada emoção), a corrida, os fragmentos e o altar. */
+    private static void sceneFonte061() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        String[] tropas = System.getProperty("lanterna.autotest.cor", "verde,amarelo,vermelho,laranja,azul,indigo,violeta").split(",");
+        java.util.function.Consumer<String> ir = t -> server(sp -> {
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_" + t));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 101, 3.5, 0, 0); sp.getAbilities().flying = true; sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); });
+        at(40, () -> { cmd("gamemode creative"); server(sp -> { var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green"); }); });
+        for (String t : tropas) {
+            at(10, () -> ir.accept(t));
+            waitFor(() -> false, 60);
+            waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 20 * 120);
+            at(40, () -> { mc.options.hideGui = true; server(sp -> sp.teleportTo(sp.serverLevel(), 70.5, 175, 40.5, 120, 38)); });
+            at(80, () -> shot("f061_" + t + "_geral"));
+            at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -6.5, 112, 14.5, 120, 25)));
+            at(60, () -> shot("f061_" + t + "_arena"));
+            at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 30.5, 118, 112.5, 135, 25)));
+            at(60, () -> shot("f061_" + t + "_chefe"));
+        }
+        // a corrida (na última Fonte): passa pelos anéis em ordem
+        at(10, () -> { mc.options.hideGui = false; com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.fonte.AtividadesFonte.Pedido("corrida")); });
+        for (int i = 0; i < com.lanterna.fonte.AtividadesFonte.ANEIS.length; i++) {
+            int ii = i;
+            at(i == 0 ? 20 : 30, () -> server(sp -> { var a = com.lanterna.fonte.AtividadesFonte.ANEIS[ii]; sp.teleportTo(sp.serverLevel(), a.x, a.y - 0.9, a.z, 0, 0); }));
+            if (i == 3) at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); shot("f061_corrida"); });
+        }
+        at(30, () -> server(sp -> glog("corrida: melhor=" + com.lanterna.fonte.AtividadesFonte.melhor(sp, tropas[tropas.length - 1]) + " essencia=" + com.lanterna.fonte.FonteDados.essencia(sp))));
+        // um fragmento: espera aparecer e vai até ele
+        waitFor(() -> !com.lanterna.client.fonte.AtividadesCliente.fragmentos.isEmpty(), 20 * 70);
+        at(5, () -> { var f = com.lanterna.client.fonte.AtividadesCliente.fragmentos.get(0);
+            server(sp -> { glog("fragmento em " + f + " essencia antes=" + com.lanterna.fonte.FonteDados.essencia(sp)); sp.teleportTo(sp.serverLevel(), f.x + 3, f.y - 0.5, f.z, 90, 10); }); });
+        at(20, () -> { mc.options.hideGui = true; shot("f061_fragmento"); });
+        at(5, () -> { var f = com.lanterna.client.fonte.AtividadesCliente.fragmentos.get(0); server(sp -> sp.teleportTo(sp.serverLevel(), f.x, f.y - 0.9, f.z, 0, 0)); });
+        at(20, () -> server(sp -> glog("fragmento: essencia depois=" + com.lanterna.fonte.FonteDados.essencia(sp))));
+        // o altar
+        at(5, () -> { mc.options.hideGui = false; server(sp -> com.lanterna.fonte.Desafios.abrir(sp, tropas[tropas.length - 1])); });
+        at(30, () -> shot("f061_altar"));
+        at(5, () -> { mc.setScreen(null); server(sp -> { sp.getAbilities().invulnerable = false; sp.onUpdateAbilities(); sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }); });
+        at(20, () -> { glog("FIM fonte061"); mc.stop(); });
+    }
+
     /** 0.60.8: o laser e um construto na frente do caixão da prisão precisam aparecer. */
     private static void sceneLaserPrisao() {
         Minecraft mc = Minecraft.getInstance();
@@ -9377,6 +9436,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("necronmodelo")) sceneNecronModelo();
         else if (ENABLED && SCENE.equals("necroforma")) sceneNecroforma();
         else if (ENABLED && SCENE.equals("necronanim")) sceneNecronAnim();
+        else if (ENABLED && SCENE.equals("achaagua")) sceneAchaAgua();
+        else if (ENABLED && SCENE.equals("fonte061")) sceneFonte061();
         else if (ENABLED && SCENE.equals("laserprisao")) sceneLaserPrisao();
         else if (ENABLED && SCENE.equals("botao")) sceneBotaoDireito();
         else if (ENABLED && SCENE.equals("selo")) sceneSelo();

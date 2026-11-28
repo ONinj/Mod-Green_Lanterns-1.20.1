@@ -24,7 +24,7 @@ public class DesafiosScreen extends Screen {
     }
 
     private int x0() { return width / 2 - 210; }
-    private int y0() { return Math.max(8, height / 2 - 118); }
+    private int y0() { return Math.max(4, height / 2 - 150); }
 
     @Override
     protected void init() {
@@ -36,12 +36,16 @@ public class DesafiosScreen extends Screen {
             b.active = !espera;
             addRenderableWidget(b);
         }
+        // 0.61.0: as atividades
+        int ay = y0() + 34 + Desafios.N * 48 + 16;
+        addRenderableWidget(Button.builder(Component.translatable("atividade.lanterna.corrida_botao"),
+                x -> { ModNetwork.sendToServer(new com.lanterna.fonte.AtividadesFonte.Pedido("corrida")); onClose(); }).bounds(x0() + 8, ay, 130, 20).build());
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        int x = x0(), y = y0(), w = 420, h = 236;
+        int x = x0(), y = y0(), w = 420, h = 300;
         Hud.panel(g, x, y, w, h, d.cor(), 0.95f);
         Hud.textCenter(g, Hud.title(title.copy()), width / 2, y + 8, Hud.argb(d.cor(), 255));
         Hud.textCenter(g, Hud.body(Component.translatable("desafio.lanterna.essencia", d.essencia())), width / 2, y + 20, 0xFFB8C4CC);
@@ -54,6 +58,20 @@ public class DesafiosScreen extends Screen {
             Hud.wrapped(g, Hud.body(Component.translatable("desafio.lanterna." + d.tropa() + "." + i + ".historia")), x + 14, ly + 15, w - 130, 0xFFC8D0D8, 9);
             Component pr = ven ? Component.translatable("desafio.lanterna.vencido", 3) : Component.translatable("desafio.lanterna.premio", new int[]{8, 12, 18, 25}[i]);
             g.drawString(font, pr, x + w - 96, ly + 3, ven ? 0xFF9BE7A0 : 0xFFFFD070, false);
+        }
+        // 0.61.0: a corrida (melhor tempo e recorde) e as tarefas de hoje
+        int ay = y + 34 + Desafios.N * 48 + 4;
+        g.drawString(font, Component.translatable("atividade.lanterna.titulo"), x + 10, ay, Hud.argb(d.cor(), 255), true);
+        Component rec = d.recorde() > 0 ? Component.translatable("atividade.lanterna.recorde", String.format("%.1f", d.melhor() / 20f), String.format("%.1f", d.recorde() / 20f), d.recordista())
+                : Component.translatable("atividade.lanterna.sem_recorde");
+        g.drawString(font, rec, x + 146, ay + 18, 0xFFC8D0D8, false);
+        int ty = ay + 40;
+        g.drawString(font, Component.translatable("tarefa.lanterna.hoje"), x + 10, ty, Hud.argb(d.cor(), 255), true);
+        for (int k = 0; k < 3; k++) {
+            int idx = d.tarefas()[k * 3], feito = d.tarefas()[k * 3 + 1], meta = d.tarefas()[k * 3 + 2];
+            boolean ok = feito >= meta;
+            g.drawString(font, Component.translatable("tarefa.lanterna." + com.lanterna.fonte.Tarefas.tipo(idx), meta).append(" (" + feito + "/" + meta + ")"),
+                    x + 16, ty + 12 + k * 11, ok ? 0xFF9BE7A0 : 0xFFC8D0D8, false);
         }
         super.render(g, mx, my, pt);
     }

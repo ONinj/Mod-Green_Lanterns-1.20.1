@@ -2216,3 +2216,32 @@ Só os blocos voltam: moradores, naves e alvos de treino que já existem não s�
 - **Constructos e o laser** não somem mais na frente da prisão.
 - **Essência por ficar parado na Fonte:** 1 por minuto (era 2). Vale mais a pena jogar.
 
+## 0.61.0 — As Fontes refeitas e as primeiras atividades
+
+**Só o essencial, no estilo de cada emoção**
+- Dentro de cada Fonte ficaram só:
+  - a **arena**, com o Altar dos Desafios, onde acontecem os desafios e as atividades;
+  - a **ilha do chefe**;
+  - a **prisão com o caixão**;
+  - as pontes entre eles.
+- Saíram a Forja, o Salão do Conselho e os cristais soltos.
+- Cada Fonte tem a sua paleta e a sua marca em volta desses lugares:
+
+| Fonte | Estilo |
+|---|---|
+| Verde | quartzo e obeliscos de vidro verde (a geometria de Oa) |
+| Amarela | espinhos góticos escuros com luzes amarelas (Korugar) |
+| Vermelha | tijolos vermelhos, magma e rochas de basalto (o vulcão da Raiva) |
+| Laranja | terracota e montes de ouro (o tesouro) |
+| Azul | quartzo, flores e colunas de luz (o jardim) |
+| Índigo | areia, totens e fogueiras (a tribo) |
+| Violeta | ametista e cristais (o palácio de cristal) |
+
+**Atividades (no altar da arena)**
+- **Corrida de voo:**
+  - 13 anéis de luz pelo céu da Fonte, passando pela prisão, pela arena e pela ilha do chefe. O próximo anel é o mais claro.
+  - Ouro até 55 s (12 de Essência), prata até 75 s (7) e bronze (4).
+  - Ficam guardados o seu melhor tempo e o recorde da Fonte (com o nome de quem fez).
+- **Fragmentos de emoção:** enquanto há alguém na Fonte, aparece um cristal de luz por minuto pelas ilhas (às vezes bem no alto), até 4 de uma vez. Cada um dá +2 de Essência.
+- **Tarefas do dia:** 3 por dia (pegar fragmentos, terminar corridas, vencer Ecos, reforçar o selo...). Cada uma dá 6 de Essência, e as três juntas dão mais 10.
+

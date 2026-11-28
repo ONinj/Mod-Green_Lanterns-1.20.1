@@ -96,7 +96,11 @@ public final class Desafios {
             if (vencido(p, tropa, i)) ven |= 1 << i;
             espera[i] = (int) Math.max(0, (dados(p).getLong(tropa + "_t" + i) + ESPERA - agora) / 20);
         }
-        ModNetwork.sendTo(p, new Abrir(tropa, t.cor, ven, espera, FonteDados.essencia(p)));
+        int[][] tf = Tarefas.hoje(p);
+        int[] tar = new int[9];
+        for (int k = 0; k < 3; k++) { tar[k * 3] = tf[k][0]; tar[k * 3 + 1] = tf[k][1]; tar[k * 3 + 2] = tf[k][2]; }
+        ModNetwork.sendTo(p, new Abrir(tropa, t.cor, ven, espera, FonteDados.essencia(p), tar, AtividadesFonte.melhor(p, tropa),
+                AtividadesFonte.recorde(p.server, tropa), AtividadesFonte.recordista(p.server, tropa)));
     }
 
     /** O jogador escolheu um Eco para enfrentar. */
@@ -181,6 +185,7 @@ public final class Desafios {
         dados(p).putBoolean(a.tropa + "_" + a.idx, true);
         dados(p).putLong(a.tropa + "_t" + a.idx, l.getGameTime());
         FonteDados.essencia(p, FonteDados.essencia(p) + ganho);
+        Tarefas.contar(p, "eco", 1);
         Tropa t = tropa(a.tropa);
         l.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, 0.5, 1, 0.5, 0.3);
@@ -213,11 +218,14 @@ public final class Desafios {
     // ===================== pacotes =====================
 
     /** Servidor → cliente: abre a tela do altar. */
-    public record Abrir(String tropa, int cor, int vencidos, int[] espera, int essencia) {
+    public record Abrir(String tropa, int cor, int vencidos, int[] espera, int essencia, int[] tarefas, int melhor, int recorde, String recordista) {
         public static void encode(Abrir m, FriendlyByteBuf b) {
             b.writeUtf(m.tropa); b.writeInt(m.cor); b.writeVarInt(m.vencidos); b.writeVarIntArray(m.espera); b.writeVarInt(m.essencia);
+            b.writeVarIntArray(m.tarefas); b.writeVarInt(m.melhor); b.writeVarInt(m.recorde); b.writeUtf(m.recordista);
         }
-        public static Abrir decode(FriendlyByteBuf b) { return new Abrir(b.readUtf(), b.readInt(), b.readVarInt(), b.readVarIntArray(), b.readVarInt()); }
+        public static Abrir decode(FriendlyByteBuf b) {
+            return new Abrir(b.readUtf(), b.readInt(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarInt(), b.readUtf());
+        }
         public static void handle(Abrir m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.fonte.DesafiosScreen.abrir(m));
             ctx.get().setPacketHandled(true);
