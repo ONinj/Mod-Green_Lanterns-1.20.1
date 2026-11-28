@@ -396,6 +396,29 @@ public final class SagaNecron {
 
     /** A cada segundo: chegou à terra morta (missão). */
     private static void missao(ServerPlayer p) {
+        // 0.60.4: quem dominou a Vida já fez mais do que o "Preparar Dois Anéis" pede (os 7 aspectos despertos). Quem não
+        // apertou o botão antes de o Anel da Vida se partir ficava sem o slot do punho para sempre e travava em "Duas Luzes".
+        if (!Emocoes.doisAneis(p)) {
+            Emocoes.tag2(p);
+            Emocoes.sync(p);
+            p.sendSystemMessage(Component.translatable("necron.lanterna.dois_liberado").withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        // 0.60.4: na "Duas Luzes", o anel diz por que o segundo anel ainda não vale (antes a missão só não andava)
+        LoreData ld0 = MissionManager.data(p);
+        if (ld0 != null && ld0.isActive("necron_3") && p.tickCount % 200 == 9 && !Cratera.doisAneis(p)) {
+            var rd = com.lanterna.capability.ModCapabilities.get(p).orElse(null);
+            if (rd != null) {
+                var seg = rd.segundoSlot().getStackInSlot(0);
+                String motivo;
+                if (!rd.hasRing()) motivo = "sem_anel";
+                else if (seg.isEmpty() || !(seg.getItem() instanceof com.lanterna.item.PowerRingItem)) motivo = "vazio";
+                else if (com.lanterna.item.PowerRingItem.getCorps(seg).equals(rd.corps())) motivo = "mesma";
+                else if (com.lanterna.item.PowerRingItem.getCorrupcao(seg) != 0) motivo = "corrompido";
+                else if (!com.lanterna.item.PowerRingItem.canBeWornBy(seg, p)) motivo = "dono";
+                else motivo = "tropa";
+                p.displayClientMessage(Component.translatable("necron.lanterna.dois_motivo." + motivo).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            }
+        }
         // 0.54.3: usando dois anéis ao mesmo tempo (missão "Duas Luzes")
         if (Fuga.fugiu(p) && com.lanterna.fonte.FonteDados.chamado(p, "necron:dois") < 1 && Cratera.doisAneis(p)) {
             com.lanterna.fonte.FonteDados.chamado(p, "necron:dois", 1);

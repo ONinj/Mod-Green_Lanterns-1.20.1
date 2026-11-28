@@ -3347,7 +3347,7 @@
   "necron.lanterna.fuga_fim": "New mission: Two Lights. Forge a second ring of any Corps and wear it on your wrist (Lantern tab).",
   "necron.lanterna.dois_pronto": "Two lights at once! Now Necron's servants feel your blows.",
   "mission.lanterna.necron_3.title": "Two Lights",
-  "mission.lanterna.necron_3.desc": "A single ring can't hurt Necron's servants. Forge a second ring, of any Corps and on any planet, and wear it on your wrist (the second slot in the Lantern tab). The ring on your finger holds your attacks; the one on your wrist lends its Corps' defense, healing and support. Build your construct wheel mixing both.",
+  "mission.lanterna.necron_3.desc": "A single ring can't hurt Necron's servants. Forge a second ring from another Corps (different from the ring on your finger, and not Black or White), on any planet, and wear it on your wrist (the second slot in the Lantern tab). The ring on your finger holds your attacks; the one on your wrist lends its Corps' defense, healing and support. Build your construct wheel mixing both.",
   "objective.lanterna.fonte.necron.dois": "Use two rings at the same time",
   "necron.lanterna.alerta_1": "\"Lantern... your light is so small.\"",
   "necron.lanterna.alerta_2": "\"Your Corps will be the first to go dark.\"",
@@ -4042,5 +4042,12 @@
   "desafio.lanterna.perdeu": "The Echo of %s fades. The memory waits for you to return.",
   "desafio.lanterna.venceu": "You defeated the Echo of %s! +%s Source Essence (now %s). Spend it on the Tree of Light (P).",
   "desafio.lanterna.venceu_de_novo": "You defeated the Echo of %s again. +%s Essence (now %s).",
-  "block.lanterna.altar_desafios": "Altar of Challenges"
+  "block.lanterna.altar_desafios": "Altar of Challenges",
+  "necron.lanterna.dois_liberado": "Your body, which mastered Life, can carry two lights: the second ring slot (wrist) is open on the Lantern tab (K).",
+  "necron.lanterna.dois_motivo.sem_anel": "Two Lights: first put a ring on your finger.",
+  "necron.lanterna.dois_motivo.vazio": "Two Lights: put a second ring in the wrist slot, on the Lantern tab (K).",
+  "necron.lanterna.dois_motivo.mesma": "Two Lights: the second ring must be from another Corps, different from the ring on your finger.",
+  "necron.lanterna.dois_motivo.corrompido": "Two Lights: a corrupted ring can't be your second ring.",
+  "necron.lanterna.dois_motivo.dono": "Two Lights: the second ring must be yours (forged or chosen by you).",
+  "necron.lanterna.dois_motivo.tropa": "Two Lights: the second ring must be from one of the seven emotion Corps (not Black or White)."
 }

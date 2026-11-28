@@ -3347,7 +3347,7 @@
   "necron.lanterna.fuga_fim": "Nova missão: Duas Luzes. Forje um segundo anel de qualquer Tropa e coloque-o no punho (aba Lanterna).",
   "necron.lanterna.dois_pronto": "Duas luzes ao mesmo tempo! Agora os servos do Necron sentem os seus golpes.",
   "mission.lanterna.necron_3.title": "Duas Luzes",
-  "mission.lanterna.necron_3.desc": "Um anel só não fere os servos do Necron. Forje um segundo anel, de qualquer Tropa e em qualquer planeta, e coloque-o no punho (o segundo slot da aba Lanterna). O anel do dedo guarda os ataques; o do punho empresta a defesa, a cura e a ajuda da Tropa dele. Monte a sua roda de construtos juntando os dois.",
+  "mission.lanterna.necron_3.desc": "Um anel só não fere os servos do Necron. Forje um segundo anel de outra Tropa (diferente do anel do dedo, e não o Preto nem o Branco), em qualquer planeta, e coloque-o no punho (o segundo slot da aba Lanterna). O anel do dedo guarda os ataques; o do punho empresta a defesa, a cura e a ajuda da Tropa dele. Monte a sua roda de construtos juntando os dois.",
   "objective.lanterna.fonte.necron.dois": "Usar dois anéis ao mesmo tempo",
   "necron.lanterna.alerta_1": "\"Lanterna... a sua luz é tão pequena.\"",
   "necron.lanterna.alerta_2": "\"A sua Tropa será a primeira a se apagar.\"",
@@ -4042,5 +4042,12 @@
   "desafio.lanterna.perdeu": "O Eco de %s se desfaz. A memória espera você voltar.",
   "desafio.lanterna.venceu": "Você venceu o Eco de %s! +%s de Essência da Fonte (agora %s). Use-a na Árvore da Luz (P).",
   "desafio.lanterna.venceu_de_novo": "Você venceu o Eco de %s de novo. +%s de Essência (agora %s).",
-  "block.lanterna.altar_desafios": "Altar dos Desafios"
+  "block.lanterna.altar_desafios": "Altar dos Desafios",
+  "necron.lanterna.dois_liberado": "Seu corpo, que dominou a Vida, aguenta duas luzes: o slot do segundo anel (no punho) está aberto na aba Lanterna (K).",
+  "necron.lanterna.dois_motivo.sem_anel": "Duas Luzes: coloque primeiro um anel no dedo.",
+  "necron.lanterna.dois_motivo.vazio": "Duas Luzes: ponha um segundo anel no slot do punho, na aba Lanterna (K).",
+  "necron.lanterna.dois_motivo.mesma": "Duas Luzes: o segundo anel tem que ser de outra Tropa, diferente do anel do dedo.",
+  "necron.lanterna.dois_motivo.corrompido": "Duas Luzes: um anel corrompido não serve como segundo anel.",
+  "necron.lanterna.dois_motivo.dono": "Duas Luzes: o segundo anel tem que ser seu (forjado ou escolhido por você).",
+  "necron.lanterna.dois_motivo.tropa": "Duas Luzes: o segundo anel tem que ser de uma das sete Tropas das emoções (não serve o Preto nem o Branco)."
 }
