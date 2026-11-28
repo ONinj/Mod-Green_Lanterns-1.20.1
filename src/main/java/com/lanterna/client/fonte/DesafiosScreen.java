@@ -40,12 +40,14 @@ public class DesafiosScreen extends Screen {
         int ay = y0() + 34 + Desafios.N * 48 + 16;
         addRenderableWidget(Button.builder(Component.translatable("atividade.lanterna.corrida_botao"),
                 x -> { ModNetwork.sendToServer(new com.lanterna.fonte.AtividadesFonte.Pedido("corrida")); onClose(); }).bounds(x0() + 8, ay, 130, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("atividade.lanterna." + d.tropa() + ".titulo"),
+                x -> { ModNetwork.sendToServer(new com.lanterna.fonte.AtividadesFonte.Pedido("tropa")); onClose(); }).bounds(x0() + 8, ay + 22, 130, 20).build());
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        int x = x0(), y = y0(), w = 420, h = 300;
+        int x = x0(), y = y0(), w = 420, h = 318;
         Hud.panel(g, x, y, w, h, d.cor(), 0.95f);
         Hud.textCenter(g, Hud.title(title.copy()), width / 2, y + 8, Hud.argb(d.cor(), 255));
         Hud.textCenter(g, Hud.body(Component.translatable("desafio.lanterna.essencia", d.essencia())), width / 2, y + 20, 0xFFB8C4CC);
@@ -65,7 +67,8 @@ public class DesafiosScreen extends Screen {
         Component rec = d.recorde() > 0 ? Component.translatable("atividade.lanterna.recorde", String.format("%.1f", d.melhor() / 20f), String.format("%.1f", d.recorde() / 20f), d.recordista())
                 : Component.translatable("atividade.lanterna.sem_recorde");
         g.drawString(font, rec, x + 146, ay + 18, 0xFFC8D0D8, false);
-        int ty = ay + 40;
+        g.drawString(font, Component.translatable("atividade.lanterna." + d.tropa() + ".resumo"), x + 146, ay + 40, 0xFFC8D0D8, false);
+        int ty = ay + 58;
         g.drawString(font, Component.translatable("tarefa.lanterna.hoje"), x + 10, ty, Hud.argb(d.cor(), 255), true);
         for (int k = 0; k < 3; k++) {
             int idx = d.tarefas()[k * 3], feito = d.tarefas()[k * 3 + 1], meta = d.tarefas()[k * 3 + 2];

@@ -206,6 +206,7 @@ public final class AtividadesFonte {
             if (p != null) {
                 String tropa = Fonte.fonteDe(p.level());
                 if (tropa != null && m.qual.equals("corrida")) comecarCorrida(p, tropa);
+                if (tropa != null && m.qual.equals("tropa")) AtividadeTropa.comecar(p, tropa);
             }
             ctx.get().setPacketHandled(true);
         }

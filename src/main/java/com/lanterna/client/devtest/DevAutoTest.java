@@ -4738,6 +4738,29 @@ public final class DevAutoTest {
         at(20, () -> { glog("FIM fonte061"); mc.stop(); });
     }
 
+    /** 0.61.1: as sete atividades das Tropas no palco acima da arena. */
+    private static void sceneAtividades() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        String[] tropas = System.getProperty("lanterna.autotest.cor", "verde,amarelo,vermelho,laranja,azul,indigo,violeta").split(",");
+        at(40, () -> { cmd("gamemode creative"); server(sp -> { var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green"); }); });
+        for (String t : tropas) {
+            at(10, () -> server(sp -> {
+                var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_" + t));
+                sp.teleportTo(sp.server.getLevel(k), -26.5, 101, 5.5, 180, 0); sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }));
+            waitFor(() -> false, 60);
+            waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 20 * 120);
+            at(10, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.fonte.AtividadesFonte.Pedido("tropa")));
+            at(200, () -> { mc.options.hideGui = false; server(sp -> glog("atividade " + t + " pontos=" + com.lanterna.fonte.AtividadeTropa.pontos(sp))); shot("ativ_" + t + "_1p"); });
+            at(5, () -> server(sp -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); sp.teleportTo(sp.serverLevel(), -26.5 + 14, 136, 14.5, 135, 50); }));
+            at(40, () -> shot("ativ_" + t + "_cima"));
+            at(5, () -> server(sp -> { com.lanterna.fonte.AtividadeTropa.encerrar(sp); glog("encerrou " + t + " essencia=" + com.lanterna.fonte.FonteDados.essencia(sp)); }));
+            at(20, () -> server(sp -> glog("palco limpo " + t + ": " + sp.serverLevel().getBlockState(com.lanterna.fonte.AtividadeTropa.PALCO).isAir())));
+        }
+        at(20, () -> { glog("FIM atividades"); mc.stop(); });
+    }
+
     /** 0.60.8: o laser e um construto na frente do caixão da prisão precisam aparecer. */
     private static void sceneLaserPrisao() {
         Minecraft mc = Minecraft.getInstance();
@@ -9438,6 +9461,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("necronanim")) sceneNecronAnim();
         else if (ENABLED && SCENE.equals("achaagua")) sceneAchaAgua();
         else if (ENABLED && SCENE.equals("fonte061")) sceneFonte061();
+        else if (ENABLED && SCENE.equals("atividades")) sceneAtividades();
         else if (ENABLED && SCENE.equals("laserprisao")) sceneLaserPrisao();
         else if (ENABLED && SCENE.equals("botao")) sceneBotaoDireito();
         else if (ENABLED && SCENE.equals("selo")) sceneSelo();

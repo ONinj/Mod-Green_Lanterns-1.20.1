@@ -2245,3 +2245,17 @@ Só os blocos voltam: moradores, naves e alvos de treino que já existem não s�
 - **Fragmentos de emoção:** enquanto há alguém na Fonte, aparece um cristal de luz por minuto pelas ilhas (às vezes bem no alto), até 4 de uma vez. Cada um dá +2 de Essência.
 - **Tarefas do dia:** 3 por dia (pegar fragmentos, terminar corridas, vencer Ecos, reforçar o selo...). Cada uma dá 6 de Essência, e as três juntas dão mais 10.
 
+
+## 0.61.1 — A atividade de cada Tropa
+
+No Altar dos Desafios há um botão com o nome da atividade da Fonte. Ao começar, um palco de luz aparece flutuando acima da arena (as estátuas e a arena ficam intactas) e some quando termina. Dura até 2 minutos; sair do palco encerra. Só uma pessoa por vez.
+
+- **Verde — A Ponte de Kheru:** refugiados atravessam uma ponte de vidro. Pedaços racham (ficam laranja) e caem em 3 s; o laser segura o pedaço. Cada refugiado salvo = 1 ponto (bronze 3, prata 6, ouro 9).
+- **Amarelo — O Labirinto do Medo:** labirinto coberto, no escuro (Escuridão). 10 cristais do medo; pesadelos atravessam as paredes. 1 ponto por cristal (3/5/8).
+- **Vermelho — A Arena de Sangue:** ondas que pioram (zumbis, esqueletos, husks, esqueletos wither). Cada abate soma raiva (Força maior); 6 s sem matar, a raiva esfria. 1 ponto por abate (10/20/30).
+- **Laranja — O Cofre:** blocos de ouro aparecem no palco. Cada um pego deixa você mais lento; deposite no centro dourado. Guardas de armadura de ouro tomam metade do que você carrega. 1 ponto por ouro depositado (10/20/35).
+- **Azul — O Jardim da Esperança:** 12 orbes em círculo; a escuridão apaga um de cada vez, cada vez mais rápido. Reacenda com clique direito ou laser. Cada orbe reacendido vale 1 ponto (20/40/60); se todos se apagarem, acaba.
+- **Índigo — A Peregrinação:** peregrinos atravessam o palco; zumbis vão atrás deles. Proteja-os e cure-os com clique direito. 1 ponto por peregrino que chega (3/6/9).
+- **Violeta — Os Cristais do Amor:** quatro cristais brilham numa ordem; repita clicando neles para libertar o casal preso. Cada acerto aumenta a sequência; errar chama um inimigo e recomeça. 1 ponto por casal (2/4/6).
+
+Recompensa: bronze 5, prata 9, ouro 14 de Essência (1 sem medalha). Uma medalha conta como a tarefa do dia "atividade".
