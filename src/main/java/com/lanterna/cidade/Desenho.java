@@ -22,6 +22,9 @@ import java.util.List;
  * Uma construção desenhada na memória, separada por pedaço do mundo (chunk), pronta para ser copiada na geração.
  */
 public final class Desenho {
+    /** 0.60.5: ao reconstruir com /lantern rebuild, só os blocos (sem criar de novo naves e moradores). */
+    public static volatile boolean semEntidades;
+
     private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<BlockState>> porChunk = new Long2ObjectOpenHashMap<>();
     private final Long2IntOpenHashMap topo = new Long2IntOpenHashMap();
     private final List<Object[]> baus = new ArrayList<>();
@@ -103,6 +106,7 @@ public final class Desenho {
             if ((p.getX() >> 4) == cx && (p.getZ() >> 4) == cz)
                 RandomizableContainerBlockEntity.setLootTable(level, rnd, p, (ResourceLocation) b[1]);
         }
+        if (semEntidades) return;   // 0.60.5: reconstruindo (as naves e os moradores já existem)
         for (Object[] en : entidades) {
             BlockPos p = (BlockPos) en[1];
             if ((p.getX() >> 4) != cx || (p.getZ() >> 4) != cz) continue;

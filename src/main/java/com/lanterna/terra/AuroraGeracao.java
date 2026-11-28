@@ -87,6 +87,21 @@ public final class AuroraGeracao extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
+    /** 0.60.5: refaz um pedaço da Cidade Aurora (o mesmo que a geração faz), para o /lantern rebuild. */
+    public static void refazerPedaco(ServerLevel l, BlockPos c, int cx, int cz) {
+        int mx = Math.max(Math.abs((cx << 4) + 8 - c.getX()) - 8, 0), mz = Math.max(Math.abs((cz << 4) + 8 - c.getZ()) - 8, 0);
+        if (mx * mx + mz * mz > (R + 10) * (R + 10)) return;
+        var rnd = net.minecraft.util.RandomSource.create(((long) cx << 32) ^ cz);
+        Mundo g = new Mundo.Geracao(l, cx, cz, rnd);
+        terreno(new Kit(g, TerraSite.paleta()), c, cx, cz);
+        for (Peca p : pecas(c)) {
+            if (!p.toca(cx, cz)) continue;
+            Desenho d = desenho(l, c, p);
+            if (d != null && d.toca(cx, cz)) d.copiar(l, cx, cz, rnd);
+        }
+        com.lanterna.cidade.Acabamento.prenderNoPedaco(l, cx, cz, c.getY() - 2, c.getY() + 40);
+    }
+
     /**
      * Mundos em que o gerador não põe as decorações (mundo plano, por exemplo): a mesma Cidade Aurora é construída aos
      * poucos, com o servidor ligado (como era a Vila Aurora).

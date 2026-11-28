@@ -105,6 +105,14 @@ public final class Cratera {
         for (ServerPlayer q : s.getPlayerList().getPlayers()) SagaNecron.mandarMundo(q);
     }
 
+    /** 0.60.5: /lantern rebuild: cava a cratera de novo NO MESMO LUGAR (esquece só os pedaços já feitos). */
+    public static void refazer(MinecraftServer s) {
+        LoreWorldData w = LoreWorldData.get(s);
+        for (String id : w.sites()) if (id.startsWith(CHUNK) || id.startsWith(PRONTO)) w.resetSite(id);
+        filaMontada = false;
+        FILA.clear();
+    }
+
     /** Zera (testes): esquece o lugar e as marcas dos pedaços gerados. */
     public static void esquecer(MinecraftServer s) {
         LoreWorldData w = LoreWorldData.get(s);

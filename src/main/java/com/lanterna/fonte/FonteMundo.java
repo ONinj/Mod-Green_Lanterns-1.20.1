@@ -169,6 +169,20 @@ public final class FonteMundo {
         Obra.etapa(level, l -> LanternaMod.LOGGER.info("Lanterna: salas da Fonte {} prontas", tropa));
     }
 
+    /** 0.60.5: /lantern rebuild dentro de uma Fonte: refaz as salas, o Salão das Memórias e a prisão. */
+    public static void reconstruir(ServerLevel l, String tropa) {
+        // os alvos da Forja nascem de novo: tira os antigos para não duplicar
+        for (var a : l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(new BlockPos(24, 100, 0)).inflate(12),
+                e -> e.getType() == LoreEntities.ALVO_TREINO.get())) a.discard();
+        construir(l, tropa);
+        construirMemorias(l, tropa);
+        construirPrisao(l, tropa);
+        var data = LoreWorldData.get(l.getServer());
+        data.markSite("fonte_" + tropa + ":salas");
+        data.markSite("fonte_" + tropa + ":memorias");
+        data.markSite("fonte_" + tropa + ":prisao2");
+    }
+
     // ===================== 0.60.3: o Salão das Memórias =====================
 
     private static void circulo(ServerLevel l, BlockPos c, double r, int y, BlockState st) {

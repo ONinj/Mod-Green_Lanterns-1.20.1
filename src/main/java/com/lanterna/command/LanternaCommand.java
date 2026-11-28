@@ -287,12 +287,7 @@ public final class LanternaCommand {
                             return 1;
                         }))
                 .then(Commands.literal("rebuild").requires(source -> source.hasPermission(2))
-                        .executes(c -> {
-                            ServerPlayer p = c.getSource().getPlayerOrException();
-                            var planet = com.lanterna.lore.PlanetLore.byDimension(p.level().dimension());
-                            if (planet != null) com.lanterna.lore.world.PlanetSites.rebuild(p.serverLevel(), planet);
-                            return 1;
-                        })));
+                        .executes(c -> Reconstruir.executar(c.getSource().getPlayerOrException()))));
     }
 
     private static int choose(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {

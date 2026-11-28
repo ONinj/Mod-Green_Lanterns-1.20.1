@@ -2163,3 +2163,15 @@ Cada emoção tem a sua entidade, um animal feito de energia, como nos quadrinho
 - **Clique direito nas grades:** a entidade fala, em 5 falas que aparecem letra por letra. Ela conta quem é, quem a prendeu e o que sofre ali, e **ameaça a Tropa do anel** de quem a ouve.
 - Elas não nadam mais no céu da Fonte: estão presas.
 
+## 0.60.5 — /lantern rebuild em qualquer lugar
+
+`/lantern rebuild` (operador) refaz as estruturas do mod na dimensão onde você está:
+
+| Onde | O que refaz |
+|---|---|
+| Numa Fonte | as salas, o Salão das Memórias (com o Altar dos Desafios) e a prisão da entidade |
+| Num planeta das Tropas | a cidade inteira, pedaço por pedaço: cidade do povo, quartel com a Bateria Central, palácio de Oa e arena (leva uns 30 s) |
+| Na Terra | a Cidade Aurora; a cratera do Necron, cavada de novo no mesmo lugar; e o Santuário |
+
+Só os blocos voltam: moradores, naves e alvos de treino que já existem não são duplicados (os que faltarem voltam sozinhos).
+

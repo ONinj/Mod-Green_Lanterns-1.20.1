@@ -4085,5 +4085,13 @@
   "prisao.lanterna.violeta.2": "Eu sou o Amor. Não o que as canções contam: o que caça, o que devora, o que não deixa ir.",
   "prisao.lanterna.violeta.3": "As Zamaronianas me trancaram aqui para que o amor fosse só delas.",
   "prisao.lanterna.violeta.4": "Mas amor preso vira obsessão. E obsessão roe grades.",
-  "prisao.lanterna.violeta.5": "Eu vou encontrar quem a %s mais ama. E vou levá-los primeiro."
+  "prisao.lanterna.violeta.5": "Eu vou encontrar quem a %s mais ama. E vou levá-los primeiro.",
+  "cmd.lanterna.rebuild.fonte": "Refazendo a Fonte: as salas, o Salão das Memórias e a prisão.",
+  "cmd.lanterna.rebuild.planeta": "Refazendo a cidade inteira deste planeta, pedaço por pedaço (pode levar um minuto).",
+  "cmd.lanterna.rebuild.planeta_antigo": "As estruturas deste planeta serão refeitas quando você chegar perto delas.",
+  "cmd.lanterna.rebuild.aurora": "Refazendo a Cidade Aurora.",
+  "cmd.lanterna.rebuild.necron": "A cratera do Necron e o Santuário serão refeitos (a cratera é cavada de novo quando alguém chega perto).",
+  "cmd.lanterna.rebuild.progresso": "Refazendo: %s de %s pedaços",
+  "cmd.lanterna.rebuild.pronto": "Pronto: tudo refeito.",
+  "cmd.lanterna.rebuild.nada": "Não há estruturas do mod para refazer nesta dimensão."
 }

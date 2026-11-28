@@ -4085,5 +4085,13 @@
   "prisao.lanterna.violeta.2": "I am Love. Not the one songs tell of: the one that hunts, that devours, that won't let go.",
   "prisao.lanterna.violeta.3": "The Zamarons locked me here so love would be theirs alone.",
   "prisao.lanterna.violeta.4": "But love imprisoned becomes obsession. And obsession gnaws through bars.",
-  "prisao.lanterna.violeta.5": "I will find whoever the %s loves most. And I will take them first."
+  "prisao.lanterna.violeta.5": "I will find whoever the %s loves most. And I will take them first.",
+  "cmd.lanterna.rebuild.fonte": "Rebuilding the Source: the halls, the Hall of Memories and the prison.",
+  "cmd.lanterna.rebuild.planeta": "Rebuilding this planet's whole city, chunk by chunk (may take a minute).",
+  "cmd.lanterna.rebuild.planeta_antigo": "This planet's structures will be rebuilt when you get close to them.",
+  "cmd.lanterna.rebuild.aurora": "Rebuilding Aurora City.",
+  "cmd.lanterna.rebuild.necron": "The Necron's crater and the Sanctuary will be rebuilt (the crater is dug again when someone gets close).",
+  "cmd.lanterna.rebuild.progresso": "Rebuilding: %s of %s chunks",
+  "cmd.lanterna.rebuild.pronto": "Done: everything rebuilt.",
+  "cmd.lanterna.rebuild.nada": "There are no mod structures to rebuild in this dimension."
 }

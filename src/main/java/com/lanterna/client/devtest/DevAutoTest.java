@@ -4679,6 +4679,43 @@ public final class DevAutoTest {
         at(10, () -> { mc.options.hideGui = false; glog("FIM necronanim"); mc.stop(); });
     }
 
+    /** 0.60.5: /lantern rebuild na Fonte, num planeta e na Terra. */
+    private static void sceneRebuild() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        long[] t0 = new long[1];
+        java.util.function.Consumer<String> dim = (d) -> server(sp -> {
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, new net.minecraft.resources.ResourceLocation(d));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 160, 0.5, 0, 0); sp.getAbilities().flying = true; sp.onUpdateAbilities(); });
+        at(40, () -> cmd("gamemode creative"));
+        // 1) a Fonte: quebra o altar e o selo e manda refazer
+        at(10, () -> dim.accept("lanterna:fonte_vermelho"));
+        at(200, () -> server(sp -> { var l = sp.serverLevel();
+            l.setBlockAndUpdate(com.lanterna.fonte.Desafios.ALTAR, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            l.setBlockAndUpdate(new net.minecraft.core.BlockPos(0, 105, com.lanterna.fonte.Prisao.GRADES_Z + 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            glog("fonte antes: altar=" + l.getBlockState(com.lanterna.fonte.Desafios.ALTAR).getBlock());
+            t0[0] = System.currentTimeMillis();
+            com.lanterna.command.Reconstruir.executar(sp); }));
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 20 * 60);
+        at(10, () -> server(sp -> { var l = sp.serverLevel();
+            glog("fonte depois (" + (System.currentTimeMillis() - t0[0]) + " ms): altar=" + l.getBlockState(com.lanterna.fonte.Desafios.ALTAR).getBlock()
+                    + " selo=" + l.getBlockState(new net.minecraft.core.BlockPos(0, 105, com.lanterna.fonte.Prisao.GRADES_Z + 1)).getBlock()
+                    + " alvos=" + l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(new net.minecraft.core.BlockPos(24, 100, 0)).inflate(12),
+                    e -> e.getType() == com.lanterna.lore.LoreEntities.ALVO_TREINO.get()).size()); }));
+        // 2) um planeta
+        at(10, () -> dim.accept("lanterna:ysmault"));
+        at(100, () -> server(sp -> { glog("planeta: layout novo=" + com.lanterna.cidade.Layout.novo()); t0[0] = System.currentTimeMillis(); com.lanterna.command.Reconstruir.executar(sp); }));
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 20 * 400);
+        at(10, () -> server(sp -> glog("planeta pronto em " + (System.currentTimeMillis() - t0[0]) + " ms; tick medio " + String.format("%.1f", sp.server.getAverageTickTime()))));
+        // 3) a Terra
+        at(10, () -> dim.accept("minecraft:overworld"));
+        at(60, () -> server(sp -> { t0[0] = System.currentTimeMillis(); com.lanterna.command.Reconstruir.executar(sp); }));
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 20 * 200);
+        at(10, () -> server(sp -> glog("terra pronta em " + (System.currentTimeMillis() - t0[0]) + " ms")));
+        at(10, () -> server(sp -> sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0)));
+        at(20, () -> { glog("FIM rebuild"); mc.stop(); });
+    }
+
     /** 0.60.4: a prisão da entidade dentro da Fonte (-Pcor=vermelho...): de longe, de perto e o diálogo. */
     private static void scenePrisao() {
         Minecraft mc = Minecraft.getInstance();
@@ -9180,6 +9217,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("necronmodelo")) sceneNecronModelo();
         else if (ENABLED && SCENE.equals("necroforma")) sceneNecroforma();
         else if (ENABLED && SCENE.equals("necronanim")) sceneNecronAnim();
+        else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();
         else if (ENABLED && SCENE.equals("entidades")) sceneEntidades();

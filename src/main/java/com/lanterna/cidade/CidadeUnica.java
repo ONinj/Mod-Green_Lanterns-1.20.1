@@ -53,7 +53,7 @@ public final class CidadeUnica {
     static final BlockPos ARENA = Layout.ARENA_NOVA;
     static final int ARENA_R = 27;
     /** Até onde a cidade mexe no mundo (a arena é a parte mais longe). */
-    static final int ALCANCE = 290;
+    public static final int ALCANCE = 290;
 
     /** Uma peça: retângulo (x0, z0, x1, z1) que ela pode ocupar e a obra que a desenha. */
     record Peca(String id, int x0, int z0, int x1, int z1, Consumer<Kit> obra) {
@@ -586,7 +586,7 @@ public final class CidadeUnica {
         }
     }
 
-    static void gerar(WorldGenLevel level, Planta pl, int cx, int cz, RandomSource rnd) {
+    public static void gerar(WorldGenLevel level, Planta pl, int cx, int cz, RandomSource rnd) {
         preparar(level.getLevel(), pl);
         Mundo.Geracao g = new Mundo.Geracao(level, cx, cz, rnd);
         terreno(new Kit(g, pl.pal), pl, cx, cz);
