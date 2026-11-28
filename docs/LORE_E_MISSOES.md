@@ -2195,3 +2195,9 @@ Só os blocos voltam: moradores, naves e alvos de treino que já existem não s�
 - **Clique direito numa corrente** (ou no caixão): a tampa treme, as correntes se esticam e a entidade aparece como **projeção de luz** acima do caixão, para falar.
 - **As entidades em luz:** foram refeitas em formas lisas, como massinha de energia (esferas, tubos que afinam e membranas), com o esqueleto contínuo. As pernas e os braços ficam ligados nas juntas.
 
+
+## 0.60.5 — "Duas Luzes" destravada
+
+- O slot do segundo anel (no punho) só abria com o botão "Preparar Dois Anéis" da Árvore das Emoções, que só funciona com o Anel da Vida no dedo. Quem dominou a Vida sem apertar o botão entrava na saga, o Anel da Vida se partia e o slot nunca mais abria: a missão "Duas Luzes" travava. Agora, quem dominou a Vida ganha o corpo preparado para Dois Anéis sozinho (aparece uma mensagem).
+- Durante a "Duas Luzes", a cada 10 segundos o anel diz por que o segundo anel ainda não vale: falta o anel no punho, ele é da mesma Tropa do anel do dedo, está corrompido, é de outro dono, ou é o Preto/Branco.
+- O texto da missão dizia "um segundo anel de qualquer Tropa"; o certo é de outra Tropa (diferente da do anel do dedo).

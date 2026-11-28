@@ -9184,8 +9184,47 @@ public final class DevAutoTest {
         at(20, () -> { for (String g : GLOG) LanternaMod.LOGGER.info("AUTOTEST RES {}", g); LanternaMod.LOGGER.info("AUTOTEST done"); mc.stop(); });
     }
 
+    /** 0.60.5: "Duas Luzes" com o corpo não preparado (Anel da Vida já partido) e com o segundo anel da mesma Tropa. */
+    private static void sceneV0604() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "gamemode survival");
+            com.lanterna.necron.SagaNecron.zerar(sp);
+            var t = com.lanterna.necron.SagaNecron.tag(sp);
+            t.putBoolean("dividido", true); t.putString("tropa", "green"); t.putBoolean("fugiu", true); t.putBoolean("nivel_cortado", true);
+            { var pers = sp.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG); for (String k : pers.getAllKeys()) if (pers.get(k) instanceof net.minecraft.nbt.CompoundTag c && c.contains("dois")) c.putBoolean("dois", false); }
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY));
+            com.lanterna.fonte.FonteDados.chamado(sp, "necron:dois", 0);
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            d.completed().remove("necron_3");
+            if (d.isActive("necron_3")) com.lanterna.mission.MissionManager.abandon(sp, "necron_3");
+            com.lanterna.mission.MissionManager.start(sp, "necron_3");
+            glog("antes: corpo preparado=" + com.lanterna.vida.Emocoes.doisAneis(sp) + " missao ativa=" + d.isActive("necron_3"));
+        }));
+        at(60, () -> server(sp -> glog("3 s depois: corpo preparado (automatico)=" + com.lanterna.vida.Emocoes.doisAneis(sp))));
+        at(10, () -> server(sp -> {
+            var verde = com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.GREEN.id(), com.lanterna.corps.BuiltinCorps.GREEN.color(), -1);
+            com.lanterna.item.PowerRingItem.setOwner(verde, sp);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, verde));
+        }));
+        at(80, () -> server(sp -> glog("verde no punho (mesma Tropa): dois aneis valendo=" + com.lanterna.necron.Cratera.doisAneis(sp)
+                + " missao concluida=" + com.lanterna.mission.MissionManager.data(sp).isDone("necron_3"))));
+        at(10, () -> server(sp -> {
+            var amarelo = com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.YELLOW.id(), com.lanterna.corps.BuiltinCorps.YELLOW.color(), -1);
+            com.lanterna.item.PowerRingItem.setOwner(amarelo, sp);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.segundoSlot().setStackInSlot(0, amarelo));
+        }));
+        at(80, () -> server(sp -> glog("amarelo no punho: dois aneis valendo=" + com.lanterna.necron.Cratera.doisAneis(sp)
+                + " necron:dois=" + com.lanterna.fonte.FonteDados.chamado(sp, "necron:dois") + " missao concluida=" + com.lanterna.mission.MissionManager.data(sp).isDone("necron_3"))));
+        at(20, () -> { for (String g : GLOG) LanternaMod.LOGGER.info("AUTOTEST RES {}", g); LanternaMod.LOGGER.info("AUTOTEST done"); mc.stop(); });
+    }
+
     static {
         if (ENABLED && SCENE.equals("portal")) scenePortal();
+        else if (ENABLED && SCENE.equals("v0604")) sceneV0604();
         else if (ENABLED && SCENE.equals("v0601")) sceneV0601();
         else if (ENABLED && SCENE.equals("v0525")) sceneV0525();
         else if (ENABLED && SCENE.equals("comandos")) sceneComandos();
