@@ -4679,6 +4679,22 @@ public final class DevAutoTest {
         at(10, () -> { mc.options.hideGui = false; glog("FIM necronanim"); mc.stop(); });
     }
 
+    /** 0.60.6: as sete criaturas de luz (vitrine), de lado (3/4). */
+    private static void sceneCriaturas() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> { cmd("time set 18000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 203, 11.5, 180, 8); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(20, () -> mc.options.hideGui = true);
+        for (var t : com.lanterna.baterias.Tropa.values()) {
+            at(10, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = t; com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = 140;
+                com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 199.5, 0.5); });
+            at(25, () -> shot("criatura_" + t.nome));
+        }
+        at(5, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = null; mc.options.hideGui = false; cmd("time set 6000"); });
+        at(10, () -> { glog("FIM criaturas"); mc.stop(); });
+    }
+
     /** 0.60.5: /lantern rebuild na Fonte, num planeta e na Terra. */
     private static void sceneRebuild() {
         Minecraft mc = Minecraft.getInstance();
@@ -4728,15 +4744,12 @@ public final class DevAutoTest {
                 var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_" + t));
                 sp.teleportTo(sp.server.getLevel(k), 0.5, 101, -10.5, 180, 0);
                 sp.getAbilities().flying = true; sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }));
-            at(500, () -> { mc.options.hideGui = true; server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 112, -12.5, 180, 4)); });
+            at(500, () -> { mc.options.hideGui = true; server(sp -> sp.teleportTo(sp.serverLevel(), 40.5, 140, -30.5, 145, 22)); });
             at(80, () -> shot("prisao_" + t + "_longe"));
-            at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 114, -44.5, 180, -2)));
+            at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 112, -40.5, 180, 4)));
             at(200, () -> shot("prisao_" + t + "_perto"));
-            at(5, () -> { mc.options.hideGui = false; server(sp -> {
-                var e = new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(sp, net.minecraft.world.InteractionHand.MAIN_HAND,
-                        new net.minecraft.core.BlockPos(0, 104, com.lanterna.fonte.Prisao.GRADES_Z), new net.minecraft.world.phys.BlockHitResult(sp.position(), net.minecraft.core.Direction.SOUTH,
-                        new net.minecraft.core.BlockPos(0, 104, com.lanterna.fonte.Prisao.GRADES_Z), false));
-                com.lanterna.fonte.Prisao.clique(e); }); });
+            at(5, () -> { mc.options.hideGui = false; server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 108, -34.5, 180, -8));
+                com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.fonte.Prisao.Pedido()); });
             at(80, () -> shot("prisao_" + t + "_fala1"));
             for (int i = 2; i <= 5; i++) { int ii = i; at(5, () -> { if (mc.screen != null) { mc.screen.mouseClicked(0, 0, 0); mc.screen.mouseClicked(0, 0, 0); } }); if (i == 5) at(70, () -> shot("prisao_" + t + "_fala5")); }
             at(5, () -> mc.setScreen(null));
@@ -9217,6 +9230,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("necronmodelo")) sceneNecronModelo();
         else if (ENABLED && SCENE.equals("necroforma")) sceneNecroforma();
         else if (ENABLED && SCENE.equals("necronanim")) sceneNecronAnim();
+        else if (ENABLED && SCENE.equals("criaturas")) sceneCriaturas();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

@@ -2175,3 +2175,23 @@ Cada emoção tem a sua entidade, um animal feito de energia, como nos quadrinho
 
 Só os blocos voltam: moradores, naves e alvos de treino que já existem não são duplicados (os que faltarem voltam sozinhos).
 
+## 0.60.6 — O caixão e as correntes
+
+- A prisão de cada entidade agora é como no epílogo da Noite Mais Densa:
+  - um **caixão de pedra gigante**, entalhado e rachado, com as rachaduras brilhando na cor da Tropa;
+  - ele fica numa ilha de rocha escura, amarrado por **correntes de energia**, elo por elo, que cruzam em X por cima e se prendem em argolas no chão e em quatro pilares.
+- **Na frente, o emblema** com o símbolo da entidade:
+
+| Entidade | Símbolo |
+|---|---|
+| Íon | um peixe |
+| Parallax | um besouro de garras |
+| Açougueiro | uma cabeça de touro |
+| Ofidiano | uma espiral de serpente |
+| Adara | uma ave |
+| Prosélito | um olho de tentáculos |
+| Predador | um coração com presas |
+
+- **Clique direito numa corrente** (ou no caixão): a tampa treme, as correntes se esticam e a entidade aparece como **projeção de luz** acima do caixão, para falar.
+- **As entidades em luz:** foram refeitas em formas lisas, como massinha de energia (esferas, tubos que afinam e membranas), com o esqueleto contínuo. As pernas e os braços ficam ligados nas juntas.
+

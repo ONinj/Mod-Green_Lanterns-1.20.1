@@ -158,6 +158,8 @@ public final class EntidadesBateria {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void naFonte(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        // 0.60.6: a entidade agora fica dentro do caixão (PrisaoCliente) e aparece em luz quando fala
+        if (true) return;
         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null) return;
@@ -215,20 +217,17 @@ public final class EntidadesBateria {
         if (vitrine == null || e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null) return;
-        Rend r = RENDS.computeIfAbsent(vitrine, k -> new Rend("entidade_" + k.nome));
         var cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
         var buf = mc.renderBuffers().bufferSource();
         ps.pushPose();
         ps.translate(vitrinePos.x - cam.x, vitrinePos.y - cam.y, vitrinePos.z - cam.z);
         ps.mulPose(Axis.YP.rotationDegrees(vitrineGiro));
-        float s = ESCALA.getOrDefault(vitrine, 2f) * 0.75f;
-        ps.scale(s, s, s);
-        r.ator.tempo = mc.level.getGameTime() + e.getPartialTick();
-        ps.translate(-0.5, -0.51, -0.5);
-        r.render(ps, r.ator, buf, null, null, LightTexture.FULL_BRIGHT);
+        ps.scale(0.32f, 0.32f, 0.32f);
+        Luz3D l = new Luz3D(ps, buf.getBuffer(com.lanterna.client.render.LanternaRenderTypes.BRILHO), vitrine.cor, mc.level.getGameTime() + e.getPartialTick());
+        CriaturasLuz.desenhar(vitrine, l, mc.level.getGameTime() + e.getPartialTick());
         ps.popPose();
-        buf.endBatch();
+        buf.endBatch(com.lanterna.client.render.LanternaRenderTypes.BRILHO);
     }
 
     private EntidadesBateria() {}

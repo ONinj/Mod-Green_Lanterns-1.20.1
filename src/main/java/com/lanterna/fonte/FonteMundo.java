@@ -83,7 +83,7 @@ public final class FonteMundo {
             return;
         }
         // 0.60.4: a prisão da entidade (ao norte, depois do Salão do Conselho)
-        String prisao = "fonte_" + tropa + ":prisao2";
+        String prisao = "fonte_" + tropa + ":prisao3";
         if (!data.siteBuilt(prisao)) {
             data.markSite(prisao);
             construirPrisao(p.serverLevel(), tropa);
@@ -180,7 +180,7 @@ public final class FonteMundo {
         var data = LoreWorldData.get(l.getServer());
         data.markSite("fonte_" + tropa + ":salas");
         data.markSite("fonte_" + tropa + ":memorias");
-        data.markSite("fonte_" + tropa + ":prisao2");
+        data.markSite("fonte_" + tropa + ":prisao3");
     }
 
     // ===================== 0.60.3: o Salão das Memórias =====================
@@ -281,57 +281,46 @@ public final class FonteMundo {
 
     private static void construirPrisao(ServerLevel level, String tropa) {
         Cores c = CORES.getOrDefault(tropa, CORES.get("verde"));
-        int gz = Prisao.GRADES_Z, L = Prisao.LARGURA;
         java.util.List<net.minecraft.world.level.ChunkPos> pedacos = new java.util.ArrayList<>();
-        for (int cx = -3; cx <= 2; cx++) for (int cz = -9; cz <= -2; cz++) pedacos.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        for (int cx = -4; cx <= 3; cx++) for (int cz = -10; cz <= -2; cz++) pedacos.add(new net.minecraft.world.level.ChunkPos(cx, cz));
         Obra.carregar(level, pedacos);
-        // o chão: água rasa e escura por toda a sala (antessala e cela), com as bordas de pedra
+        // 0.60.6: tira a cela antiga (grades, paredes, água) inteira
         Obra.etapa(level, l -> {
-            for (int x = -L - 2; x <= L + 2; x++) for (int z = -124; z <= -42; z++) {
-                boolean borda = Math.abs(x) > L || z < -122;
-                s(l, new BlockPos(x, 98, z), b(Blocks.BLACK_CONCRETE));
-                s(l, new BlockPos(x, 99, z), b(borda ? c.borda() : Blocks.BLACK_CONCRETE));
-                s(l, new BlockPos(x, 100, z), borda ? b(c.borda()) : z > gz + 1 && Math.abs(x) <= 3 ? b(c.piso()) : b(Blocks.WATER));
+            for (int x = -46; x <= 46; x++) for (int z = -136; z <= -41; z++) for (int y = 92; y <= 146; y++) s(l, new BlockPos(x, y, z), b(Blocks.AIR));
+        });
+        // a ilha de rocha escura onde o caixão repousa (borda irregular, com fendas de luz da cor da Tropa)
+        Obra.etapa(level, l -> {
+            var r = new java.util.Random(tropa.hashCode() * 31L);
+            for (int x = -44; x <= 44; x++) for (int z = -134; z <= -48; z++) {
+                double dx = x, dz = (z + 92) * 0.95;
+                double d = Math.sqrt(dx * dx + dz * dz) + Math.sin(Math.atan2(dz, dx) * 7) * 2.2;
+                if (d > 43) continue;
+                boolean fenda = Math.abs(Math.sin(x * 0.21 + z * 0.13) * Math.cos(z * 0.17 - x * 0.07)) < 0.025;
+                s(l, new BlockPos(x, 100, z), b(fenda ? c.luz() : r.nextInt(7) == 0 ? Blocks.COBBLED_DEEPSLATE : r.nextInt(5) == 0 ? Blocks.BLACKSTONE : Blocks.DEEPSLATE));
+                int fundo = (int) Math.round((43 - d) * 0.5);
+                for (int k = 1; k <= fundo; k++) s(l, new BlockPos(x, 100 - k, z), b(Blocks.DEEPSLATE));
             }
         });
-        // as paredes da cela e da antessala, altas e escuras, com fendas de luz da cor da Tropa
+        // os pilares onde as correntes de cima se prendem e as argolas no chão
         Obra.etapa(level, l -> {
-            for (int y = 101; y <= 144; y++) {
-                for (int z = -124; z <= -42; z++) for (int sx : new int[]{-L - 2, L + 2}) s(l, new BlockPos(sx, y, z), b(y % 9 == 0 && z % 6 == 0 ? c.luz() : Blocks.BLACKSTONE));
-                for (int x = -L - 2; x <= L + 2; x++) s(l, new BlockPos(x, y, -124), b(y % 9 == 0 && x % 6 == 0 ? c.luz() : Blocks.BLACKSTONE));
+            for (int sx : new int[]{-30, 30}) for (int sz : new int[]{-92 + 36, -92 - 36}) {
+                for (int y = 101; y <= 131; y++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                    s(l, new BlockPos(sx + dx, y, sz + dz), b(y % 6 == 0 ? c.borda() : Blocks.POLISHED_BLACKSTONE));
+                s(l, new BlockPos(sx, 132, sz), b(c.luz()));
             }
-        });
-        // as grades gigantes (do chão até 42 blocos) e as traves
-        Obra.etapa(level, l -> {
-            for (int x = -L; x <= L; x++) {
-                boolean barra = Math.floorMod(x, 4) == 0;
-                for (int y = 100; y <= 142; y++) {
-                    if (barra) { s(l, new BlockPos(x, y, gz), b(c.borda())); if (Math.abs(x) <= 4) s(l, new BlockPos(x, y, gz - 1), b(c.borda())); }
-                    else if (y == 100 || y == 121 || y == 142) s(l, new BlockPos(x, y, gz), b(Blocks.POLISHED_BLACKSTONE));
-                }
+            for (int sx : new int[]{-36, 36}) for (int z = -92 - 31; z <= -92 + 31; z += 7) {
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) s(l, new BlockPos(sx + dx, 100, z + dz), b(Blocks.POLISHED_BLACKSTONE));
+                s(l, new BlockPos(sx, 101, z), b(Blocks.CHAIN));
             }
-        });
-        // o selo: um papel grande atravessado no portão do meio, com o símbolo da Tropa
-        Obra.etapa(level, l -> {
-            int z = gz + 1;
-            // 0.60.4: mais baixo, para não tapar o rosto da entidade quando ela encosta nas grades
-            int y0 = 101;
-            for (int x = -3; x <= 3; x++) for (int y = 101; y <= 130; y++) s(l, new BlockPos(x, y, z), b(Blocks.AIR));   // o selo antigo (mais alto)
-            for (int x = -2; x <= 2; x++) for (int y = y0; y <= y0 + 10; y++) s(l, new BlockPos(x, y, z), b(Blocks.WHITE_WOOL));
-            // os traços do selo (as letras do lacre)
-            int[][] tracos = {{0, 9}, {0, 8}, {-1, 7}, {0, 7}, {1, 7}, {0, 5}, {-1, 4}, {1, 4}, {-2, 3}, {2, 3}, {0, 2}, {0, 1}};
-            for (int[] t : tracos) s(l, new BlockPos(t[0], y0 + t[1], z), b(Blocks.BLACK_WOOL));
-            s(l, new BlockPos(0, y0 + 5, z), b(c.luz()));
-        });
-        // a antessala: a ponte que vem do Salão do Conselho e tochas da cor da Tropa
-        Obra.etapa(level, l -> {
-            ponte(l, new BlockPos(0, 100, -38), new BlockPos(0, 100, -43), c);
-            for (int z = -56; z <= -44; z += 6) for (int sx : new int[]{-4, 4}) {
-                s(l, new BlockPos(sx, 100, z), b(c.borda()));
-                s(l, new BlockPos(sx, 101, z), b(Blocks.SOUL_LANTERN));
+            // barreiras invisíveis em volta do caixão (ninguém atravessa a pedra; o clique nele abre a fala)
+            for (int x = -18; x <= 18; x++) for (int z = -119; z <= -65; z++) for (int y = 101; y <= 124; y++) {
+                boolean casca = x == -18 || x == 18 || z == -119 || z == -65 || y == 124;
+                if (casca) s(l, new BlockPos(x, y, z), b(Blocks.BARRIER));
             }
+            // a ponte que vem do Salão do Conselho
+            ponte(l, new BlockPos(0, 100, -38), new BlockPos(0, 100, -50), c);
         });
-        Obra.etapa(level, l -> LanternaMod.LOGGER.info("Lanterna: a prisão da Fonte {} pronta", tropa));
+        Obra.etapa(level, l -> LanternaMod.LOGGER.info("Lanterna: a prisão (caixão) da Fonte {} pronta", tropa));
     }
 
     /** O livro do Arquivo: memórias dos Lanternas antigos daquela Tropa (texto traduzido no cliente). */
