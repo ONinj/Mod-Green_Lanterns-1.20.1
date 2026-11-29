@@ -147,11 +147,14 @@ public final class Fonte {
         // 0.59.2: banhado pela luz (sobrecarga, dentro da Fonte ou perto da Bateria Central da sua Tropa): aura de vapor
         boolean ligada = ring != null && ring.hasRing() && (FonteDados.sobrecarga(p) > 0 && ring.powerActive()
                 || fonteDe(p.level()) != null || com.lanterna.emocao.Instabilidade.banhando(p));
+        float tinta = 0;
+        if (ligada && com.lanterna.emocao.Instabilidade.banhando(p))
+            tinta = com.lanterna.capability.ModCapabilities.get(p).map(r -> !r.segundoSlot().getStackInSlot(0).isEmpty()).orElse(false) ? 0.35f : 1f;
         boolean era = AURA.getOrDefault(p.getUUID(), false);
         // liga/desliga na hora e repete a cada 2 s para quem acabou de chegar perto
         if (ligada != era || (ligada && p.tickCount % 40 == 0)) {
             AURA.put(p.getUUID(), ligada);
-            ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new FontePackets.Aura(p.getId(), ring != null ? ring.color() : 0xFFFFFF, ligada));
+            ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new FontePackets.Aura(p.getId(), ring != null ? ring.color() : 0xFFFFFF, ligada, tinta));
         }
     }
 

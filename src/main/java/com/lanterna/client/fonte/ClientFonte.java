@@ -40,7 +40,13 @@ public final class ClientFonte {
 
     public static boolean tem(String no) { return nos.contains(no); }
 
-    private record AuraInfo(int cor, long ate) {}
+    private record AuraInfo(int cor, long ate, float tinta) {}
+
+    /** Esse jogador está com a aura de chama (banhado pela luz)? */
+    public static boolean temAura(int id) { return AURAS.containsKey(id); }
+    public static int corAura(int id) { AuraInfo a = AURAS.get(id); return a == null ? -1 : a.cor; }
+    /** Quanto o corpo fica pintado da cor da Tropa (banho na Bateria Central). */
+    public static float tinta(int id) { AuraInfo a = AURAS.get(id); return a == null ? 0 : a.tinta; }
 
     private static final Map<Integer, AuraInfo> AURAS = new HashMap<>();
 
@@ -60,7 +66,7 @@ public final class ClientFonte {
     public static void aura(FontePackets.Aura m) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        if (m.ligada()) AURAS.put(m.entidade(), new AuraInfo(m.cor(), mc.level.getGameTime() + 120));
+        if (m.ligada()) AURAS.put(m.entidade(), new AuraInfo(m.cor(), mc.level.getGameTime() + 120, m.tinta()));
         else AURAS.remove(m.entidade());
     }
 
@@ -102,6 +108,14 @@ public final class ClientFonte {
 
     // ===================== Aura =====================
 
+    private static final net.minecraft.resources.ResourceLocation BRANCO = LanternaMod.id("textures/misc/branco.png");
+
+    /**
+     * 0.61.2: a aura de quem está banhado pela luz é o mesmo halo da aura normal (o contorno desfocado), mas no formato
+     * de uma chama grande em volta do corpo, como a aura dos guerreiros dos desenhos: larga nos ombros, fechando sob os
+     * pés e subindo em línguas pontudas acima da cabeça, que tremulam. É desenhada no mesmo lugar do contorno (o halo),
+     * então tem o mesmo brilho, a mesma borda forte e o mesmo meio transparente.
+     */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Post e) {
         Player p = e.getEntity();
@@ -110,55 +124,67 @@ public final class ClientFonte {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.getGameTime() > a.ate) { AURAS.remove(p.getId()); return; }
         float t = p.tickCount + e.getPartialTick();
-        EnergyShapes.tempo = t;
+        var obs = mc.renderBuffers().outlineBufferSource();
+        obs.setColor((a.cor >> 16) & 255, (a.cor >> 8) & 255, a.cor & 255, 255);
+        VertexConsumer vc = obs.getBuffer(net.minecraft.client.renderer.RenderType.outline(BRANCO));
         PoseStack pose = e.getPoseStack();
-        VertexConsumer glow = e.getMultiBufferSource().getBuffer(LanternaRenderTypes.BRILHO);
-        int c = EnergyShapes.brilho(a.cor);
-        float h = p.getBbHeight();
-        float pulso = 0.85f + 0.15f * Mth.sin(t * 0.25f);
         pose.pushPose();
-        // 0.59.2: banhado pela luz, a aura é maior e evapora do corpo, como suor num dia frio
-        // halo do corpo (elipse vertical, maior que antes)
-        pose.pushPose();
-        pose.translate(0, h * 0.5f, 0);
-        pose.scale(0.8f, h * 0.72f, 0.8f);
-        EnergyShapes.sphere(pose, glow, 1f, c, 0.09f * pulso, t);
-        EnergyShapes.sphere(pose, glow, 0.85f, EnergyShapes.clarear(c, 0.4f), 0.07f * pulso, t * 1.4f);
-        EnergyShapes.sphere(pose, glow, 0.68f, EnergyShapes.clarear(c, 0.65f), 0.05f * pulso, t * 0.8f);
-        pose.popPose();
-        // o vapor: nuvenzinhas que saem de pontos do corpo (ombros, cabeça, braços, costas), sobem, se abrem e somem
-        float[][] pontos = {{0.22f, 1.42f, 0}, {-0.22f, 1.42f, 0}, {0, 1.75f, 0.05f}, {0.34f, 1.05f, 0}, {-0.34f, 1.05f, 0},
-                {0.1f, 1.2f, 0.15f}, {-0.1f, 1.2f, 0.15f}, {0.12f, 0.75f, -0.1f}, {-0.12f, 0.75f, -0.1f}, {0, 1.35f, -0.14f}};
-        float corpo = Mth.rotLerp(e.getPartialTick(), p.yBodyRotO, p.yBodyRot);
-        double cy = Math.cos(Math.toRadians(-corpo)), sy = Math.sin(Math.toRadians(-corpo));
-        for (int i = 0; i < 34; i++) {
-            float[] o = pontos[i % pontos.length];
-            float fase = (t * (0.018f + 0.004f * (i % 3)) + i * 0.618f) % 1f;
-            double dx = o[0] * cy - o[2] * sy, dz = o[0] * sy + o[2] * cy;
-            // sobe ondulando, levado por um vento fraco, e se espalha
-            double sob = fase * 1.1, deriva = Math.sin(t * 0.05 + i * 1.7) * 0.18 * fase;
-            float raio = 0.09f + 0.42f * fase;
-            float al = Mth.sin(fase * Mth.PI) * (1 - fase * 0.6f) * 0.5f;
-            pose.pushPose();
-            pose.translate(dx * h / 1.8 + deriva, o[1] * h / 1.8 + sob, dz * h / 1.8 + Math.cos(t * 0.04 + i) * 0.1 * fase);
-            // vapor: claro (como fumaça de suor), tingido com a cor da Tropa; mais forte perto do corpo
-            EnergyShapes.sphere(pose, glow, raio, EnergyShapes.clarear(c, i % 3 == 0 ? 0.7f : 0.45f), al, t + i * 13);
-            EnergyShapes.sphere(pose, glow, raio * 0.55f, c, al * 0.8f, t + i * 7);
-            pose.popPose();
+        float s = p.getBbHeight() / 1.8f;
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-mc.gameRenderer.getMainCamera().getYRot()));
+        pose.scale(s, s, s);
+        var m = pose.last().pose();
+        java.util.List<float[]> pts = new java.util.ArrayList<>();
+        // embaixo: um arco fechando sob os pés
+        for (int i = 0; i <= 8; i++) {
+            double f = -Math.PI + Math.PI * i / 8;
+            pts.add(new float[]{(float) (0.52 * Math.cos(f)), (float) (0.22 + 0.34 * Math.sin(f))});
         }
-        // chamas de luz subindo
-        for (int i = 0; i < 12; i++) {
-            double ang = i * 2.39996 + t * 0.03;
-            float fase = ((t * 0.045f + i * 0.37f) % 1f);
-            double r = 0.5 + 0.1 * Math.sin(t * 0.2 + i);
-            float y0 = fase * h * 0.95f, y1 = y0 + 0.4f + 0.3f * (1 - fase);
-            float al = Mth.sin(fase * Mth.PI) * 0.45f;
-            Vec3 a0 = new Vec3(Math.cos(ang) * r, y0, Math.sin(ang) * r), a1 = new Vec3(Math.cos(ang) * r * 0.75, y1, Math.sin(ang) * r * 0.75);
-            EnergyShapes.tube(pose, glow, a0, a1, 0.08f, 0.01f, c, al, 4);
+        // lado direito subindo (mais largo nos ombros), ondulando
+        for (int i = 1; i <= 7; i++) {
+            float y = 0.22f + 1.38f * i / 7;
+            float x = 0.52f + 0.24f * Mth.sin(Mth.PI * Math.min(1f, (y - 0.22f) / 1.6f)) + 0.04f * Mth.sin(t * 0.35f + y * 6);
+            pts.add(new float[]{x, y});
         }
-        // anel nos pés
-        EnergyShapes.anel(pose, glow, 0.7f + 0.05f * Mth.sin(t * 0.3f), 0.18f, 0.02f, c, 0.55f * pulso);
+        // em cima: línguas pontudas, as do meio mais altas, cada uma tremulando e balançando
+        int K = 7;
+        for (int k = 0; k < K; k++) {
+            float xm = 0.72f - 1.44f * (k + 0.5f) / K, x1 = 0.72f - 1.44f * (k + 1f) / K;
+            float alto = (0.45f + 0.95f * Mth.cos(Mth.PI * (k + 0.5f - K / 2f) / K)) * (0.72f + 0.28f * Mth.sin(t * 0.33f + k * 2.1f));
+            float lado = 0.08f * Mth.sin(t * 0.21f + k * 1.3f);
+            pts.add(new float[]{xm + lado, 1.62f + alto});
+            if (k < K - 1) pts.add(new float[]{x1, 1.78f + 0.12f * Mth.sin(t * 0.4f + k)});
+        }
+        // lado esquerdo descendo
+        for (int i = 7; i >= 1; i--) {
+            float y = 0.22f + 1.38f * i / 7;
+            float x = 0.52f + 0.24f * Mth.sin(Mth.PI * Math.min(1f, (y - 0.22f) / 1.6f)) + 0.04f * Mth.sin(t * 0.31f + y * 5 + 2);
+            pts.add(new float[]{-x, y});
+        }
+        float cx = 0, cy = 1.0f;
+        for (int i = 0; i < pts.size(); i++) {
+            float[] p0 = pts.get(i), p1 = pts.get((i + 1) % pts.size());
+            // os dois lados (a chama é uma lâmina virada para a câmera)
+            v(vc, m, cx, cy); v(vc, m, p0[0], p0[1]); v(vc, m, p1[0], p1[1]); v(vc, m, p1[0], p1[1]);
+            v(vc, m, cx, cy); v(vc, m, p1[0], p1[1]); v(vc, m, p0[0], p0[1]); v(vc, m, p0[0], p0[1]);
+        }
+        // o recheio: um véu de luz bem fraco por dentro da chama, mais forte perto da borda
+        VertexConsumer gl = e.getMultiBufferSource().getBuffer(LanternaRenderTypes.BRILHO);
+        float r = ((a.cor >> 16) & 255) / 255f, g = ((a.cor >> 8) & 255) / 255f, b = (a.cor & 255) / 255f;
+        for (int i = 0; i < pts.size(); i++) {
+            float[] p0 = pts.get(i), p1 = pts.get((i + 1) % pts.size());
+            for (int lado = 0; lado < 2; lado++) {
+                float[] q0 = lado == 0 ? p0 : p1, q1 = lado == 0 ? p1 : p0;
+                gl.vertex(m, cx, cy, 0).color(r, g, b, 0.02f).uv(0, 0).endVertex();
+                gl.vertex(m, q0[0], q0[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
+                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
+                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
+            }
+        }
         pose.popPose();
+    }
+
+    private static void v(VertexConsumer vc, org.joml.Matrix4f m, float x, float y) {
+        vc.vertex(m, x, y, 0).color(255, 255, 255, 255).uv(0.5f, 0.5f).endVertex();
     }
 
     @SubscribeEvent
@@ -172,10 +198,8 @@ public final class ClientFonte {
             if (ent == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
             int c = en.getValue().cor;
             var r = mc.level.random;
-            // faíscas de luz e fiapos de vapor que sobem devagar e se desfazem
-            if (r.nextInt(2) == 0) mc.level.addParticle(new DustParticleOptions(new Vector3f(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f), 1.2f),
-                    ent.getX() + (r.nextDouble() - 0.5) * 1.0, ent.getY() + r.nextDouble() * ent.getBbHeight(),
-                    ent.getZ() + (r.nextDouble() - 0.5) * 1.0, 0, 0.05, 0);
+            // faíscas de luz que sobem devagar e se desfazem
+            if (r.nextInt(3) != 0) continue;
             mc.level.addParticle(com.lanterna.particle.GlowOrbOptions.of(c, 0.12f + r.nextFloat() * 0.1f),
                     ent.getX() + (r.nextDouble() - 0.5) * 0.7, ent.getY() + 0.6 + r.nextDouble() * ent.getBbHeight() * 0.8,
                     ent.getZ() + (r.nextDouble() - 0.5) * 0.7, (r.nextDouble() - 0.5) * 0.01, 0.025 + r.nextDouble() * 0.02, (r.nextDouble() - 0.5) * 0.01);

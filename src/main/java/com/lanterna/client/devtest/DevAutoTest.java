@@ -5045,6 +5045,12 @@ public final class DevAutoTest {
         at(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         at(20, () -> shot("vapor_3"));
         at(5, () -> server(sp -> com.lanterna.fonte.FonteDados.sobrecarga(sp, 0)));
+        // 0.61.2: o banho na Bateria Central (corpo todo na cor da Tropa) e com dois anéis (levemente puxado)
+        at(40, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            com.lanterna.client.fonte.ClientFonte.aura(new com.lanterna.fonte.FontePackets.Aura(mc.player.getId(), com.lanterna.client.ClientRingData.color, true, 1f)); });
+        at(20, () -> shot("vapor_banho"));
+        at(5, () -> com.lanterna.client.fonte.ClientFonte.aura(new com.lanterna.fonte.FontePackets.Aura(mc.player.getId(), com.lanterna.client.ClientRingData.color, true, 0.35f)));
+        at(20, () -> shot("vapor_banho2"));
         at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = false; glog("FIM vapor"); mc.stop(); });
     }
 

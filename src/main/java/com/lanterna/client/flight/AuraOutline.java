@@ -19,14 +19,15 @@ public final class AuraOutline {
     public static boolean shouldOutline(Entity entity) {
         if (!(entity instanceof Player player) || player.isInvisible()) return false;
         Minecraft mc = Minecraft.getInstance();
-        if (!isActive(player)) return false;
+        if (!isActive(player) && !com.lanterna.client.fonte.ClientFonte.temAura(player.getId())) return false;
         if (player == mc.player) return true;
         return mc.player != null && mc.player.hasLineOfSight(player);
     }
 
     /** Cor do contorno (cor da Tropa), ou -1 se não for o caso. */
     public static int color(Entity entity) {
-        if (!(entity instanceof Player player) || !isActive(player)) return -1;
+        if (!(entity instanceof Player player)) return -1;
+        if (!isActive(player)) return com.lanterna.client.fonte.ClientFonte.corAura(player.getId());
         Minecraft mc = Minecraft.getInstance();
         return player == mc.player ? ClientRingData.color : ClientVisibleRings.of(player.getId()).color();
     }

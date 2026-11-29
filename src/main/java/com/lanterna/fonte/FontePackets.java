@@ -29,10 +29,11 @@ public final class FontePackets {
     }
 
     /** Aura da sobrecarga de um jogador (para todos que o veem). */
-    public record Aura(int entidade, int cor, boolean ligada) {
-        public static void encode(Aura m, FriendlyByteBuf b) { b.writeVarInt(m.entidade); b.writeInt(m.cor); b.writeBoolean(m.ligada); }
+    /** tinta: 0 = só a aura; 1 = banho na Bateria Central (o corpo todo na cor da Tropa); 0,35 = banho com dois anéis. */
+    public record Aura(int entidade, int cor, boolean ligada, float tinta) {
+        public static void encode(Aura m, FriendlyByteBuf b) { b.writeVarInt(m.entidade); b.writeInt(m.cor); b.writeBoolean(m.ligada); b.writeFloat(m.tinta); }
 
-        public static Aura decode(FriendlyByteBuf b) { return new Aura(b.readVarInt(), b.readInt(), b.readBoolean()); }
+        public static Aura decode(FriendlyByteBuf b) { return new Aura(b.readVarInt(), b.readInt(), b.readBoolean(), b.readFloat()); }
 
         public static void handle(Aura m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.fonte.ClientFonte.aura(m));

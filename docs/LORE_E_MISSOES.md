@@ -2259,3 +2259,7 @@ No Altar dos Desafios há um botão com o nome da atividade da Fonte. Ao começa
 - **Violeta — Os Cristais do Amor:** quatro cristais brilham numa ordem; repita clicando neles para libertar o casal preso. Cada acerto aumenta a sequência; errar chama um inimigo e recomeça. 1 ponto por casal (2/4/6).
 
 Recompensa: bronze 5, prata 9, ouro 14 de Essência (1 sem medalha). Uma medalha conta como a tarefa do dia "atividade".
+
+## 0.61.2 — A aura de chama e o banho na Bateria
+
+Banhado pela luz (sobrecarga, dentro da Fonte ou perto da Bateria Central da sua Tropa), o portador ganha a mesma aura do anel, mas no formato de uma chama grande que sobe acima da cabeça em línguas. Perto da Bateria Central da própria Tropa, o corpo inteiro fica da cor da Tropa, como se fosse feito da própria luz; quem usa dois anéis fica só levemente tingido.
