@@ -134,30 +134,31 @@ public final class ClientFonte {
         pose.scale(s, s, s);
         var m = pose.last().pose();
         java.util.List<float[]> pts = new java.util.ArrayList<>();
-        // embaixo: um arco fechando sob os pés
+        // embaixo: um arco curto fechando sob os pés
         for (int i = 0; i <= 8; i++) {
             double f = -Math.PI + Math.PI * i / 8;
-            pts.add(new float[]{(float) (0.52 * Math.cos(f)), (float) (0.22 + 0.34 * Math.sin(f))});
+            pts.add(new float[]{(float) (0.42 * Math.cos(f)), (float) (0.16 + 0.24 * Math.sin(f))});
         }
-        // lado direito subindo (mais largo nos ombros), ondulando
+        // lado direito subindo, rente ao corpo, abrindo um pouco até os ombros e ondulando de leve
         for (int i = 1; i <= 7; i++) {
-            float y = 0.22f + 1.38f * i / 7;
-            float x = 0.52f + 0.24f * Mth.sin(Mth.PI * Math.min(1f, (y - 0.22f) / 1.6f)) + 0.04f * Mth.sin(t * 0.35f + y * 6);
+            float y = 0.16f + 1.44f * i / 7;
+            float x = 0.42f + 0.1f * Mth.sin(Mth.HALF_PI * Math.min(1f, (y - 0.16f) / 1.25f)) + 0.02f * Mth.sin(t * 0.3f + y * 6);
             pts.add(new float[]{x, y});
         }
-        // em cima: línguas pontudas, as do meio mais altas, cada uma tremulando e balançando
-        int K = 7;
+        // em cima: uma cúpula em volta da cabeça com línguas curtas e finas que tremulam devagar
+        int K = 9;
         for (int k = 0; k < K; k++) {
-            float xm = 0.72f - 1.44f * (k + 0.5f) / K, x1 = 0.72f - 1.44f * (k + 1f) / K;
-            float alto = (0.45f + 0.95f * Mth.cos(Mth.PI * (k + 0.5f - K / 2f) / K)) * (0.72f + 0.28f * Mth.sin(t * 0.33f + k * 2.1f));
-            float lado = 0.08f * Mth.sin(t * 0.21f + k * 1.3f);
-            pts.add(new float[]{xm + lado, 1.62f + alto});
-            if (k < K - 1) pts.add(new float[]{x1, 1.78f + 0.12f * Mth.sin(t * 0.4f + k)});
+            float xm = 0.52f - 1.04f * (k + 0.5f) / K, x1 = 0.52f - 1.04f * (k + 1f) / K;
+            float bm = 1.6f + 0.42f * (1 - (xm / 0.52f) * (xm / 0.52f)), b1 = 1.6f + 0.42f * (1 - (x1 / 0.52f) * (x1 / 0.52f));
+            float alto = (0.1f + 0.3f * Mth.cos(Mth.PI * (k + 0.5f - K / 2f) / K)) * (0.6f + 0.4f * Mth.sin(t * 0.27f + k * 2.3f));
+            float lado = 0.035f * Mth.sin(t * 0.19f + k * 1.3f);
+            pts.add(new float[]{xm + lado, bm + alto});
+            if (k < K - 1) pts.add(new float[]{x1, b1 + 0.03f * Mth.sin(t * 0.35f + k)});
         }
         // lado esquerdo descendo
         for (int i = 7; i >= 1; i--) {
-            float y = 0.22f + 1.38f * i / 7;
-            float x = 0.52f + 0.24f * Mth.sin(Mth.PI * Math.min(1f, (y - 0.22f) / 1.6f)) + 0.04f * Mth.sin(t * 0.31f + y * 5 + 2);
+            float y = 0.16f + 1.44f * i / 7;
+            float x = 0.42f + 0.1f * Mth.sin(Mth.HALF_PI * Math.min(1f, (y - 0.16f) / 1.25f)) + 0.02f * Mth.sin(t * 0.27f + y * 5 + 2);
             pts.add(new float[]{-x, y});
         }
         float cx = 0, cy = 1.0f;
@@ -174,10 +175,10 @@ public final class ClientFonte {
             float[] p0 = pts.get(i), p1 = pts.get((i + 1) % pts.size());
             for (int lado = 0; lado < 2; lado++) {
                 float[] q0 = lado == 0 ? p0 : p1, q1 = lado == 0 ? p1 : p0;
-                gl.vertex(m, cx, cy, 0).color(r, g, b, 0.02f).uv(0, 0).endVertex();
-                gl.vertex(m, q0[0], q0[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
-                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
-                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.2f).uv(0, 0).endVertex();
+                gl.vertex(m, cx, cy, 0).color(r, g, b, 0f).uv(0, 0).endVertex();
+                gl.vertex(m, q0[0], q0[1], 0).color(r, g, b, 0.09f).uv(0, 0).endVertex();
+                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.09f).uv(0, 0).endVertex();
+                gl.vertex(m, q1[0], q1[1], 0).color(r, g, b, 0.09f).uv(0, 0).endVertex();
             }
         }
         pose.popPose();
