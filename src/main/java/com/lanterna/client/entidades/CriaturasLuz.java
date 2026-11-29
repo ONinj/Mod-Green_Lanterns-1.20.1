@@ -72,18 +72,39 @@ public final class CriaturasLuz {
         Vec3[] col = linha(p(0, 0, -6), p(0, 0, 6), n, 0.9, 0.3, 2.2, 1.4, f);
         l.cadeia(col, raios(n, 2.0, 2.4, 2.3, 2.0, 1.6, 1.1, 0.7, 0.45));
         Vec3 h = col[0];
-        l.bola(h.add(0, 0.2, -1.6), 2.0, 2.1, 2.0);                       // a cabeça grande
-        l.bola(h.add(0, -1.0, -2.8), 1.3, 0.6, 1.0);                     // a boca, os lábios
+        // 0.61.4: cabeça de tubarão: o focinho comprido e pontudo, achatado, saindo do corpo
+        Vec3[] focinho = {h, h.add(0, -0.1, -1.6), h.add(0, -0.25, -3.0), h.add(0, -0.35, -4.1), h.add(0, -0.4, -4.7)};
+        l.cadeia(focinho, new double[]{2.3, 2.0, 1.4, 0.7, 0.2});
+        // a boca em meia-lua por baixo, abrindo e fechando devagar, com as fileiras de dentes
+        double abre = 0.25 + 0.2 * Math.sin(f * 1.6);
+        l.bola(h.add(0, -1.75 - abre, -2.2), 1.35, 0.3, 0.9);               // o queixo
+        for (int k = -4; k <= 4; k++) {
+            double ang = k * 0.32;
+            Vec3 d = h.add(Math.sin(ang) * 1.3, -1.2, -2.2 - Math.cos(ang) * 0.8);
+            l.tubo(d, d.add(0, -0.55, 0), 0.13, 0.01);                       // dentes de cima
+            Vec3 e = h.add(Math.sin(ang) * 1.15, -1.6 - abre, -2.2 - Math.cos(ang) * 0.7);
+            l.tubo(e, e.add(0, 0.45, 0), 0.11, 0.01);                        // dentes de baixo
+        }
         for (int s = -1; s <= 1; s += 2) {
-            l.olho(h.add(s * 1.55, 0.7, -2.4), 0.32);
-            // bigodes longos ondulando
-            l.cadeia(linha(h.add(s * 0.9, -1.1, -3.4), h.add(s * 3.5, -3.2, -1.0), 6, 0.6, 0.6, 2.5, 2.2, f + s), raios(6, 0.16, 0.05));
+            l.olho(h.add(s * 1.25, 0.35, -2.7), 0.28);                       // olhos pequenos, dos lados
+            for (int g = 0; g < 5; g++) {                                    // as guelras
+                Vec3 q = h.add(s * 2.05, -0.2, -0.4 + g * 0.45);
+                l.tubo(q.add(0, 0.9, 0), q.add(0, -0.9, 0.1), 0.07, 0.07);
+            }
             // nadadeiras peitorais em fita
             fita(l, col[2].add(s * 1.8, -0.8, 0), p(s * 0.6, -0.4, 1).normalize(), p(0, 0.4, 1).normalize(), 7, 2.4, f, s);
             fita(l, col[5].add(s * 1.0, -1.2, 0), p(s * 0.3, -0.7, 1).normalize(), p(0, 0.3, 1).normalize(), 5, 1.6, f, s + 1);
         }
-        // nadadeiras dorsais altas
-        for (int k = 0; k < 3; k++) fita(l, col[1 + k * 2].add(0, 1.8 - k * 0.3, 0), p(0, 0.55, 1).normalize(), p(0, 1, 0), 6 - k, 2.2 - k * 0.4, f, k);
+        // a barbatana dorsal de tubarão: um triângulo alto e curvado para trás
+        int nd = 7;
+        Vec3[] base = new Vec3[nd], topo = new Vec3[nd];
+        Vec3 ponta = col[3].add(0, 6.0, 2.2 + Math.sin(f * 1.4) * 0.3);
+        for (int i = 0; i < nd; i++) {
+            double k = i / (double) (nd - 1);
+            base[i] = col[2].add(col[5].subtract(col[2]).scale(k)).add(0, 2.0 - k * 0.5, 0);
+            topo[i] = base[i].add(ponta.subtract(base[i]).scale(0.95 - k * 0.25 * (1 - k)));
+        }
+        l.membrana(base, topo);
         // a cauda: quatro fitas longas
         for (int k = 0; k < 4; k++) {
             double a = (k - 1.5) * 0.45;

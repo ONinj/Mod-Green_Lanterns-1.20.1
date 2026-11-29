@@ -4885,6 +4885,19 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 0.61.4: o Íon de perto (de lado, de três-quartos e de frente). */
+    private static void sceneIon() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> { cmd("time set 18000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 203, 9.5, 180, 12); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(20, () -> { mc.options.hideGui = true; com.lanterna.client.entidades.EntidadesBateria.vitrine = com.lanterna.baterias.Tropa.VERDE;
+            com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 200.5, 0.5); });
+        float[] giros = {90, 140, 180};
+        for (int i = 0; i < 3; i++) { int ii = i; at(10, () -> com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = giros[ii]); at(15, () -> shot("ion_" + ii)); }
+        at(10, () -> { glog("FIM ion"); mc.stop(); });
+    }
+
     /** 0.60.5: /lantern rebuild na Fonte, num planeta e na Terra. */
     private static void sceneRebuild() {
         Minecraft mc = Minecraft.getInstance();
@@ -9472,6 +9485,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("botao")) sceneBotaoDireito();
         else if (ENABLED && SCENE.equals("selo")) sceneSelo();
         else if (ENABLED && SCENE.equals("criaturas")) sceneCriaturas();
+        else if (ENABLED && SCENE.equals("ion")) sceneIon();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();
