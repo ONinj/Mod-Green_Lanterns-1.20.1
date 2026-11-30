@@ -119,4 +119,11 @@ processResources {
     def fase = project.findProperty('fase') ?: '0'
     inputs.property 'fase', fase
     filesMatching('lanterna_fase.txt') { filter { String l -> fase.toString() } }
+    // 0.62: os modelos 3D e as animações vão para o jar sem espaços nem quebras de linha (o conteúdo é o mesmo;
+    // os arquivos do projeto continuam legíveis). Reduz o tamanho do mod.
+    doLast {
+        fileTree(destinationDir).matching { include 'assets/*/geo/**/*.json', 'assets/*/animations/**/*.json' }.each { File f ->
+            f.text = groovy.json.JsonOutput.toJson(new groovy.json.JsonSlurper().parse(f))
+        }
+    }
 }

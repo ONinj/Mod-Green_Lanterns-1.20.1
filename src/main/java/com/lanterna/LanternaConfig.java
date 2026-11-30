@@ -7,6 +7,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class LanternaConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue ATIVIDADES_TROPA;
 
     public static final ForgeConfigSpec.DoubleValue GREEN_SLEEP_CHANCE;
     public static final ForgeConfigSpec.IntValue GREEN_SLEEP_MIN_NIGHTS;
@@ -210,6 +211,11 @@ public final class LanternaConfig {
                 "As emoções fortes se acumulam no anel; no limite o portador precisa recitar o juramento em 10 s ou entra em frenesi").define("instabilidade_emocional", true);
         IMERSAO = b.comment("Staying near your Corps' Central Battery slowly makes you stronger (like Larfleeze, bathed by the emotion's entity)",
                 "Ficar perto da Bateria Central da sua Tropa deixa você mais forte aos poucos (como o Larfleeze, banhado pela entidade da emoção)").define("imersao_bateria", true);
+        b.pop();
+
+        b.comment("Corps activities in the Source (experimental)", "Atividades das Tropas na Fonte (experimental)").push("fonte");
+        ATIVIDADES_TROPA = b.comment("Show each Corps' own activity (the stage above the arena) at the Challenge Altar. Experimental: still being tuned",
+                "Mostra a atividade própria de cada Tropa (o palco acima da arena) no Altar dos Desafios. Experimental: ainda em ajuste").define("atividades_tropa", false);
         b.pop();
 
         SPEC = b.build();

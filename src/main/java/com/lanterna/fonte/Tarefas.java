@@ -34,7 +34,7 @@ public final class Tarefas {
             java.util.List<Integer> idx = new java.util.ArrayList<>();
             while (idx.size() < 3) {
                 int i = r.nextInt(TODAS.length);
-                boolean repetido = false;
+                boolean repetido = TODAS[i].tipo.equals("atividade") && !AtividadeTropa.ligada();
                 for (int j : idx) if (TODAS[j].tipo.equals(TODAS[i].tipo)) repetido = true;
                 if (!repetido) idx.add(i);
             }

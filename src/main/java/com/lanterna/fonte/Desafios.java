@@ -100,7 +100,7 @@ public final class Desafios {
         int[] tar = new int[9];
         for (int k = 0; k < 3; k++) { tar[k * 3] = tf[k][0]; tar[k * 3 + 1] = tf[k][1]; tar[k * 3 + 2] = tf[k][2]; }
         ModNetwork.sendTo(p, new Abrir(tropa, t.cor, ven, espera, FonteDados.essencia(p), tar, AtividadesFonte.melhor(p, tropa),
-                AtividadesFonte.recorde(p.server, tropa), AtividadesFonte.recordista(p.server, tropa)));
+                AtividadesFonte.recorde(p.server, tropa), AtividadesFonte.recordista(p.server, tropa), AtividadeTropa.ligada()));
     }
 
     /** O jogador escolheu um Eco para enfrentar. */
@@ -218,13 +218,13 @@ public final class Desafios {
     // ===================== pacotes =====================
 
     /** Servidor → cliente: abre a tela do altar. */
-    public record Abrir(String tropa, int cor, int vencidos, int[] espera, int essencia, int[] tarefas, int melhor, int recorde, String recordista) {
+    public record Abrir(String tropa, int cor, int vencidos, int[] espera, int essencia, int[] tarefas, int melhor, int recorde, String recordista, boolean atividade) {
         public static void encode(Abrir m, FriendlyByteBuf b) {
             b.writeUtf(m.tropa); b.writeInt(m.cor); b.writeVarInt(m.vencidos); b.writeVarIntArray(m.espera); b.writeVarInt(m.essencia);
-            b.writeVarIntArray(m.tarefas); b.writeVarInt(m.melhor); b.writeVarInt(m.recorde); b.writeUtf(m.recordista);
+            b.writeVarIntArray(m.tarefas); b.writeVarInt(m.melhor); b.writeVarInt(m.recorde); b.writeUtf(m.recordista); b.writeBoolean(m.atividade);
         }
         public static Abrir decode(FriendlyByteBuf b) {
-            return new Abrir(b.readUtf(), b.readInt(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarInt(), b.readUtf());
+            return new Abrir(b.readUtf(), b.readInt(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarIntArray(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readBoolean());
         }
         public static void handle(Abrir m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.fonte.DesafiosScreen.abrir(m));

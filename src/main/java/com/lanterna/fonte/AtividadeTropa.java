@@ -71,6 +71,9 @@ public final class AtividadeTropa {
 
     private static final Map<UUID, Estado> ATIVAS = new HashMap<>();
 
+    /** 0.62: desligada por padrão (opção atividades_tropa), até ser ajustada com os testers. */
+    public static boolean ligada() { return com.lanterna.LanternaConfig.ATIVIDADES_TROPA.get(); }
+
     public static boolean ativa(ServerPlayer p) { return ATIVAS.containsKey(p.getUUID()); }
     public static int pontos(ServerPlayer p) { Estado e = ATIVAS.get(p.getUUID()); return e == null ? -1 : e.pontos; }
     public static void encerrar(ServerPlayer p) { Estado e = ATIVAS.get(p.getUUID()); if (e != null) terminar(p, e, true); }
@@ -78,7 +81,7 @@ public final class AtividadeTropa {
     // ===================== começo e fim =====================
 
     public static void comecar(ServerPlayer p, String tropa) {
-        if (!tropa.equals(Fonte.fonteDe(p.level()))) return;
+        if (!ligada() || !tropa.equals(Fonte.fonteDe(p.level()))) return;
         if (!ATIVAS.isEmpty()) { p.displayClientMessage(Component.translatable("atividade.lanterna.ocupado"), true); return; }
         ServerLevel l = p.serverLevel();
         Estado e = new Estado(tropa, l.getGameTime());
