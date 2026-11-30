@@ -2263,3 +2263,12 @@ Recompensa: bronze 5, prata 9, ouro 14 de Essência (1 sem medalha). Uma medalha
 ## 0.61.2 — A aura de chama e o banho na Bateria
 
 Banhado pela luz (sobrecarga, dentro da Fonte ou perto da Bateria Central da sua Tropa), o portador ganha a mesma aura do anel, mas no formato de uma chama grande que sobe acima da cabeça em línguas. Perto da Bateria Central da própria Tropa, o corpo inteiro fica da cor da Tropa, como se fosse feito da própria luz; quem usa dois anéis fica só levemente tingido.
+
+## Plano — as entidades libertadas (próxima saga)
+
+O que aparece hoje (a prisão, o `/lantern entity`) é só a forma de energia delas, pequena. Quando forem libertadas das Baterias Centrais, cada entidade aparece de verdade:
+
+- **Mesmo desenho:** o mesmo esqueleto e as mesmas formas de hoje (Íon tubarão, Parallax demônio-inseto, Açougueiro touro, Ofidiano serpente coroada, Adara ave, Prosélito lula, Predador fera reptiliana), as mesmas animações.
+- **Sólidas, com textura:** pele de verdade em vez de luz transparente: couro de tubarão (Íon), carapaça quitinosa (Parallax), couro e chifre (Açougueiro), escamas (Ofidiano), penas (Adara), pele lisa de lula com cromatóforos (Prosélito), escamas grossas e osso (Predador). Olhos, veios e marcas brilhando na cor da Tropa.
+- **Energia em volta:** a mesma aura do portador (o halo da cor da Tropa contornando o corpo inteiro), em escala gigante.
+- **Tamanho:** maiores que os planetas (o Íon com uns 600 a 1.000 blocos de comprimento), vagando pelo espaço de tempos em tempos, como o Mogo.
