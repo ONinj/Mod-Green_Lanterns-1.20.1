@@ -84,6 +84,8 @@ public final class ClientFlight {
 
     // Hiperpropulsão (jogador local)
     private static float hyperCharge;
+    private static boolean ctrlAntes, hiperArmado;
+    private static int ultimoCtrl = -100;
     private static boolean hyperOn;
     private static double hyperSpeed;
     private static boolean sentHyper, sentAutopilot;
@@ -164,7 +166,15 @@ public final class ClientFlight {
         float strafe = player.input.leftImpulse;
         boolean up = player.input.jumping;
         boolean down = player.input.shiftKeyDown;
-        boolean boost = Minecraft.getInstance().options.keySprint.isDown() && forward > 0;
+        boolean ctrl = Minecraft.getInstance().options.keySprint.isDown();
+        boolean boost = ctrl && forward > 0;
+        // 0.61.8: a hiperpropulsão só carrega com dois toques no Ctrl (o segundo segurando); um Ctrl só é o impulso
+        if (ctrl && !ctrlAntes) {
+            hiperArmado = player.tickCount - ultimoCtrl <= 8;
+            ultimoCtrl = player.tickCount;
+        }
+        if (!ctrl) hiperArmado = false;
+        ctrlAntes = ctrl;
         boolean hyperAllowed = true;
         if (auto != null) {
             forward = auto.forward();
@@ -238,7 +248,8 @@ public final class ClientFlight {
         if (com.lanterna.client.fonte.ClientFonte.tem("voo1")) sup *= 1.2;   // Árvore da Luz: Voo Veloz
         double maxBoost = (inSpace ? SPACE_BOOST : MAX_BOOST) * sup;
         double maxCruise = (inSpace ? SPACE_CRUISE : MAX_CRUISE) * sup;
-        boolean wantHyper = boost && forward > 0 && hyperAllowed && auto == null || inSpace && boost && forward > 0 && hyperAllowed;
+        boolean wantHyper = auto != null ? boost && forward > 0 && hyperAllowed
+                : boost && forward > 0 && (hiperArmado || hyperOn);
         // Nos planetas também há hiperpropulsão, mais curta: ~70 blocos/s (no espaço chega a 1.800)
         if (!inSpace && player.isInWater()) { if (hyperOn) dropHyper(); wantHyper = false; }
 
@@ -247,10 +258,13 @@ public final class ClientFlight {
                 hyperCharge += 1f / (auto != null ? HYPER_CHARGE_TICKS / 2f : HYPER_CHARGE_TICKS);
                 chargeEffects(player, hyperCharge);
                 if (hyperCharge >= 1f) {
-                    if (inSpace && auto == null) {
-                        // 0.61.7: no espaço é o salto para o hiperespaço (o servidor conta a distância)
+                    // 0.61.8: com o piloto automático no espaço é o salto para o hiperespaço, direto até perto do destino
+                    // (o servidor conta a distância); voando sozinho é a hiperpropulsão de sempre, vendo o caminho
+                    Destinations.Destination alvo = auto != null ? Autopilot.target() : null;
+                    double falta = alvo == null ? 0 : alvo.center().distanceTo(player.position()) - alvo.radius() - 500;
+                    if (inSpace && alvo != null && falta > 1500) {
                         hyperCharge = 0;
-                        HiperespacoCliente.entrar(look, hyperMax());
+                        HiperespacoCliente.entrar(alvo.center().subtract(player.position()).normalize(), hyperMax(), falta);
                     } else engageHyper(player, v);
                 }
             } else {

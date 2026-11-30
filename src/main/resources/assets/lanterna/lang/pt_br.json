@@ -4184,5 +4184,6 @@
   "hiper.lanterna.hud": "HIPERESPAÇO · %s blocos · %s blocos/s",
   "hiper.lanterna.como": "Solte o W para sair",
   "hiper.lanterna.preso": "Atravessando um corpo celeste: a saída espera o espaço vazio",
-  "hiper.lanterna.chegou": "Saiu do hiperespaço depois de %s blocos"
+  "hiper.lanterna.chegou": "Saiu do hiperespaço depois de %s blocos",
+  "hiper.lanterna.como_piloto": "Piloto automático no hiperespaço · S cancela e sai aqui"
 }

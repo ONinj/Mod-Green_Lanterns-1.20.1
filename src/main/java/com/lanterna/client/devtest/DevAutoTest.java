@@ -3921,20 +3921,32 @@ public final class DevAutoTest {
         at(30, () -> { glog("anel=" + com.lanterna.client.ClientRingData.hasRing + " voo=" + com.lanterna.client.ClientRingData.flight + " ativo=" + com.lanterna.client.ClientRingData.active
                 + " dim=" + mc.player.level().dimension().location() + " z=" + Math.round(mc.player.getZ()));
             mc.player.setYRot(0); mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); });
-        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 20);
-        at(1, () -> glog("entrou no hiperespaço em z=" + Math.round(mc.player.getZ())));
+        // 1) voando sozinho: a hiperpropulsão de sempre (sem túnel)
+        at(120, () -> glog("um Ctrl só: hyperOn=" + com.lanterna.client.flight.ClientFlight.hyperOn() + String.format(" vel=%.0f b/s", mc.player.getDeltaMovement().length() * 20)));
+        at(1, () -> mc.options.keySprint.setDown(false));
+        at(3, () -> mc.options.keySprint.setDown(true));
+        at(3, () -> mc.options.keySprint.setDown(false));
+        at(3, () -> mc.options.keySprint.setDown(true));
+        at(100, () -> { glog("dois toques: hyperOn=" + com.lanterna.client.flight.ClientFlight.hyperOn() + " tunel=" + com.lanterna.client.flight.HiperespacoCliente.ativo
+                + String.format(" vel=%.0f b/s", mc.player.getDeltaMovement().length() * 20)); shot("hiper_sozinho"); });
+        at(2, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); });
+        at(40, () -> server(sp -> sp.teleportTo(sp.serverLevel(), alvo[0] + 300, alvo[1], alvo[2] - alvo[3] - 40000, 0, 0)));
+        // 2) piloto automático: o salto com o túnel, direto até perto de Oa
+        at(40, () -> glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa")).getString()));
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        at(1, () -> glog("piloto entrou no hiperespaço em z=" + Math.round(mc.player.getZ())));
         at(20, () -> shot("hiper_tunel"));
-        at(10, () -> shot("hiper_tunel2"));
-        // solta o W quando a ponta está dentro do planeta
-        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo && dentroAgora(alvo), 20 * 30);
-        at(1, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); glog("soltou o W dentro do planeta"); });
-        at(3, () -> shot("hiper_preso"));
-        waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 30);
-        at(5, () -> { double dz = mc.player.getZ() - alvo[2];
-            glog("saiu em z=" + Math.round(mc.player.getZ()) + " (" + Math.round(dz) + " do centro; raio " + Math.round(alvo[3]) + ") distancia=" + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia)); });
-        // olha para trás: o rastro de ponta a ponta
-        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setYRot(160); mc.player.setXRot(-4); });
-        at(10, () -> shot("hiper_rastro"));
+        waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 60);
+        at(5, () -> { double d = mc.player.position().distanceTo(new net.minecraft.world.phys.Vec3(alvo[0], alvo[1], alvo[2])) - alvo[3];
+            glog("piloto saiu: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos; faltam " + Math.round(d) + " até a superfície"); });
+        waitFor(() -> !mc.player.level().dimension().equals(com.lanterna.space.SpaceBodies.SPACE), 20 * 60);
+        at(10, () -> glog("chegou em " + mc.player.level().dimension().location() + " piloto=" + com.lanterna.client.flight.Autopilot.active()));
+        at(10, () -> { glog("FIM hiper2"); mc.stop(); });
+    }
+
+    private static void sceneHiper2Fim() {
+        Minecraft mc = Minecraft.getInstance();
+        double[] alvo = new double[4];
         // voo normal no espaço: vira a mira e vê se a direção acompanha (sem deslizar)
         at(10, () -> { mc.player.setYRot(90); mc.options.keyUp.setDown(true); });
         at(40, () -> { var v = mc.player.getDeltaMovement(); var l = mc.player.getLookAngle();

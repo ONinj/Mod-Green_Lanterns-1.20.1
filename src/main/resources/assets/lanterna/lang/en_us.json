@@ -4184,5 +4184,6 @@
   "hiper.lanterna.hud": "HYPERSPACE · %s blocks · %s blocks/s",
   "hiper.lanterna.como": "Release W to exit",
   "hiper.lanterna.preso": "Passing through a celestial body: the exit waits for empty space",
-  "hiper.lanterna.chegou": "Left hyperspace after %s blocks"
+  "hiper.lanterna.chegou": "Left hyperspace after %s blocks",
+  "hiper.lanterna.como_piloto": "Autopilot in hyperspace · S cancels and exits here"
 }

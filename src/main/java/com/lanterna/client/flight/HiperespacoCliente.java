@@ -39,6 +39,7 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HiperespacoCliente {
     public static boolean ativo;
+    private static double limiteAtual;
     private static long desde;
     private static double vel;
     private static String preso;
@@ -51,15 +52,16 @@ public final class HiperespacoCliente {
     // ===================== entrada e saída =====================
 
     /** Chamado pelo ClientFlight quando a carga da hiperpropulsão completa no espaço. */
-    static void entrar(Vec3 dir, double velocidade) {
+    static void entrar(Vec3 dir, double velocidade, double limite) {
         if (ativo) return;
+        limiteAtual = limite;
         ativo = true;
         vel = velocidade;
         preso = null;
         pedidoSair = 0;
         var mc = Minecraft.getInstance();
         desde = mc.level == null ? 0 : mc.level.getGameTime();
-        ModNetwork.sendToServer(new Hiperespaco.Pedido(true, dir.x, dir.y, dir.z, velocidade));
+        ModNetwork.sendToServer(new Hiperespaco.Pedido(true, dir.x, dir.y, dir.z, velocidade, limite));
         HyperEffects.flash(1f);
         if (mc.player != null) mc.player.playSound(SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
     }
@@ -68,7 +70,7 @@ public final class HiperespacoCliente {
     static void tick(boolean querContinuar) {
         if (!ativo) return;
         if (!querContinuar && --pedidoSair <= 0) {
-            ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0));
+            ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0, 0));
             pedidoSair = 20;
         }
     }
@@ -199,8 +201,9 @@ public final class HiperespacoCliente {
         RenderSystem.defaultBlendFunc();
         // o painel: distância e como sair
         double dist = vel * t;
+        if (limiteAtual > 0) dist = Math.min(dist, limiteAtual);
         Component l1 = Component.translatable("hiper.lanterna.hud", String.format("%,d", (long) dist), String.format("%,d", (long) (vel * 20)));
-        Component l2 = Component.translatable(preso != null ? "hiper.lanterna.preso" : "hiper.lanterna.como");
+        Component l2 = Component.translatable(preso != null ? "hiper.lanterna.preso" : "hiper.lanterna.como_piloto");
         Hud.textCenter(g, Hud.bold(l1), w / 2, h - 46, 0xFFFFFFFF);
         Hud.textCenter(g, Hud.body(l2), w / 2, h - 34, preso != null ? 0xFFFFB060 : 0xFFB8C8D8);
     }

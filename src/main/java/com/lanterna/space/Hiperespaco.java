@@ -41,6 +41,8 @@ public final class Hiperespaco {
 
     static final class Salto {
         final Vec3 inicio, dir; final double vel; final long t0; final int cor;
+        /** com o piloto automático: para sozinho depois desta distância (0 = só quando soltar). */
+        double limite;
         boolean querSair, avisado;
         Salto(Vec3 inicio, Vec3 dir, double vel, long t0, int cor) { this.inicio = inicio; this.dir = dir; this.vel = vel; this.t0 = t0; this.cor = cor; }
         Vec3 ponta(long agora) { return inicio.add(dir.scale(vel * (agora - t0))); }
@@ -57,13 +59,14 @@ public final class Hiperespaco {
         return null;
     }
 
-    static void entrar(ServerPlayer p, Vec3 dir, double vel) {
+    static void entrar(ServerPlayer p, Vec3 dir, double vel, double limite) {
         if (ativo(p) || !p.level().dimension().equals(SpaceBodies.SPACE) || dir.lengthSqr() < 1e-6) {
             LanternaMod.LOGGER.info("Lanterna: hiperespaço recusado (ativo={}, dim={}, dir={})", ativo(p), p.level().dimension().location(), dir);
             return;
         }
         int cor = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.color() : 0xFFFFFF).orElse(0xFFFFFF);
         Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(MAX, vel)), p.level().getGameTime(), cor);
+        s.limite = Math.max(0, limite);
         SALTOS.put(p.getUUID(), s);
         p.setInvisible(true);
         p.level().playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 2f, 0.6f);
@@ -104,6 +107,12 @@ public final class Hiperespaco {
             if (!p.level().dimension().equals(SpaceBodies.SPACE)) { SALTOS.remove(id); p.setInvisible(false); continue; }
             long agora = p.level().getGameTime();
             Vec3 ponta = s.ponta(agora);
+            // piloto automático: chegou perto do destino, sai ali (se não estiver dentro de nada)
+            if (s.limite > 0 && s.vel * (agora - s.t0) >= s.limite) {
+                Vec3 alvo = s.inicio.add(s.dir.scale(s.limite));
+                if (dentroDe(alvo) == null) { sair(p, s, alvo, "piloto"); continue; }
+                s.querSair = true;
+            }
             // o corpo fica guardado no ponto de partida
             if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
             p.setDeltaMovement(Vec3.ZERO);
@@ -136,14 +145,14 @@ public final class Hiperespaco {
     // ===================== pacotes =====================
 
     /** Cliente pede para entrar (com a direção e a velocidade do anel) ou sair. */
-    public record Pedido(boolean entrar, double dx, double dy, double dz, double vel) {
-        public static void encode(Pedido m, FriendlyByteBuf b) { b.writeBoolean(m.entrar); b.writeDouble(m.dx); b.writeDouble(m.dy); b.writeDouble(m.dz); b.writeDouble(m.vel); }
-        public static Pedido decode(FriendlyByteBuf b) { return new Pedido(b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble()); }
+    public record Pedido(boolean entrar, double dx, double dy, double dz, double vel, double limite) {
+        public static void encode(Pedido m, FriendlyByteBuf b) { b.writeBoolean(m.entrar); b.writeDouble(m.dx); b.writeDouble(m.dy); b.writeDouble(m.dz); b.writeDouble(m.vel); b.writeDouble(m.limite); }
+        public static Pedido decode(FriendlyByteBuf b) { return new Pedido(b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble()); }
         public static void handle(Pedido m, Supplier<NetworkEvent.Context> ctx) {
             {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) { ctx.get().setPacketHandled(true); return; }
-                if (m.entrar) Hiperespaco.entrar(p, new Vec3(m.dx, m.dy, m.dz), m.vel);
+                if (m.entrar) Hiperespaco.entrar(p, new Vec3(m.dx, m.dy, m.dz), m.vel, m.limite);
                 else { Salto s = SALTOS.get(p.getUUID()); if (s != null) { s.querSair = true; } }
             }
             ctx.get().setPacketHandled(true);
