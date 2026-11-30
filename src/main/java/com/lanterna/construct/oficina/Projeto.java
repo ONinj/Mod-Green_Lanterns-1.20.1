@@ -25,7 +25,7 @@ public final class Projeto {
     /** Escala (0,5 a 2). */
     public float escala = 1f;
     /** Superfície lisa (true) ou cubinhos (false). */
-    public boolean liso = true;
+    public boolean liso = false;
     /** x,y,z,tom por cubinho. */
     private byte[] cel = new byte[N * N * N];
     private int quantos;

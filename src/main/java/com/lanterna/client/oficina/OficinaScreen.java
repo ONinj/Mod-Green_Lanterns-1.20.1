@@ -42,15 +42,22 @@ import java.util.function.BooleanSupplier;
  *   Ctrl+Z / Ctrl+Y  desfazer / refazer               Espaço      testar a animação
  */
 public class OficinaScreen extends Screen {
-    private enum Ferramenta { LAPIS, BORRACHA, PINTAR, CAIXA }
+    private enum Ferramenta { BLOCO, FORMA, PINTAR, APAGAR }
+    /** 0.61.5: formas prontas para montar rápido (o tamanho é o mesmo controle do pincel). */
+    private enum Forma { CUBO, BOLA, CILINDRO, CONE }
 
     private Projeto proj = new Projeto();
     private int slot;
-    private Ferramenta ferramenta = Ferramenta.LAPIS;
+    private Ferramenta ferramenta = Ferramenta.BLOCO;
+    private Forma forma = Forma.CUBO;
+    /** clique direito sem arrastar apaga; arrastando gira a vista */
+    private double apertouX, apertouY;
+    private boolean direitoMoveu;
     private int tom;
     private boolean espelho = true;
     private int camada;
     private int pincel = 1;
+    private static final int TAM_MAX = 8;
     private float yaw = -35, pitch = 24, zoom = 0;
     private final Deque<Projeto> desfazer = new ArrayDeque<>(), refazer = new ArrayDeque<>();
     private int[] caixaInicio;
@@ -82,6 +89,7 @@ public class OficinaScreen extends Screen {
     // posições dos rótulos (calculadas no init)
     private boolean compacto;
     private Component infoNoPe;
+    private int yFormas, yTamanho, modeloSel;
     private int yFerr, yModelos, yTons, yNome, yComp, yDesc, yEscala, yEspacos, yPreset, yInfo;
 
     @Override
@@ -104,44 +112,59 @@ public class OficinaScreen extends Screen {
         for (int i = 0; i < fs.length; i++) {
             Ferramenta f = fs[i];
             addRenderableWidget(new Botao(esq + (i % 2) * (bw + 4), y + (i / 2) * p, bw, h,
-                    Component.translatable("oficina.lanterna.ferr." + f.name().toLowerCase()), () -> ferramenta == f, () -> {
-                ferramenta = f;
-                caixaInicio = null;
+                    Component.translatable("oficina.lanterna.ferr." + f.name().toLowerCase()), () -> ferramenta == f, () -> ferramenta = f));
+        }
+        y += 2 * p + 2;
+        yFormas = y; y += rot;
+        Forma[] fo = Forma.values();
+        for (int i = 0; i < fo.length; i++) {
+            Forma f = fo[i];
+            addRenderableWidget(new Botao(esq + (i % 2) * (bw + 4), y + (i / 2) * p, bw, h,
+                    Component.translatable("oficina.lanterna.forma." + f.name().toLowerCase()), () -> ferramenta == Ferramenta.FORMA && forma == f, () -> {
+                forma = f;
+                ferramenta = Ferramenta.FORMA;
+                if (pincel < 3) pincel = 4;
             }));
         }
-        y += 2 * p;
+        y += 2 * p + 2;
+        yTamanho = y;
+        addRenderableWidget(new Botao(esq, y, 20, h, Component.literal("-"), () -> false, () -> pincel = Math.max(1, pincel - 1)));
+        addRenderableWidget(new Botao(esq + larguraEsq - 24, y, 20, h, Component.literal("+"), () -> false, () -> pincel = Math.min(TAM_MAX, pincel + 1)));
+        y += p + 2;
         addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.espelho"), () -> espelho, () -> espelho = !espelho));
-        addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.testar"), () -> testando, this::alternarTeste));
-        y += p;
-        addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.desfazer"), () -> false, this::desfazer));
-        addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.refazer"), () -> false, this::refazer));
-        y += p;
-        addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.camada_menos"), () -> false, () -> camada = Math.max(0, camada - 1)));
-        addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.camada_mais"), () -> false, () -> camada = Math.min(Projeto.N - 1, camada + 1)));
-        y += p;
-        addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.limpar"), () -> false, () -> {
-            guardar();
-            proj.limpar();
-        }));
         addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.liso"), () -> proj.liso, () -> {
             guardar();
             proj.liso = !proj.liso;
         }));
+        y += p;
+        addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.desfazer"), () -> false, this::desfazer));
+        addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.refazer"), () -> false, this::refazer));
+        y += p;
+        addRenderableWidget(new Botao(esq, y, bw, h, Component.translatable("oficina.lanterna.testar"), () -> testando, this::alternarTeste));
+        addRenderableWidget(new Botao(esq + bw + 4, y, bw, h, Component.translatable("oficina.lanterna.limpar"), () -> false, () -> {
+            guardar();
+            proj.limpar();
+        }));
+        // girar a vista, nos cantos de baixo da área de desenho
+        addRenderableWidget(new Botao(vx0 + 4, vy1 - h - 4, 22, h, Component.literal("<"), () -> false, () -> yaw -= 45));
+        addRenderableWidget(new Botao(vx1 - 26, vy1 - h - 4, 22, h, Component.literal(">"), () -> false, () -> yaw += 45));
         y += p + (compacto ? 2 : 4);
         yModelos = y; y += rot;
-        int i = 0;
-        for (var e : Modelos.TODOS.entrySet()) {
-            addRenderableWidget(new Botao(esq + (i % 2) * (bw + 4), y + (i / 2) * p, bw, h,
-                    Component.translatable("oficina.lanterna.modelo." + e.getKey()), () -> false, () -> {
-                guardar();
-                String n = proj.nome;
-                proj = e.getValue().get();
-                proj.nome = n;
-                camada = 0;
-            }));
-            i++;
-        }
-        y += ((Modelos.TODOS.size() + 1) / 2) * p + 4;
+        // um modelo pronto para começar: < nome >  (clicar no nome carrega)
+        java.util.List<String> nomes = new java.util.ArrayList<>(Modelos.TODOS.keySet());
+        addRenderableWidget(new Botao(esq, y, 18, h, Component.literal("<"), () -> false, () -> modeloSel = (modeloSel + nomes.size() - 1) % nomes.size()));
+        addRenderableWidget(new Botao(esq + larguraEsq - 22, y, 18, h, Component.literal(">"), () -> false, () -> modeloSel = (modeloSel + 1) % nomes.size()));
+        addRenderableWidget(new Botao(esq + 21, y, larguraEsq - 46, h, Component.empty(), () -> false, () -> {
+            guardar();
+            String n = proj.nome;
+            proj = Modelos.TODOS.get(nomes.get(modeloSel)).get();
+            proj.nome = n;
+            camada = 0;
+        }) {
+            @Override
+            public Component getMessage() { return Component.translatable("oficina.lanterna.modelo." + nomes.get(modeloSel)); }
+        });
+        y += p + 4;
         yTons = y;
         // lado direito
         int ry = compacto ? 23 : 24;
@@ -210,6 +233,16 @@ public class OficinaScreen extends Screen {
         if (nome != null) nome.setValue(p.nome);
         refazerLayout = true;
     }
+
+    /** Para o teste automático: escolhe uma forma e o tamanho. */
+    public void formaTeste(String f, int tam) {
+        forma = Forma.valueOf(f.toUpperCase());
+        ferramenta = Ferramenta.FORMA;
+        pincel = tam;
+    }
+
+    /** Para o teste automático: o centro da área de desenho. */
+    public int[] centroVista() { return new int[]{(vx0 + vx1) / 2, (vy0 + vy1) / 2 + 30}; }
 
     public void testar(boolean t) {
         testando = t;
@@ -348,34 +381,55 @@ public class OficinaScreen extends Screen {
         if (a == null) return;
         int[] onde = a.cheio() ? a.fora() : new int[]{a.x(), a.y(), a.z()};
         switch (ferramenta) {
-            case LAPIS -> {
+            case BLOCO -> {
                 if (!Projeto.dentro(onde[0], onde[1], onde[2])) return;
                 if (proj.quantos() >= Projeto.MAX) { avisar(Component.translatable("oficina.lanterna.limite", Projeto.MAX)); return; }
                 por(onde[0], onde[1], onde[2], tom + 1);
             }
-            case BORRACHA -> { if (a.cheio()) por(a.x(), a.y(), a.z(), 0); }
+            case APAGAR -> { if (a.cheio()) por(a.x(), a.y(), a.z(), 0); }
             case PINTAR -> { if (a.cheio()) por(a.x(), a.y(), a.z(), tom + 1); }
-            case CAIXA -> {
+            case FORMA -> {
                 if (!primeiroClique) return;
-                int[] c = a.cheio() ? a.fora() : onde;
-                if (!Projeto.dentro(c[0], c[1], c[2])) return;
-                if (caixaInicio == null) { caixaInicio = c; return; }
-                for (int x = Math.min(c[0], caixaInicio[0]); x <= Math.max(c[0], caixaInicio[0]); x++)
-                    for (int y = Math.min(c[1], caixaInicio[1]); y <= Math.max(c[1], caixaInicio[1]); y++)
-                        for (int z = Math.min(c[2], caixaInicio[2]); z <= Math.max(c[2], caixaInicio[2]); z++) por(x, y, z, tom + 1);
-                caixaInicio = null;
+                for (int[] c : celulasForma(a)) {
+                    if (proj.quantos() >= Projeto.MAX) { avisar(Component.translatable("oficina.lanterna.limite", Projeto.MAX)); return; }
+                    proj.set(c[0], c[1], c[2], tom + 1);
+                    if (espelho) proj.set(Projeto.N - 1 - c[0], c[1], c[2], tom + 1);
+                }
             }
         }
     }
 
+    /** As casinhas que a forma ocupa, encostada na face clicada (ou no chão), centrada no ponto. */
+    private java.util.List<int[]> celulasForma(Alvo a) {
+        java.util.List<int[]> r = new java.util.ArrayList<>();
+        int[] onde = a.cheio() ? a.fora() : new int[]{a.x(), a.y(), a.z()};
+        int nx = a.cheio() ? a.nx() : 0, ny = a.cheio() ? a.ny() : 1, nz = a.cheio() ? a.nz() : 0;
+        int t = pincel, lo = -(t - 1) / 2, meio = (t - 1) / 2;
+        // empurra a forma para fora da face, para ela ficar encostada e não enterrada
+        int cx = onde[0] + nx * meio, cy = onde[1] + ny * meio, cz = onde[2] + nz * meio;
+        for (int i = 0; i < t; i++) for (int j = 0; j < t; j++) for (int k = 0; k < t; k++) {
+            double u = (i + 0.5) / t * 2 - 1, v = (j + 0.5) / t * 2 - 1, w = (k + 0.5) / t * 2 - 1;
+            boolean dentro = switch (forma) {
+                case CUBO -> true;
+                case BOLA -> u * u + v * v + w * w <= 1.08;
+                case CILINDRO -> u * u + w * w <= 1.08;
+                case CONE -> { double rr = (1 - (v + 1) / 2) * 1.04 + 0.5 / t; yield u * u + w * w <= rr * rr; }
+            };
+            int x = cx + lo + i, y = cy + lo + j, z = cz + lo + k;
+            if (dentro && Projeto.dentro(x, y, z)) r.add(new int[]{x, y, z});
+        }
+        return r;
+    }
+
     /** Faixa do pincel em volta do ponto (1, 2 ou 3 cubinhos de lado). */
     private int pincelDe() {
-        return -(pincel - 1) / 2;
+        return -(Math.min(pincel, 3) - 1) / 2;
     }
 
     private void por(int x, int y, int z, int v) {
         int lo = pincelDe();
-        for (int dx = lo; dx < lo + pincel; dx++) for (int dy = lo; dy < lo + pincel; dy++) for (int dz = lo; dz < lo + pincel; dz++) {
+        int pc = Math.min(pincel, 3);
+        for (int dx = lo; dx < lo + pc; dx++) for (int dy = lo; dy < lo + pc; dy++) for (int dz = lo; dz < lo + pc; dz++) {
             int px = x + dx, py = y + dy, pz = z + dz;
             if (!Projeto.dentro(px, py, pz)) continue;
             if (v != 0 && !proj.tem(px, py, pz) && proj.quantos() >= Projeto.MAX) return;
@@ -392,16 +446,21 @@ public class OficinaScreen extends Screen {
         if (mx < vx0 || mx > vx1 || my < vy0 || my > vy1) return false;
         if (b == 1 || b == 2) {
             girando = true;
-            ultimoX = mx;
-            ultimoY = my;
+            ultimoX = apertouX = mx;
+            ultimoY = apertouY = my;
+            direitoMoveu = b == 2;
             return true;
         }
         if (b == 0) {
             if (testando) testando = false;
             Alvo a = mirar(mx, my);
-            if (a == null) return true;
+            // clicou no vazio: arrastar gira a vista
+            if (a == null || (!a.cheio() && ferramenta != Ferramenta.BLOCO && ferramenta != Ferramenta.FORMA)) {
+                girando = true; ultimoX = mx; ultimoY = my; direitoMoveu = true;
+                return true;
+            }
             guardar();
-            pintando = ferramenta != Ferramenta.CAIXA;
+            pintando = ferramenta != Ferramenta.FORMA;
             ultimoAlvo = "";
             aplicar(a, true);
             ultimoAlvo = a.x() + "," + a.y() + "," + a.z();
@@ -414,6 +473,7 @@ public class OficinaScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int b, double dx, double dy) {
         if (girando) {
+            if (Math.abs(mx - apertouX) + Math.abs(my - apertouY) > 4) direitoMoveu = true;
             yaw += (float) (mx - ultimoX) * 0.8f;
             pitch = Mth.clamp(pitch + (float) (my - ultimoY) * 0.8f, -89, 89);
             ultimoX = mx;
@@ -426,7 +486,7 @@ public class OficinaScreen extends Screen {
                 String k = a.x() + "," + a.y() + "," + a.z();
                 if (!k.equals(ultimoAlvo)) {
                     // arrastando com o lápis: só na mesma camada da primeira, para não "subir" em cima do que acabou de pôr
-                    if (ferramenta != Ferramenta.LAPIS || !a.cheio() || a.ny() == 0) aplicar(a, false);
+                    if (ferramenta != Ferramenta.BLOCO || !a.cheio() || a.ny() == 0) aplicar(a, false);
                     ultimoAlvo = k;
                 }
             }
@@ -437,6 +497,18 @@ public class OficinaScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int b) {
+        // clique direito sem arrastar: apaga o cubinho debaixo do mouse (como quebrar um bloco)
+        if (b == 1 && girando && !direitoMoveu && !testando) {
+            Alvo a = mirar(mx, my);
+            if (a != null && a.cheio()) {
+                guardar();
+                Ferramenta f = ferramenta;
+                ferramenta = Ferramenta.APAGAR;
+                aplicar(a, true);
+                ferramenta = f;
+                if (minecraft != null && minecraft.player != null) minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_BREAK, 0.4f, 1.5f);
+            }
+        }
         girando = false;
         pintando = false;
         return super.mouseReleased(mx, my, b);
@@ -463,12 +535,12 @@ public class OficinaScreen extends Screen {
         if (ctrl && key == GLFW.GLFW_KEY_S) { salvar(); return true; }
         if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_4) { tom = key - GLFW.GLFW_KEY_1; return true; }
         if (key == GLFW.GLFW_KEY_M) { espelho = !espelho; return true; }
-        if (key == GLFW.GLFW_KEY_B) { ferramenta = Ferramenta.LAPIS; return true; }
-        if (key == GLFW.GLFW_KEY_E) { ferramenta = Ferramenta.BORRACHA; return true; }
+        if (key == GLFW.GLFW_KEY_B) { ferramenta = Ferramenta.BLOCO; return true; }
+        if (key == GLFW.GLFW_KEY_F) { ferramenta = Ferramenta.FORMA; return true; }
+        if (key == GLFW.GLFW_KEY_E) { ferramenta = Ferramenta.APAGAR; return true; }
         if (key == GLFW.GLFW_KEY_P) { ferramenta = Ferramenta.PINTAR; return true; }
-        if (key == GLFW.GLFW_KEY_C) { ferramenta = Ferramenta.CAIXA; caixaInicio = null; return true; }
-        if (key == GLFW.GLFW_KEY_LEFT_BRACKET) { pincel = Math.max(1, pincel - 1); return true; }
-        if (key == GLFW.GLFW_KEY_RIGHT_BRACKET) { pincel = Math.min(3, pincel + 1); return true; }
+        if (key == GLFW.GLFW_KEY_LEFT_BRACKET || key == GLFW.GLFW_KEY_MINUS) { pincel = Math.max(1, pincel - 1); return true; }
+        if (key == GLFW.GLFW_KEY_RIGHT_BRACKET || key == GLFW.GLFW_KEY_EQUAL) { pincel = Math.min(TAM_MAX, pincel + 1); return true; }
         if (key == GLFW.GLFW_KEY_L) { guardar(); proj.liso = !proj.liso; return true; }
         if (key == GLFW.GLFW_KEY_SPACE) { alternarTeste(); return true; }
         if (key == GLFW.GLFW_KEY_PAGE_UP || key == GLFW.GLFW_KEY_UP) { camada = Math.min(Projeto.N - 1, camada + 1); return true; }
@@ -493,7 +565,7 @@ public class OficinaScreen extends Screen {
         g.drawString(font, Hud.title(title.copy()), 8, 6, Hud.argb(cor, 255), false);
         int livre = width - 24 - font.width(Hud.title(title.copy())) - 16;
         if (livre > 40) {
-            Component at = Hud.fit(Hud.body(Component.translatable("oficina.lanterna.atalhos_curto")), livre);
+            Component at = Hud.fit(Hud.body(Component.translatable("oficina.lanterna.atalhos")), livre);
             Hud.textRight(g, at, width - 8, 6, 0xFF8A949C);
         }
         Hud.panel(g, 2, 20, 128, height - 22, cor, 1f);
@@ -509,7 +581,10 @@ public class OficinaScreen extends Screen {
             g.fill(x, y, x + 24, y + 14, 0xFF000000 | Malha.corTom(cor, t));
             Hud.textCenter(g, Hud.body(Component.literal(String.valueOf(t + 1))), x + 12, y + 3, t == 3 ? 0xFF202020 : 0xFFFFFFFF);
         }
-        g.drawString(font, Hud.body(Component.translatable("oficina.lanterna.camada_pincel", camada, pincel)), esq, yTons + 28, 0xFFB8C4CC, false);
+        g.drawString(font, Hud.caps(Component.translatable("oficina.lanterna.formas")), esq, yFormas, 0xFF9AA8B0, false);
+        int tamMostra = ferramenta == Ferramenta.FORMA ? pincel : Math.min(pincel, 3);
+        Hud.textCenter(g, Hud.bold(Component.translatable("oficina.lanterna.tamanho", tamMostra)), esq + 58, yTamanho + 3, 0xFFFFFFFF);
+        if (camada > 0) g.drawString(font, Hud.body(Component.translatable("oficina.lanterna.camada_ar", camada)), esq, yTons + 28, 0xFFB8C4CC, false);
         g.drawString(font, Hud.caps(Component.translatable("oficina.lanterna.nome")), dir, yNome, 0xFF9AA8B0, false);
         g.drawString(font, Hud.caps(Component.translatable("oficina.lanterna.comportamento")), dir, yComp, 0xFF9AA8B0, false);
         Hud.wrapped(g, Hud.body(proj.comp.descricao()), dir, yDesc, 152, 0xFFB8C4CC, 9);
@@ -568,17 +643,18 @@ public class OficinaScreen extends Screen {
         if (!testando) {
             Alvo a = mirar(mx, my);
             if (a != null) {
-                int[] c = ferramenta == Ferramenta.BORRACHA || ferramenta == Ferramenta.PINTAR ? (a.cheio() ? new int[]{a.x(), a.y(), a.z()} : null)
+                int[] c = ferramenta == Ferramenta.APAGAR || ferramenta == Ferramenta.PINTAR ? (a.cheio() ? new int[]{a.x(), a.y(), a.z()} : null)
                         : (a.cheio() ? a.fora() : new int[]{a.x(), a.y(), a.z()});
-                if (c != null && Projeto.dentro(c[0], c[1], c[2])) {
-                    int gc = ferramenta == Ferramenta.BORRACHA ? 0x90FF4040 : ferramenta == Ferramenta.PINTAR ? 0x90FFFF60 : 0x70FFFFFF;
-                    int lo = ferramenta == Ferramenta.CAIXA ? 0 : pincelDe(), tam = ferramenta == Ferramenta.CAIXA ? 1 : pincel;
-                    cubo(bb, base, c[0] + lo, c[1] + lo, c[2] + lo, c[0] + lo + tam, c[1] + lo + tam, c[2] + lo + tam, gc, 0.03f);
-                    if (espelho && ferramenta != Ferramenta.CAIXA) cubo(bb, base, Projeto.N - c[0] - lo - tam, c[1] + lo, c[2] + lo, Projeto.N - c[0] - lo, c[1] + lo + tam, c[2] + lo + tam, 0x40FFFFFF, 0.03f);
-                    if (ferramenta == Ferramenta.CAIXA && caixaInicio != null) {
-                        cubo(bb, base, Math.min(c[0], caixaInicio[0]), Math.min(c[1], caixaInicio[1]), Math.min(c[2], caixaInicio[2]),
-                                Math.max(c[0], caixaInicio[0]) + 1, Math.max(c[1], caixaInicio[1]) + 1, Math.max(c[2], caixaInicio[2]) + 1, 0x40FFFFFF, 0.03f);
+                if (ferramenta == Ferramenta.FORMA) {
+                    for (int[] q : celulasForma(a)) {
+                        cubo(bb, base, q[0], q[1], q[2], q[0] + 1, q[1] + 1, q[2] + 1, 0x50FFFFFF, 0.02f);
+                        if (espelho) cubo(bb, base, Projeto.N - 1 - q[0], q[1], q[2], Projeto.N - q[0], q[1] + 1, q[2] + 1, 0x28FFFFFF, 0.02f);
                     }
+                } else if (c != null && Projeto.dentro(c[0], c[1], c[2])) {
+                    int gc = ferramenta == Ferramenta.APAGAR ? 0x90FF4040 : ferramenta == Ferramenta.PINTAR ? 0x90FFFF60 : 0x70FFFFFF;
+                    int lo = pincelDe(), tam = Math.min(pincel, 3);
+                    cubo(bb, base, c[0] + lo, c[1] + lo, c[2] + lo, c[0] + lo + tam, c[1] + lo + tam, c[2] + lo + tam, gc, 0.03f);
+                    if (espelho) cubo(bb, base, Projeto.N - c[0] - lo - tam, c[1] + lo, c[2] + lo, Projeto.N - c[0] - lo, c[1] + lo + tam, c[2] + lo + tam, 0x40FFFFFF, 0.03f);
                 }
             }
         }
@@ -596,16 +672,14 @@ public class OficinaScreen extends Screen {
         };
         if (proj.comp == Comportamento.ARMA) rotulo(g, base, Projeto.MEIO, -1.6f, Projeto.MEIO, Component.translatable("oficina.lanterna.mao"), 0xFFFFFF);
         if (dica != null) Hud.wrapped(g, Hud.body(Component.translatable(dica)), vx0 + 6, vy0 + 6, vx1 - vx0 - 12, 0xFF9AA8B0, 9);
-        Component atalhos = Hud.body(Component.translatable("oficina.lanterna.atalhos"));
-        int largura = vx1 - vx0 - 12;
-        int pe = vy1 - 3 - Hud.lines(atalhos, largura) * 9;
-        Hud.wrapped(g, atalhos, vx0 + 6, pe, largura, 0xFF6A747C, 9);
         if (infoNoPe != null) {
-            Hud.wrapped(g, infoNoPe, vx0 + 6, pe - 2 - Hud.lines(infoNoPe, largura) * 9, largura, 0xFF8A949C, 9);
+            int largura = vx1 - vx0 - 12;
+            int topo = vy0 + 6 + (dica != null ? Hud.lines(Hud.body(Component.translatable(dica)), largura) * 9 + 3 : 0);
+            Hud.wrapped(g, infoNoPe, vx0 + 6, topo, largura, 0xFF8A949C, 9);
             infoNoPe = null;
         }
         if (testando) Hud.textCenter(g, Hud.bold(Component.translatable("oficina.lanterna.testando")), (vx0 + vx1) / 2, vy1 - 42, Hud.argb(cor, 255));
-        else if (ferramenta == Ferramenta.CAIXA) Hud.textCenter(g, Hud.body(Component.translatable(caixaInicio == null ? "oficina.lanterna.caixa1" : "oficina.lanterna.caixa2")), (vx0 + vx1) / 2, vy1 - 42, 0xFFB8C4CC);
+
     }
 
     /** Animação do teste, no espaço do desenho (unidades de cubinho). */

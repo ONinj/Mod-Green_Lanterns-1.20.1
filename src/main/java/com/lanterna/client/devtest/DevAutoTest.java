@@ -4891,10 +4891,13 @@ public final class DevAutoTest {
         com.lanterna.client.ia.VozAnel.mudo = true;
         palco(mc);
         at(20, () -> { cmd("time set 18000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 203, 9.5, 180, 12); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
-        at(20, () -> { mc.options.hideGui = true; com.lanterna.client.entidades.EntidadesBateria.vitrine = com.lanterna.baterias.Tropa.VERDE;
-            com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 200.5, 0.5); });
+        String[] tropas = System.getProperty("lanterna.autotest.cor", "verde").split(",");
+        at(20, () -> { mc.options.hideGui = true; com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 200.5, 0.5); });
         float[] giros = {90, 140, 180};
-        for (int i = 0; i < 3; i++) { int ii = i; at(10, () -> com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = giros[ii]); at(15, () -> shot("ion_" + ii)); }
+        for (String t : tropas) for (int i = 0; i < 3; i++) { int ii = i;
+            at(10, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = com.lanterna.baterias.Tropa.valueOf(t.toUpperCase());
+                com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = giros[ii]; });
+            at(15, () -> shot("ent_" + t + "_" + ii)); }
         at(10, () -> { glog("FIM ion"); mc.stop(); });
     }
 
@@ -8763,6 +8766,15 @@ public final class DevAutoTest {
         at(12, () -> shot("oficina_editor_teste"));
         at(2, () -> { if (mc.screen instanceof com.lanterna.client.oficina.OficinaScreen o) { o.testar(false); var p = com.lanterna.construct.oficina.Modelos.TODOS.get("espada").get(); p.liso = false; o.carregar(p); } });
         at(10, () -> shot("oficina_editor_quadrado"));
+        // 0.61.5: montar com formas prontas: uma bola no chão, um cilindro em cima e um cone no topo
+        at(2, () -> { if (mc.screen instanceof com.lanterna.client.oficina.OficinaScreen o) {
+            o.carregar(new com.lanterna.construct.oficina.Projeto()); int[] c = o.centroVista();
+            o.formaTeste("bola", 8); o.mouseClicked(c[0], c[1], 0); o.mouseReleased(c[0], c[1], 0); } });
+        at(5, () -> shot("oficina_formas1"));
+        at(2, () -> { if (mc.screen instanceof com.lanterna.client.oficina.OficinaScreen o) { int[] c = o.centroVista();
+            o.formaTeste("cilindro", 5); for (int k = 0; k < 40; k++) { o.mouseClicked(c[0], c[1] - k * 2, 0); o.mouseReleased(c[0], c[1] - k * 2, 0); }
+            glog("formas: cubinhos=" + com.lanterna.client.oficina.OficinaCliente.class.getSimpleName()); } });
+        at(5, () -> shot("oficina_formas2"));
         at(2, () -> mc.setScreen(null));
         at(10, () -> glog("meus=" + java.util.Arrays.stream(com.lanterna.client.oficina.OficinaCliente.MEUS).map(p -> p == null ? "-" : p.nome + "/" + p.comp + "/" + p.quantos()).toList()));
         // no mundo
