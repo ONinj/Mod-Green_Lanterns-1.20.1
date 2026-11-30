@@ -287,7 +287,8 @@ public final class LanternaCommand {
                             return 1;
                         }))
                 .then(Commands.literal("rebuild").requires(source -> source.hasPermission(2))
-                        .executes(c -> Reconstruir.executar(c.getSource().getPlayerOrException()))));
+                        .executes(c -> Reconstruir.executar(c.getSource().getPlayerOrException())))
+                .then(com.lanterna.fonte.ExibirEntidade.comando()));
     }
 
     private static int choose(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {

@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "26";
+    private static final String VERSION = "27";
     public static SimpleChannel CHANNEL;
 
     public static void register() {
@@ -346,6 +346,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.voz.Ligacoes.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.voz.Ligacoes.Estado::encode).decoder(com.lanterna.voz.Ligacoes.Estado::decode)
                 .consumerMainThread(com.lanterna.voz.Ligacoes.Estado::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.fonte.ExibirEntidade.Mostrar.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.fonte.ExibirEntidade.Mostrar::encode).decoder(com.lanterna.fonte.ExibirEntidade.Mostrar::decode)
+                .consumerMainThread(com.lanterna.fonte.ExibirEntidade.Mostrar::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

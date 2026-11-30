@@ -4885,6 +4885,21 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 0.61.6: /lantern entity. */
+    private static void sceneEntCmd() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> { cmd("time set 18000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 201, 0.5, 0, 10); }); });
+        at(20, () -> { mc.options.hideGui = true; cmd("lantern entity all"); });
+        at(30, () -> shot("entcmd_all"));
+        at(5, () -> { cmd("lantern entity clear"); cmd("lantern entity ion 1.5"); });
+        at(30, () -> shot("entcmd_ion"));
+        at(5, () -> { cmd("lantern entity clear"); cmd("lantern entity xyz"); });
+        at(20, () -> shot("entcmd_clear"));
+        at(10, () -> { glog("FIM entcmd"); mc.stop(); });
+    }
+
     /** 0.61.4: o Íon de perto (de lado, de três-quartos e de frente). */
     private static void sceneIon() {
         Minecraft mc = Minecraft.getInstance();
@@ -9498,6 +9513,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("selo")) sceneSelo();
         else if (ENABLED && SCENE.equals("criaturas")) sceneCriaturas();
         else if (ENABLED && SCENE.equals("ion")) sceneIon();
+        else if (ENABLED && SCENE.equals("entcmd")) sceneEntCmd();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

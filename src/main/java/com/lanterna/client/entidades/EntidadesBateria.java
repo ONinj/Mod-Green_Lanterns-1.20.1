@@ -230,5 +230,42 @@ public final class EntidadesBateria {
         buf.endBatch(com.lanterna.client.render.LanternaRenderTypes.BRILHO);
     }
 
+    // ===================== /lantern entity (0.61.6) =====================
+    private record Exibida(String dim, Tropa t, net.minecraft.world.phys.Vec3 pos, float giro, float escala) {}
+    private static final java.util.List<Exibida> EXIBIDAS = new java.util.ArrayList<>();
+
+    public static void exibir(com.lanterna.fonte.ExibirEntidade.Mostrar m) {
+        if (m.tropa() < 0) { EXIBIDAS.removeIf(e -> e.dim.equals(m.dim())); return; }
+        Tropa t = Tropa.values()[m.tropa()];
+        EXIBIDAS.removeIf(e -> e.dim.equals(m.dim()) && e.t == t);
+        EXIBIDAS.add(new Exibida(m.dim(), t, new net.minecraft.world.phys.Vec3(m.x(), m.y(), m.z()), m.giro(), m.escala()));
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void exibidas(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        if (EXIBIDAS.isEmpty() || e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) return;
+        String dim = mc.level.dimension().location().toString();
+        var cam = e.getCamera().getPosition();
+        PoseStack ps = e.getPoseStack();
+        var buf = mc.renderBuffers().bufferSource();
+        float tempo = mc.level.getGameTime() + e.getPartialTick();
+        for (Exibida x : EXIBIDAS) {
+            if (!x.dim.equals(dim)) continue;
+            ps.pushPose();
+            ps.translate(x.pos.x - cam.x, x.pos.y - cam.y, x.pos.z - cam.z);
+            ps.mulPose(Axis.YP.rotationDegrees(x.giro));
+            ps.scale(0.32f * x.escala, 0.32f * x.escala, 0.32f * x.escala);
+            Luz3D l = new Luz3D(ps, buf.getBuffer(com.lanterna.client.render.LanternaRenderTypes.BRILHO), x.t.cor, tempo);
+            CriaturasLuz.desenhar(x.t, l, tempo);
+            ps.popPose();
+        }
+        buf.endBatch(com.lanterna.client.render.LanternaRenderTypes.BRILHO);
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void saiu(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) { EXIBIDAS.clear(); }
+
     private EntidadesBateria() {}
 }

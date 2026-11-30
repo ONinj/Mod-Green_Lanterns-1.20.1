@@ -123,3 +123,4 @@ Não testado com dois jogadores reais: Purificar do Anel Branco; cenas vistas po
 0.61.3 Aura de chama menor (largura 0,42–0,52, línguas até ~0,4 acima da cúpula da cabeça, véu 0,09).
 0.61.4 Íon tubarão (`CriaturasLuz.ion`: focinho em cadeia, boca com dentes, guelras, dorsal em membrana triangular); símbolo PEIXE = rosto de tubarão de frente. Cena `ion`.
 0.61.5 `CriaturasLuz`: ferramentas `liso` (Catmull-Rom), `leque`, `arco`, `garra`; as 6 entidades refeitas como corpo contínuo. Oficina: Ferramenta BLOCO/FORMA/PINTAR/APAGAR, Forma CUBO/BOLA/CILINDRO/CONE (`celulasForma`, tamanho = pincel até 8), direito sem arrastar apaga, Projeto.liso padrão false, seletor de modelo < >. Cena `ion` (-Pcor=lista), `oficina` (formas1/2).
+0.61.6 `/lantern entity` (`fonte/ExibirEntidade`, pacote Mostrar para a dimensão; cliente `EntidadesBateria.exibir/exibidas`). Rede VERSION 27. Cena `entcmd`.
