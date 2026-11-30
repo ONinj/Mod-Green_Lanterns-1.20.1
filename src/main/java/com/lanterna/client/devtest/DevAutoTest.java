@@ -3899,6 +3899,60 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM"); mc.stop(); });
     }
 
+    /** 0.61.7: o salto para o hiperespaço: entra, vê o túnel, tenta sair dentro de um planeta e sai depois dele. */
+    private static void sceneHiper2() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        double[] alvo = new double[4];
+        at(20, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            var b = com.lanterna.space.SpaceBodies.byId("oa");
+            alvo[0] = b.center().x; alvo[1] = b.center().y; alvo[2] = b.center().z; alvo[3] = b.radius();
+            // 1.500 blocos antes da superfície, olhando para o centro do planeta (+z)
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), alvo[0], alvo[1], alvo[2] - alvo[3] - 7000, 0, 0);
+            glog("planeta oa centro z=" + Math.round(alvo[2]) + " raio=" + Math.round(alvo[3]));
+        }));
+        at(30, () -> { if (!com.lanterna.client.ClientRingData.flight) com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.network.ToggleFlightPacket()); });
+        at(30, () -> { glog("anel=" + com.lanterna.client.ClientRingData.hasRing + " voo=" + com.lanterna.client.ClientRingData.flight + " ativo=" + com.lanterna.client.ClientRingData.active
+                + " dim=" + mc.player.level().dimension().location() + " z=" + Math.round(mc.player.getZ()));
+            mc.player.setYRot(0); mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); });
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 20);
+        at(1, () -> glog("entrou no hiperespaço em z=" + Math.round(mc.player.getZ())));
+        at(20, () -> shot("hiper_tunel"));
+        at(10, () -> shot("hiper_tunel2"));
+        // solta o W quando a ponta está dentro do planeta
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo && dentroAgora(alvo), 20 * 30);
+        at(1, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); glog("soltou o W dentro do planeta"); });
+        at(3, () -> shot("hiper_preso"));
+        waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 30);
+        at(5, () -> { double dz = mc.player.getZ() - alvo[2];
+            glog("saiu em z=" + Math.round(mc.player.getZ()) + " (" + Math.round(dz) + " do centro; raio " + Math.round(alvo[3]) + ") distancia=" + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia)); });
+        // olha para trás: o rastro de ponta a ponta
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.player.setYRot(160); mc.player.setXRot(-4); });
+        at(10, () -> shot("hiper_rastro"));
+        // voo normal no espaço: vira a mira e vê se a direção acompanha (sem deslizar)
+        at(10, () -> { mc.player.setYRot(90); mc.options.keyUp.setDown(true); });
+        at(40, () -> { var v = mc.player.getDeltaMovement(); var l = mc.player.getLookAngle();
+            glog(String.format("voo espaço: vel=%.2f alinhamento=%.3f", v.length(), v.normalize().dot(l))); mc.player.setYRot(180); });
+        at(6, () -> { var v = mc.player.getDeltaMovement(); var l = mc.player.getLookAngle();
+            glog(String.format("depois de virar: alinhamento=%.3f", v.normalize().dot(l))); mc.options.keyUp.setDown(false); });
+        at(20, () -> glog(String.format("soltou: vel=%.3f", mc.player.getDeltaMovement().length())));
+        at(10, () -> { glog("FIM hiper2"); mc.stop(); });
+    }
+
+    /** A ponta do salto (calculada como o servidor) está dentro do planeta? */
+    private static boolean dentroAgora(double[] alvo) {
+        var mc = Minecraft.getInstance();
+        double d = com.lanterna.client.flight.HiperespacoCliente.distanciaAgora();
+        double z = mc.player.getZ() + d;
+        return Math.abs(z - alvo[2]) < alvo[3] * 0.6;
+    }
+
     /** 0.53: Árvore das Emoções do Anel da Vida, treino (traje da Tropa) e Dois Anéis (metade do traje). */
     /** 0.56.5: Capítulo 5 (os três tipos de socorro: prisioneiros em Ysmault, ladrões em Korugar, sobreviventes em Okaara). */
     private static boolean SO_OKAARA = System.getProperty("lanterna.so_okaara") != null || SCENE.equals("cap5b");
@@ -9584,6 +9638,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("rev0521")) sceneRev0521();
         else if (ENABLED && SCENE.equals("capsula")) sceneCapsula();
         else if (ENABLED && SCENE.equals("hiper")) sceneHiper();
+        else if (ENABLED && SCENE.equals("hiper2")) sceneHiper2();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();
         else if (ENABLED && SCENE.equals("necron")) sceneNecron();

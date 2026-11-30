@@ -199,6 +199,14 @@ public final class ClientFlight {
         }
         ultimaDim = dimAgora;
 
+        if (HiperespacoCliente.ativo) {
+            HiperespacoCliente.tick(forward > 0 && inSpace);
+            velocity = Vec3.ZERO;
+            player.setDeltaMovement(Vec3.ZERO);
+            lastLocalSpeed = 0;
+            return;
+        }
+
         Vec3 v = velocity;
         double speedBefore = v.length();
 
@@ -238,7 +246,13 @@ public final class ClientFlight {
             if (wantHyper && speedBefore > maxBoost * 0.85) {
                 hyperCharge += 1f / (auto != null ? HYPER_CHARGE_TICKS / 2f : HYPER_CHARGE_TICKS);
                 chargeEffects(player, hyperCharge);
-                if (hyperCharge >= 1f) engageHyper(player, v);
+                if (hyperCharge >= 1f) {
+                    if (inSpace && auto == null) {
+                        // 0.61.7: no espaço é o salto para o hiperespaço (o servidor conta a distância)
+                        hyperCharge = 0;
+                        HiperespacoCliente.entrar(look, hyperMax());
+                    } else engageHyper(player, v);
+                }
             } else {
                 hyperCharge = Math.max(0f, hyperCharge - 0.08f);
             }
@@ -276,6 +290,9 @@ public final class ClientFlight {
                                       double maxCruise, double maxBoost, Autopilot.Control auto) {
         // Nos planetas, sem o Ctrl: voo de combate (direto e preciso, para lutar)
         if (!inSpace && auto == null && !boost) return combatPhysics(player, v, look, left, forward, strafe, up, down, maxCruise);
+        // 0.61.7: no espaço, o voo antigo: vai direto para onde você olha, sem deslizar de um lado para o outro,
+        // e para quando você solta (o Ctrl acelera até a velocidade do espaço)
+        if (inSpace && auto == null) return spacePhysics(player, v, look, left, forward, strafe, up, down, boost ? maxBoost : maxCruise);
         double speed = v.length();
         double maxSpeed = boost ? maxBoost : maxCruise;
         // Piloto automático saindo da atmosfera: sobe como foguete
@@ -396,6 +413,34 @@ public final class ClientFlight {
         // Pairando: um balanço bem leve
         if (target.lengthSqr() == 0 && v.lengthSqr() < 0.003) v = new Vec3(v.x, v.y + Mth.sin(player.tickCount * 0.1f) * 0.0035, v.z);
         return v;
+    }
+
+    private static Vec3 spacePhysics(LocalPlayer player, Vec3 v, Vec3 look, Vec3 left, float forward, float strafe,
+                                     boolean up, boolean down, double max) {
+        Vec3 want = Vec3.ZERO;
+        if (forward > 0) want = want.add(look.scale(forward));
+        if (forward < 0) want = want.add(look.scale(forward * 0.6));
+        if (strafe != 0) want = want.add(left.scale(strafe * 0.7));
+        if (up && !down) want = want.add(0, 0.8, 0);
+        if (down && !up) want = want.add(0, -0.8, 0);
+        Vec3 target = want.lengthSqr() > 1.0E-4 ? want.normalize().scale(max * Math.min(1, want.length())) : Vec3.ZERO;
+        double speed = v.length(), alvo = target.length();
+        if (alvo > 0) {
+            // a direção é sempre a da mira (nada de deslizar); só a velocidade sobe aos poucos
+            double nova = speed + (alvo - speed) * (speed < alvo ? 0.07 : 0.15);
+            v = target.scale(nova / alvo);
+        } else v = v.scale(0.8);   // soltou: para logo
+        return v;
+    }
+
+    /** Chamado quando o servidor tira o portador do hiperespaço (ele chega parado). */
+    static void saiuDoHiperespaco() {
+        velocity = Vec3.ZERO;
+        hyperOn = false;
+        hyperCharge = 0;
+        hyperSpeed = 0;
+        var mc = Minecraft.getInstance();
+        if (mc.player != null) chegouEm = mc.player.tickCount;
     }
 
     private static boolean inSpaceNow(Player player) {

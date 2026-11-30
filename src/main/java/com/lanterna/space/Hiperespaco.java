@@ -1,0 +1,180 @@
+package com.lanterna.space;
+
+import com.lanterna.LanternaMod;
+import com.lanterna.network.ModNetwork;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/**
+ * 0.61.7: a hiperpropulsão no espaço, como um salto para o hiperespaço. Ao entrar, o portador sai do espaço comum:
+ * fica parado (invisível e sem levar dano) no ponto de partida enquanto o jogo conta a distância que ele "percorre"
+ * em linha reta, na velocidade do anel. Ele vê o túnel de estrelas passando; quem está de fora vê um rastro de luz
+ * gigante saindo do ponto de partida e crescendo na direção do salto. Nada no caminho importa: planetas, sóis e
+ * gravidade são atravessados. Quando ele solta o W, o jogo calcula onde chegou e o põe lá — mas só no espaço vazio:
+ * se a ponta estiver dentro de um planeta, de um sol ou de um buraco negro, a saída espera até passar dele.
+ * Na borda do mundo, o salto para sozinho.
+ */
+@Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class Hiperespaco {
+    /** Velocidade máxima aceita (blocos por tick), a do Anel Branco. */
+    static final double MAX = 230;
+
+    static final class Salto {
+        final Vec3 inicio, dir; final double vel; final long t0; final int cor;
+        boolean querSair, avisado;
+        Salto(Vec3 inicio, Vec3 dir, double vel, long t0, int cor) { this.inicio = inicio; this.dir = dir; this.vel = vel; this.t0 = t0; this.cor = cor; }
+        Vec3 ponta(long agora) { return inicio.add(dir.scale(vel * (agora - t0))); }
+    }
+
+    private static final Map<UUID, Salto> SALTOS = new HashMap<>();
+
+    public static boolean ativo(ServerPlayer p) { return SALTOS.containsKey(p.getUUID()); }
+
+    /** Dentro de algum corpo celeste (planeta, lua, sol, buraco negro), com uma folga. */
+    static SpaceBodies.Body dentroDe(Vec3 pos) {
+        for (SpaceBodies.Body b : SpaceBodies.near(pos, 1))
+            if (pos.distanceTo(b.center()) < b.radius() * 1.08 + 12) return b;
+        return null;
+    }
+
+    static void entrar(ServerPlayer p, Vec3 dir, double vel) {
+        if (ativo(p) || !p.level().dimension().equals(SpaceBodies.SPACE) || dir.lengthSqr() < 1e-6) {
+            LanternaMod.LOGGER.info("Lanterna: hiperespaço recusado (ativo={}, dim={}, dir={})", ativo(p), p.level().dimension().location(), dir);
+            return;
+        }
+        int cor = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.color() : 0xFFFFFF).orElse(0xFFFFFF);
+        Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(MAX, vel)), p.level().getGameTime(), cor);
+        SALTOS.put(p.getUUID(), s);
+        p.setInvisible(true);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 2f, 0.6f);
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Estado(true, 0, null));
+        ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> p.level().dimension()),
+                new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, cor, -1));
+        LanternaMod.LOGGER.info("Lanterna: {} entrou no hiperespaço a {} blocos/s", p.getGameProfile().getName(), (int) (s.vel * 20));
+    }
+
+    /** Tenta sair (só no espaço vazio). */
+    static void sair(ServerPlayer p, Salto s, Vec3 onde, String motivo) {
+        ServerLevel l = p.serverLevel();
+        var borda = l.getWorldBorder();
+        double x = Math.max(borda.getMinX() + 32, Math.min(borda.getMaxX() - 32, onde.x));
+        double z = Math.max(borda.getMinZ() + 32, Math.min(borda.getMaxZ() - 32, onde.z));
+        double y = Math.max(-480, Math.min(1480, onde.y));
+        Vec3 fim = new Vec3(x, y, z);
+        SALTOS.remove(p.getUUID());
+        p.setInvisible(false);
+        p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);
+        p.fallDistance = 0;
+        l.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, 0.7f);
+        double dist = fim.distanceTo(s.inicio);
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Estado(false, dist, null));
+        ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> l.dimension()), new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, s.cor, dist));
+        p.displayClientMessage(Component.translatable("hiper.lanterna.chegou", String.format("%,d", (long) dist)).withStyle(ChatFormatting.AQUA), true);
+        LanternaMod.LOGGER.info("Lanterna: {} saiu do hiperespaço depois de {} blocos ({})", p.getGameProfile().getName(), (long) dist, motivo);
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || SALTOS.isEmpty()) return;
+        for (UUID id : new java.util.ArrayList<>(SALTOS.keySet())) {
+            Salto s = SALTOS.get(id);
+            ServerPlayer p = e.getServer().getPlayerList().getPlayer(id);
+            if (p == null) { SALTOS.remove(id); continue; }
+            if (!p.level().dimension().equals(SpaceBodies.SPACE)) { SALTOS.remove(id); p.setInvisible(false); continue; }
+            long agora = p.level().getGameTime();
+            Vec3 ponta = s.ponta(agora);
+            // o corpo fica guardado no ponto de partida
+            if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
+            p.setDeltaMovement(Vec3.ZERO);
+            p.fallDistance = 0;
+            var borda = p.serverLevel().getWorldBorder();
+            boolean foraDoMundo = ponta.x < borda.getMinX() + 32 || ponta.x > borda.getMaxX() - 32 || ponta.z < borda.getMinZ() + 32
+                    || ponta.z > borda.getMaxZ() - 32 || ponta.y < -480 || ponta.y > 1480;
+            SpaceBodies.Body dentro = dentroDe(ponta);
+            if (s.querSair || foraDoMundo) {
+                if (dentro == null) sair(p, s, ponta, foraDoMundo ? "borda" : "pedido");
+                else if (!s.avisado) {
+                    s.avisado = true;
+                    ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Estado(true, ponta.distanceTo(s.inicio), dentro.id()));
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void semDano(LivingAttackEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && ativo(p)) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void saiuDoJogo(PlayerEvent.PlayerLoggedOutEvent e) {
+        Salto s = SALTOS.remove(e.getEntity().getUUID());
+        if (s != null) e.getEntity().setInvisible(false);
+    }
+
+    // ===================== pacotes =====================
+
+    /** Cliente pede para entrar (com a direção e a velocidade do anel) ou sair. */
+    public record Pedido(boolean entrar, double dx, double dy, double dz, double vel) {
+        public static void encode(Pedido m, FriendlyByteBuf b) { b.writeBoolean(m.entrar); b.writeDouble(m.dx); b.writeDouble(m.dy); b.writeDouble(m.dz); b.writeDouble(m.vel); }
+        public static Pedido decode(FriendlyByteBuf b) { return new Pedido(b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble()); }
+        public static void handle(Pedido m, Supplier<NetworkEvent.Context> ctx) {
+            {
+                ServerPlayer p = ctx.get().getSender();
+                if (p == null) { ctx.get().setPacketHandled(true); return; }
+                if (m.entrar) Hiperespaco.entrar(p, new Vec3(m.dx, m.dy, m.dz), m.vel);
+                else { Salto s = SALTOS.get(p.getUUID()); if (s != null) { s.querSair = true; } }
+            }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Para o próprio portador: em salto ou não, a distância e, se a saída está esperando, dentro de quê. */
+    public record Estado(boolean ativo, double dist, String preso) {
+        public static void encode(Estado m, FriendlyByteBuf b) { b.writeBoolean(m.ativo); b.writeDouble(m.dist); b.writeUtf(m.preso == null ? "" : m.preso); }
+        public static Estado decode(FriendlyByteBuf b) { boolean a = b.readBoolean(); double d = b.readDouble(); String s = b.readUtf(); return new Estado(a, d, s.isEmpty() ? null : s); }
+        public static void handle(Estado m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.flight.HiperespacoCliente.estado(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Para todos na dimensão: o rastro (fim = -1 enquanto o salto continua; senão, o comprimento final). */
+    public record Rastro(int jogador, Vec3 inicio, Vec3 dir, double vel, long t0, int cor, double fim) {
+        public static void encode(Rastro m, FriendlyByteBuf b) {
+            b.writeVarInt(m.jogador); b.writeDouble(m.inicio.x); b.writeDouble(m.inicio.y); b.writeDouble(m.inicio.z);
+            b.writeDouble(m.dir.x); b.writeDouble(m.dir.y); b.writeDouble(m.dir.z); b.writeDouble(m.vel); b.writeLong(m.t0); b.writeInt(m.cor); b.writeDouble(m.fim);
+        }
+        public static Rastro decode(FriendlyByteBuf b) {
+            return new Rastro(b.readVarInt(), new Vec3(b.readDouble(), b.readDouble(), b.readDouble()), new Vec3(b.readDouble(), b.readDouble(), b.readDouble()),
+                    b.readDouble(), b.readLong(), b.readInt(), b.readDouble());
+        }
+        public static void handle(Rastro m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.flight.HiperespacoCliente.rastro(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    private Hiperespaco() {}
+}

@@ -35,7 +35,7 @@ public final class ExibirEntidade {
                 .then(Commands.argument("nome", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(NOMES.stream(), java.util.stream.Stream.of("all", "clear")), b))
                         .executes(c -> exec(c, 1f))
-                        .then(Commands.argument("tamanho", FloatArgumentType.floatArg(0.2f, 4f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho")))));
+                        .then(Commands.argument("tamanho", FloatArgumentType.floatArg(0.2f, 200f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho")))));
     }
 
     private static int exec(CommandContext<CommandSourceStack> c, float tam) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -67,7 +67,8 @@ public final class ExibirEntidade {
             for (Tropa t : Tropa.values()) if (t.nome.equals(nome)) i = t.ordinal();   // também aceita a cor: verde, amarelo...
         }
         if (i < 0) { c.getSource().sendFailure(Component.translatable("cmd.lanterna.entity.nao", String.join(", ", NOMES))); return 0; }
-        Vec3 at = p.position().add(olhar.scale(9 * tam)).add(0, 2 * tam, 0);
+        // longe o bastante para caber inteira na tela (no tamanho 50 ela fica do tamanho de um planeta)
+        Vec3 at = p.position().add(olhar.scale(9 * tam)).add(0, 2 * Math.min(tam, 3), 0);
         ModNetwork.CHANNEL.send(para, new Mostrar(dim, i, at.x, at.y, at.z, giro, tam));
         int ii = i;
         c.getSource().sendSuccess(() -> Component.translatable("cmd.lanterna.entity.ok", NOMES.get(ii)), false);

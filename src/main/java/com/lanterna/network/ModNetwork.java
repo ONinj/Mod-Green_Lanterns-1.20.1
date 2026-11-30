@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "27";
+    private static final String VERSION = "28";
     public static SimpleChannel CHANNEL;
 
     public static void register() {
@@ -346,6 +346,15 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.voz.Ligacoes.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.voz.Ligacoes.Estado::encode).decoder(com.lanterna.voz.Ligacoes.Estado::decode)
                 .consumerMainThread(com.lanterna.voz.Ligacoes.Estado::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Pedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.space.Hiperespaco.Pedido::encode).decoder(com.lanterna.space.Hiperespaco.Pedido::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Pedido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.space.Hiperespaco.Estado::encode).decoder(com.lanterna.space.Hiperespaco.Estado::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Estado::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.space.Hiperespaco.Rastro::encode).decoder(com.lanterna.space.Hiperespaco.Rastro::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Rastro::handle).add();
         CHANNEL.messageBuilder(com.lanterna.fonte.ExibirEntidade.Mostrar.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.fonte.ExibirEntidade.Mostrar::encode).decoder(com.lanterna.fonte.ExibirEntidade.Mostrar::decode)
                 .consumerMainThread(com.lanterna.fonte.ExibirEntidade.Mostrar::handle).add();

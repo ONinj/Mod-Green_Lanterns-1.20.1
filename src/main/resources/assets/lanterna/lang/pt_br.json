@@ -4180,5 +4180,9 @@
   "cmd.lanterna.entity.ok": "Entidade %s aparecendo na sua frente. Para tirar: /lantern entity clear",
   "cmd.lanterna.entity.todas": "As sete entidades aparecendo na sua frente. Para tirar: /lantern entity clear",
   "cmd.lanterna.entity.limpo": "Entidades removidas.",
-  "cmd.lanterna.entity.nao": "Não conheço essa entidade. Use: %s, all ou clear"
+  "cmd.lanterna.entity.nao": "Não conheço essa entidade. Use: %s, all ou clear",
+  "hiper.lanterna.hud": "HIPERESPAÇO · %s blocos · %s blocos/s",
+  "hiper.lanterna.como": "Solte o W para sair",
+  "hiper.lanterna.preso": "Atravessando um corpo celeste: a saída espera o espaço vazio",
+  "hiper.lanterna.chegou": "Saiu do hiperespaço depois de %s blocos"
 }
