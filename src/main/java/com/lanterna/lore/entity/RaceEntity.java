@@ -988,12 +988,22 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
             }
         }
 
+        /**
+         * 0.62.1: conta como encarada se a mira passar por qualquer parte do corpo (do rosto e das antenas até os pés),
+         * não só perto de um ponto no meio dele. Antes, olhar o rosto de perto ou de longe às vezes não contava.
+         */
         private boolean watchedBy(Player p) {
+            Vec3 olho = p.getEyePosition();
             Vec3 view = p.getViewVector(1f).normalize();
-            Vec3 to = new Vec3(getX() - p.getX(), getEyeY() - p.getEyeY(), getZ() - p.getZ());
+            Vec3 to = new Vec3(getX(), getEyeY(), getZ()).subtract(olho);
             double dist = to.length();
-            if (dist > 32) return false;
-            return view.dot(to.normalize()) > 1.0 - 0.06 / Math.max(1, dist / 8) && p.hasLineOfSight(RaceEntity.this);
+            if (dist > 32 || view.dot(to) <= 0) return false;
+            // a caixa do corpo, com folga para a cabeça, as antenas e os braços (e mais folga de longe)
+            double folga = 0.35 + dist * 0.02;
+            var caixa = getBoundingBox().inflate(folga, 0, folga).expandTowards(0, 0.6, 0).inflate(0, folga * 0.5, 0);
+            boolean mira = caixa.contains(olho) || caixa.clip(olho, olho.add(view.scale(dist + 4))).isPresent()
+                    || view.dot(to.normalize()) > 1.0 - 0.06 / Math.max(1, dist / 8);
+            return mira && p.hasLineOfSight(RaceEntity.this);
         }
 
         private void recoil(Player p) {

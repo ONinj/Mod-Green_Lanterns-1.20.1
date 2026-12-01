@@ -4951,6 +4951,36 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 0.62.1: encarar o Skrell'Vath mirando o rosto (e a barriga, para comparar). */
+    private static void sceneSkrell() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        int[] id = new int[1];
+        String[][] casos = {{"rosto", "2.55", "6.5"}, {"rosto_perto", "2.55", "2.3"}, {"rosto_longe", "2.55", "12.5"}, {"barriga", "1.4", "6.5"}, {"ceu", "6", "6.5"}};
+        for (String[] c : casos) {
+            at(20, () -> server(sp -> {
+                var l = sp.serverLevel();
+                sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                sp.teleportTo(l, 0.5, 201, 0.5, 0, 0);
+                var e = com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.SKRELL_VATH).create(l);
+                e.moveTo(0.5, 201, Double.parseDouble(c[2]), 180, 0);
+                e.setTarget(sp);
+                l.addFreshEntity(e);
+                id[0] = e.getId();
+            }));
+            // olha para a altura pedida (o Skrell está a 6 blocos)
+            for (int k = 0; k < 40; k++) at(2, () -> { var e = mc.level.getEntity(id[0]);
+                double dy = (e == null ? 201 : e.getY()) + Double.parseDouble(c[1]) - mc.player.getEyeY(); double dz = e == null ? 6 : e.getZ() - mc.player.getZ(); double dx = e == null ? 0 : e.getX() - mc.player.getX();
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz))); mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))); });
+            at(1, () -> shot("skrell_" + c[0]));
+            at(2, () -> server(sp -> { var e = (com.lanterna.lore.entity.RaceEntity) sp.serverLevel().getEntity(id[0]);
+                glog(c[0] + ": recuou=" + (e != null && e.hasFlag(com.lanterna.lore.entity.RaceEntity.FLEE)) + " dist=" + (e == null ? -1 : Math.round(e.distanceTo(sp) * 10) / 10.0));
+                if (e != null) e.discard(); }));
+        }
+        at(10, () -> { glog("FIM skrell"); mc.stop(); });
+    }
+
     /** 0.61.6: /lantern entity. */
     private static void sceneEntCmd() {
         Minecraft mc = Minecraft.getInstance();
@@ -9580,6 +9610,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("criaturas")) sceneCriaturas();
         else if (ENABLED && SCENE.equals("ion")) sceneIon();
         else if (ENABLED && SCENE.equals("entcmd")) sceneEntCmd();
+        else if (ENABLED && SCENE.equals("skrell")) sceneSkrell();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

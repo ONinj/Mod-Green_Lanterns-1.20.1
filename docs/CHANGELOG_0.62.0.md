@@ -41,6 +41,7 @@
 - A própria aura não tapa mais a câmera em primeira pessoa.
 - Constructos e laser não somem mais na frente da prisão.
 - Tela do Altar dos Desafios cabe com a interface grande.
+- Skrell'Vath: encarar conta olhando para o rosto (antes, às vezes só contava mirando a barriga).
 
 ### Comandos (operador)
 - `/lantern entity <nome|all|clear> [tamanho]`: mostra as entidades em luz. Nomes: ion, parallax, butcher, ophidian, adara, proselyte, predator.
@@ -90,6 +91,7 @@
 - Your own aura no longer covers the first-person camera.
 - Constructs and the laser no longer disappear in front of the prison.
 - The Challenge Altar screen fits with a large GUI scale.
+- Skrell'Vath: staring now counts when looking at the face (before, it sometimes only counted when aiming at the belly).
 
 ### Commands (operator)
 - `/lantern entity <name|all|clear> [size]`: shows the entities as light. Names: ion, parallax, butcher, ophidian, adara, proselyte, predator.
