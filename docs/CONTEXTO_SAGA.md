@@ -129,3 +129,4 @@ PLANO entidades sólidas (próxima saga): reaproveitar a geometria de `Criaturas
 0.61.8 Hiperespaço (túnel) só com Autopilot (Pedido.limite = distância até 500 do destino; servidor sai sozinho no limite). Manual = engageHyper antigo. Carga da hiperpropulsão manual exige dois toques no Ctrl (`hiperArmado`, 8 ticks).
 0.62.0 Publicação: LanternaConfig.ATIVIDADES_TROPA (seção "fonte", padrão false; Desafios.Abrir.atividade; Tarefas não sorteia "atividade"); DesafiosScreen com altura adaptável (rh); removidos EntidadesBateria antigo (GeckoLib), TipoAtraves e os assets entidade_*; build.gradle compacta geo/animations no processResources; PNGs otimizados sem perda. Rede VERSION 29.
 0.62.1 RaceEntity.StalkGoal.watchedBy: mira contra a caixa do corpo (com folga e +0,6 em cima) além do cone antigo. Cena `skrell`.
+1.0 Publicação na CurseForge (= 0.62.1). Changelog desde a 0.52.5: docs/CHANGELOG_1.0.md. As próximas versões seguem 1.0.x / 1.1.

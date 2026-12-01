@@ -192,6 +192,7 @@ Cada push no GitHub roda o Actions ("Compilar mod"). O `.jar` fica em **Actions 
 1.69.8 ✅ (0.61.8) O túnel do hiperespaço só com o piloto automático: ele salta direto até uns 500 blocos do destino (atravessando o que estiver no caminho; S cancela e sai ali) e depois termina a viagem e pousa como antes. Voando sozinho, a hiperpropulsão volta a ser a de sempre, vendo o caminho. A hiperpropulsão agora carrega com dois toques no Ctrl (o segundo segurando): um Ctrl só é o impulso normal (até ~130 blocos/s no espaço), sem disparar a hiperpropulsão sem querer
 1.70.0 ✅ (0.62.0) Versão de publicação: atividades das Tropas escondidas (opção atividades_tropa, desligada; a tarefa do dia "atividade" não é sorteada), tela do Altar dos Desafios ajustada à altura (cabe com a interface grande), saíram os modelos antigos de cubos das entidades (código e 3,4 MB de arquivos), modelos 3D e animações compactados no jar (21 → 8 MB descompactados) e imagens otimizadas sem perda. Changelog em docs/CHANGELOG_0.62.0.md
 1.70.1 ✅ (0.62.1) Skrell'Vath: encarar conta mirando qualquer parte do corpo (rosto, antenas, peito ou barriga), de perto ou de longe; antes só contava perto de um ponto no meio do corpo
+1.0 ✅ (1.0) Versão pública da Saga do Necron (a 0.62.1 renomeada). Changelog desde a 0.52.5 em docs/CHANGELOG_1.0.md
 5. Estruturas: nave caída (verde), rio de sangue (vermelho)
 
 ## Arte
