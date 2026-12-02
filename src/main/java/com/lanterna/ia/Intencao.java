@@ -6,7 +6,7 @@ package com.lanterna.ia;
  */
 public enum Intencao {
     VIAJAR, PARAR, CARGA, NIVEL, MISSAO, ONDE, DISTANCIA, PERIGO, LIGAR, DESLIGAR, VOAR, POUSAR, JURAMENTO, QUEM,
-    AJUDA, DUVIDA, OI, TCHAU, OBRIGADO, SOBRE, ELOGIO, INSULTO, TROCA, COMO_VAI, PIADA, NADA;
+    AJUDA, DUVIDA, OI, TCHAU, OBRIGADO, SOBRE, ELOGIO, INSULTO, TROCA, COMO_VAI, PIADA, NAVE, NADA;
 
     /** Intenção + o resto do texto (o destino, o assunto...). */
     public record Lida(Intencao intencao, String resto) {}
@@ -63,6 +63,11 @@ public enum Intencao {
         if (resto != null && !resto.isBlank()) return new Lida(VIAJAR, resto);
         // dúvida sobre o jogo: "como faço a bateria", "receita do anel vazio", "how do i get the green ring"
         if (comDuvida && duvida(t)) return new Lida(DUVIDA, t);
+        // 1.0.1: "chame minha nave" / "call my ship"
+        if (Texto.tem(t, "chame minha nave", "chama minha nave", "chamar minha nave", "chame a minha nave", "chama a minha nave", "chame a nave",
+                "chama a nave", "chamar a nave", "traga minha nave", "traz minha nave", "trazer minha nave", "traga a nave", "traz a nave",
+                "minha nave aqui", "cade minha nave", "call my ship", "call the ship", "summon my ship", "bring my ship", "bring me my ship",
+                "bring the ship", "recall my ship", "recall ship", "where is my ship")) return new Lida(NAVE, "");
         if (Texto.tem(t, "pare", "parar", "cancela", "cancelar", "cancele", "abortar", "aborta", "stop", "cancel", "abort", "halt",
                 "chega", "desliga o piloto", "desligar o piloto")
                 && Texto.palavras(t).size() <= 5) return new Lida(PARAR, "");

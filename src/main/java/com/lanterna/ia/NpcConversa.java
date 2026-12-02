@@ -169,7 +169,7 @@ public final class NpcConversa {
                 yield fala(povo, "insulto");
             }
             case LIGAR, DESLIGAR, VOAR, POUSAR, PARAR, CARGA, NIVEL, PERIGO, JURAMENTO, AJUDA, DUVIDA -> fala(povo, "ajuda");
-            case NADA -> fala(povo, "nada");
+            case NADA, NAVE -> fala(povo, "nada");
         };
     }
 

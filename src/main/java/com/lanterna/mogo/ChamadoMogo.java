@@ -76,8 +76,8 @@ public final class ChamadoMogo {
             p.displayClientMessage(Component.translatable("mogo.lanterna.chamado.sem_alvo").withStyle(ChatFormatting.GRAY), true);
             return true;
         }
-        if (alvo instanceof LoreBoss) {
-            // o Mogo não luta contra os antigos companheiros
+        if (alvo instanceof com.lanterna.lore.entity.boss.ChefesTropa.Base) {
+            // os Bosses das Tropas: o Mogo não luta contra eles (como sempre foi)
             p.sendSystemMessage(Component.translatable("mogo.lanterna.chamado.recusa.1").withStyle(ChatFormatting.GREEN, ChatFormatting.ITALIC));
             p.sendSystemMessage(Component.translatable("mogo.lanterna.chamado.recusa.2").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(10, 70, 20));
@@ -225,9 +225,39 @@ public final class ChamadoMogo {
         }
     }
 
+    /** 1.0.1: cada Chamado tira no máximo esta fração da vida máxima de um chefe (e nunca o mata). */
+    public static final float TETO_CHEFE = 0.15f;
+
+    /**
+     * Chefes de história e de evento (todos menos os Bosses das Tropas): o Necron, o Espectro, os chefes dos planetas
+     * (Nulo, Vorgath...), o chefe da Fonte, os Lanternas lendários e os Ecos, os chefes do Minecraft e qualquer
+     * criatura com muita vida (as das missões com barra de chefe).
+     */
+    public static boolean chefe(LivingEntity e) {
+        if (e instanceof net.minecraft.world.entity.player.Player || e instanceof com.lanterna.lore.entity.boss.ChefesTropa.Base) return false;
+        return e instanceof LoreBoss || e instanceof com.lanterna.necron.NecronEntity || e instanceof com.lanterna.necron.EspectroEntity
+                || e.getType().is(net.minecraftforge.common.Tags.EntityTypes.BOSSES)
+                || !e.getPersistentData().getString(com.lanterna.lendarios.Lendarios.TAG).isEmpty()
+                || com.lanterna.fonte.Desafios.eco(e) || e.getMaxHealth() >= 100;
+    }
+
     private static void matar(Chamado c, LivingEntity le) {
         Entity dono = c.level.getServer().getPlayerList().getPlayer(c.dono);
         DamageSource src = new DamageSource(c.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DANO), dono);
+        if (c.modo == 0 && chefe(le)) {
+            // um golpe forte, mas que não termina a luta sozinho: 15% da vida máxima, sem matar. Como as fases dos chefes
+            // têm pelo menos 17% de vida entre uma e outra, um Chamado também não pula uma fase inteira.
+            if (le.isInvulnerable() || le.isInvulnerableTo(src)) return;
+            float antes = le.getHealth();
+            float depois = Math.max(1f, antes - le.getMaxHealth() * TETO_CHEFE);
+            le.invulnerableTime = 0;
+            le.hurt(src, 0.01f);   // o tranco e o vermelho do golpe
+            if (le.isAlive()) le.setHealth(Math.min(le.getHealth(), depois));
+            if (dono instanceof ServerPlayer p)
+                p.displayClientMessage(Component.translatable("mogo.lanterna.chamado.chefe").withStyle(ChatFormatting.GREEN), true);
+            LanternaMod.LOGGER.info("Lanterna: Chamado do Mogo no chefe {}: {} -> {} (máx. {})", le.getType().getDescriptionId(), antes, le.getHealth(), le.getMaxHealth());
+            return;
+        }
         le.invulnerableTime = 0;
         le.hurt(src, Float.MAX_VALUE);
         if (le.isAlive() && !(le instanceof ServerPlayer sp && (sp.isCreative() || sp.isSpectator()))) {

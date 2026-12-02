@@ -165,6 +165,10 @@ public final class AnelIA {
                 if (ClientRingData.flight) ModNetwork.sendToServer(new ToggleFlightPacket());
                 yield Component.translatable("anel.ia.pousar");
             }
+            case NAVE -> {
+                ModNetwork.sendToServer(new com.lanterna.naves.ChamadoNave.PedidoChamar());
+                yield Component.translatable("anel.ia.nave");
+            }
             case JURAMENTO -> juramento();
             case QUEM -> persona("quem");
             case AJUDA -> Component.translatable("anel.ia.ajuda");

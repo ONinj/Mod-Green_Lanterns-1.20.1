@@ -103,7 +103,7 @@ public final class PerigosEspaco {
         for (Entity en : todos) {
             if (en instanceof Player || en.isPassenger() || !en.isAlive()) continue;
             if (!(en instanceof LivingEntity || en instanceof NaveEntity || en instanceof ItemEntity)) continue;
-            if (en instanceof NaveEntity n && (n.getControllingPassenger() instanceof Player || n.tipo().destrocos())) continue;
+            if (en instanceof NaveEntity n && (n.getControllingPassenger() instanceof Player || n.tipo().destrocos() || n.dono() != null)) continue;
             Vec3 pos = en.position();
             for (Perigos.Perigo h : Perigos.near(pos, 1)) {
                 double d = pos.distanceTo(h.centro());

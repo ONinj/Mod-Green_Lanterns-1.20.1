@@ -444,7 +444,8 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
 
     /** Sem piloto: cai devagar até o chão (no espaço, fica à deriva). */
     private void drift(boolean espaco) {
-        Vec3 v = getDeltaMovement().scale(espaco ? 0.96 : 0.9);
+        // 1.0.1: nave de jogador sem piloto no espaço para logo onde foi deixada (antes seguia à deriva e se perdia)
+        Vec3 v = getDeltaMovement().scale(espaco ? (dono() != null ? 0.8 : 0.96) : 0.9);
         if (!espaco && !onGround()) v = v.add(0, -0.03, 0);
         if (!espaco && onGround()) v = new Vec3(v.x * 0.5, 0, v.z * 0.5);
         setDeltaMovement(v.y < -0.6 ? new Vec3(v.x, -0.6, v.z) : v);
@@ -765,6 +766,8 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
     public void destruir(@Nullable Entity killer, boolean wreck) {
         NaveTipo t = tipo();
         ServerLevel sl = (ServerLevel) level();
+        // 1.0.1: o que estava guardado na sala da nave não some: vai para o dono
+        if (dono() != null && !t.destrocos()) ChamadoNave.devolverItens(sl.getServer(), dono(), NaveInterior.esvaziarSala(sl.getServer(), getUUID()), getUUID());
         NaveInterior.esquecerPosicao(sl.getServer(), getUUID());
         ejectPassengers();
         sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + t.height / 2, getZ(), 1, 0, 0, 0, 0);

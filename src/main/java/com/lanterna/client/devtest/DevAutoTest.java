@@ -4951,6 +4951,187 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 1.0.1: a nave perdida no espaço: para onde foi deixada, aparece no mapa, volta pelo anel com os itens, volta pela cópia
+     *  quando some e, destruída, devolve o que tinha dentro. */
+    private static void sceneNaveChamar() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        java.util.UUID[] minha = {null};
+        net.minecraft.core.BlockPos[] bau = {null};
+        java.util.function.Consumer<String> info = (o) -> server(sp -> {
+            var n = com.lanterna.naves.NaveInterior.posicao(sp.server, minha[0]);
+            var e = sp.serverLevel().getEntity(minha[0]);
+            String itens = "?";
+            var dim = sp.server.getLevel(com.lanterna.naves.NaveInterior.DIM);
+            if (bau[0] != null && dim.getBlockEntity(bau[0]) instanceof net.minecraft.world.Container c) {
+                int q = 0; StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < c.getContainerSize(); i++) if (!c.getItem(i).isEmpty()) { q++; sb.append(c.getItem(i).getHoverName().getString()).append(";"); }
+                itens = q + " [" + sb + "]";
+            }
+            glog(o + ": nave " + (e != null ? "aqui a " + Math.round(e.distanceTo(sp)) + " blocos" : "não está neste mundo") + " | salva em " + (n == null ? "-" : n.dim() + " " + Math.round(n.x()) + "," + Math.round(n.z()))
+                    + " | baú de dentro: " + itens);
+        });
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { cmd("lantern ring green"); cmd("lantern max"); });
+        at(20, () -> server(sp -> {
+            var l = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
+            sp.teleportTo(l, 50000.5, 100, 50000.5, 0, 0);
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true; sp.getAbilities().mayfly = true; sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            sp.setNoGravity(true);
+        }));
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var n = com.lanterna.naves.NaveEntity.create(l, com.lanterna.naves.NaveTipo.NAVE_LANCEIRA, "green");
+            n.moveTo(50010.5, 100, 50000.5, 0, 0);
+            n.setDono(sp.getUUID());
+            l.addFreshEntity(n);
+            minha[0] = n.getUUID();
+            com.lanterna.naves.NaveInterior.entrar(sp, n);
+        }));
+        // dentro da sala: um baú com os anéis e diamantes
+        at(60, () -> server(sp -> {
+            var dim = sp.serverLevel();
+            var q = sp.blockPosition().relative(sp.getDirection());
+            dim.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            if (dim.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c) {
+                c.setItem(0, com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.BLUE.id(), com.lanterna.corps.BuiltinCorps.BLUE.color(), -1));
+                c.setItem(1, com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.RED.id(), com.lanterna.corps.BuiltinCorps.RED.color(), -1));
+                c.setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 20));
+            }
+            bau[0] = q.immutable();
+            glog("dentro da sala em " + dim.dimension().location() + "; baú em " + q);
+        }));
+        at(10, () -> server(sp -> com.lanterna.naves.NaveInterior.sair(sp, minha[0])));
+        at(40, () -> info.accept("1. saiu da nave"));
+        // 2. a nave deixada com embalo: para logo (antes seguia à deriva)
+        double[] x0 = new double[1];
+        at(5, () -> server(sp -> { var n = sp.serverLevel().getEntity(minha[0]); if (n != null) { x0[0] = n.getX(); n.setDeltaMovement(4, 0, 0); } }));
+        at(100, () -> server(sp -> { var n = sp.serverLevel().getEntity(minha[0]); glog("2. deriva depois de um empurrão de 80 blocos/s: andou " + (n == null ? "?" : Math.round(n.getX() - x0[0])) + " blocos e parou"); }));
+        // 3. o jogador vai embora, 30 mil blocos
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 80000.5, 100, 50000.5, 0, 0)));
+        at(100, () -> { info.accept("3. longe"); server(sp -> glog("   no mapa: " + com.lanterna.naves.ChamadoNave.noMapa(sp).stream().map(a -> Math.round(a[0]) + "," + Math.round(a[1])).toList())); });
+        at(5, () -> mc.setScreen(new com.lanterna.client.screen.StarMapScreen()));
+        at(30, () -> shot("nave_mapa"));
+        at(5, () -> mc.setScreen(null));
+        // 4. "anel, chame minha nave"
+        at(5, () -> { var lida = com.lanterna.ia.Intencao.ler("anel chame minha nave"); var lida2 = com.lanterna.ia.Intencao.ler("ring call my ship");
+            glog("4. o anel entende: '" + lida.intencao() + "' e '" + lida2.intencao() + "'");
+            com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.naves.ChamadoNave.PedidoChamar()); });
+        at(240, () -> { info.accept("   chegou"); mc.options.hideGui = true; mc.player.setYRot(60); mc.player.setXRot(10); });
+        at(5, () -> shot("nave_chegou"));
+        at(5, () -> { mc.options.hideGui = false; server(sp -> glog("5. chamar de novo logo depois: " + com.lanterna.naves.ChamadoNave.chamarPorDono(sp))); });
+        // 6. a nave some do mundo (apagada): volta pela cópia
+        at(10, () -> server(sp -> { var n = sp.serverLevel().getEntity(minha[0]); if (n != null) n.discard(); sp.getPersistentData().remove("lanterna_nave_chamado");
+            sp.teleportTo(sp.serverLevel(), 81000.5, 100, 50000.5, 0, 0); }));
+        at(20, () -> { info.accept("6. nave apagada"); server(sp -> glog("   chamar: " + com.lanterna.naves.ChamadoNave.chamarPorDono(sp))); });
+        at(260, () -> info.accept("   voltou pela cópia"));
+        // 7. destruída: os itens de dentro vão para um baú ao lado do dono
+        at(10, () -> server(sp -> { if (sp.serverLevel().getEntity(minha[0]) instanceof com.lanterna.naves.NaveEntity n) {
+            sp.teleportTo(sp.serverLevel(), n.getX() + 8, n.getY(), n.getZ() + 8, 135, 30); sp.setNoGravity(true); n.destruir(null, false); } }));
+        at(10, () -> server(sp -> {
+            var l = sp.serverLevel(); StringBuilder sb = new StringBuilder();
+            var b0 = com.lanterna.naves.ChamadoNave.ultimoBau;
+            glog("   jogador em " + sp.blockPosition() + ", baú em " + b0);
+            if (b0 != null) for (var q : net.minecraft.core.BlockPos.betweenClosed(b0.offset(-8, -2, -8), b0.offset(8, 2, 8)))
+                if (l.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c)
+                    for (int i = 0; i < 27; i++) if (!c.getItem(i).isEmpty()) sb.append(c.getItem(i).getCount()).append("x ").append(c.getItem(i).getHoverName().getString()).append("; ");
+            int an = 0, di = 0;
+            for (var st : sp.getInventory().items) { if (st.getItem() instanceof com.lanterna.item.PowerRingItem) an += st.getCount(); if (st.is(net.minecraft.world.item.Items.DIAMOND)) di += st.getCount(); }
+            glog("7. nave destruída no espaço; baú=" + sb + " | no inventário: " + an + " anéis e " + di + " diamantes");
+            info.accept("   e o baú de dentro");
+        }));
+        // 8. num planeta: a nave destruída deixa um baú ao lado do dono
+        at(10, () -> cmd("execute in lanterna:korugar run tp @s 30 150 30"));
+        waitFor(() -> mc.level.dimension().location().getPath().equals("korugar") && mc.screen == null, 900);
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel(); sp.setNoGravity(false);
+            int h = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 30, 30);
+            sp.teleportTo(l, 30.5, h, 30.5, 0, 30);
+            var n = com.lanterna.naves.NaveEntity.create(l, com.lanterna.naves.NaveTipo.NAVE_LANCEIRA, "green");
+            n.moveTo(40.5, h, 30.5, 0, 0); n.setDono(sp.getUUID()); l.addFreshEntity(n);
+            minha[0] = n.getUUID();
+            com.lanterna.naves.NaveInterior.entrar(sp, n);
+        }));
+        at(60, () -> server(sp -> {
+            var dim = sp.serverLevel();
+            var q = sp.blockPosition().relative(sp.getDirection());
+            dim.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            if (dim.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c) {
+                c.setItem(0, com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.YELLOW.id(), com.lanterna.corps.BuiltinCorps.YELLOW.color(), -1));
+                c.setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 32));
+            }
+            bau[0] = q.immutable();
+        }));
+        at(10, () -> server(sp -> com.lanterna.naves.NaveInterior.sair(sp, minha[0])));
+        at(40, () -> server(sp -> { if (sp.serverLevel().getEntity(minha[0]) instanceof com.lanterna.naves.NaveEntity n) n.destruir(null, false); }));
+        at(10, () -> server(sp -> {
+            var l = sp.serverLevel(); StringBuilder sb = new StringBuilder();
+            var b0 = com.lanterna.naves.ChamadoNave.ultimoBau;
+            if (b0 != null && l.getBlockEntity(b0) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c)
+                for (int i = 0; i < 27; i++) if (!c.getItem(i).isEmpty()) sb.append(c.getItem(i).getCount()).append("x ").append(c.getItem(i).getHoverName().getString()).append("; ");
+            glog("8. nave destruída em Korugar; baú a " + (b0 == null ? "?" : Math.round(Math.sqrt(b0.distSqr(sp.blockPosition())))) + " blocos do jogador: " + sb);
+            if (b0 != null) sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, net.minecraft.world.phys.Vec3.atCenterOf(b0));
+        }));
+        at(5, () -> mc.options.hideGui = true);
+        at(10, () -> shot("nave_bau"));
+        at(10, () -> { glog("FIM navechamar"); mc.stop(); });
+    }
+
+    /** 1.0.1: o Chamado do Mogo nos chefes: no Necron e no Nulo tira no máximo 15%; no Boss da Tropa continua como antes. */
+    private static void sceneMogoChefe() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        int[] alvo = new int[1];
+        at(20, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "time set 6000");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            var bat = com.lanterna.item.PowerBatteryItem.create(com.lanterna.corps.BuiltinCorps.GREEN.id(), com.lanterna.corps.BuiltinCorps.GREEN.color());
+            com.lanterna.mogo.JadeViva.definir(bat, 3);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bat);
+        }));
+        String[] casos = {"necron", "nulo", "karvhul"};
+        for (String caso : casos) {
+            at(20, () -> server(sp -> {
+                var l = sp.serverLevel();
+                for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, sp.getBoundingBox().inflate(60), x -> x != sp)) e.discard();
+                net.minecraft.world.entity.LivingEntity b = switch (caso) {
+                    case "necron" -> com.lanterna.lore.LoreEntities.NECRON.get().create(l);
+                    case "nulo" -> com.lanterna.lore.LoreEntities.NULO.get().create(l);
+                    default -> (net.minecraft.world.entity.LivingEntity) com.lanterna.lore.LoreEntities.bosses().get("karvhul_forjador_rubro").get().create(l);
+                };
+                b.moveTo(0.5, 200, 16.5, 180, 0);
+                if (b instanceof net.minecraft.world.entity.Mob m) { m.setNoAi(true); m.setPersistenceRequired(); }
+                l.addFreshEntity(b);
+                com.lanterna.necron.BatalhaFinal.ativaParaTeste(caso.equals("necron"));   // na batalha final ele sangra
+                b.setHealth(b.getMaxHealth() * 0.55f);   // um pouco mais da metade, como no relato
+                alvo[0] = b.getId();
+                sp.teleportTo(l, 0.5, 200, 0.5, 0, 0);
+                com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> com.lanterna.power.RingPowers.setCharge(sp, d, d.maxCharge()));
+                sp.getPersistentData().remove(com.lanterna.mogo.ChamadoMogo.TAG_ULTIMO);
+            }));
+            at(10, () -> { var e = mc.level.getEntity(alvo[0]); if (e != null) { double dy = e.getY() + e.getBbHeight() * 0.5 - mc.player.getEyeY(), dz = e.getZ() - mc.player.getZ();
+                mc.player.setYRot(0); mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, dz))); } });
+            at(5, () -> server(sp -> {
+                var b = (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(alvo[0]);
+                sp.setXRot(mc.player.getXRot()); sp.setYRot(0);
+                glog(caso + " antes: vida=" + Math.round(b.getHealth()) + "/" + Math.round(b.getMaxHealth()) + " chefe=" + com.lanterna.mogo.ChamadoMogo.chefe(b));
+                com.lanterna.mogo.ChamadoMogo.usar(sp, sp.getMainHandItem());
+            }));
+            at(83, () -> shot("mogochefe_" + caso + "_raio"));
+            at(30, () -> server(sp -> {
+                var b = (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(alvo[0]);
+                glog(caso + " depois: " + (b == null || !b.isAlive() ? "MORTO" : "vida=" + Math.round(b.getHealth()) + "/" + Math.round(b.getMaxHealth())
+                        + String.format(" (%.0f%%)", 100 * b.getHealth() / b.getMaxHealth())));
+            }));
+            at(2, () -> shot("mogochefe_" + caso + "_depois"));
+        }
+        at(10, () -> { glog("FIM mogochefe"); mc.stop(); });
+    }
+
     /** 1.0.1: o que aparece nos planetas no modo pacífico (e no normal, para comparar). */
     private static void scenePacifico() {
         Minecraft mc = Minecraft.getInstance();
@@ -9651,6 +9832,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("entcmd")) sceneEntCmd();
         else if (ENABLED && SCENE.equals("skrell")) sceneSkrell();
         else if (ENABLED && SCENE.equals("pacifico")) scenePacifico();
+        else if (ENABLED && SCENE.equals("mogochefe")) sceneMogoChefe();
+        else if (ENABLED && SCENE.equals("navechamar")) sceneNaveChamar();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

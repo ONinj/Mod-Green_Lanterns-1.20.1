@@ -586,14 +586,53 @@ public final class NaveInterior {
         Dados d = Dados.get(sl.getServer());
         Posicao velha = d.posicoes.get(n.getUUID());
         String dim = sl.dimension().location().toString();
-        if (velha != null && velha.dim().equals(dim) && n.position().distanceToSqr(velha.x(), velha.y(), velha.z()) < 4) return;
+        boolean semCopia = !d.copias.containsKey(n.getUUID());
+        if (!semCopia && velha != null && velha.dim().equals(dim) && n.position().distanceToSqr(velha.x(), velha.y(), velha.z()) < 4) return;
         d.posicoes.put(n.getUUID(), new Posicao(dim, n.getX(), n.getY(), n.getZ()));
+        // 1.0.1: quem é o dono e uma cópia da nave (sem os passageiros), para chamar pelo anel e recuperar se ela sumir
+        d.donos.put(n.getUUID(), n.dono());
+        CompoundTag copia = new CompoundTag();
+        if (n.save(copia)) { copia.remove("Passengers"); d.copias.put(n.getUUID(), copia); }
+        d.quando.put(n.getUUID(), sl.getGameTime());
         d.setDirty();
+    }
+
+    /** As naves de um jogador (a mais recente primeiro). */
+    public static java.util.List<UUID> navesDe(MinecraftServer server, UUID dono) {
+        Dados d = Dados.get(server);
+        java.util.List<UUID> l = new java.util.ArrayList<>();
+        for (var e : d.donos.entrySet()) if (dono.equals(e.getValue()) && d.posicoes.containsKey(e.getKey())) l.add(e.getKey());
+        l.sort((a, b) -> Long.compare(d.quando.getOrDefault(b, 0L), d.quando.getOrDefault(a, 0L)));
+        return l;
+    }
+
+    @Nullable
+    public static CompoundTag copia(MinecraftServer server, UUID nave) { return Dados.get(server).copias.get(nave); }
+
+    /** A nave foi destruída: tira tudo o que estava guardado nos baús da sala dela (os itens vão para o dono). */
+    public static java.util.List<net.minecraft.world.item.ItemStack> esvaziarSala(MinecraftServer server, UUID nave) {
+        java.util.List<net.minecraft.world.item.ItemStack> itens = new java.util.ArrayList<>();
+        Sala s = Dados.get(server).salas.get(nave);
+        ServerLevel dim = server.getLevel(DIM);
+        if (s == null || !s.built || dim == null) return itens;
+        for (BlockPos q : BlockPos.betweenClosed(s.origem, s.origem.offset(s.tamanho))) {
+            if (!dim.isLoaded(q)) dim.getChunk(q);
+            if (dim.getBlockEntity(q) instanceof net.minecraft.world.Container c) {
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    var st = c.getItem(i);
+                    if (!st.isEmpty()) { itens.add(st.copy()); c.setItem(i, net.minecraft.world.item.ItemStack.EMPTY); }
+                }
+                c.setChanged();
+            }
+        }
+        return itens;
     }
 
     public static void esquecerPosicao(MinecraftServer server, UUID nave) {
         Dados d = Dados.get(server);
+        d.donos.remove(nave); d.copias.remove(nave); d.quando.remove(nave);
         if (d.posicoes.remove(nave) != null) d.setDirty();
+        d.setDirty();
     }
 
     @Nullable
@@ -604,6 +643,9 @@ public final class NaveInterior {
     static final class Dados extends SavedData {
         private final Map<UUID, Sala> salas = new HashMap<>();
         private final Map<UUID, Posicao> posicoes = new HashMap<>();
+        private final Map<UUID, UUID> donos = new HashMap<>();
+        private final Map<UUID, CompoundTag> copias = new HashMap<>();
+        private final Map<UUID, Long> quando = new HashMap<>();
         private final int[] next = new int[10];
 
         static Dados get(MinecraftServer server) {
@@ -650,6 +692,12 @@ public final class NaveInterior {
                 CompoundTag q = ps.getCompound(k);
                 d.posicoes.put(UUID.fromString(k), new Posicao(q.getString("Dim"), q.getDouble("X"), q.getDouble("Y"), q.getDouble("Z")));
             }
+            CompoundTag dn = tag.getCompound("Donos");
+            for (String k : dn.getAllKeys()) d.donos.put(UUID.fromString(k), dn.getUUID(k));
+            CompoundTag cp = tag.getCompound("Copias");
+            for (String k : cp.getAllKeys()) d.copias.put(UUID.fromString(k), cp.getCompound(k));
+            CompoundTag qd = tag.getCompound("Quando");
+            for (String k : qd.getAllKeys()) d.quando.put(UUID.fromString(k), qd.getLong(k));
             int[] n = tag.getIntArray("Next");
             System.arraycopy(n, 0, d.next, 0, Math.min(n.length, d.next.length));
             return d;
@@ -668,6 +716,15 @@ public final class NaveInterior {
                 ps.put(k.toString(), q);
             });
             tag.put("Posicoes", ps);
+            CompoundTag dn = new CompoundTag();
+            donos.forEach((k, v) -> { if (v != null) dn.putUUID(k.toString(), v); });
+            tag.put("Donos", dn);
+            CompoundTag cp = new CompoundTag();
+            copias.forEach((k, v) -> cp.put(k.toString(), v));
+            tag.put("Copias", cp);
+            CompoundTag qd = new CompoundTag();
+            quando.forEach((k, v) -> qd.putLong(k.toString(), v));
+            tag.put("Quando", qd);
             return tag;
         }
     }

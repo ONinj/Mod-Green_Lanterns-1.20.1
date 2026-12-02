@@ -562,8 +562,8 @@
    "get a ship",
    "shipyard"
   ],
-  "pt": "Você ganha naves ao subir de posto (Lanceira no nível 10, Patrulha no 20), compra no Estaleiro do hangar ou toma uma nave sem dono montando nela. Pilotando: W, A, S, D e mouse, Espaço sobe, C desce, Ctrl turbo, X atira e B abre a porta. Shift + clique entra no interior. A Chave da Nave, com clique direito, chama a nave até você.",
-  "en": "You get ships by ranking up (Lancer at level 10, Patrol at 20), buy them at the hangar Shipyard, or take an ownerless ship by mounting it. Piloting: W, A, S, D and mouse, Space goes up, C goes down, Ctrl boosts, X fires and B opens the door. Shift + click enters the interior. Right-clicking with the Ship Key calls the ship to you."
+  "pt": "Você ganha naves ao subir de posto (Lanceira no nível 10, Patrulha no 20), compra no Estaleiro do hangar ou toma uma nave sem dono montando nela. Pilotando: W, A, S, D e mouse, Espaço sobe, C desce, Ctrl turbo, X atira e B abre a porta. Shift + clique entra no interior. A Chave da Nave, com clique direito, chama a nave até você; ou peça ao anel: \"anel, chame minha nave\".",
+  "en": "You get ships by ranking up (Lancer at level 10, Patrol at 20), buy them at the hangar Shipyard, or take an ownerless ship by mounting it. Piloting: W, A, S, D and mouse, Space goes up, C goes down, Ctrl boosts, X fires and B opens the door. Shift + click enters the interior. Right-clicking with the Ship Key calls the ship to you; or ask the ring: \"ring, call my ship\"."
  },
  {
   "id": "contratos",
@@ -1388,5 +1388,34 @@
   ],
   "pt": "Gênese é o planeta escondido da Vida. Ele só aparece quando você junta os sete anéis e os sete drops dos chefes. Lá ficam o Altar da Vida, onde se funde o Anel Branco, e a rachadura do Nulo, o chefe final da linha principal.",
   "en": "Genesis is the hidden planet of Life. It only appears when you gather the seven rings and the seven boss drops. There you find the Altar of Life, where the White Ring is fused, and the rift of the Null, the final boss of the main line."
+ },
+ {
+  "id": "nave_perdida",
+  "chaves": [
+   "nave perdida",
+   "perdi minha nave",
+   "perdi a nave",
+   "perdi nave",
+   "achar minha nave",
+   "encontrar minha nave",
+   "onde esta minha nave",
+   "cade minha nave",
+   "chamar nave",
+   "chamar minha nave",
+   "nave sumiu",
+   "nave destruida",
+   "itens da nave",
+   "lost ship",
+   "lost my ship",
+   "find my ship",
+   "where is my ship",
+   "call my ship",
+   "ship disappeared",
+   "ship destroyed",
+   "ship items",
+   "recall ship"
+  ],
+  "pt": "Perdeu a nave? Peça ao anel no chat: \"anel, chame minha nave\" (ou use a Chave da Nave com clique direito). Ela volta voando até você, com tudo o que estava dentro; entre um chamado e outro há 3 minutos de espera. No mapa estelar (tecla J) a sua nave aparece com um ícone. Se ela tiver sumido do mundo, o anel a recupera pela cópia guardada. Se ela for destruída, o que estava nos baús de dentro não some: aparece num baú ao seu lado (ou quando você voltar ao jogo). Cada jogador só chama a própria nave. Deixada sem piloto no espaço, a nave para onde ficou e os sóis e buracos negros não a engolem.",
+  "en": "Lost your ship? Ask the ring in chat: \"ring, call my ship\" (or right-click with the Ship Key). It flies back to you with everything that was inside; there is a 3-minute wait between calls. On the star map (J key) your ship shows up with an icon. If it vanished from the world, the ring recovers it from its saved copy. If it gets destroyed, what was in the chests inside is not lost: it appears in a chest next to you (or when you log back in). Each player can only call their own ship. Left without a pilot in space, the ship stays where it was, and suns and black holes do not swallow it."
  }
 ]

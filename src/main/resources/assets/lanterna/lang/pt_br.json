@@ -4185,5 +4185,14 @@
   "hiper.lanterna.como": "Solte o W para sair",
   "hiper.lanterna.preso": "Atravessando um corpo celeste: a saída espera o espaço vazio",
   "hiper.lanterna.chegou": "Saiu do hiperespaço depois de %s blocos",
-  "hiper.lanterna.como_piloto": "Piloto automático no hiperespaço · S cancela e sai aqui"
+  "hiper.lanterna.como_piloto": "Piloto automático no hiperespaço · S cancela e sai aqui",
+  "mogo.lanterna.chamado.chefe": "O Mogo fere o chefe, mas esta luta é sua: termine-a!",
+  "nave.lanterna.chamar.sem_nave": "Você não tem nenhuma nave guardada para chamar.",
+  "nave.lanterna.chamar.espera": "A nave ainda está voltando do último chamado. Espere %s s.",
+  "anel.ia.nave": "Chamando a sua nave. Ela já vem.",
+  "starmap.lanterna.sua_nave": "Sua nave",
+  "nave.lanterna.bau_resgate": "Itens da nave",
+  "nave.lanterna.itens_devolvidos": "Sua nave foi destruída, mas o que estava guardado nela foi salvo: está num baú ao seu lado.",
+  "nave.lanterna.itens_inventario": "Sua nave foi destruída, mas o que estava guardado nela foi salvo: está no seu inventário.",
+  "nave.lanterna.itens_depois": "Sua nave foi destruída. Parte do que estava nela foi para o seu inventário; o resto aparece num baú ao seu lado quando você pousar num planeta."
 }

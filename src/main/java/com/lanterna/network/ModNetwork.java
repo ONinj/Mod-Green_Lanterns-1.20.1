@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "29";
+    private static final String VERSION = "30";
     public static SimpleChannel CHANNEL;
 
     public static void register() {
@@ -355,6 +355,15 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.space.Hiperespaco.Rastro::encode).decoder(com.lanterna.space.Hiperespaco.Rastro::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Rastro::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.naves.ChamadoNave.MapaPedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.naves.ChamadoNave.MapaPedido::encode).decoder(com.lanterna.naves.ChamadoNave.MapaPedido::decode)
+                .consumerMainThread(com.lanterna.naves.ChamadoNave.MapaPedido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.naves.ChamadoNave.MapaNaves.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.naves.ChamadoNave.MapaNaves::encode).decoder(com.lanterna.naves.ChamadoNave.MapaNaves::decode)
+                .consumerMainThread(com.lanterna.naves.ChamadoNave.MapaNaves::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.naves.ChamadoNave.PedidoChamar.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.naves.ChamadoNave.PedidoChamar::encode).decoder(com.lanterna.naves.ChamadoNave.PedidoChamar::decode)
+                .consumerMainThread(com.lanterna.naves.ChamadoNave.PedidoChamar::handle).add();
         CHANNEL.messageBuilder(com.lanterna.fonte.ExibirEntidade.Mostrar.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.fonte.ExibirEntidade.Mostrar::encode).decoder(com.lanterna.fonte.ExibirEntidade.Mostrar::decode)
                 .consumerMainThread(com.lanterna.fonte.ExibirEntidade.Mostrar::handle).add();

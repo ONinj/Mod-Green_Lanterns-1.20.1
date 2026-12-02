@@ -46,6 +46,7 @@ public class StarMapScreen extends Screen {
 
     @Override
     protected void init() {
+        com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.naves.ChamadoNave.MapaPedido());
         panelW = Math.min(440, width - 20);
         panelH = Math.min(260, height - 20);
         left = (width - panelW) / 2;
@@ -234,6 +235,9 @@ public class StarMapScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
     }
 
+    /** 1.0.1: as naves do jogador (x, z em pares), pedidas ao abrir o mapa. */
+    public static double[] naves = new double[0];
+
     private int sx(double x) { return mapX + mapW / 2 + (int) Math.round((x - viewX) / zoom); }
     private int sy(double z) { return mapY + mapH / 2 + (int) Math.round((z - viewZ) / zoom); }
 
@@ -308,6 +312,19 @@ public class StarMapScreen extends Screen {
             if (!free && !important) continue;
             labels.add(rect);
             g.drawString(font, name, x - w / 2, y + r + 3, important ? 0xFFFFFFFF : 0xFFB8C0D0, true);
+        }
+
+        // 1.0.1: as suas naves, com um ícone
+        for (int i = 0; i + 1 < naves.length; i += 2) {
+            int nx = sx(naves[i]), ny = sy(naves[i + 1]);
+            if (nx < mapX - 10 || nx > mapX + mapW + 10 || ny < mapY - 10 || ny > mapY + mapH + 10) continue;
+            int c = 0xFF000000 | ClientRingData.color;
+            // uma navezinha: corpo, asas e o brilho do motor
+            g.fill(nx - 1, ny - 4, nx + 2, ny + 4, 0xFFE8F0F8);
+            g.fill(nx - 4, ny + 1, nx + 5, ny + 3, 0xFFC8D4E0);
+            g.fill(nx - 1, ny + 4, nx + 2, ny + 6, c);
+            ring(g, nx, ny, 7, 0xAA000000 | (ClientRingData.color & 0xFFFFFF));
+            g.drawString(font, Component.translatable("starmap.lanterna.sua_nave"), nx + 9, ny - 4, 0xFFE8F0F8, true);
         }
 
         // Você (dentro da sala da nave a posição não é a do espaço: não mostra)

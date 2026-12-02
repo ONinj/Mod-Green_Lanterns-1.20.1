@@ -66,6 +66,8 @@ public final class BatalhaFinal {
     private static final List<Golpe> golpes = new ArrayList<>();
 
     public static boolean ativa() { return ativa; }
+    /** Só para o teste automático: faz o Necron sangrar como na batalha final. */
+    public static void ativaParaTeste(boolean a) { ativa = a; }
 
     /** Enquanto um golpe da batalha está sendo aplicado: a fração mínima da vida máxima que ele tira. */
     public static float minimoAgora;

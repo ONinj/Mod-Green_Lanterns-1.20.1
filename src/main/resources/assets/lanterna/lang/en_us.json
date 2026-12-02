@@ -4185,5 +4185,14 @@
   "hiper.lanterna.como": "Release W to exit",
   "hiper.lanterna.preso": "Passing through a celestial body: the exit waits for empty space",
   "hiper.lanterna.chegou": "Left hyperspace after %s blocks",
-  "hiper.lanterna.como_piloto": "Autopilot in hyperspace · S cancels and exits here"
+  "hiper.lanterna.como_piloto": "Autopilot in hyperspace · S cancels and exits here",
+  "mogo.lanterna.chamado.chefe": "Mogo wounds the boss, but this fight is yours: finish it!",
+  "nave.lanterna.chamar.sem_nave": "You have no saved ship to call.",
+  "nave.lanterna.chamar.espera": "Your ship is still coming back from the last call. Wait %s s.",
+  "anel.ia.nave": "Calling your ship. It is on its way.",
+  "starmap.lanterna.sua_nave": "Your ship",
+  "nave.lanterna.bau_resgate": "Ship items",
+  "nave.lanterna.itens_devolvidos": "Your ship was destroyed, but what was stored in it was saved: it is in a chest next to you.",
+  "nave.lanterna.itens_inventario": "Your ship was destroyed, but what was stored in it was saved: it is in your inventory.",
+  "nave.lanterna.itens_depois": "Your ship was destroyed. Part of what was in it went to your inventory; the rest will appear in a chest next to you when you land on a planet."
 }
