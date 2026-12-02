@@ -4951,6 +4951,45 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 1.0.1: o que aparece nos planetas no modo pacífico (e no normal, para comparar). */
+    private static void scenePacifico() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        String dif = System.getProperty("lanterna.autotest.cor", "peaceful");
+        at(40, () -> { cmd("difficulty " + dif); cmd("gamemode creative"); });
+        for (String pl : new String[]{"ysmault"}) {
+            at(20, () -> server(sp -> {
+                var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id(pl));
+                var l = sp.server.getLevel(k);
+                sp.teleportTo(l, 0.5, 200, 0.5, 0, 0); sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            }));
+            at(20 * 40, () -> server(sp -> {
+                var l = sp.serverLevel();
+                var cont = new java.util.TreeMap<String, Integer>();
+                for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(256))) {
+                    String n = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+                    cont.merge(n + (e instanceof net.minecraft.world.entity.monster.Enemy ? "(hostil)" : ""), 1, Integer::sum);
+                }
+                glog(dif + " " + pl + ": " + cont);
+            }));
+        }
+        // no meio dos Brakkari e dos Lanternas Vermelhos (Ysmault), em sobrevivência, sem anel: leva dano?
+        at(10, () -> server(sp -> {
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("ysmault"));
+            var l = sp.server.getLevel(k);
+            var b0 = l.getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, new net.minecraft.world.phys.AABB(-300, -64, -300, 300, 320, 300));
+            var alvo = b0.isEmpty() ? new net.minecraft.world.phys.Vec3(0.5, 120, 0.5) : b0.get(0).position();
+            sp.teleportTo(l, alvo.x, alvo.y, alvo.z, 0, 0);
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.getAbilities().flying = false; sp.onUpdateAbilities();
+            for (var r : l.getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(40))) r.setTarget(sp);
+            glog("vida antes=" + sp.getHealth() + " brakkari perto=" + l.getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(16)).size());
+        }));
+        for (int k = 0; k < 4; k++) at(100, () -> server(sp -> glog("vida=" + sp.getHealth() + " fome=" + sp.getFoodData().getFoodLevel()
+                + " perto=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(4)).size())));
+        at(10, () -> { glog("FIM pacifico"); mc.stop(); });
+    }
+
     /** 0.62.1: encarar o Skrell'Vath mirando o rosto (e a barriga, para comparar). */
     private static void sceneSkrell() {
         Minecraft mc = Minecraft.getInstance();
@@ -9611,6 +9650,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("ion")) sceneIon();
         else if (ENABLED && SCENE.equals("entcmd")) sceneEntCmd();
         else if (ENABLED && SCENE.equals("skrell")) sceneSkrell();
+        else if (ENABLED && SCENE.equals("pacifico")) scenePacifico();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();
