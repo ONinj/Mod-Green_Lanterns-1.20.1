@@ -17,10 +17,11 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - O que se faz no mundo conta para todos: conversas, inimigos derrotados, fendas, âncoras, cercos, resgates e batalhas. Se um conclui, a parte contada fica feita para os outros.
 - Continua sendo de cada um: **ir até um lugar** (se a missão manda ir a um planeta, cada um tem que ir até lá), usar os dois anéis, a cratera e o encontro com o Necron, e a sombra.
 - Quem estava fora do jogo alcança o grupo quando entrar.
+- **Só participa quem já chegou na saga do Necron** (dividiu o Anel da Vida). Quem está começando ou ainda está na primeira saga não recebe missões nem recompensas do Necron: segue a saga dele normalmente. Quando dividir o Anel da Vida, entra no grupo na missão em que os outros estão.
 
 ### ⚖️ Final corrompido em paralelo
 - A saga tem dois lados: **heróis** compartilham a saga entre os heróis, e quem aceitou a Morte (**corrompidos**) compartilha a saga entre os corrompidos.
 - As missões de um lado não passam para o outro.
 
 ## 🧪 Testado
-- Teste automático com 3 jogadores (um que começa, um amigo e um atrasado com o Anel da Vida): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido.
+- Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.

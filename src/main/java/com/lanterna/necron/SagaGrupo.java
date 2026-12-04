@@ -78,7 +78,9 @@ public final class SagaGrupo {
         if (todos.isEmpty()) return;
         for (String lado : new String[]{HEROI, CORROMPIDO}) {
             List<ServerPlayer> membros = new ArrayList<>();
-            for (ServerPlayer p : todos) if (lado(p).equals(lado) && MissionManager.data(p) != null && !p.isSpectator()) membros.add(p);
+            for (ServerPlayer p : todos)
+                // só entra quem já chegou na saga (dividiu o Anel da Vida); quem está na saga antiga segue a dele
+                if (SagaNecron.dividido(p) && lado(p).equals(lado) && MissionManager.data(p) != null && !p.isSpectator()) membros.add(p);
             if (!membros.isEmpty()) sincronizar(s, lado, membros);
         }
     }

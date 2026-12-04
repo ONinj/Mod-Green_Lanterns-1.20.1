@@ -4970,7 +4970,7 @@ public final class DevAutoTest {
             var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
             sp.server.getCommands().performPrefixedCommand(src, "lantern ring white");
             com.lanterna.necron.SagaGrupo.zerar(sp.server);
-            for (String n : new String[]{"Amigo", "Atrasado"}) {
+            for (String n : new String[]{"Amigo", "Atrasado", "Novato"}) {
                 var a = net.minecraftforge.common.util.FakePlayerFactory.get(l, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(n.getBytes()), n));
                 a.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
                 com.lanterna.necron.SagaGrupo.TESTE.add(a);
@@ -4978,6 +4978,8 @@ public final class DevAutoTest {
             }
             // o "Atrasado" ainda está com o Anel da Vida (sem dominar)
             sp.server.getCommands().performPrefixedCommand(amigos.get(1).createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring white");
+            for (int k = 0; k < 2; k++) sp.server.getCommands().performPrefixedCommand(amigos.get(k).createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring white");
+            com.lanterna.capability.ModCapabilities.get(amigos.get(0)).ifPresent(r -> r.refresh(com.lanterna.corps.BuiltinCorps.WHITE.id(), com.lanterna.corps.BuiltinCorps.WHITE.color(), 100, 100));
             com.lanterna.capability.ModCapabilities.get(amigos.get(1)).ifPresent(r -> r.refresh(com.lanterna.corps.BuiltinCorps.WHITE.id(), com.lanterna.corps.BuiltinCorps.WHITE.color(), 100, 100));
             // o jogador começa a saga (a divisão do Anel da Vida, como na cena)
         }));
@@ -4991,7 +4993,10 @@ public final class DevAutoTest {
         waitFor(() -> { var s = mc.getSingleplayerServer(); return s != null && com.lanterna.necron.SagaGrupo.comecou(s); }, 20 * 60);
         at(10, () -> server(sp -> glog("a saga começou no mundo; o Amigo está vendo a cena: " + com.lanterna.necron.SagaNecron.assistindo(amigos.get(0))
                 + " o Atrasado também: " + com.lanterna.necron.SagaNecron.assistindo(amigos.get(1)))));
-        at(10, () -> server(sp -> { com.lanterna.necron.SagaNecron.pularCenaTeste(sp); com.lanterna.mission.MissionManager.start(sp, "necron_a1"); }));
+        at(10, () -> server(sp -> { com.lanterna.necron.SagaNecron.pularCenaTeste(sp); com.lanterna.mission.MissionManager.start(sp, "necron_a1");
+            var a = amigos.get(0); com.lanterna.necron.SagaNecron.pularCenaTeste(a); com.lanterna.vida.Emocoes.dominarTeste(a); com.lanterna.necron.SagaNecron.tick(a);
+            com.lanterna.necron.SagaNecron.pularCenaTeste(amigos.get(2));
+            glog("Novato (saga antiga) vendo a cena: " + com.lanterna.necron.SagaNecron.assistindo(amigos.get(2))); }));
         at(40, () -> estado.accept("1. o jogador recebeu a primeira missão"));
         // o Amigo fala com o Sgt. Rui: conta para todos
         at(5, () -> server(sp -> com.lanterna.mission.MissionManager.onTalk(amigos.get(0), "seguranca", "earth")));
