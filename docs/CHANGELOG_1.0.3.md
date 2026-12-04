@@ -35,5 +35,8 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - Aperte **F5**: você vê o seu personagem voando, deitado, dentro do túnel.
 - Os outros jogadores continuam vendo só o **rastro gigante** de luz, como antes.
 
+## 🐞 Correção
+- Corrigido o crash ao abrir o jogo ("MixinTransformerError ... DevAutoTest") da primeira versão de teste da 1.0.3.
+
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.

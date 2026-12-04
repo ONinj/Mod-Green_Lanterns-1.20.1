@@ -3970,9 +3970,9 @@ public final class DevAutoTest {
         at(10, () -> shot("tunel3d_f5"));
         at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
         at(10, () -> shot("tunel3d_f5_frente"));
-        at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); camTeste = new double[]{4, 1.5, -3}; });
+        at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); com.lanterna.client.camera.CameraTeste.desloc = new double[]{4, 1.5, -3}; });
         at(10, () -> shot("tunel3d_lado"));
-        at(2, () -> { camTeste = null; mc.options.hideGui = false; });
+        at(2, () -> { com.lanterna.client.camera.CameraTeste.desloc = null; mc.options.hideGui = false; });
         at(10, () -> shot("tunel3d_painel"));
         waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 60);
         at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); glog("saiu do hiperespaço: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos"); });
@@ -5754,20 +5754,6 @@ public final class DevAutoTest {
         at(10, () -> { mc.options.hideGui = false; glog("FIM entidades"); mc.stop(); });
     }
 
-    /** Só para os testes: câmera parada num deslocamento em relação ao jogador (x, y, z), olhando para ele. */
-    public static double[] camTeste;
-
-    public static double[] cameraTeste(net.minecraft.world.entity.Entity e, float pt) {
-        double[] o = camTeste;
-        if (o == null || e != Minecraft.getInstance().player) return null;
-        double ex = net.minecraft.util.Mth.lerp(pt, e.xo, e.getX()), ey = net.minecraft.util.Mth.lerp(pt, e.yo, e.getY()) + 0.9, ez = net.minecraft.util.Mth.lerp(pt, e.zo, e.getZ());
-        double cx = ex + o[0], cy = ey + o[1], cz = ez + o[2];
-        double dx = ex - cx, dy = ey - cy, dz = ez - cz;
-        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90);
-        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        return new double[]{cx, cy, cz, yaw, pitch};
-    }
-
     /** 1.0.3: a aura de chama acompanha o corpo deitado no voo e tem física (o vento estica e ela balança). */
     private static void sceneAuraVoo() {
         Minecraft mc = Minecraft.getInstance();
@@ -5782,7 +5768,7 @@ public final class DevAutoTest {
         at(40, () -> { mc.options.hideGui = true; look(0, 0); if (!com.lanterna.client.ClientRingData.flight) com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.network.ToggleFlightPacket()); });
         at(20, () -> cmd("tp @s ~ ~10 ~"));
         // parado no ar, de lado
-        at(30, () -> camTeste = new double[]{4.5, 0.3, 0});
+        at(30, () -> com.lanterna.client.camera.CameraTeste.desloc = new double[]{4.5, 0.3, 0});
         at(20, () -> shot("auravoo_parado"));
         // voando para a frente (para o norte): deitado, a chama estica para trás
         at(5, () -> { look(180, 0); hold(mc.options.keyUp, true); });
@@ -5795,9 +5781,9 @@ public final class DevAutoTest {
         at(6, () -> shot("auravoo_freio_2"));
         at(30, () -> shot("auravoo_parou"));
         // de cima, voando (vista de outro ângulo)
-        at(5, () -> { camTeste = new double[]{3, 3.5, 0.01}; hold(mc.options.keyUp, true); });
+        at(5, () -> { com.lanterna.client.camera.CameraTeste.desloc = new double[]{3, 3.5, 0.01}; hold(mc.options.keyUp, true); });
         at(25, () -> shot("auravoo_cima"));
-        at(2, () -> { hold(mc.options.keyUp, false); camTeste = null; mc.options.hideGui = false; glog("FIM auravoo"); mc.stop(); });
+        at(2, () -> { hold(mc.options.keyUp, false); com.lanterna.client.camera.CameraTeste.desloc = null; mc.options.hideGui = false; glog("FIM auravoo"); mc.stop(); });
     }
 
     /** 0.59.2: a aura de vapor (banhado pela luz), sobre a grama para enxergar bem. */

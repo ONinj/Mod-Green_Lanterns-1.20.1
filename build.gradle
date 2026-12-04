@@ -128,3 +128,16 @@ processResources {
         }
     }
 }
+
+// 1.0.3: o pacote de testes (client/devtest) não vai no jar; nada fora dele pode usar classes de lá
+// (senão o jogo fecha ao abrir, como no crash da 1.0.3 de teste)
+tasks.register('verificarDevtest') {
+    doLast {
+        def ruins = []
+        fileTree('src/main/java').matching { exclude 'com/lanterna/client/devtest/**' }.each { f ->
+            if (f.text.contains('client.devtest')) ruins << f.path
+        }
+        if (!ruins.isEmpty()) throw new GradleException("Código do jogo usando o pacote de testes (não vai no jar): " + ruins)
+    }
+}
+jar.dependsOn 'verificarDevtest'
