@@ -819,7 +819,9 @@ public final class ClientFlight {
         double speed = move.length();
         double lastSpeed = LAST_SPEED.getOrDefault(id, 0.0);
 
-        if (isFlying(player) && !player.onGround()) {
+        if (player == Minecraft.getInstance().player && HiperespacoCliente.ativo) {
+            target = 1f;   // 1.0.3: no túnel do hiperespaço, deitado, voando
+        } else if (isFlying(player) && !player.onGround()) {
             Vec3 look = player.getLookAngle();
             // Só deita quando está indo PARA FRENTE (subindo reto com Espaço fica em pé)
             double forwardSpeed = Math.max(0, move.dot(look));

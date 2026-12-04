@@ -3944,6 +3944,42 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM hiper2"); mc.stop(); });
     }
 
+    /** 1.0.3: o túnel do hiperespaço é físico (em volta do jogador no mundo): primeira pessoa, F5 de trás, F5 de frente e de lado. */
+    private static void sceneTunel3d() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        double[] alvo = new double[4];
+        at(20, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring " + System.getProperty("lanterna.autotest.cor", "green"));
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            var b = com.lanterna.space.SpaceBodies.byId("oa");
+            alvo[0] = b.center().x; alvo[1] = b.center().y; alvo[2] = b.center().z; alvo[3] = b.radius();
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), alvo[0] + 300, alvo[1], alvo[2] - alvo[3] - 60000, 0, 0);
+        }));
+        at(30, () -> { if (!com.lanterna.client.ClientRingData.flight) com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.network.ToggleFlightPacket()); });
+        at(40, () -> { mc.options.hideGui = true; glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa")).getString()); });
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        at(1, () -> { glog("entrou no hiperespaço"); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+        at(5, () -> shot("tunel3d_entrando"));
+        at(20, () -> shot("tunel3d_1p"));
+        at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        at(10, () -> shot("tunel3d_f5"));
+        at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        at(10, () -> shot("tunel3d_f5_frente"));
+        at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); camTeste = new double[]{4, 1.5, -3}; });
+        at(10, () -> shot("tunel3d_lado"));
+        at(2, () -> { camTeste = null; mc.options.hideGui = false; });
+        at(10, () -> shot("tunel3d_painel"));
+        waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 60);
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); glog("saiu do hiperespaço: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos"); });
+        at(10, () -> shot("tunel3d_saiu"));
+        at(10, () -> { glog("FIM tunel3d"); mc.stop(); });
+    }
+
     private static void sceneHiper2Fim() {
         Minecraft mc = Minecraft.getInstance();
         double[] alvo = new double[4];
@@ -10244,6 +10280,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("ajuda102")) sceneAjuda102();
         else if (ENABLED && SCENE.equals("sagagrupo")) sceneSagaGrupo();
         else if (ENABLED && SCENE.equals("auravoo")) sceneAuraVoo();
+        else if (ENABLED && SCENE.equals("tunel3d")) sceneTunel3d();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

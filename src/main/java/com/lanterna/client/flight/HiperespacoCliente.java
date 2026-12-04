@@ -7,15 +7,8 @@ import com.lanterna.client.hud.Hud;
 import com.lanterna.client.render.LanternaRenderTypes;
 import com.lanterna.network.ModNetwork;
 import com.lanterna.space.Hiperespaco;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,7 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 0.61.7: o hiperespaço visto de dentro (o túnel de estrelas passando, como o salto das naves dos filmes) e de fora
+ * 0.61.7: o hiperespaço visto de dentro (1.0.3: um túnel de verdade no mundo, um buraco de minhoca em volta do jogador) e de fora
  * (o rastro de luz gigante, de ponta a ponta). Quem controla a entrada é o ClientFlight (Ctrl+W no máximo, no espaço);
  * a saída é soltar o W.
  */
@@ -44,6 +37,8 @@ public final class HiperespacoCliente {
     private static double vel;
     private static String preso;
     private static int pedidoSair;
+    /** A direção do salto (o eixo do túnel). */
+    private static Vec3 eixo = new Vec3(0, 0, 1);
     /** Para o teste automático. */
     public static double ultimaDistancia;
     /** A distância percorrida até agora (para o teste). */
@@ -56,6 +51,13 @@ public final class HiperespacoCliente {
         if (ativo) return;
         limiteAtual = limite;
         ativo = true;
+        eixo = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
+        // olhando para o fim do túnel
+        var mc0 = Minecraft.getInstance();
+        if (mc0.player != null) {
+            mc0.player.setYRot((float) Math.toDegrees(Math.atan2(-eixo.x, eixo.z)));
+            mc0.player.setXRot((float) -Math.toDegrees(Math.asin(Mth.clamp(eixo.y, -1, 1))));
+        }
         vel = velocidade;
         preso = null;
         pedidoSair = 0;
@@ -69,6 +71,9 @@ public final class HiperespacoCliente {
     /** A cada tick do voo enquanto está no hiperespaço: quer continuar (segurando W)? */
     static void tick(boolean querContinuar) {
         if (!ativo) return;
+        // 1.0.3: o servidor deixa o corpo invisível (para os outros só existe o rastro); você continua se vendo no F5
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.isInvisible()) mc.player.setInvisible(false);
         if (!querContinuar && --pedidoSair <= 0) {
             ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0, 0));
             pedidoSair = 20;
@@ -117,7 +122,9 @@ public final class HiperespacoCliente {
         var buf = mc.renderBuffers().bufferSource();
         var vc = buf.getBuffer(LanternaRenderTypes.BRILHO);
         RASTROS.values().removeIf(r -> r.fimEm >= 0 && agora - r.fimEm > 160);
-        for (RastroInfo r : RASTROS.values()) {
+        for (var en : RASTROS.entrySet()) {
+            RastroInfo r = en.getValue();
+            if (ativo && mc.player != null && en.getKey() == mc.player.getId()) continue;   // quem está no salto vê o túnel
             double comp = r.fim >= 0 ? r.fim : r.vel * (agora + pt - r.t0);
             float some = r.fimEm < 0 ? 1f : 1f - Mth.clamp((agora + pt - r.fimEm) / 160f, 0, 1);
             Vec3 a = r.inicio.add(0, 0.9, 0).subtract(cam), b = r.inicio.add(0, 0.9, 0).add(r.dir.scale(comp)).subtract(cam);
@@ -130,75 +137,130 @@ public final class HiperespacoCliente {
         buf.endBatch(LanternaRenderTypes.BRILHO);
     }
 
-    // ===================== o túnel (visto de dentro) =====================
+    // ===================== o túnel (de verdade, no mundo) =====================
 
-    private static final int ESTRELAS = 320;
-    private static final float[] ANG = new float[ESTRELAS], FASE = new float[ESTRELAS], CORK = new float[ESTRELAS];
+    /**
+     * 1.0.3: o túnel é físico: um buraco de minhoca em volta do jogador, no mundo, alinhado com a direção do salto.
+     * Em primeira pessoa você está dentro dele; no F5 dá para ver o próprio personagem voando dentro do túnel.
+     * Só quem está no salto vê o túnel; os outros veem o rastro gigante.
+     */
+    private static final int RISCOS = 220;
+    private static final float[] ANG = new float[RISCOS], FASE = new float[RISCOS], CORK = new float[RISCOS], COMP = new float[RISCOS];
     static {
         var r = new java.util.Random(42);
-        for (int i = 0; i < ESTRELAS; i++) { ANG[i] = r.nextFloat() * Mth.TWO_PI; FASE[i] = r.nextFloat(); CORK[i] = r.nextFloat(); }
+        for (int i = 0; i < RISCOS; i++) { ANG[i] = r.nextFloat() * Mth.TWO_PI; FASE[i] = r.nextFloat(); CORK[i] = r.nextFloat(); COMP[i] = 5 + r.nextFloat() * 12; }
     }
+    /** Raio do túnel, quanto ele vai para trás e para a frente (blocos), e a velocidade com que as paredes passam. */
+    private static final float RAIO = 10f, ATRAS = 120f, FRENTE = 260f, PASSA = 4.5f;
 
     @SubscribeEvent
-    public static void tunel(RenderGuiEvent.Post e) {
+    public static void tunel(RenderLevelStageEvent e) {
+        if (!ativo || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        float pt = e.getPartialTick();
+        float t = mc.level.getGameTime() - desde + pt;
+        float entrada = Mth.clamp(t / 14f, 0, 1);
+        float raio = Mth.lerp(entrada * entrada * (3 - 2 * entrada), 40f, RAIO);
+        int cor = ClientRingData.hasRing ? ClientRingData.color : 0x80C0FF;
+        float cr = ((cor >> 16) & 255) / 255f, cg = ((cor >> 8) & 255) / 255f, cb = (cor & 255) / 255f;
+        Vec3 cam = e.getCamera().getPosition();
+        var p = mc.player;
+        Vec3 c = new Vec3(Mth.lerp(pt, p.xo, p.getX()), Mth.lerp(pt, p.yo, p.getY()) + 0.9, Mth.lerp(pt, p.zo, p.getZ())).subtract(cam);
+        Vec3 D = eixo;
+        Vec3 ref = Math.abs(D.y) < 0.95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+        Vec3 S = D.cross(ref).normalize(), U = S.cross(D).normalize();
+        Matrix4f m = e.getPoseStack().last().pose();
+        var buf = mc.renderBuffers().bufferSource();
+        // 1) a parede: escura, tapando o espaço lá fora (as estrelas e os planetas somem), girando devagar
+        var vc = buf.getBuffer(LanternaRenderTypes.ENERGY);
+        int N = 40;
+        float passo = 12f;
+        for (float z = -ATRAS; z < FRENTE; z += passo) {
+            float z1 = Math.min(FRENTE, z + passo);
+            float f0 = fundo(z), f1 = fundo(z1);
+            for (int k = 0; k < N; k++) {
+                float a0 = k * Mth.TWO_PI / N, a1 = (k + 1) * Mth.TWO_PI / N;
+                float br = 0.05f + 0.03f * Mth.sin(a0 * 3 + t * 0.07f + z * 0.03f);
+                float al0 = 0.94f * entrada * f0, al1 = 0.94f * entrada * f1;
+                pv(vc, m, c, D, S, U, raio, a0, z, cr * br, cg * br, 0.06f + cb * br, al0);
+                pv(vc, m, c, D, S, U, raio, a1, z, cr * br, cg * br, 0.06f + cb * br, al0);
+                pv(vc, m, c, D, S, U, raio, a1, z1, cr * br, cg * br, 0.06f + cb * br, al1);
+                pv(vc, m, c, D, S, U, raio, a0, z1, cr * br, cg * br, 0.06f + cb * br, al1);
+            }
+        }
+        buf.endBatch(LanternaRenderTypes.ENERGY);
+        var gl = buf.getBuffer(LanternaRenderTypes.GLOW);
+        // 2) a luz no fim do túnel
+        float zf = FRENTE - 4;
+        for (int k = 0; k < N; k++) {
+            float a0 = k * Mth.TWO_PI / N, a1 = (k + 1) * Mth.TWO_PI / N;
+            pv(gl, m, c, D, S, U, 0, a0, zf, 0.95f, 0.97f, 1f, entrada);
+            pv(gl, m, c, D, S, U, 0, a1, zf, 0.95f, 0.97f, 1f, entrada);
+            pv(gl, m, c, D, S, U, raio * 0.9f, a1, zf, cr, cg, cb, 0);
+            pv(gl, m, c, D, S, U, raio * 0.9f, a0, zf, cr, cg, cb, 0);
+        }
+        // 3) os riscos de luz correndo pelas paredes, em espiral (o redemoinho do buraco de minhoca)
+        float giro = t * 0.035f;
+        for (int i = 0; i < RISCOS; i++) {
+            float L = FRENTE + ATRAS;
+            float z = FRENTE - ((t * PASSA + FASE[i] * L) % L);
+            float z1 = z + COMP[i] * (0.5f + 1.5f * entrada);
+            float a = ANG[i] + giro + z * 0.012f, a1 = ANG[i] + giro + z1 * 0.012f;
+            float rr = raio * (0.97f - 0.04f * CORK[i]);
+            float br = Mth.clamp(1.1f - Math.max(0, z) / FRENTE, 0, 1) * entrada
+                    * Mth.clamp((Math.abs(z) - 3f) / 12f, 0.15f, 1f);   // perto de você ficam mais fracos (não tapam a vista)
+            float sr = CORK[i] < 0.45f ? cr : 0.85f, sg = CORK[i] < 0.45f ? cg : 0.9f, sb = CORK[i] < 0.45f ? cb : 1f;
+            float lw = 0.012f + 0.012f * CORK[i];
+            pv(gl, m, c, D, S, U, rr, a - lw, z, sr, sg, sb, 0);
+            pv(gl, m, c, D, S, U, rr, a + lw, z, sr, sg, sb, 0);
+            pv(gl, m, c, D, S, U, rr, a1 + lw, z1, sr, sg, sb, br);
+            pv(gl, m, c, D, S, U, rr, a1 - lw, z1, sr, sg, sb, br);
+        }
+        // 4) anéis de luz da Tropa passando (dão a noção da velocidade)
+        for (int k = 0; k < 10; k++) {
+            float L = FRENTE + ATRAS;
+            float z = FRENTE - ((t * PASSA + k * L / 10f) % L);
+            float al = 0.35f * entrada * Mth.clamp(1.1f - Math.max(0, z) / FRENTE, 0, 1);
+            for (int s2 = 0; s2 < N; s2++) {
+                float a0 = s2 * Mth.TWO_PI / N, a1 = (s2 + 1) * Mth.TWO_PI / N;
+                pv(gl, m, c, D, S, U, raio * 0.99f, a0, z - 0.8f, cr, cg, cb, 0);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a1, z - 0.8f, cr, cg, cb, 0);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a1, z, cr, cg, cb, al);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a0, z, cr, cg, cb, al);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a0, z, cr, cg, cb, al);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a1, z, cr, cg, cb, al);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a1, z + 0.8f, cr, cg, cb, 0);
+                pv(gl, m, c, D, S, U, raio * 0.99f, a0, z + 0.8f, cr, cg, cb, 0);
+            }
+        }
+        buf.endBatch(LanternaRenderTypes.GLOW);
+    }
+
+    /** A parede some aos poucos lá no fundo (para a luz do fim aparecer) e atrás de você. */
+    private static float fundo(float z) {
+        if (z > FRENTE - 60) return Mth.clamp((FRENTE - z) / 60f, 0, 1);
+        if (z < -ATRAS + 15) return Mth.clamp((z + ATRAS) / 15f, 0, 1);
+        return 1f;
+    }
+
+    /** Um ponto na parede do túnel: raio r, ângulo a, z ao longo do eixo (relativo ao jogador). */
+    private static void pv(com.mojang.blaze3d.vertex.VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 D, Vec3 S, Vec3 U, float r, float a, float z,
+                           float cr, float cg, float cb, float al) {
+        float ca = Mth.cos(a) * r, sa = Mth.sin(a) * r;
+        vc.vertex(m, (float) (c.x + D.x * z + S.x * ca + U.x * sa), (float) (c.y + D.y * z + S.y * ca + U.y * sa), (float) (c.z + D.z * z + S.z * ca + U.z * sa))
+                .color(cr, cg, cb, al).endVertex();
+    }
+
+    /** O painel do salto: distância e como sair. */
+    @SubscribeEvent
+    public static void painel(RenderGuiEvent.Post e) {
         if (!ativo) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         GuiGraphics g = e.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight();
         float t = mc.level.getGameTime() - desde + e.getPartialTick();
-        float entrada = Mth.clamp(t / 18f, 0, 1);   // no salto, as estrelas se esticam
-        int cor = ClientRingData.hasRing ? ClientRingData.color : 0x80C0FF;
-        float cr = ((cor >> 16) & 255) / 255f, cg = ((cor >> 8) & 255) / 255f, cb = (cor & 255) / 255f;
-        // o fundo: azul profundo, mais claro no centro (o "fim" do túnel)
-        g.fill(0, 0, w, h, 0xF0040612);
-        float cx = w / 2f, cy = h / 2f, diag = Mth.sqrt(cx * cx + cy * cy);
-        Matrix4f m = g.pose().last().pose();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder bb = Tesselator.getInstance().getBuilder();
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        // o brilho do fundo do túnel
-        for (int k = 0; k < 24; k++) {
-            float a0 = k * Mth.TWO_PI / 24, a1 = (k + 1) * Mth.TWO_PI / 24, rr = diag * 0.22f;
-            bb.vertex(m, cx, cy, 0).color(0.8f + cr * 0.2f, 0.85f + cg * 0.15f, 1f, 0.55f).endVertex();
-            bb.vertex(m, cx + Mth.cos(a0) * rr, cy + Mth.sin(a0) * rr, 0).color(cr, cg, cb, 0f).endVertex();
-            bb.vertex(m, cx + Mth.cos(a1) * rr, cy + Mth.sin(a1) * rr, 0).color(cr, cg, cb, 0f).endVertex();
-            bb.vertex(m, cx, cy, 0).color(0.8f, 0.85f, 1f, 0.55f).endVertex();
-        }
-        // as estrelas passando: cada uma vem do centro e acelera para a borda, virando um risco
-        for (int i = 0; i < ESTRELAS; i++) {
-            float z = 1f - ((t * 0.035f + FASE[i]) % 1f);          // 1 = longe, 0 = passando por você
-            float r1 = diag * 0.04f / Math.max(0.03f, z);
-            float r0 = diag * 0.04f / Math.max(0.03f, z + 0.03f + 0.25f * entrada * (1 - z));
-            if (r0 > diag * 1.2f) continue;
-            float br = Mth.clamp(1.2f - z, 0, 1);
-            float ax = Mth.cos(ANG[i] + t * 0.004f), ay = Mth.sin(ANG[i] + t * 0.004f);
-            float px = -ay, py = ax, lw = 0.4f + 1.6f * (1 - z);
-            float sr = CORK[i] < 0.3f ? cr : 0.85f, sg = CORK[i] < 0.3f ? cg : 0.9f, sb = CORK[i] < 0.3f ? cb : 1f;
-            bb.vertex(m, cx + ax * r0 - px * lw * 0.3f, cy + ay * r0 - py * lw * 0.3f, 0).color(sr, sg, sb, 0f).endVertex();
-            bb.vertex(m, cx + ax * r0 + px * lw * 0.3f, cy + ay * r0 + py * lw * 0.3f, 0).color(sr, sg, sb, 0f).endVertex();
-            bb.vertex(m, cx + ax * r1 + px * lw, cy + ay * r1 + py * lw, 0).color(sr, sg, sb, br).endVertex();
-            bb.vertex(m, cx + ax * r1 - px * lw, cy + ay * r1 - py * lw, 0).color(sr, sg, sb, br).endVertex();
-        }
-        // as paredes do túnel: anéis de luz da Tropa passando
-        for (int k = 0; k < 7; k++) {
-            float z = 1f - ((t * 0.02f + k / 7f) % 1f);
-            float rr = diag * 0.1f / Math.max(0.05f, z);
-            if (rr > diag * 1.5f) continue;
-            float al = 0.18f * Mth.clamp(1.1f - z, 0, 1);
-            float lw = 2 + 10 * (1 - z);
-            for (int s = 0; s < 32; s++) {
-                float a0 = s * Mth.TWO_PI / 32, a1 = (s + 1) * Mth.TWO_PI / 32;
-                bb.vertex(m, cx + Mth.cos(a0) * rr, cy + Mth.sin(a0) * rr, 0).color(cr, cg, cb, al).endVertex();
-                bb.vertex(m, cx + Mth.cos(a1) * rr, cy + Mth.sin(a1) * rr, 0).color(cr, cg, cb, al).endVertex();
-                bb.vertex(m, cx + Mth.cos(a1) * (rr + lw), cy + Mth.sin(a1) * (rr + lw), 0).color(cr, cg, cb, 0).endVertex();
-                bb.vertex(m, cx + Mth.cos(a0) * (rr + lw), cy + Mth.sin(a0) * (rr + lw), 0).color(cr, cg, cb, 0).endVertex();
-            }
-        }
-        BufferUploader.drawWithShader(bb.end());
-        RenderSystem.defaultBlendFunc();
         // o painel: distância e como sair
         double dist = vel * t;
         if (limiteAtual > 0) dist = Math.min(dist, limiteAtual);

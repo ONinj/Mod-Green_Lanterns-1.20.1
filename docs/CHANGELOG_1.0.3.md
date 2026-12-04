@@ -29,5 +29,11 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - **A aura de chama agora anda com o corpo:** voando deitado, ela deita junto.
 - **Física de vento:** voando, a chama estica para trás e tremula na ponta; quando você para de repente, ela passa do ponto, balança e volta a subir. Parado, ela balança de leve.
 
+## 🌀 Hiperespaço: túnel de verdade
+- O salto do piloto automático no espaço agora abre um **buraco de minhoca de verdade, em volta de você, no mundo** (antes era só uma animação na tela).
+- Paredes escuras com riscos de luz girando em espiral, anéis da cor da sua Tropa passando e a luz no fim do túnel.
+- Aperte **F5**: você vê o seu personagem voando, deitado, dentro do túnel.
+- Os outros jogadores continuam vendo só o **rastro gigante** de luz, como antes.
+
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
