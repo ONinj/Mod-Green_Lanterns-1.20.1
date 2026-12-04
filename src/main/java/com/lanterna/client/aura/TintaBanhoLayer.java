@@ -15,12 +15,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * 0.61.2: o banho na Bateria Central. Enquanto banhado pela luz da Bateria da sua Tropa, o corpo inteiro (skin e
- * uniforme) fica da cor da Tropa, aceso, por baixo da aura de chama. Quem está com dois anéis só fica levemente puxado
+ * 0.61.2: o banho na Bateria Central. Enquanto banhado pela luz da Bateria da sua Tropa, o jogador fica envolto
+ * numa energia da cor da Tropa (1.0.3: translúcida, correndo pelo corpo), por baixo da aura de chama. Quem está com dois anéis só fica levemente puxado
  * para a cor (o uniforme da outra Tropa continua aparecendo).
  */
 public class TintaBanhoLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    /** A textura de energia que corre (a mesma do creeper carregado), pintada na cor da Tropa. */
     private static final ResourceLocation BRANCO = LanternaMod.id("textures/misc/branco.png");
+    private static final ResourceLocation ENERGIA = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
 
     public TintaBanhoLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> pai) { super(pai); }
 
@@ -31,15 +33,27 @@ public class TintaBanhoLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (tinta <= 0 || p.isInvisible()) return;
         int cor = ClientFonte.corAura(p.getId());
         float r = ((cor >> 16) & 255) / 255f, g = ((cor >> 8) & 255) / 255f, b = (cor & 255) / 255f;
-        // respira devagar, como luz viva
-        float pulso = 0.9f + 0.1f * Mth.sin((p.tickCount + pt) * 0.15f);
+        float t = p.tickCount + pt;
+        // 1.0.3: um envoltório de energia da Tropa (translúcido, correndo pelo corpo), com a skin aparecendo por baixo.
+        // A força acompanha a tinta: cheia no banho, fraca com dois anéis.
+        float forca = Math.min(1f, tinta) * (0.75f + 0.25f * Mth.sin(t * 0.15f)) * 0.7f;
         PlayerModel<AbstractClientPlayer> m = getParentModel();
-        // um pouco maior que o corpo, para cobrir também o uniforme
-        ModelPart[] partes = {m.head, m.hat, m.body, m.jacket, m.rightArm, m.leftArm, m.rightSleeve, m.leftSleeve,
-                m.rightLeg, m.leftLeg, m.rightPants, m.leftPants};
-        for (ModelPart q : partes) { q.xScale = 1.09f; q.yScale = 1.09f; q.zScale = 1.09f; }
-        var vc = buf.getBuffer(RenderType.entityTranslucentEmissive(BRANCO));
-        m.renderToBuffer(ps, vc, 0xF000F0, OverlayTexture.NO_OVERLAY, r * pulso, g * pulso, b * pulso, tinta >= 1 ? 0.88f : tinta);
-        for (ModelPart q : partes) { q.xScale = 1f; q.yScale = 1f; q.zScale = 1f; }
+        // só as partes de base (as camadas de cima já ficam por dentro), um pouco maiores que o corpo
+        ModelPart[] base = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+        ModelPart[] cima = {m.hat, m.jacket, m.rightSleeve, m.leftSleeve, m.rightPants, m.leftPants};
+        boolean[] vis = new boolean[cima.length];
+        for (int i = 0; i < cima.length; i++) { vis[i] = cima[i].visible; cima[i].visible = false; }
+        // 1) o banho de luz: uma película da cor da Tropa, acesa, por cima de skin e uniforme (os detalhes aparecem por baixo)
+        float filme = Math.min(1f, tinta) * 0.62f;
+        for (ModelPart q : base) { q.xScale = 1.08f; q.yScale = 1.08f; q.zScale = 1.08f; }
+        m.renderToBuffer(ps, buf.getBuffer(RenderType.entityTranslucentEmissive(BRANCO)), 0xF000F0, OverlayTexture.NO_OVERLAY,
+                r, g, b, filme);
+        // 2) a energia correndo por cima
+        float esc = 1.14f;
+        for (ModelPart q : base) { q.xScale = esc; q.yScale = esc; q.zScale = esc; }
+        var vc = buf.getBuffer(RenderType.energySwirl(ENERGIA, (t * 0.012f) % 1f, (t * 0.008f) % 1f));
+        m.renderToBuffer(ps, vc, 0xF000F0, OverlayTexture.NO_OVERLAY, r * forca, g * forca, b * forca, 1f);
+        for (ModelPart q : base) { q.xScale = 1f; q.yScale = 1f; q.zScale = 1f; }
+        for (int i = 0; i < cima.length; i++) cima[i].visible = vis[i];
     }
 }

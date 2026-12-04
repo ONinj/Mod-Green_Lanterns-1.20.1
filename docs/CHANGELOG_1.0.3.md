@@ -23,5 +23,9 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - A saga tem dois lados: **heróis** compartilham a saga entre os heróis, e quem aceitou a Morte (**corrompidos**) compartilha a saga entre os corrompidos.
 - As missões de um lado não passam para o outro.
 
+## ✨ Banho de luz na Bateria Central
+- O banho (e a sobrecarga) não pinta mais o corpo com uma cor chapada: agora o jogador fica **envolto na energia da sua Tropa**, com a skin e o uniforme aparecendo por baixo e a energia correndo pelo corpo. Vale para todas as Tropas.
+- Com dois anéis, o efeito é mais fraco.
+
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
