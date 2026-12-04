@@ -185,8 +185,7 @@ public final class Purificacao {
             ServerPlayer q = l.getServer().getPlayerList().getPlayer(u);
             if (q == null) continue;
             int x = crt.getX() + 40, z = crt.getZ() + 6;
-            int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            q.teleportTo(l, x + 0.5, y + 0.1, z + 0.5, 90, -20);
+            com.lanterna.util.LugarSeguro.levar(q, l, x, z, 90, -20);   // 1.0.2: antes podia cair embaixo da bedrock
         }
         if (t == VOO) {
             l.playSound(null, c, SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 3f, 0.6f);

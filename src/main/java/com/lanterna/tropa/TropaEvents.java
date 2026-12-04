@@ -181,15 +181,20 @@ public final class TropaEvents {
     public static void onHeal(LivingHealEvent event) {
         LivingEntity e = event.getEntity();
         if (e.level().isClientSide || event.getAmount() <= 0) return;
-        if (e instanceof ServerPlayer p && is(p, BuiltinCorps.BLUE)) emocao(p, Math.round(event.getAmount() * 4));
+        if (e instanceof ServerPlayer p && prova(p, BuiltinCorps.BLUE)) emocao(p, Math.round(event.getAmount() * 4));
         // Índigo: alguém se cura perto (não é o próprio). 0.52.6: conta qualquer ser que não seja inimigo — os Ves'Kai
         // feridos de Nok, os Lanternas aliados e os bichos; antes só animais, aldeões e jogadores, e quem jogava
         // sozinho quase não ganhava pontos.
-        if (e instanceof Animal || e instanceof AbstractVillager || e instanceof Player
-                || e instanceof com.lanterna.lore.entity.RaceEntity || (e instanceof LanternaEntity l && !l.isPirata())) {
-            for (ServerPlayer p : e.level().getEntitiesOfClass(ServerPlayer.class, e.getBoundingBox().inflate(12))) {
-                if (p != e && is(p, BuiltinCorps.INDIGO)) emocao(p, Math.round(event.getAmount() * 5));
-            }
+        // 1.0.2: e também golens e qualquer ser que não seja inimigo
+        if (e instanceof Animal || e instanceof AbstractVillager || e instanceof Player || e instanceof net.minecraft.world.entity.animal.AbstractGolem
+                || e instanceof com.lanterna.lore.entity.RaceEntity || (e instanceof LanternaEntity l && !l.isPirata())
+                || (e instanceof net.minecraft.world.entity.Mob && !(e instanceof net.minecraft.world.entity.monster.Enemy))) {
+            // 1.0.2: a Prova Índigo conta cada ser ferido curado perto (uma vez por ser), com qualquer cura: construto,
+            // poção, item... A regeneração natural (1 de vida por vez) não conta.
+            if (event.getAmount() >= 2 && e.getHealth() < e.getMaxHealth())
+                for (ServerPlayer p : e.level().getEntitiesOfClass(ServerPlayer.class, e.getBoundingBox().inflate(12))) {
+                    if (p != e && prova(p, BuiltinCorps.INDIGO)) curou(p, e);
+                }
         }
     }
 
@@ -205,6 +210,7 @@ public final class TropaEvents {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || p.tickCount % 20 != 11) return;
         BuiltinCorps c = Factions.playerCorps(p);
         if (c == null) return;
+        if (c == null || c == BuiltinCorps.WHITE) c = Prova.tropaDaProva(p);
         if (c == BuiltinCorps.BLUE || c == BuiltinCorps.VIOLET) {
             int near = 0;
             for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(c == BuiltinCorps.BLUE ? 16 : 12), e -> e != p)) {
@@ -229,6 +235,29 @@ public final class TropaEvents {
 
     private static boolean is(Player p, BuiltinCorps c) {
         return Factions.playerCorps(p) == c;
+    }
+
+    /** 1.0.2: durante a Prova vale a Tropa da Prova (com o Anel da Vida no dedo, ou outro anel, continua contando). */
+    private static boolean prova(ServerPlayer p, BuiltinCorps c) {
+        LoreData d = LoreCapability.get(p).orElse(null);
+        if (d != null && d.isActive("prova_" + c.id().getPath())) return true;
+        return is(p, c);
+    }
+
+    private static final java.util.Map<java.util.UUID, java.util.Set<java.util.UUID>> CURADOS = new java.util.HashMap<>();
+
+    /** Um ser ferido foi curado perto de quem faz a Prova Índigo: +1 (cada ser conta uma vez). */
+    public static void curou(ServerPlayer p, LivingEntity alvo) {
+        if (!prova(p, BuiltinCorps.INDIGO)) return;
+        LoreData d = LoreCapability.get(p).orElse(null);
+        if (d == null || !d.isActive("prova_indigo")) { emocao(p, 10); return; }
+        if (!CURADOS.computeIfAbsent(p.getUUID(), k -> new java.util.HashSet<>()).add(alvo.getUUID())) return;
+        d.addEmocao(1);
+        int n = Math.min(Prova.CURAS_INDIGO, d.emocao());
+        p.displayClientMessage(net.minecraft.network.chat.Component.translatable("prova.lanterna.indigo.curou", alvo.getDisplayName(), n, Prova.CURAS_INDIGO)
+                .withStyle(s -> s.withColor(BuiltinCorps.INDIGO.color())), true);
+        ((net.minecraft.server.level.ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
+                alvo.getX(), alvo.getY() + alvo.getBbHeight() + 0.3, alvo.getZ(), 5, 0.3, 0.2, 0.3, 0);
     }
 
     /** Soma pontos de emoção (durante a Prova) e, depois dela, recarrega o anel. */

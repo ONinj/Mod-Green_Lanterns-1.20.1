@@ -687,6 +687,7 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
     }
 
     public void setHangar(boolean open) {
+        getPersistentData().putBoolean("hangar", open);   // 1.0.2: guarda o estado (antes a tecla só abria, nunca fechava)
         if (tipo() == NaveTipo.NAVE_PIRATA_CAPITANIA) triggerAnim("hangar", open ? "misc.hangar_open" : "misc.hangar_close");
     }
 

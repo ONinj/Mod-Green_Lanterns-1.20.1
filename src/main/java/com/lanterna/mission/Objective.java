@@ -71,7 +71,7 @@ public record Objective(Type type, String target, int count, @Nullable String pl
 
     public Component label(int progress) {
         String key = "objective.lanterna." + type.name().toLowerCase() + (type == Type.REP ? "." + target
-                : type == Type.FONTE ? "." + target.replace(':', '.') : "");
+                : type == Type.FONTE ? "." + target.replace(':', '.') : type == Type.EMOCAO && "indigo".equals(target) ? ".indigo" : "");
         Component base = Component.translatable(key, MissionText.targetName(this), count);
         if (type == Type.LEVEL) return base;
         if (count > 1 || type == Type.REP || type == Type.COLLECT || type == Type.KILL || type == Type.DUMMY || type == Type.CONSTRUCT) {

@@ -876,6 +876,107 @@
    ],
    "cor": "5A4A7A",
    "spoiler": true
+  },
+  {
+   "id": "duvidas",
+   "icone": "anel:white",
+   "titulo": {
+    "pt": "Dúvidas Frequentes",
+    "en": "Frequent Questions"
+   },
+   "resumo": {
+    "pt": "O segundo anel, a saga, o hangar, o caixão das entidades e Ryut.",
+    "en": "The second ring, the saga, the hangar, the entities' coffin and Ryut."
+   },
+   "paginas": [
+    {
+     "titulo": {
+      "pt": "Dois anéis: como ter",
+      "en": "Two rings: how to get them"
+     },
+     "texto": {
+      "pt": "Hoje, a **única forma de usar dois anéis** é passar pelo **Anel Branco (Anel da Vida)**.\n\n1. Forje o Anel Branco (capítulo *O Anel Branco*).\n2. Na aba **Lanterna** ({tecla:key.lanterna.open_lantern}), botão **Emoções**: desperte os **sete aspectos** com a Insígnia de cada lendário.\n3. Ainda na Árvore das Emoções, use **Preparar Dois Anéis** (custa 20 Fragmentos Lendários).\n\nAí aparece o slot do **segundo anel**, ao lado do seu anel, na aba Lanterna. Depois que a saga do Necron começa, esse slot continua valendo mesmo sem o Anel da Vida.",
+      "en": "Right now, the **only way to wear two rings** is to go through the **White Ring (Ring of Life)**.\n\n1. Forge the White Ring (chapter *The White Ring*).\n2. In the **Lantern** tab ({tecla:key.lanterna.open_lantern}), **Emotions** button: awaken the **seven aspects** with each legend's Insignia.\n3. Still in the Tree of Emotions, use **Prepare Two Rings** (costs 20 Legendary Fragments).\n\nThen the **2nd ring** slot appears next to your ring in the Lantern tab. Once the Necron saga begins, that slot keeps working even without the Ring of Life."
+     },
+     "teclas": [
+      "key.lanterna.open_lantern"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "Os poderes do segundo anel",
+      "en": "The second ring's powers"
+     },
+     "texto": {
+      "pt": "O anel do **dedo** guarda os ataques. O anel do **punho** (o segundo anel) **não ataca**: ele empresta os construtos de **defesa, cura e ajuda** da Tropa dele e tinge metade do seu traje.\n\nAbra a roda de construtos ({tecla:key.lanterna.construct_wheel}): os construtos do segundo anel ficam **numa aba própria** da roda. Escolha um e use como qualquer construto ({tecla:key.lanterna.construct_use}).\n\nCom os dois anéis, o **laser** sai das duas mãos, cada feixe na cor do seu anel. Contra os servos do Necron, só quem usa dois anéis ao mesmo tempo consegue feri-los.",
+      "en": "The **finger** ring keeps the attacks. The **wrist** ring (the 2nd ring) **does not attack**: it lends its Corps' **defense, healing and support** constructs and dyes half of your suit.\n\nOpen the construct wheel ({tecla:key.lanterna.construct_wheel}): the second ring's constructs are in **their own tab** of the wheel. Pick one and use it like any construct ({tecla:key.lanterna.construct_use}).\n\nWith both rings, the **laser** fires from both hands, each beam in its ring's color. Against the Necron's servants, only someone wearing two rings at once can hurt them."
+     },
+     "teclas": [
+      "key.lanterna.construct_wheel",
+      "key.lanterna.construct_use"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "Começar a saga do Necron",
+      "en": "Starting the Necron saga"
+     },
+     "texto": {
+      "pt": "Com o **Anel Branco** no dedo, a saga começa quando a **Vida é dominada**: os **sete aspectos no nível máximo (6)** na Árvore das Emoções (aba Lanterna, botão **Emoções**).\n\nCada aspecto é **despertado** com a Insígnia do lendário daquela Tropa e **fortalecido** com Fragmentos Lendários. A árvore mostra o nível de cada um e quantos fragmentos faltam.\n\nQuando o último chegar ao 6, aparece **\"A Vida responde a todas as emoções\"**. Pouco depois, o anel é chamado para Ryut (o piloto automático leva você) e a saga começa.",
+      "en": "With the **White Ring** on, the saga begins when **Life is mastered**: all **seven aspects at max level (6)** in the Tree of Emotions (Lantern tab, **Emotions** button).\n\nEach aspect is **awakened** with that Corps' legend Insignia and **strengthened** with Legendary Fragments. The tree shows each level and how many fragments are missing.\n\nWhen the last one reaches 6, **\"Life answers every emotion\"** appears. Soon after, the ring is called to Ryut (the autopilot takes you) and the saga begins."
+     },
+     "teclas": [
+      "key.lanterna.open_lantern"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "A tecla do hangar (nave pirata)",
+      "en": "The hangar key (pirate ship)"
+     },
+     "texto": {
+      "pt": "A **Capitânia Pirata** tem um hangar. **Pilotando** essa nave, aperte {tecla:key.lanterna.nave_hangar} para **abrir** o hangar e de novo para **fechar**.\n\nA tecla só funciona para quem está no assento do piloto e só na Capitânia (as outras naves usam a porta normal, com B).",
+      "en": "The **Pirate Flagship** has a hangar. While **piloting** that ship, press {tecla:key.lanterna.nave_hangar} to **open** the hangar and again to **close** it.\n\nThe key only works for whoever is in the pilot's seat and only on the Flagship (other ships use the normal door, with B)."
+     },
+     "teclas": [
+      "key.lanterna.nave_hangar"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "O caixão das entidades (Adara e as outras)",
+      "en": "The entities' coffin (Adara and the others)"
+     },
+     "texto": {
+      "pt": "Dentro de cada Bateria Central, na Fonte, a entidade da Tropa (Íon, Parallax, Açougueiro, Ofidiano, **Adara**, Prosélito, Predador) está **presa num caixão gigante**. Ele **não abre**: é uma prisão, e o selo é para continuar fechado.\n\nO que dá para fazer:\n- **clique direito nas correntes** para ouvir a entidade;\n- reforçar o **selo** com o **laser** do anel daquela Tropa (dá Essência). Com dois anéis, o laser enfraquece o selo, e depois de 3 avisos a Bateria te expulsa por 10 minutos.\n\nAs entidades só saem dali numa **próxima saga**.",
+      "en": "Inside each Central Battery, in the Source, the Corps' entity (Ion, Parallax, the Butcher, Ophidian, **Adara**, the Proselyte, the Predator) is **locked in a giant coffin**. It **does not open**: it is a prison, and the seal is meant to stay shut.\n\nWhat you can do:\n- **right-click the chains** to hear the entity;\n- reinforce the **seal** with that Corps' ring **laser** (gives Essence). With two rings, the laser weakens the seal, and after 3 warnings the Battery throws you out for 10 minutes.\n\nThe entities only come out in a **future saga**."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "Os Guardiões em Ryut",
+      "en": "The Guardians on Ryut"
+     },
+     "texto": {
+      "pt": "**Ryut não tem Guardião.** Em Ryut, quem fala pelos Guardiões é o **Coletor**, o líder dos Silentes, perto da base do planeta. As missões que pedem \"fale com o Guardião em Ryut\" se completam falando com ele (o marcador da missão aponta para ele).\n\nSe Ryut já se partiu no seu mundo (a saga do Necron de outro jogador), quem ainda tem missão lá continua podendo pousar.",
+      "en": "**Ryut has no Guardian.** On Ryut, the one who speaks for the Guardians is the **Collector**, leader of the Silent, near the planet's base. Missions that ask you to \"talk to the Guardian on Ryut\" are completed by talking to him (the mission marker points to him).\n\nIf Ryut has already split in your world (another player's Necron saga), anyone who still has a mission there can still land."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "Esconder as missões da tela",
+      "en": "Hiding missions from the screen"
+     },
+     "texto": {
+      "pt": "Quer jogar sem o painel e o marcador da missão na tela? Aperte {tecla:key.lanterna.esconder_missoes} (ou o botão **Esconder da tela** no diário, {tecla:key.lanterna.journal}). As missões continuam no diário e continuam contando; aperte de novo para mostrar.\n\nA escolha fica guardada para você, neste computador.",
+      "en": "Want to play without the mission panel and marker on screen? Press {tecla:key.lanterna.esconder_missoes} (or the **Hide from screen** button in the journal, {tecla:key.lanterna.journal}). Missions stay in the journal and keep counting; press again to show them.\n\nThe choice is saved for you, on this computer."
+     },
+     "teclas": [
+      "key.lanterna.esconder_missoes",
+      "key.lanterna.journal"
+     ]
+    }
+   ]
   }
  ]
 }

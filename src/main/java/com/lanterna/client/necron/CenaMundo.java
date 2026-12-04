@@ -84,7 +84,8 @@ public final class CenaMundo {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) { t = -1; return; }
         t++;
-        efeitos(mc);
+        // 1.0.2: uma falha na cena encerra a cena (com o erro no registro), nunca o jogo
+        try { efeitos(mc); } catch (Throwable ex) { com.lanterna.LanternaMod.LOGGER.error("Lanterna: falha na cena {}", id, ex); t = dur + 1; }
         if (t > dur) { t = -1; Atores.ajoelhar = 0; }
     }
 
@@ -140,6 +141,11 @@ public final class CenaMundo {
     // ===================== câmera =====================
 
     public static double[] camera(Entity e, float pt) {
+        try { return cameraCena(e, pt); }
+        catch (Throwable ex) { com.lanterna.LanternaMod.LOGGER.error("Lanterna: falha na câmera da cena {}", id, ex); t = -1; return null; }
+    }
+
+    private static double[] cameraCena(Entity e, float pt) {
         var mc = Minecraft.getInstance();
         if (t < 0 || e != mc.player || mc.level == null) return null;
         float tt = t + pt;
@@ -241,6 +247,10 @@ public final class CenaMundo {
     @SubscribeEvent
     public static void desenhar(RenderLevelStageEvent e) {
         if (t < 0 || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        try { desenharCena(e); } catch (Throwable ex) { com.lanterna.LanternaMod.LOGGER.error("Lanterna: falha desenhando a cena {}", id, ex); t = -1; }
+    }
+
+    private static void desenharCena(RenderLevelStageEvent e) {
         if (!id.equals("queda") && !id.equals("noite")) return;
         if (atores == null) atores = new Atores();
         float tt = t + e.getPartialTick();

@@ -393,14 +393,33 @@ public final class PlanetSites {
         java.util.Map<String, Integer> limite = new java.util.HashMap<>();
         if (planet == PlanetLore.OA) { limite.put("guardiao", 3); limite.put("instrutor", 1); }
         else { limite.put("guardiao", planet == PlanetLore.RYUT ? 0 : 1); limite.put("lider", planet == PlanetLore.ZAMARON ? 2 : 1); }
+        // 1.0.2: os únicos (líder, Guardiões, instrutor) são contados no planeta inteiro (tudo o que está carregado), não só
+        // em volta da base. Antes, o Liel que se afastava da base (fugindo num ataque à Bateria) era dado como sumido e
+        // nascia outro: ficavam dois. Agora quem se afastou volta para a base, e as cópias são apagadas.
         for (var en : limite.entrySet()) {
-            java.util.List<RaceEntity> l = level.getEntitiesOfClass(RaceEntity.class, area, e -> e.isAlive() && e.role().equals(en.getKey()));
+            java.util.List<RaceEntity> l = new java.util.ArrayList<>();
+            for (var e : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(RaceEntity.class), e -> e.isAlive() && e.role().equals(en.getKey()))) l.add(e);
+            // fica o mais antigo de cada nome (o casal de Zamaron tem dois nomes diferentes)
             l.sort(java.util.Comparator.comparingInt(net.minecraft.world.entity.Entity::getId));
-            for (int i = en.getValue(); i < l.size(); i++) l.get(i).discard();
-            if (l.size() > en.getValue()) LanternaMod.LOGGER.info("Lanterna: {} {} repetido(s) removido(s) em {}", l.size() - en.getValue(), en.getKey(), planet.planet);
+            java.util.Map<String, Integer> porNome = new java.util.HashMap<>();
+            int removidos = 0;
+            for (RaceEntity e : l) {
+                String nome = e.getCustomName() == null ? "" : e.getCustomName().getString();
+                int n0 = porNome.merge(nome, 1, Integer::sum);
+                if (n0 > 1 || porNome.values().stream().mapToInt(Integer::intValue).sum() > en.getValue()) { e.discard(); removidos++; continue; }
+                if (!area.contains(e.position())) {
+                    var casa = com.lanterna.util.LugarSeguro.superficie(level, c.getX() - 4, c.getZ() + 12);
+                    e.teleportTo(casa.x, casa.y, casa.z);
+                    if (e.getNavigation() != null) e.getNavigation().stop();
+                }
+            }
+            if (removidos > 0) LanternaMod.LOGGER.info("Lanterna: {} {} repetido(s) removido(s) em {}", removidos, en.getKey(), planet.planet);
         }
-        java.util.function.Function<String, Long> quantos = role -> level.getEntitiesOfClass(RaceEntity.class, area,
-                e -> e.isAlive() && e.role().equals(role)).stream().count();
+        java.util.function.Function<String, Long> quantos = role -> {
+            long q = 0;
+            for (var e : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(RaceEntity.class), e -> e.isAlive() && e.role().equals(role))) q++;
+            return q;
+        };
         boolean novo = com.lanterna.cidade.Layout.novo();
         int yCidade = novo ? com.lanterna.cidade.CidadeUnica.planta(level, planet).y : 0;
         java.util.function.BiFunction<Integer, Integer, Integer> chao = (x, z) -> novo ? yCidade :

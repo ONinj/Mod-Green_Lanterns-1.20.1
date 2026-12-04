@@ -112,7 +112,7 @@ public final class SagaNecron {
         Integer t = CENA.get(p.getUUID());
         if (t == null) {
             // Ryut já partida: quem estiver lá dentro é jogado para o espaço
-            if (p.tickCount % 20 == 3 && ryutPartida(p.server) && naRyut(p)) expulsarDeRyut(p);
+            if (p.tickCount % 20 == 3 && ryutPartida(p.server) && naRyut(p) && !precisaDeRyut(p)) expulsarDeRyut(p);
             if (p.tickCount % 20 == 9 && dividido(p)) missao(p);
             // quem dividiu o anel antes da 0.56.1 perde o nível uma vez, ao entrar
             if (p.tickCount % 20 == 15 && dividido(p) && !tag(p).getBoolean("nivel_cortado")) {
@@ -216,6 +216,22 @@ public final class SagaNecron {
         return com.lanterna.lore.LoreWorldData.get(s).siteBuilt(RYUT_PARTIDA);
     }
 
+    /**
+     * 1.0.2 (multiplayer): Ryut partida é do mundo todo, mas quem ainda tem missões em Ryut (a linha de Ryut, a da
+     * Morte...) e não viu a cena pode pousar e ficar lá; antes era jogado para fora e a missão travava.
+     */
+    public static boolean precisaDeRyut(ServerPlayer p) {
+        if (dividido(p)) return false;
+        LoreData d = MissionManager.data(p);
+        if (d == null) return false;
+        for (String id : d.active().keySet()) {
+            var m = com.lanterna.mission.Missions.get(id);
+            if (m == null) continue;
+            for (var o : m.objectives()) if ("ryut".equals(o.planet()) || "ryut".equals(o.target()) || o.target().endsWith(":ryut")) return true;
+        }
+        return false;
+    }
+
     private static boolean naRyut(ServerPlayer p) {
         return com.lanterna.lore.PlanetLore.byDimension(p.level().dimension()) == com.lanterna.lore.PlanetLore.RYUT;
     }
@@ -228,7 +244,7 @@ public final class SagaNecron {
         Cratera.escolher(s);   // e o Necron cai na Terra
         for (ServerPlayer q : s.getPlayerList().getPlayers()) {
             mandarMundo(q);
-            if (naRyut(q) && !CENA.containsKey(q.getUUID())) expulsarDeRyut(q);   // quem está vendo a cena sai depois
+            if (naRyut(q) && !CENA.containsKey(q.getUUID()) && !precisaDeRyut(q)) expulsarDeRyut(q);   // quem está vendo a cena sai depois
         }
     }
 
@@ -396,6 +412,15 @@ public final class SagaNecron {
 
     /** A cada segundo: chegou à terra morta (missão). */
     private static void missao(ServerPlayer p) {
+        // 1.0.2 (multiplayer): o Necron já foi vencido por outro portador neste mundo. Quem ainda estava chamando as
+        // Tropas ou indo para a batalha não fica travado: chega para o fim e segue para a Purificação.
+        LoreData ldv = MissionManager.data(p);
+        if (ldv != null && BatalhaFinal.derrotado(p.server) && (ldv.isActive("necron_6a") || ldv.isActive("necron_6"))
+                && com.lanterna.fonte.FonteDados.chamado(p, "necron:vitoria") < 1) {
+            for (int i = 1; i <= 3; i++) com.lanterna.fonte.FonteDados.chamado(p, "necron:aliados_" + i, 1);
+            com.lanterna.fonte.FonteDados.chamado(p, "necron:vitoria", 1);
+            p.sendSystemMessage(Component.translatable("necron.lanterna.vitoria_outro").withStyle(ChatFormatting.GREEN));
+        }
         // 0.60.5: quem dominou a Vida já fez mais do que o "Preparar Dois Anéis" pede (os 7 aspectos despertos). Quem não
         // apertou o botão antes de o Anel da Vida se partir ficava sem o slot do punho para sempre e travava em "Duas Luzes".
         if (!Emocoes.doisAneis(p)) {

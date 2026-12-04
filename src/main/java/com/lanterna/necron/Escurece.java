@@ -406,6 +406,8 @@ public final class Escurece {
             marcar(l.getServer(), k + ":y" + y);
         }
         BlockPos b = new BlockPos(b0.getX(), altura(l.getServer(), k, chao(l, b0.getX(), b0.getZ())), b0.getZ());
+        // 1.0.2: mundos em que o canteiro nasceu vazio sobre a água: refaz uma vez (agora como ilhota)
+        if (!l.getFluidState(b.below()).isEmpty()) canteiro(l, b);
         // a coluna de luz verde-dourada, vista de longe
         if (p.tickCount % 20 == 7) {
             DustParticleOptions d = new DustParticleOptions(new Vector3f(0.7f, 1f, 0.5f), 2.5f);
@@ -424,6 +426,9 @@ public final class Escurece {
         l.sendParticles(ParticleTypes.END_ROD, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, 50, 1, 1, 1, 0.08);
     }
 
+    /** Para o teste automático. */
+    public static void canteiroTeste(ServerLevel l, BlockPos c) { canteiro(l, c); }
+
     /** Um canteiro de vida no meio da escuridão: grama, flores e uma azaleia florida. */
     private static void canteiro(ServerLevel l, BlockPos c) {
         BlockState[] flores = {Blocks.DANDELION.defaultBlockState(), Blocks.POPPY.defaultBlockState(), Blocks.OXEYE_DAISY.defaultBlockState(),
@@ -433,7 +438,12 @@ public final class Escurece {
                 if (dx * dx + dz * dz > 10) continue;
                 int y = chao(l, c.getX() + dx, c.getZ() + dz);
                 BlockPos g = new BlockPos(c.getX() + dx, y - 1, c.getZ() + dz);
-                if (l.getBlockState(g).isAir() || !l.getFluidState(g).isEmpty()) continue;
+                if (l.getBlockState(g).isAir()) continue;
+                // 1.0.2: sobre a água (ou lava) o canteiro vira uma ilhota: terra por baixo até o fundo (no máximo 6) e grama
+                // em cima. Antes a coluna com água era pulada e o canteiro aparecia vazio.
+                if (!l.getFluidState(g).isEmpty()) {
+                    for (int k = 1; k <= 6 && !l.getFluidState(g.below(k)).isEmpty(); k++) l.setBlock(g.below(k), Blocks.DIRT.defaultBlockState(), 3);
+                }
                 l.setBlock(g, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
                 int r = Math.floorMod(dx * 7 + dz * 13, 9);
                 if (dx == 0 && dz == 0) l.setBlock(g.above(), Blocks.FLOWERING_AZALEA.defaultBlockState(), 3);

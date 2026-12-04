@@ -102,7 +102,8 @@ public final class SpaceTravel {
             body = null; // Gênese ainda escondido: não dá para pousar
         }
         // 0.54.1: Ryut partida ao meio: não dá mais para pousar nela
-        if (body != null && "ryut".equals(body.id()) && com.lanterna.necron.SagaNecron.ryutPartida(player.server)) {
+        if (body != null && "ryut".equals(body.id()) && com.lanterna.necron.SagaNecron.ryutPartida(player.server)
+                && !com.lanterna.necron.SagaNecron.precisaDeRyut(player)) {
             com.lanterna.necron.SagaNecron.repelirDeRyut(player);
             return;
         }

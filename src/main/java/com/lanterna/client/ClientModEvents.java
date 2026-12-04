@@ -51,6 +51,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.OFICINA);
         event.register(KeyBindings.FRENESI);
         event.register(KeyBindings.JOURNAL);
+        event.register(KeyBindings.ESCONDER_MISSOES);
         event.register(KeyBindings.GUIA);
         event.register(KeyBindings.NAVE_DESCER);
         event.register(KeyBindings.NAVE_PORTA);

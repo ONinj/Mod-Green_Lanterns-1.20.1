@@ -164,8 +164,10 @@ public final class NpcDialogs {
             // Prova da Emoção (nível 50) com o Guardião
             if (race == Race.GUARDIAO && com.lanterna.tropa.Nivel.nivel(data.xp()) >= com.lanterna.tropa.Nivel.PROVA && !data.autoRecarga()) {
                 RingData rd = ModCapabilities.get(player).orElse(null);
-                if (rd != null && rd.hasRing() && !rd.corps().getPath().equals("white")) {
-                    String prova = "prova_" + rd.corps().getPath();
+                // 1.0.2: com o Anel da Vida, a Prova é a da Tropa de antes (dá para reaceitar se abandonou)
+                var tp = com.lanterna.tropa.Prova.tropaDaProva(player);
+                if (rd != null && rd.hasRing() && tp != null) {
+                    String prova = "prova_" + tp.id().getPath();
                     if (!data.isActive(prova)) options.add("accept:" + prova);
                 }
             }

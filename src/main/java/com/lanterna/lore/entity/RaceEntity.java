@@ -467,6 +467,11 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
             giveGift(sp, held);
             return InteractionResult.CONSUME;
         }
+        // 1.0.2: segurando outro presente, ela mostra qual prefere
+        if (race() == Race.ZAELITH && !held.isEmpty() && !player.isShiftKeyDown() && (held.is(net.minecraft.tags.ItemTags.FLOWERS) || FAVORITES.contains(held.getItem()))) {
+            sp.displayClientMessage(Component.translatable("message.lanterna.zaelith_prefere", new ItemStack(favorite()).getHoverName()).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+            return InteractionResult.CONSUME;
+        }
         if (race() == Race.VES_KAI && hasFlag(WOUNDED) && isHealingItem(held)) {
             healWounded(sp, held);
             return InteractionResult.CONSUME;
@@ -491,6 +496,7 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
     }
 
     private void giveGift(ServerPlayer p, ItemStack held) {
+        Component nomePresente = held.getHoverName();
         if (!p.getAbilities().instabuild) held.shrink(1);
         affection.merge(p.getUUID(), 1, Integer::sum);
         RaceEntity mate = partnerEntity();
@@ -498,7 +504,10 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
         LoreCapability.get(p).ifPresent(d -> d.addRep("zaelith", 1));
         ((ServerLevel) level()).sendParticles(ParticleTypes.HEART, getX(), getY() + 2.2, getZ(), 6, 0.4, 0.3, 0.4, 0);
         level().playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.5f, 1.4f);
-        p.displayClientMessage(Component.translatable("message.lanterna.zaelith_gift", affection(p)), true);
+        // 1.0.2: deixa claro que o presente certo conta para a missão (antes parecia completar "do nada")
+        int rep = LoreCapability.get(p).map(d -> d.rep("zaelith")).orElse(0);
+        p.displayClientMessage(Component.translatable("message.lanterna.zaelith_gift_conta", nomePresente, rep).withStyle(s -> s.withColor(0xFF6AD0)), true);
+        ((ServerLevel) level()).sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.6, getZ(), 15, 0.4, 0.5, 0.4, 0.05);
     }
 
     public static boolean isHealingItem(ItemStack s) {
@@ -523,6 +532,7 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
         if (!p.getInventory().add(gift)) p.drop(gift, false);
         LoreCapability.get(p).ifPresent(d -> d.addRep("ves_kai", 1));
         p.displayClientMessage(Component.translatable("message.lanterna.veskai_healed"), true);
+        com.lanterna.tropa.TropaEvents.curou(p, this);   // 1.0.2: conta para a Prova Índigo (antes não contava)
     }
 
     /** O jogador usa o anel de uma Tropa inimiga deste povo e ainda não tem o respeito dele? */

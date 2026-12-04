@@ -36,6 +36,41 @@ public final class MissionHud {
         toastStart = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0;
     }
 
+    // ===================== 1.0.2: esconder as missões =====================
+    private static Boolean escondidas;
+    private static final java.nio.file.Path ARQUIVO = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("lanterna-cliente.properties");
+
+    /** O painel e o marcador da missão estão escondidos (escolha guardada neste computador, para este jogador). */
+    public static boolean escondidas() {
+        if (escondidas == null) {
+            escondidas = false;
+            try {
+                var pr = new java.util.Properties();
+                if (java.nio.file.Files.exists(ARQUIVO)) try (var in = java.nio.file.Files.newInputStream(ARQUIVO)) { pr.load(in); }
+                escondidas = Boolean.parseBoolean(pr.getProperty("missoes_escondidas." + jogador(), "false"));
+            } catch (Exception ignored) {}
+        }
+        return escondidas;
+    }
+
+    private static String jogador() {
+        var u = Minecraft.getInstance().getUser();
+        return u == null ? "?" : u.getName();
+    }
+
+    public static void alternarEscondidas() {
+        escondidas = !escondidas();
+        try {
+            var pr = new java.util.Properties();
+            if (java.nio.file.Files.exists(ARQUIVO)) try (var in = java.nio.file.Files.newInputStream(ARQUIVO)) { pr.load(in); }
+            pr.setProperty("missoes_escondidas." + jogador(), String.valueOf(escondidas));
+            try (var out = java.nio.file.Files.newOutputStream(ARQUIVO)) { pr.store(out, "New Lanterns: preferencias do cliente"); }
+        } catch (Exception ignored) {}
+        var mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(Component.translatable(escondidas ? "missao.lanterna.escondidas" : "missao.lanterna.visiveis",
+                com.lanterna.client.KeyBindings.ESCONDER_MISSOES.getTranslatedKeyMessage()), true);
+    }
+
     public static final IGuiOverlay HUD = (ForgeGui gui, GuiGraphics g, float pt, int width, int height) -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.level == null) return;
@@ -44,7 +79,7 @@ public final class MissionHud {
         Waypoints.Target mogo = com.lanterna.client.mogo.ClienteRastroMogo.alvo(mc);
         if (mogo != null) drawMarker(g, mogo, width, height);
         Mission m = ClientLoreData.tracked();
-        if (m == null) return;
+        if (m == null || escondidas()) return;
         Waypoints.Target target = Waypoints.current();
         if (target != null) drawMarker(g, target, width, height);
         // troca de missão: o painel entra deslizando da direita

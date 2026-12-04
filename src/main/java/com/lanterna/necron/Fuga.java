@@ -250,9 +250,8 @@ public final class Fuga {
         if (destino == null) destino = p.server.overworld();
         BlockPos hub = destino == p.server.overworld() ? destino.getSharedSpawnPos() : PlanetLore.HUB;
         int x = hub.getX() + 6, z = hub.getZ() + 18;
-        destino.getChunk(x >> 4, z >> 4);
-        int y = destino.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        p.teleportTo(destino, x + 0.5, y, z + 0.5, 180, 0);
+        com.lanterna.util.LugarSeguro.levar(p, destino, x, z, 180, 0);
+        double y = p.getY();
         p.setHealth(p.getMaxHealth());
         p.removeAllEffects();
         com.lanterna.capability.ModCapabilities.get(p).ifPresent(r -> com.lanterna.power.RingPowers.applyFlightAbility(p, r));

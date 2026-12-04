@@ -4951,6 +4951,285 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 1.0.2: as dúvidas do guia, esconder as missões e o autocompletar do mission_complete. */
+    private static void sceneAjuda102() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> server(sp -> { var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            com.lanterna.mission.MissionManager.start(sp, "prova_green"); }));
+        at(40, () -> shot("ajuda_missao_visivel"));
+        at(5, () -> { if (com.lanterna.client.mission.MissionHud.escondidas()) com.lanterna.client.mission.MissionHud.alternarEscondidas();
+            com.lanterna.client.mission.MissionHud.alternarEscondidas(); glog("escondidas=" + com.lanterna.client.mission.MissionHud.escondidas()); });
+        at(20, () -> shot("ajuda_missao_escondida"));
+        at(5, () -> { com.lanterna.client.mission.MissionHud.alternarEscondidas(); glog("escondidas depois=" + com.lanterna.client.mission.MissionHud.escondidas()); });
+        // o autocompletar: só as ativas
+        at(5, () -> server(sp -> {
+            var d = sp.server.getCommands().getDispatcher();
+            var parse = d.parse("lantern mission_complete ", sp.createCommandSourceStack().withPermission(4));
+            d.getCompletionSuggestions(parse).thenAccept(sg -> glog("sugestões do mission_complete: " + sg.getList().stream().map(x -> x.getText()).toList()));
+        }));
+        for (int i = 0; i < 7; i++) { int ii = i;
+            at(15, () -> { var s = com.lanterna.client.guia.GuiaScreen.em("duvidas"); mc.setScreen(s); for (int k = 0; k < ii; k++) s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0); });
+            at(20, () -> shot("ajuda_guia_" + ii)); }
+        at(10, () -> { mc.setScreen(null); glog("FIM ajuda102"); mc.stop(); });
+    }
+
+    /** 1.0.2: o presente dos Zaëlith (a pista da missão de Zamaron). */
+    private static void sceneZaelith() {
+        Minecraft mc = Minecraft.getInstance();
+        palco(mc);
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var z = (com.lanterna.lore.entity.RaceEntity) com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.ZAELITH).create(l);
+            z.moveTo(sp.getX() + 2, sp.getY(), sp.getZ() + 2, 0, 0); z.setNoAi(true); l.addFreshEntity(z);
+            var fav = z.favorite();
+            var errado = fav == net.minecraft.world.item.Items.POPPY ? net.minecraft.world.item.Items.DIAMOND : net.minecraft.world.item.Items.POPPY;
+            int r0 = com.lanterna.mission.LoreCapability.get(sp).map(d -> d.rep("zaelith")).orElse(0);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(errado));
+            z.mobInteract(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            int r1 = com.lanterna.mission.LoreCapability.get(sp).map(d -> d.rep("zaelith")).orElse(0);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(fav));
+            z.mobInteract(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            int r2 = com.lanterna.mission.LoreCapability.get(sp).map(d -> d.rep("zaelith")).orElse(0);
+            glog("favorito=" + new net.minecraft.world.item.ItemStack(fav).getHoverName().getString() + " | presente errado: rep " + r0 + "->" + r1 + " | presente certo: rep " + r1 + "->" + r2
+                    + " | objetivo: " + com.lanterna.mission.Missions.get("main_zamaron_2").objectives().stream().filter(o -> o.target().equals("zaelith")).findFirst().map(o -> o.label(r2).getString()).orElse("?"));
+        }));
+        at(10, () -> { glog("FIM zaelith"); mc.stop(); });
+    }
+
+    /** 1.0.2: o Liel (líder de Odym) não duplica quando se afasta da base, e cópias antigas são apagadas. */
+    private static void sceneLiel() {
+        Minecraft mc = Minecraft.getInstance();
+        java.util.function.Consumer<String> conta = (o) -> server(sp -> {
+            int n = 0; StringBuilder sb = new StringBuilder();
+            for (var e : sp.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.lanterna.lore.entity.RaceEntity.class), e -> e.role().equals("lider"))) {
+                n++; sb.append(Math.round(e.getX())).append(",").append(Math.round(e.getZ())).append(" ");
+            }
+            glog(o + ": líderes em Odym=" + n + " (" + sb + ")");
+        });
+        at(40, () -> { cmd("gamemode creative"); cmd("execute in lanterna:odym run tp @s 0 120 130"); });
+        waitFor(() -> mc.level.dimension().location().getPath().equals("odym"), 600);
+        at(20 * 25, () -> conta.accept("chegou"));
+        // o Liel foge para longe da base (como no ataque à Bateria) e o vigia passa
+        at(5, () -> server(sp -> {
+            for (var e : sp.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.lanterna.lore.entity.RaceEntity.class), e -> e.role().equals("lider")))
+                e.teleportTo(e.getX() + 90, e.getY(), e.getZ());
+            com.lanterna.lore.world.PlanetSites.vigiarBase(sp.serverLevel(), com.lanterna.lore.PlanetLore.ODYM);
+        }));
+        at(5, () -> conta.accept("o Liel se afastou e o vigia passou"));
+        // uma cópia antiga (como nos mundos afetados): o vigia apaga
+        at(5, () -> server(sp -> {
+            var l = sp.serverLevel();
+            for (var e : l.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.lanterna.lore.entity.RaceEntity.class), e -> e.role().equals("lider"))) {
+                var copia = e.getType().create(l); var tag = new net.minecraft.nbt.CompoundTag(); e.saveWithoutId(tag); tag.remove("UUID");
+                copia.load(tag); copia.setUUID(java.util.UUID.randomUUID()); copia.moveTo(e.getX() + 2, e.getY(), e.getZ()); l.addFreshEntity(copia); break;
+            }
+        }));
+        at(5, () -> conta.accept("cópia criada (mundo afetado)"));
+        at(5, () -> server(sp -> com.lanterna.lore.world.PlanetSites.vigiarBase(sp.serverLevel(), com.lanterna.lore.PlanetLore.ODYM)));
+        at(5, () -> conta.accept("depois do vigia"));
+        at(10, () -> { glog("FIM liel"); mc.stop(); });
+    }
+
+    /** 1.0.2: o canteiro do Pulso da Vida sobre a água vira ilhota (antes ficava vazio). */
+    private static void sceneCanteiro() {
+        Minecraft mc = Minecraft.getInstance();
+        palco(mc);
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var c = sp.blockPosition().offset(0, 0, 8);
+            // um lago de 3 de fundo
+            for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = -3; dy <= -1; dy++)
+                l.setBlockAndUpdate(c.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
+            com.lanterna.necron.Escurece.canteiroTeste(l, new net.minecraft.core.BlockPos(c.getX(), y, c.getZ()));
+            int grama = 0, flores = 0;
+            for (var q : net.minecraft.core.BlockPos.betweenClosed(c.offset(-3, -3, -3), c.offset(3, 1, 3))) {
+                var b = l.getBlockState(q);
+                if (b.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) grama++;
+                if (b.is(net.minecraft.tags.BlockTags.FLOWERS) || b.is(net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA)) flores++;
+            }
+            glog("canteiro sobre a água: grama=" + grama + " flores=" + flores);
+            sp.teleportTo(l, c.getX() + 0.5, c.getY() + 4, c.getZ() - 6.5, 0, 35);
+        }));
+        at(30, () -> { mc.options.hideGui = true; shot("canteiro_agua"); });
+        at(10, () -> { glog("FIM canteiro"); mc.stop(); });
+    }
+
+    /** 1.0.2: o que existe nos planetas ao chegar (cidade e moradores), no desenho do mundo atual. */
+    private static void scenePlanetas() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode creative"); server(sp -> glog("desenho dos planetas: " + (com.lanterna.cidade.Layout.novo() ? "cidade única" : "ANTIGO"))); });
+        for (String pl : new String[]{"korugar", "oa", "okaara"}) {
+            at(10, () -> server(sp -> {
+                var b = com.lanterna.space.SpaceBodies.byId(pl);
+                var pos = com.lanterna.space.SpaceTravel.landingPoint(b, b.center().add(b.radius() + 10, 0, 0));
+                sp.teleportTo(sp.server.getLevel(b.dimension()), pos.x, pos.y, pos.z, 0, 30);
+            }));
+            at(20 * 30, () -> server(sp -> {
+                var l = sp.serverLevel(); int cons = 0;
+                var m = new net.minecraft.core.BlockPos.MutableBlockPos();
+                for (int x = -60; x <= 60; x += 3) for (int z = 70; z <= 190; z += 3) for (int y = 40; y < 200; y++) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(m.set(x, y, z)).getBlock()).toString();
+                    if (id.contains("brick") || id.contains("polished") || id.contains("glass") || id.startsWith("lanterna:") || id.contains("quartz") || id.contains("concrete")) cons++;
+                }
+                var mobs = new java.util.TreeMap<String, Integer>();
+                for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(160)))
+                    mobs.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), 1, Integer::sum);
+                glog(pl + ": chegou em " + sp.blockPosition() + " | blocos de construção (amostra)=" + cons + " | " + mobs);
+            }));
+            at(2, () -> { mc.options.hideGui = true; mc.player.setXRot(20); });
+            at(10, () -> shot("planeta_" + pl));
+        }
+        at(10, () -> { glog("FIM planetas"); mc.stop(); });
+    }
+
+    /** 1.0.2: multiplayer: Ryut partida por outro jogador não expulsa quem tem missão em Ryut; Necron vencido por outro libera a Última Luz. */
+    private static void sceneRyutMp() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "gamemode creative");
+            com.lanterna.mission.MissionManager.start(sp, "ryut_1");
+            com.lanterna.necron.SagaNecron.partirRyut(sp.server);   // "o amigo" partiu Ryut
+            glog("Ryut partida=" + com.lanterna.necron.SagaNecron.ryutPartida(sp.server) + " ryut_1 ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("ryut_1")
+                    + " precisa de Ryut=" + com.lanterna.necron.SagaNecron.precisaDeRyut(sp));
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("ryut"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 150, 0.5, 0, 0);
+        }));
+        at(100, () -> server(sp -> glog("com a missão de Ryut, depois de 5 s: está em " + sp.level().dimension().location())));
+        at(5, () -> server(sp -> { com.lanterna.mission.MissionManager.abandon(sp, "ryut_1"); }));
+        at(60, () -> server(sp -> glog("sem missão em Ryut, depois de 3 s: está em " + sp.level().dimension().location())));
+        // o Necron vencido por outro: a Última Luz deste jogador não trava
+        at(10, () -> server(sp -> {
+            com.lanterna.lore.LoreWorldData.get(sp.server).markSite(com.lanterna.necron.BatalhaFinal.DERROTADO);
+            var t = com.lanterna.necron.SagaNecron.tag(sp); t.putBoolean("dividido", true);
+            com.lanterna.fonte.FonteDados.chamado(sp, "necron:vitoria", 0);
+            com.lanterna.mission.MissionManager.start(sp, "necron_6a");
+        }));
+        at(80, () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            glog("Necron vencido por outro: necron_6a feita=" + d.completed().contains("necron_6a") + " necron_6 feita=" + d.completed().contains("necron_6") + " necron_7 ativa=" + d.isActive("necron_7")); }));
+        at(10, () -> { glog("FIM ryutmp"); mc.stop(); });
+    }
+
+    /** 1.0.2: a vitória sobre o Necron com dois jogadores no mundo (um lutando, outro morto e outro longe). */
+    private static void sceneVitoriaMp() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            com.lanterna.necron.BatalhaFinal.zerar(sp.server);
+            var n = com.lanterna.lore.LoreEntities.NECRON.get().create(l);
+            n.moveTo(sp.getX(), sp.getY() + 2, sp.getZ() + 10, 180, 0); n.setNoAi(true); l.addFreshEntity(n);
+            String[] nomes = {"Amigo", "Caido", "Longe"};
+            for (int i = 0; i < 3; i++) {
+                var a = net.minecraftforge.common.util.FakePlayerFactory.get(l, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(nomes[i].getBytes()), nomes[i]));
+                a.moveTo(sp.getX() + 3 + i, sp.getY(), sp.getZ() + (i == 2 ? 400 : 0), 0, 0);
+                l.addNewPlayer(a);
+                if (i == 1) a.setHealth(0);
+            }
+            com.lanterna.necron.BatalhaFinal.ativaParaTeste(true);
+            glog("jogadores no mundo=" + l.players().size());
+        }));
+        at(20, () -> server(sp -> {
+            var n = sp.serverLevel().getEntitiesOfClass(com.lanterna.necron.NecronEntity.class, sp.getBoundingBox().inflate(30)).stream().findFirst().orElse(null);
+            if (System.getProperty("lanterna.autotest.cor", "").contains("morto")) { sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); sp.hurt(sp.damageSources().genericKill(), 10000); glog("o jogador morreu antes da vitória: vivo=" + sp.isAlive()); }
+            n.setHealth(0);
+            n.die(sp.damageSources().playerAttack(sp));   // o golpe final (o dano da batalha é reduzido pelo nível)
+            glog("necron derrotado: vivo=" + n.isAlive());
+        }));
+        at(5, () -> shot("vitoria_mp_cena"));
+        at(120, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); glog("renasceu no meio da cena"); } });
+        at(130, () -> { shot("vitoria_mp_fim"); server(sp -> glog("depois da cena: servidor ok, derrotado=" + com.lanterna.necron.BatalhaFinal.derrotado(sp.server)
+                + " necron_7 ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("necron_7"))); });
+        at(20, () -> { glog("FIM vitoriamp"); mc.stop(); });
+    }
+
+    /** 1.0.2: teleporte da borda da cratera (Despertar) para um pedaço do mundo que não estava carregado. */
+    private static void sceneLugarSeguro() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> server(sp -> {
+            var l = sp.server.overworld();
+            var sp0 = l.getSharedSpawnPos();
+            int x = sp0.getX() + 2500, z = sp0.getZ();
+            int antes = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            glog("jeito antigo (sem carregar): y=" + antes + " (fundo do mundo = " + l.getMinBuildHeight() + ")");
+            com.lanterna.util.LugarSeguro.levar(sp, l, x, z, 90, -20);
+            var pes = sp.blockPosition();
+            glog("jeito novo: y=" + Math.round(sp.getY()) + " chão=" + l.getBlockState(pes.below()).getBlock() + " ar=" + l.getBlockState(pes).isAir() + "/" + l.getBlockState(pes.above()).isAir()
+                    + " líquido=" + !l.getFluidState(pes).isEmpty());
+            // sobre o mar: procura terra perto (ou fica bem alto)
+            var mar = l.findClosestBiome3d(b -> b.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN), sp.blockPosition(), 3000, 32, 64);
+            if (mar != null) { com.lanterna.util.LugarSeguro.levar(sp, l, mar.getFirst().getX(), mar.getFirst().getZ(), 0, 0);
+                glog("no meio do oceano: y=" + Math.round(sp.getY()) + " líquido nos pés=" + !l.getFluidState(sp.blockPosition()).isEmpty()); }
+        }));
+        at(40, () -> { glog("FIM lugarseguro"); mc.stop(); });
+    }
+
+    /** 1.0.2: a Prova Índigo com o Anel da Vida: curar Ves'Kai feridos (item), um golem (construto/cura) e um aldeão conta. */
+    private static void sceneProvaIndigo() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        java.util.function.Consumer<String> st = (o) -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            var m = com.lanterna.mission.Missions.get("prova_indigo");
+            glog(o + ": ativa=" + d.isActive("prova_indigo") + " emoção=" + d.emocao() + " objetivo='" + m.objectives().get(0).label(d.emocao()).getString() + "'");
+        });
+        at(20, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring indigo");
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            d.addEmocao(-d.emocao());
+            com.lanterna.mission.MissionManager.start(sp, "prova_indigo");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring white");   // agora com o Anel da Vida
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        }));
+        at(10, () -> st.accept("início, com o Anel da Vida"));
+        for (int k = 0; k < 3; k++) {
+            int kk = k;
+            at(10, () -> server(sp -> {
+                var l = sp.serverLevel();
+                var v = (com.lanterna.lore.entity.RaceEntity) com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.VES_KAI).create(l);
+                v.moveTo(sp.getX() + 2, sp.getY(), sp.getZ() + 1 + kk, 0, 0); l.addFreshEntity(v);
+                v.setFlag(com.lanterna.lore.entity.RaceEntity.WOUNDED, true); v.setHealth(v.getMaxHealth() * 0.3f);
+                var item = kk == 0 ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE)
+                        : kk == 1 ? new net.minecraft.world.item.ItemStack(com.lanterna.lore.LoreItems.ERVA_TALEUN.get())
+                        : net.minecraft.world.item.alchemy.PotionUtils.setPotion(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION), net.minecraft.world.item.alchemy.Potions.HEALING);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item);
+                v.mobInteract(sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            }));
+            at(5, () -> st.accept("curou Ves'Kai " + (kk + 1) + " com item"));
+        }
+        // o mesmo Ves'Kai de novo não conta duas vezes; um golem e um aldeão feridos curados (como um construto de cura faz)
+        at(10, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var g = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(l); g.moveTo(sp.getX() - 3, sp.getY(), sp.getZ(), 0, 0); l.addFreshEntity(g);
+            g.setHealth(30); g.heal(10); g.heal(10);
+            var a = net.minecraft.world.entity.EntityType.VILLAGER.create(l); a.moveTo(sp.getX() - 3, sp.getY(), sp.getZ() + 3, 0, 0); l.addFreshEntity(a);
+            a.setHealth(5); a.heal(8);
+        }));
+        at(5, () -> st.accept("curou um golem (2x) e um aldeão"));
+        at(30, () -> st.accept("depois do tick das missões"));
+        // abandonar com o Anel da Vida e reaceitar
+        at(5, () -> server(sp -> {
+            com.lanterna.mission.MissionManager.abandon(sp, "prova_indigo");
+            var tp = com.lanterna.tropa.Prova.tropaDaProva(sp);
+            glog("abandonou com o Anel da Vida: a Prova oferecida pelo Guardião seria a de " + (tp == null ? "NENHUMA" : tp.id().getPath()));
+            com.lanterna.tropa.Prova.comecar(sp);
+        }));
+        at(5, () -> st.accept("reaceitou"));
+        at(10, () -> { glog("FIM provaindigo"); mc.stop(); });
+    }
+
     /** 1.0.1: a nave perdida no espaço: para onde foi deixada, aparece no mapa, volta pelo anel com os itens, volta pela cópia
      *  quando some e, destruída, devolve o que tinha dentro. */
     private static void sceneNaveChamar() {
@@ -6216,6 +6495,14 @@ public final class DevAutoTest {
         }));
         waitFor(com.lanterna.necron.BatalhaFinal::ativa, 20 * 30);
         at(1, () -> { mc.options.hideGui = false; glog("batalha ativa=" + com.lanterna.necron.BatalhaFinal.ativa()); });
+        // 1.0.2: um segundo jogador no mundo (multiplayer): um perto lutando e outro (o mesmo) depois morto/longe
+        if (System.getProperty("lanterna.autotest.cor", "").contains("amigo")) at(2, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var amigo = net.minecraftforge.common.util.FakePlayerFactory.get(l, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("amigo".getBytes()), "Amigo"));
+            amigo.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
+            l.addNewPlayer(amigo);
+            glog("amigo no mundo: jogadores=" + l.players().size());
+        }));
         at(50, () -> { shot("final_aliados"); server(sp -> glog("aliados=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(60), x -> x.getTags().contains(com.lanterna.necron.BatalhaFinal.ALIADO)).size())); });
         for (int f = 1; f <= 4; f++) {
             int ff = f;
@@ -6233,11 +6520,13 @@ public final class DevAutoTest {
             var n = sp.serverLevel().getEntitiesOfClass(com.lanterna.necron.NecronEntity.class, sp.getBoundingBox().inflate(60)).stream().findFirst().orElse(null);
             if (n != null) { n.invulnerableTime = 0; n.hurt(sp.damageSources().playerAttack(sp), 1000); }
         }));
+        at(5, () -> server(sp -> { for (var q : sp.serverLevel().players()) if (q != sp) { q.setHealth(0); glog("o amigo caiu antes da vitória"); } }));
         at(40, () -> { shot("final_vitoria"); server(sp -> {
             var d = com.lanterna.mission.MissionManager.data(sp);
             glog("vitoria: derrotado=" + com.lanterna.necron.BatalhaFinal.derrotado(sp.server) + " ativa=" + com.lanterna.necron.BatalhaFinal.ativa()
                     + " necron_6 feita=" + d.completed().contains("necron_6") + " necron_7 ativa=" + d.active().containsKey("necron_7"));
         }); });
+        at(260, () -> { shot("final_depois_cena"); glog("cutscene da queda terminou sem erro"); });
         at(20, () -> { glog("FIM final"); mc.stop(); });
     }
 
@@ -9834,6 +10123,15 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("pacifico")) scenePacifico();
         else if (ENABLED && SCENE.equals("mogochefe")) sceneMogoChefe();
         else if (ENABLED && SCENE.equals("navechamar")) sceneNaveChamar();
+        else if (ENABLED && SCENE.equals("provaindigo")) sceneProvaIndigo();
+        else if (ENABLED && SCENE.equals("lugarseguro")) sceneLugarSeguro();
+        else if (ENABLED && SCENE.equals("vitoriamp")) sceneVitoriaMp();
+        else if (ENABLED && SCENE.equals("ryutmp")) sceneRyutMp();
+        else if (ENABLED && SCENE.equals("planetas")) scenePlanetas();
+        else if (ENABLED && SCENE.equals("canteiro")) sceneCanteiro();
+        else if (ENABLED && SCENE.equals("liel")) sceneLiel();
+        else if (ENABLED && SCENE.equals("zaelith")) sceneZaelith();
+        else if (ENABLED && SCENE.equals("ajuda102")) sceneAjuda102();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

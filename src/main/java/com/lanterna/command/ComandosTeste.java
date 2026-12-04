@@ -243,9 +243,9 @@ public final class ComandosTeste {
                     MissionManager.start(eu(c), StringArgumentType.getString(c, "id"));
                     return ok(c, "missao_iniciada");
                 })))
-                .then(op("mission_complete").then(argMissao().executes(c -> MissionManager.forcarConclusao(eu(c), StringArgumentType.getString(c, "id"))
+                .then(op("mission_complete").then(argMissaoAtiva().executes(c -> MissionManager.forcarConclusao(eu(c), StringArgumentType.getString(c, "id"))
                         ? ok(c, "missao_concluida") : erro(c, "missao_desconhecida"))))
-                .then(op("mission_abandon").then(argMissao().executes(c -> {
+                .then(op("mission_abandon").then(argMissaoAtiva().executes(c -> {
                     ServerPlayer p = eu(c);
                     dados(p).abandon(StringArgumentType.getString(c, "id"));
                     sync(p);
@@ -304,6 +304,16 @@ public final class ComandosTeste {
                 .then(op("kit").then(Commands.argument("which", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Ingles.en(new String[]{"aneis", "materiais", "reliquias", "guilda", "naves", "tudo"}), b))
                         .executes(c -> kit(c, Ingles.pt(StringArgumentType.getString(c, "which")))))));
+    }
+
+    /** 1.0.2: só as missões que o jogador tem ativas (completar e abandonar). */
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> argMissaoAtiva() {
+        return Commands.argument("id", StringArgumentType.word())
+                .suggests((c, b) -> {
+                    var p = c.getSource().getPlayer();
+                    var d = p == null ? null : MissionManager.data(p);
+                    return SharedSuggestionProvider.suggest(d == null ? java.util.List.<String>of() : new java.util.ArrayList<>(d.active().keySet()), b);
+                });
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> argMissao() {

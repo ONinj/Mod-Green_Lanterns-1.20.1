@@ -58,7 +58,7 @@ public final class Layout {
         int v = data.layout();
         if (v == 0) {
             boolean fresco = e.getServer().getWorldData().overworldData().getGameTime() < 20;
-            v = fresco || Boolean.getBoolean("lanterna.cidadeUnica") ? 2 : 1;
+            v = (fresco || Boolean.getBoolean("lanterna.cidadeUnica")) && !Boolean.getBoolean("lanterna.layoutAntigo") ? 2 : 1;
             data.setLayout(v);
             LanternaMod.LOGGER.info("Lanterna: desenho dos planetas deste mundo: {}", v == 2 ? "cidade única (0.48)" : "antigo");
         }

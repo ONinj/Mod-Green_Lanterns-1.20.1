@@ -179,7 +179,8 @@ public final class Waypoints {
                 String chave = "cidade.lanterna.npc." + role;
                 ok = e -> {
                     if (e instanceof com.lanterna.lore.entity.RaceEntity r)
-                        return r.role().equals(role) || (role.equals("lider") && r.role().equals("guardiao"));
+                        return r.role().equals(role) || (role.equals("lider") && r.role().equals("guardiao"))
+                                || (t.equals("guardiao:ryut") && r.role().equals("lider"));   // 1.0.2: em Ryut, o Coletor
                     return e.getCustomName() != null && e.getCustomName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
                             && tc.getKey().equals(chave);
                 };

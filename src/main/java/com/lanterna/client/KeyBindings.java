@@ -53,6 +53,11 @@ public final class KeyBindings {
     public static final KeyMapping[] PRESETS = {
             preset(1, GLFW.GLFW_KEY_1), preset(2, GLFW.GLFW_KEY_2), preset(3, GLFW.GLFW_KEY_3), preset(4, GLFW.GLFW_KEY_4)};
 
+    /** 1.0.2: esconde/mostra o painel e o marcador da missão (Alt+M; dá para trocar nos controles). */
+    public static final KeyMapping ESCONDER_MISSOES = new KeyMapping(
+            "key.lanterna.esconder_missoes", KeyConflictContext.IN_GAME, net.minecraftforge.client.settings.KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY);
+
     public static final KeyMapping JOURNAL = new KeyMapping(
             "key.lanterna.journal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY);
 

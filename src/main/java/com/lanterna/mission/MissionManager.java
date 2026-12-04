@@ -38,6 +38,7 @@ public final class MissionManager {
         LoreData data = data(player);
         Mission m = Missions.get(id);
         if (data == null || m == null || data.isActive(id)) return;
+        if (id.startsWith("prova_")) player.getPersistentData().putString(com.lanterna.tropa.Prova.TAG_TROPA, id.substring(6));
         // 0.59.0: versões de teste da saga do Necron (a parte que ainda não foi liberada fica para a próxima)
         if (!data.isDone(id) && com.lanterna.necron.Fases.barrar(player, id)) return;
         // 0.50.1: o treino até um nível pode voltar a ser pedido (antes, um treino já feito travava a linha principal)
@@ -81,6 +82,9 @@ public final class MissionManager {
         bump(player, Objective.Type.TALK, role + ":" + planet, 1, true);
         // Os Guardiões também valem para "falar com o líder de Oa"
         if (role.equals("guardiao")) bump(player, Objective.Type.TALK, "lider:" + planet, 1, true);
+        // 1.0.2: Ryut não tem Guardião; quem fala por eles lá é o Coletor (o líder). Antes "fale com o Guardião em Ryut"
+        // (início da Tropa da Morte e a Prova) nunca completava.
+        if (role.equals("lider") && planet.equals("ryut")) bump(player, Objective.Type.TALK, "guardiao:ryut", 1, true);
     }
 
     public static void onKill(ServerPlayer player, Entity victim) {

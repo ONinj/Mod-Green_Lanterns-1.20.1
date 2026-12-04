@@ -57,6 +57,7 @@ public final class ClientForgeEvents {
         }
         while (KeyBindings.COMUNICADOR.consumeClick()) com.lanterna.client.voz.ClientLigacao.tecla();
         while (KeyBindings.CAMERA.consumeClick()) com.lanterna.client.camera.CameraLanterna.alternar();
+        while (KeyBindings.ESCONDER_MISSOES.consumeClick()) com.lanterna.client.mission.MissionHud.alternarEscondidas();
         while (KeyBindings.OMBRO.consumeClick()) com.lanterna.client.camera.CameraLanterna.trocarOmbro();
         while (KeyBindings.ARVORE.consumeClick()) {
             if (ClientRingData.hasRing) Minecraft.getInstance().setScreen(new com.lanterna.client.fonte.ArvoreScreen());

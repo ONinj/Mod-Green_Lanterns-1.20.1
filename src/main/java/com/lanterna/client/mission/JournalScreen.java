@@ -77,6 +77,11 @@ public class JournalScreen extends Screen {
             }).bounds(tx, top - 22, 90, 20).build());
             tx += 94;
         }
+        // 1.0.2: esconder/mostrar o painel e o marcador da missão na tela
+        addRenderableWidget(Button.builder(Component.translatable(MissionHud.escondidas() ? "journal.lanterna.mostrar_missoes" : "journal.lanterna.esconder_missoes"), b -> {
+            MissionHud.alternarEscondidas();
+            rebuildWidgets();
+        }).bounds(left + W - 124, top - 22, 120, 20).build());
         if (tab == Tab.MISSIONS && selected != null && ClientLoreData.DATA.isActive(selected)) {
             Mission m = Missions.get(selected);
             int bx = left + 140, by = top + H - 26;

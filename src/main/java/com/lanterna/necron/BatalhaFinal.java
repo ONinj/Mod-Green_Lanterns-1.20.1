@@ -400,8 +400,7 @@ public final class BatalhaFinal {
         Vec3 fora = p.position().subtract(Vec3.atCenterOf(c)).multiply(1, 0, 1);
         fora = fora.lengthSqr() < 1 ? new Vec3(1, 0, 0) : fora.normalize();
         int x = c.getX() + (int) (fora.x * (Cratera.BORDA + 6)), z = c.getZ() + (int) (fora.z * (Cratera.BORDA + 6));
-        int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        p.teleportTo(x + 0.5, y, z + 0.5);
+        com.lanterna.util.LugarSeguro.levar(p, p.serverLevel(), x, z, p.getYRot(), p.getXRot());
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1));
         p.displayClientMessage(Component.translatable("necron.lanterna.final_resgate").withStyle(ChatFormatting.GREEN), false);
@@ -432,18 +431,27 @@ public final class BatalhaFinal {
                 l.sendParticles(ParticleTypes.FIREWORK, a.getX(), a.getY() + 2, a.getZ(), 30, 0.5, 1, 0.5, 0.1);
             }
         }
-        // 0.58.0: a cutscene da queda (para quem lutou)
-        for (ServerPlayer p : c == null ? l.players() : lutando(l, c))
-            Cenas.mostrar(p, "queda", n.position(), c == null ? n.position() : Vec3.atBottomCenterOf(c), p.position());
-        for (ServerPlayer p : c == null ? l.players() : lutando(l, c)) {
+        // 0.58.0: a cutscene da queda (para quem lutou). 1.0.2: cada jogador é tratado à parte (um que esteja saindo do
+        // jogo, morto ou longe não atrapalha os outros) e a lista é copiada antes (nada muda no meio do laço)
+        java.util.List<ServerPlayer> viram = new java.util.ArrayList<>(c == null ? l.players() : lutando(l, c));
+        Vec3 np = n.position();
+        for (ServerPlayer p : viram) seguro("cena da queda", p, () -> {
+            Cenas.mostrar(p, "queda", np, c == null ? np : Vec3.atBottomCenterOf(c), p.position());
             titulo(p, "necron.lanterna.vitoria_titulo", "necron.lanterna.vitoria_sub", 0xFFFFFF);
             p.sendSystemMessage(Component.translatable("necron.lanterna.vitoria_fala").withStyle(ChatFormatting.GREEN));
             com.lanterna.fonte.FonteDados.chamado(p, "necron:vitoria", 1);
-        }
+        });
         LanternaMod.LOGGER.info("Lanterna: o Necron foi derrotado");
-        for (ServerPlayer q : s.getPlayerList().getPlayers()) SagaNecron.mandarMundo(q);
-        for (ServerPlayer q : lutando(l, c == null ? n.blockPosition() : c)) MissionManager.start(q, "necron_7");
+        for (ServerPlayer q : new java.util.ArrayList<>(s.getPlayerList().getPlayers())) seguro("mundo da saga", q, () -> SagaNecron.mandarMundo(q));
+        for (ServerPlayer q : new java.util.ArrayList<>(lutando(l, c == null ? n.blockPosition() : c))) seguro("missão necron_7", q, () -> MissionManager.start(q, "necron_7"));
         encerrar(l, true);
+    }
+
+    /** 1.0.2: um passo da vitória para um jogador; se der errado, registra e segue com os outros (nada de derrubar o servidor). */
+    private static void seguro(String oque, ServerPlayer p, Runnable r) {
+        if (p.hasDisconnected()) return;
+        try { r.run(); }
+        catch (Throwable t) { LanternaMod.LOGGER.error("Lanterna: falha em '{}' para {} depois da vitória sobre o Necron", oque, p.getGameProfile().getName(), t); }
     }
 
     private static void encerrar(ServerLevel l, boolean venceu) {
