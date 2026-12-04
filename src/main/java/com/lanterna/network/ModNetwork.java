@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "30";
+    private static final String VERSION = "31";
     public static SimpleChannel CHANNEL;
 
     public static void register() {
@@ -355,6 +355,12 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.space.Hiperespaco.Rastro::encode).decoder(com.lanterna.space.Hiperespaco.Rastro::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Rastro::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.PedidoNave.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.space.Hiperespaco.PedidoNave::encode).decoder(com.lanterna.space.Hiperespaco.PedidoNave::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.PedidoNave::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Inicio.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.space.Hiperespaco.Inicio::encode).decoder(com.lanterna.space.Hiperespaco.Inicio::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Inicio::handle).add();
         CHANNEL.messageBuilder(com.lanterna.naves.ChamadoNave.MapaPedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.naves.ChamadoNave.MapaPedido::encode).decoder(com.lanterna.naves.ChamadoNave.MapaPedido::decode)
                 .consumerMainThread(com.lanterna.naves.ChamadoNave.MapaPedido::handle).add();

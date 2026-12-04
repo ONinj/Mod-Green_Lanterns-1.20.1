@@ -39,6 +39,15 @@ public final class HiperespacoCliente {
     private static int pedidoSair;
     /** A direção do salto (o eixo do túnel). */
     private static Vec3 eixo = new Vec3(0, 0, 1);
+    /** 1.0.3: no salto de nave, o id da nave (-1 = salto do anel). */
+    private static int naveId = -1;
+
+    /** Rumo do túnel (graus, como o yaw do Minecraft). */
+    public static float yawEixo() { return (float) Math.toDegrees(Math.atan2(-eixo.x, eixo.z)); }
+    /** Inclinação do túnel (graus, como o pitch do Minecraft). */
+    public static float pitchEixo() { return (float) -Math.toDegrees(Math.asin(Mth.clamp(eixo.y, -1, 1))); }
+    /** No túnel do anel (o corpo voa deitado, apontado para o fim do túnel). */
+    public static boolean noTunelDoAnel() { return ativo && naveId < 0; }
     /** Para o teste automático. */
     public static double ultimaDistancia;
     /** A distância percorrida até agora (para o teste). */
@@ -51,12 +60,13 @@ public final class HiperespacoCliente {
         if (ativo) return;
         limiteAtual = limite;
         ativo = true;
+        naveId = -1;
         eixo = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
         // olhando para o fim do túnel
         var mc0 = Minecraft.getInstance();
         if (mc0.player != null) {
-            mc0.player.setYRot((float) Math.toDegrees(Math.atan2(-eixo.x, eixo.z)));
-            mc0.player.setXRot((float) -Math.toDegrees(Math.asin(Mth.clamp(eixo.y, -1, 1))));
+            mc0.player.setYRot(yawEixo());
+            mc0.player.setXRot(pitchEixo());
         }
         vel = velocidade;
         preso = null;
@@ -68,15 +78,44 @@ public final class HiperespacoCliente {
         if (mc.player != null) mc.player.playSound(SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
     }
 
+    /** 1.0.3: a nave em que você está saltou (quem começou foi o servidor, pelo mapa do piloto). */
+    public static void entrarNave(Hiperespaco.Inicio m) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        eixo = new Vec3(m.dx(), m.dy(), m.dz()).normalize();
+        vel = m.vel();
+        limiteAtual = m.limite();
+        naveId = m.nave();
+        preso = null;
+        pedidoSair = 0;
+        desde = mc.level.getGameTime();
+        ativo = true;
+        com.lanterna.naves.NaveEntity.RUMO_SALTO = n -> ativo && n.getId() == naveId ? yawEixo() : null;
+        HyperEffects.flash(1f);
+        if (mc.player != null) mc.player.playSound(SoundEvents.BEACON_POWER_SELECT, 1f, 0.4f);
+    }
+
     /** A cada tick do voo enquanto está no hiperespaço: quer continuar (segurando W)? */
     static void tick(boolean querContinuar) {
         if (!ativo) return;
-        // 1.0.3: o servidor deixa o corpo invisível (para os outros só existe o rastro); você continua se vendo no F5
-        var mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.isInvisible()) mc.player.setInvisible(false);
+        if (naveId >= 0) return;   // na nave quem decide é o piloto automático da nave
         if (!querContinuar && --pedidoSair <= 0) {
             ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0, 0));
             pedidoSair = 20;
+        }
+    }
+
+    /** O servidor deixa o corpo (e a nave) invisível para os outros, que só veem o rastro; você continua se vendo no F5. */
+    @SubscribeEvent
+    public static void visivel(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+        if (!ativo || e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (mc.player.isInvisible()) mc.player.setInvisible(false);
+        var v = mc.player.getVehicle();
+        if (v != null) {
+            if (v.isInvisible()) v.setInvisible(false);
+            for (var q : v.getPassengers()) if (q.isInvisible()) q.setInvisible(false);
         }
     }
 
@@ -90,6 +129,7 @@ public final class HiperespacoCliente {
         }
         if (ativo) {
             ativo = false;
+            naveId = -1;
             ultimaDistancia = m.dist();
             HyperEffects.flash(0.8f);
             if (mc.player != null) {
@@ -124,7 +164,7 @@ public final class HiperespacoCliente {
         RASTROS.values().removeIf(r -> r.fimEm >= 0 && agora - r.fimEm > 160);
         for (var en : RASTROS.entrySet()) {
             RastroInfo r = en.getValue();
-            if (ativo && mc.player != null && en.getKey() == mc.player.getId()) continue;   // quem está no salto vê o túnel
+            if (ativo && mc.player != null && (en.getKey() == mc.player.getId() || r.inicio.distanceToSqr(mc.player.position()) < 64 * 64)) continue;   // quem está no salto vê o túnel
             double comp = r.fim >= 0 ? r.fim : r.vel * (agora + pt - r.t0);
             float some = r.fimEm < 0 ? 1f : 1f - Mth.clamp((agora + pt - r.fimEm) / 160f, 0, 1);
             Vec3 a = r.inicio.add(0, 0.9, 0).subtract(cam), b = r.inicio.add(0, 0.9, 0).add(r.dir.scale(comp)).subtract(cam);
@@ -155,13 +195,16 @@ public final class HiperespacoCliente {
 
     @SubscribeEvent
     public static void tunel(RenderLevelStageEvent e) {
-        if (!ativo || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        // logo depois do céu: assim a nave, o vidro da cabine e o próprio jogador ficam por cima do túnel
+        if (!ativo || e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         float pt = e.getPartialTick();
         float t = mc.level.getGameTime() - desde + pt;
         float entrada = Mth.clamp(t / 14f, 0, 1);
-        float raio = Mth.lerp(entrada * entrada * (3 - 2 * entrada), 40f, RAIO);
+        float raioBase = RAIO;
+        if (mc.player != null && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity nv) raioBase = Math.max(RAIO, (float) nv.alcance() + 7f);
+        float raio = Mth.lerp(entrada * entrada * (3 - 2 * entrada), Math.max(40f, raioBase * 2.5f), raioBase);
         int cor = ClientRingData.hasRing ? ClientRingData.color : 0x80C0FF;
         float cr = ((cor >> 16) & 255) / 255f, cg = ((cor >> 8) & 255) / 255f, cb = (cor & 255) / 255f;
         Vec3 cam = e.getCamera().getPosition();

@@ -27,7 +27,7 @@ public final class FlightPose {
         float k = ClientFlight.tilt(player, partialTick);
         if (Math.abs(k) <= 0.001f) return;
 
-        float pitch = player.getViewXRot(partialTick);
+        float pitch = ClientFlight.pitchCorpo(player, partialTick);
         float angle = k * (-90f - pitch);
 
         // Deita o corpo e, nas curvas, gira em volta do próprio eixo (como a asa de um avião)

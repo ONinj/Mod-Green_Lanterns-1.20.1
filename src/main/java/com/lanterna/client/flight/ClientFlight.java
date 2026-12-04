@@ -819,8 +819,10 @@ public final class ClientFlight {
         double speed = move.length();
         double lastSpeed = LAST_SPEED.getOrDefault(id, 0.0);
 
-        if (player == Minecraft.getInstance().player && HiperespacoCliente.ativo) {
-            target = 1f;   // 1.0.3: no túnel do hiperespaço, deitado, voando
+        if (player == Minecraft.getInstance().player && HiperespacoCliente.noTunelDoAnel()) {
+            target = 1f;   // 1.0.3: no túnel do hiperespaço, deitado, voando, apontado para o fim do túnel
+            player.yBodyRot = HiperespacoCliente.yawEixo();
+            player.yBodyRotO = player.yBodyRot;
         } else if (isFlying(player) && !player.onGround()) {
             Vec3 look = player.getLookAngle();
             // Só deita quando está indo PARA FRENTE (subindo reto com Espaço fica em pé)
@@ -881,6 +883,18 @@ public final class ClientFlight {
 
     public static Deque<Vec3> path(Player player) {
         return PATH.get(player.getId());
+    }
+
+    /** A inclinação do corpo (graus): para onde olha; no túnel do hiperespaço, para onde o túnel aponta (a câmera fica livre). */
+    public static float pitchCorpo(Player player, float partialTick) {
+        if (player == Minecraft.getInstance().player && HiperespacoCliente.noTunelDoAnel()) return HiperespacoCliente.pitchEixo();
+        return player.getViewXRot(partialTick);
+    }
+
+    /** O rumo do corpo (graus). No túnel do hiperespaço, o do túnel. */
+    public static float yawCorpo(Player player, float partialTick) {
+        if (player == Minecraft.getInstance().player && HiperespacoCliente.noTunelDoAnel()) return HiperespacoCliente.yawEixo();
+        return Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
     }
 
     /** 0 = em pé, 1 = deitado, negativo = inclinado para trás (freio). Suavizado entre ticks. */

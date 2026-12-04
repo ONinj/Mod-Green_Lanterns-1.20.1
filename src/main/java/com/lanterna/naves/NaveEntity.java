@@ -385,6 +385,9 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
 
     // ===================== Tick =====================
 
+    /** 1.0.3: no cliente de quem pilota, enquanto a nave está no hiperespaço: o rumo do túnel (null = fora do salto). */
+    public static java.util.function.Function<NaveEntity, Float> RUMO_SALTO = n -> null;
+
     @Override
     public void tick() {
         super.tick();
@@ -395,6 +398,14 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
         noPhysics = espaco && !t.destrocos();
         if (!level().isClientSide && pouso != null) {
             chegadaTick(t);
+        } else if (isControlledByLocalInstance() && level().isClientSide && RUMO_SALTO.apply(this) != null) {
+            // no hiperespaço: a nave fica parada, apontada para o fim do túnel (o piloto só olha em volta)
+            lerpSteps = 0;
+            float rumo = RUMO_SALTO.apply(this);
+            setDeltaMovement(Vec3.ZERO);
+            setYRot(rumo);
+            yRotO = rumo;
+            syncPacketPositionCodec(getX(), getY(), getZ());
         } else if (isControlledByLocalInstance()) {
             lerpSteps = 0;
             // sóis e buracos negros puxam a nave de quem pilota (o servidor puxa as sem piloto)
@@ -433,7 +444,7 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
             tickAnimacao();
             tickInclinacao();
         }
-        if (level().isClientSide && !t.destrocos() && !pousada() && tickCount % 2 == 0) {
+        if (level().isClientSide && !t.destrocos() && !pousada() && !isInvisible() && tickCount % 2 == 0) {
             // Rastro dos motores
             for (int i = 0; i < 2; i++) {
                 Vec3 back = TemNave.posicaoAssento(position(), getYRot(), (i == 0 ? -1 : 1) * t.width * 3, t.height * 5, t.width * 12);
@@ -749,6 +760,7 @@ public class NaveEntity extends Entity implements GeoEntity, TemNave {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isInvulnerableTo(source) || level().isClientSide || isRemoved()) return false;
+        if (com.lanterna.space.Hiperespaco.naveEmSalto(this)) return false;   // 1.0.3: fora do espaço comum
         Entity src = source.getEntity();
         if (src != null && (hasPassenger(src) || src == this)) return false;
         if (src instanceof Player p && p.isCreative() && p.isShiftKeyDown()) {

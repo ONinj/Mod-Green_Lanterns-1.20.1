@@ -24,6 +24,9 @@ public class NaveRenderer<T extends Entity & GeoAnimatable & TemNave> extends Ge
 
     @Override
     public void render(T e, float yaw, float pt, PoseStack pose, MultiBufferSource buf, int light) {
+        // 1.0.3: nave no hiperespaço: para quem está de fora só existe o rastro
+        if (e.isInvisible() && net.minecraft.client.Minecraft.getInstance().player != null
+                && net.minecraft.client.Minecraft.getInstance().player.getVehicle() != e) return;
         if (OCULTA) return;
         super.render(e, yaw, pt, pose, buf, light);
     }

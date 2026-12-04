@@ -44,6 +44,8 @@ public final class Hiperespaco {
         /** com o piloto automático: para sozinho depois desta distância (0 = só quando soltar). */
         double limite;
         boolean querSair, avisado;
+        /** 1.0.3: salto de nave (a nave e quem está nela vão juntos); null = salto do anel. */
+        UUID nave;
         Salto(Vec3 inicio, Vec3 dir, double vel, long t0, int cor) { this.inicio = inicio; this.dir = dir; this.vel = vel; this.t0 = t0; this.cor = cor; }
         Vec3 ponta(long agora) { return inicio.add(dir.scale(vel * (agora - t0))); }
     }
@@ -51,6 +53,57 @@ public final class Hiperespaco {
     private static final Map<UUID, Salto> SALTOS = new HashMap<>();
 
     public static boolean ativo(ServerPlayer p) { return SALTOS.containsKey(p.getUUID()); }
+
+    /** Velocidade do salto das naves (blocos por tick). */
+    static final double NAVE_VEL = 115;
+
+    /** A nave está no hiperespaço agora? */
+    public static boolean naveEmSalto(net.minecraft.world.entity.Entity n) {
+        for (Salto s : SALTOS.values()) if (n.getUUID().equals(s.nave)) return true;
+        return false;
+    }
+
+    /**
+     * 1.0.3: o piloto, pelo mapa, manda a nave saltar até perto de um destino (como o piloto automático do anel):
+     * a nave fica guardada no ponto de partida, quem está nela vê o túnel, e quem está de fora vê o rastro.
+     */
+    public static void entrarNave(ServerPlayer p, String destino) {
+        if (!(p.getVehicle() instanceof com.lanterna.naves.NaveEntity n) || n.getControllingPassenger() != p) {
+            p.displayClientMessage(Component.translatable("hiper.lanterna.nave_piloto"), true);
+            return;
+        }
+        if (ativo(p) || naveEmSalto(n) || !p.level().dimension().equals(SpaceBodies.SPACE)) return;
+        SpaceBodies.Body b = SpaceBodies.byId(destino);
+        if (b == null) return;
+        Vec3 dir = b.center().subtract(n.position());
+        double falta = dir.length() - b.radius() - 500;
+        if (falta < 1500) {
+            p.displayClientMessage(Component.translatable("hiper.lanterna.nave_perto"), true);
+            return;
+        }
+        dir = dir.normalize();
+        int cor = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.color() : 0x80C0FF).orElse(0x80C0FF);
+        Salto s = new Salto(n.position(), dir, NAVE_VEL, p.level().getGameTime(), cor);
+        s.limite = falta;
+        s.nave = n.getUUID();
+        SALTOS.put(p.getUUID(), s);
+        n.setInvisible(true);
+        n.setDeltaMovement(Vec3.ZERO);
+        for (var q : n.getPassengers()) {
+            q.setInvisible(true);
+            if (q instanceof ServerPlayer sp)
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Inicio(dir.x, dir.y, dir.z, NAVE_VEL, falta, n.getId()));
+        }
+        p.level().playSound(null, n.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 3f, 0.5f);
+        ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> p.level().dimension()),
+                new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, cor, -1));
+        LanternaMod.LOGGER.info("Lanterna: a nave de {} saltou para o hiperespaço rumo a {} ({} blocos)", p.getGameProfile().getName(), destino, (long) falta);
+    }
+
+    /** A nave de um salto (no mundo do jogador), ou null. */
+    private static com.lanterna.naves.NaveEntity naveDe(ServerPlayer p, Salto s) {
+        return s.nave != null && p.serverLevel().getEntity(s.nave) instanceof com.lanterna.naves.NaveEntity n ? n : null;
+    }
 
     /** Dentro de algum corpo celeste (planeta, lua, sol, buraco negro), com uma folga. */
     static SpaceBodies.Body dentroDe(Vec3 pos) {
@@ -86,7 +139,25 @@ public final class Hiperespaco {
         Vec3 fim = new Vec3(x, y, z);
         SALTOS.remove(p.getUUID());
         p.setInvisible(false);
-        p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
+        com.lanterna.naves.NaveEntity n = naveDe(p, s);
+        if (s.nave != null) {
+            // a nave chega com todo mundo dentro
+            if (n != null) {
+                n.setInvisible(false);
+                n.teleportTo(fim.x, fim.y, fim.z);
+                n.setDeltaMovement(Vec3.ZERO);
+                for (var q : n.getPassengers()) {
+                    q.setInvisible(false);
+                    q.fallDistance = 0;
+                    if (q instanceof ServerPlayer sp && sp != p) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Estado(false, fim.distanceTo(s.inicio), null));
+                }
+                // quem pilota controla a posição da nave no cliente: avisa a posição nova
+                if (n.getControllingPassenger() instanceof ServerPlayer piloto)
+                    piloto.connection.send(new net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket(n));
+            }
+        } else {
+            p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
+        }
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
         l.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, 0.7f);
@@ -113,8 +184,15 @@ public final class Hiperespaco {
                 if (dentroDe(alvo) == null) { sair(p, s, alvo, "piloto"); continue; }
                 s.querSair = true;
             }
-            // o corpo fica guardado no ponto de partida
-            if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
+            if (s.nave != null) {
+                // salto de nave: a nave (e quem está nela) fica guardada no ponto de partida
+                com.lanterna.naves.NaveEntity n = naveDe(p, s);
+                if (n == null || p.getVehicle() != n) { sair(p, s, s.inicio, "saiu da nave"); continue; }
+                n.setDeltaMovement(Vec3.ZERO);
+            } else {
+                // o corpo fica guardado no ponto de partida
+                if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
+            }
             p.setDeltaMovement(Vec3.ZERO);
             p.fallDistance = 0;
             var borda = p.serverLevel().getWorldBorder();
@@ -139,7 +217,14 @@ public final class Hiperespaco {
     @SubscribeEvent
     public static void saiuDoJogo(PlayerEvent.PlayerLoggedOutEvent e) {
         Salto s = SALTOS.remove(e.getEntity().getUUID());
-        if (s != null) e.getEntity().setInvisible(false);
+        if (s != null) {
+            e.getEntity().setInvisible(false);
+            com.lanterna.naves.NaveEntity n = e.getEntity() instanceof ServerPlayer p ? naveDe(p, s) : null;
+            if (n != null) {
+                n.setInvisible(false);
+                for (var q : n.getPassengers()) q.setInvisible(false);
+            }
+        }
     }
 
     // ===================== pacotes =====================
@@ -155,6 +240,27 @@ public final class Hiperespaco {
                 if (m.entrar) Hiperespaco.entrar(p, new Vec3(m.dx, m.dy, m.dz), m.vel, m.limite);
                 else { Salto s = SALTOS.get(p.getUUID()); if (s != null) { s.querSair = true; } }
             }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** 1.0.3: cliente pede, pelo mapa, o salto da nave que está pilotando. */
+    public record PedidoNave(String destino) {
+        public static void encode(PedidoNave m, FriendlyByteBuf b) { b.writeUtf(m.destino, 64); }
+        public static PedidoNave decode(FriendlyByteBuf b) { return new PedidoNave(b.readUtf(64)); }
+        public static void handle(PedidoNave m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) Hiperespaco.entrarNave(p, m.destino);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** 1.0.3: para quem está na nave que saltou: abre o túnel (o salto foi o servidor que começou). */
+    public record Inicio(double dx, double dy, double dz, double vel, double limite, int nave) {
+        public static void encode(Inicio m, FriendlyByteBuf b) { b.writeDouble(m.dx); b.writeDouble(m.dy); b.writeDouble(m.dz); b.writeDouble(m.vel); b.writeDouble(m.limite); b.writeVarInt(m.nave); }
+        public static Inicio decode(FriendlyByteBuf b) { return new Inicio(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt()); }
+        public static void handle(Inicio m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.flight.HiperespacoCliente.entrarNave(m));
             ctx.get().setPacketHandled(true);
         }
     }

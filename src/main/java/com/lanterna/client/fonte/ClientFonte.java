@@ -134,8 +134,8 @@ public final class ClientFonte {
         // 1.0.3: a chama segue o corpo (deitada no voo) e tem física: o vento a estica para trás e ela balança
         float pt = e.getPartialTick();
         float tilt = com.lanterna.client.flight.ClientFlight.tilt(p, pt);
-        float ang = Math.abs(tilt) > 0.001f ? tilt * (-90f - p.getViewXRot(pt)) : 0f;
-        float yaw = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot);
+        float ang = Math.abs(tilt) > 0.001f ? tilt * (-90f - com.lanterna.client.flight.ClientFlight.pitchCorpo(p, pt)) : 0f;
+        float yaw = com.lanterna.client.flight.ClientFlight.yawCorpo(p, pt);
         org.joml.Quaternionf q = new org.joml.Quaternionf().rotationY((float) Math.toRadians(180f - yaw))
                 .rotateX((float) Math.toRadians(ang)).rotateY((float) Math.toRadians(com.lanterna.client.flight.ClientFlight.bank(p, pt)));
         org.joml.Vector3f U = q.transform(new org.joml.Vector3f(0, 1, 0));

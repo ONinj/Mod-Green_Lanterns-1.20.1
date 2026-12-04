@@ -195,10 +195,18 @@ public class StarMapScreen extends Screen {
         var player = Minecraft.getInstance().player;
         Destinations.Destination d = selected == null ? null : Destinations.byId(selected);
         boolean naNave = player != null && player.level().dimension().equals(com.lanterna.naves.NaveInterior.DIM);
-        goButton.active = d != null && player != null && (naNave || (!Destinations.isHere(player, d)
+        boolean pilotando = pilotandoNoEspaco();
+        goButton.active = d != null && player != null && (naNave || (pilotando && !Destinations.isHere(player, d)) || (!Destinations.isHere(player, d)
                 && ClientRingData.hasRing && ClientRingData.active));
-        goButton.setMessage(Component.translatable(naNave ? "starmap.lanterna.go_ship" : "starmap.lanterna.go"));
+        goButton.setMessage(Component.translatable(naNave ? "starmap.lanterna.go_ship" : pilotando ? "starmap.lanterna.go_hiper" : "starmap.lanterna.go"));
         stopButton.visible = Autopilot.active();
+    }
+
+    /** Pilotando uma nave no espaço? */
+    private static boolean pilotandoNoEspaco() {
+        var p = Minecraft.getInstance().player;
+        return p != null && p.getVehicle() instanceof com.lanterna.naves.NaveEntity n && n.getControllingPassenger() == p
+                && p.level().dimension().equals(com.lanterna.space.SpaceBodies.SPACE);
     }
 
     private void go() {
@@ -207,6 +215,12 @@ public class StarMapScreen extends Screen {
         if (d != null && pl != null && pl.level().dimension().equals(com.lanterna.naves.NaveInterior.DIM)) {
             // Na sala da nave: a nave voa sozinha até lá
             com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.naves.NaveAutoPacket(d.id()));
+            onClose();
+            return;
+        }
+        if (d != null && pilotandoNoEspaco()) {
+            // 1.0.3: pilotando a nave no espaço: a nave salta para o hiperespaço até perto do destino
+            com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.space.Hiperespaco.PedidoNave(d.id()));
             onClose();
             return;
         }

@@ -4205,5 +4205,8 @@
   "missao.lanterna.visiveis": "Missões visíveis na tela de novo (%s esconde).",
   "journal.lanterna.esconder_missoes": "Esconder da tela",
   "journal.lanterna.mostrar_missoes": "Mostrar na tela",
-  "necron.lanterna.saga_grupo": "A saga do Necron começou para todos neste mundo. As missões são as mesmas para o grupo: o que um faz no mundo conta para todos (ir até um lugar continua sendo de cada um). Quem ainda está com o Anel da Vida termina de dominá-lo para ganhar o segundo anel."
+  "necron.lanterna.saga_grupo": "A saga do Necron começou para todos neste mundo. As missões são as mesmas para o grupo: o que um faz no mundo conta para todos (ir até um lugar continua sendo de cada um). Quem ainda está com o Anel da Vida termina de dominá-lo para ganhar o segundo anel.",
+  "starmap.lanterna.go_hiper": "Saltar para o hiperespaço",
+  "hiper.lanterna.nave_piloto": "Só quem pilota a nave pode mandar ela saltar",
+  "hiper.lanterna.nave_perto": "Perto demais para o hiperespaço: voe até lá"
 }

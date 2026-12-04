@@ -34,6 +34,14 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - Paredes escuras com riscos de luz girando em espiral, anéis da cor da sua Tropa passando e a luz no fim do túnel.
 - Aperte **F5**: você vê o seu personagem voando, deitado, dentro do túnel.
 - Os outros jogadores continuam vendo só o **rastro gigante** de luz, como antes.
+- No túnel, o corpo fica **apontado para o fim do túnel**: a câmera fica livre para olhar em volta, sem mudar o rumo.
+
+## 🚀 Hiperespaço da nave
+- Pilotando a sua nave no espaço, abra o **mapa** (o mesmo botão do anel), escolha o destino e clique em **Saltar para o hiperespaço**.
+- A nave entra no túnel com todo mundo que está nela e sai perto do destino, como o piloto automático do anel.
+- Dentro da nave você vê o túnel (até pelo vidro da cabine); quem está de fora vê só o rastro de luz.
+- Durante o salto a nave não leva dano e fica apontada para o fim do túnel.
+- Perto demais do destino (menos de uns 2 mil blocos) não dá para saltar: voe até lá.
 
 ## 🐞 Correção
 - Corrigido o crash ao abrir o jogo ("MixinTransformerError ... DevAutoTest") da primeira versão de teste da 1.0.3.
