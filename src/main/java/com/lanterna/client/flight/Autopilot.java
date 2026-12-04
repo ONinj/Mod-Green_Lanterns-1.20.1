@@ -313,6 +313,7 @@ public final class Autopilot {
 
     /** Vira o jogador aos poucos para a direção desejada. */
     private static void steer(LocalPlayer player, float yaw, float pitch, float maxStep) {
+        if (HiperespacoCliente.ativo) return;   // 1.0.3: no túnel quem vira a câmera é o jogador
         float dy = Mth.clamp(Mth.wrapDegrees(yaw - player.getYRot()), -maxStep, maxStep);
         float dp = Mth.clamp(pitch - player.getXRot(), -maxStep, maxStep);
         player.setYRot(player.getYRot() + dy);

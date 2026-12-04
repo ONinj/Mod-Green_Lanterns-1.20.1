@@ -3,6 +3,7 @@ package com.lanterna.space;
 import com.lanterna.LanternaMod;
 import com.lanterna.network.ModNetwork;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +47,8 @@ public final class Hiperespaco {
         boolean querSair, avisado;
         /** 1.0.3: salto de nave (a nave e quem está nela vão juntos); null = salto do anel. */
         UUID nave;
+        /** Os jogadores que estão na nave (e veem o túnel). */
+        final java.util.Set<UUID> dentro = new java.util.HashSet<>();
         Salto(Vec3 inicio, Vec3 dir, double vel, long t0, int cor) { this.inicio = inicio; this.dir = dir; this.vel = vel; this.t0 = t0; this.cor = cor; }
         Vec3 ponta(long agora) { return inicio.add(dir.scale(vel * (agora - t0))); }
     }
@@ -54,18 +57,23 @@ public final class Hiperespaco {
 
     public static boolean ativo(ServerPlayer p) { return SALTOS.containsKey(p.getUUID()); }
 
+    // ===================== o salto da nave (1.0.3) =====================
+
     /** Velocidade do salto das naves (blocos por tick). */
     static final double NAVE_VEL = 115;
+    /** Os saltos das naves: a chave é a nave (quem está nela vai junto). */
+    private static final Map<UUID, Salto> NAVES = new HashMap<>();
 
     /** A nave está no hiperespaço agora? */
-    public static boolean naveEmSalto(net.minecraft.world.entity.Entity n) {
-        for (Salto s : SALTOS.values()) if (n.getUUID().equals(s.nave)) return true;
-        return false;
-    }
+    public static boolean naveEmSalto(net.minecraft.world.entity.Entity n) { return NAVES.containsKey(n.getUUID()); }
+
+    /** O jogador está numa nave que está no hiperespaço? */
+    public static boolean naNaveEmSalto(net.minecraft.world.entity.Entity p) { return p.getVehicle() != null && naveEmSalto(p.getVehicle()); }
 
     /**
-     * 1.0.3: o piloto, pelo mapa, manda a nave saltar até perto de um destino (como o piloto automático do anel):
-     * a nave fica guardada no ponto de partida, quem está nela vê o túnel, e quem está de fora vê o rastro.
+     * 1.0.3: o piloto, pelo mapa, manda a nave saltar até perto de um destino (como o piloto automático do anel).
+     * O salto é da nave: ela fica guardada no ponto de partida (invisível para os outros, que veem o rastro), e todo
+     * mundo que está nela vê o túnel. No fim, a nave aparece perto do destino com todos dentro.
      */
     public static void entrarNave(ServerPlayer p, String destino) {
         if (!(p.getVehicle() instanceof com.lanterna.naves.NaveEntity n) || n.getControllingPassenger() != p) {
@@ -86,23 +94,100 @@ public final class Hiperespaco {
         Salto s = new Salto(n.position(), dir, NAVE_VEL, p.level().getGameTime(), cor);
         s.limite = falta;
         s.nave = n.getUUID();
-        SALTOS.put(p.getUUID(), s);
+        NAVES.put(n.getUUID(), s);
         n.setInvisible(true);
         n.setDeltaMovement(Vec3.ZERO);
         for (var q : n.getPassengers()) {
             q.setInvisible(true);
-            if (q instanceof ServerPlayer sp)
+            if (q instanceof ServerPlayer sp) {
+                s.dentro.add(sp.getUUID());
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Inicio(dir.x, dir.y, dir.z, NAVE_VEL, falta, n.getId()));
+            }
         }
         p.level().playSound(null, n.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 3f, 0.5f);
         ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> p.level().dimension()),
-                new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, cor, -1));
+                new Rastro(n.getId(), s.inicio, s.dir, s.vel, s.t0, cor, -1));
         LanternaMod.LOGGER.info("Lanterna: a nave de {} saltou para o hiperespaço rumo a {} ({} blocos)", p.getGameProfile().getName(), destino, (long) falta);
     }
 
-    /** A nave de um salto (no mundo do jogador), ou null. */
-    private static com.lanterna.naves.NaveEntity naveDe(ServerPlayer p, Salto s) {
-        return s.nave != null && p.serverLevel().getEntity(s.nave) instanceof com.lanterna.naves.NaveEntity n ? n : null;
+    /** A cada tick: as naves no salto ficam paradas no ponto de partida; quem desceu da nave sai do túnel. */
+    private static void tickNaves(net.minecraft.server.MinecraftServer server) {
+        if (NAVES.isEmpty()) return;
+        ServerLevel l = server.getLevel(SpaceBodies.SPACE);
+        for (UUID id : new java.util.ArrayList<>(NAVES.keySet())) {
+            Salto s = NAVES.get(id);
+            if (l == null || !(l.getEntity(id) instanceof com.lanterna.naves.NaveEntity n)) {
+                // a nave sumiu (destruída, descarregada): quem estava nela volta ao normal onde está
+                NAVES.remove(id);
+                for (UUID u : s.dentro) {
+                    ServerPlayer q = server.getPlayerList().getPlayer(u);
+                    if (q != null) { q.setInvisible(false); ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Estado(false, 0, null)); }
+                }
+                continue;
+            }
+            n.setDeltaMovement(Vec3.ZERO);
+            if (!n.position().equals(s.inicio) && n.position().distanceToSqr(s.inicio) > 4) n.setPos(s.inicio.x, s.inicio.y, s.inicio.z);
+            // quem desceu da nave no meio do salto fica no ponto de partida e sai do túnel
+            for (java.util.Iterator<UUID> it = s.dentro.iterator(); it.hasNext(); ) {
+                UUID u = it.next();
+                ServerPlayer q = server.getPlayerList().getPlayer(u);
+                if (q == null || q.getVehicle() != n) {
+                    it.remove();
+                    if (q != null) { q.setInvisible(false); ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Estado(false, 0, null)); }
+                }
+            }
+            long agora = l.getGameTime();
+            Vec3 ponta = s.ponta(agora);
+            if (s.limite > 0 && s.vel * (agora - s.t0) >= s.limite) {
+                Vec3 alvo = s.inicio.add(s.dir.scale(s.limite));
+                if (dentroDe(alvo) == null) { sairNave(l, n, s, alvo, "piloto"); continue; }
+                s.querSair = true;
+            }
+            var borda = l.getWorldBorder();
+            boolean foraDoMundo = ponta.x < borda.getMinX() + 32 || ponta.x > borda.getMaxX() - 32 || ponta.z < borda.getMinZ() + 32
+                    || ponta.z > borda.getMaxZ() - 32 || ponta.y < -480 || ponta.y > 1480;
+            SpaceBodies.Body dentro = dentroDe(ponta);
+            if (s.querSair || foraDoMundo) {
+                if (dentro == null) sairNave(l, n, s, ponta, foraDoMundo ? "borda" : "pedido");
+                else if (!s.avisado) {
+                    s.avisado = true;
+                    for (UUID u : s.dentro) {
+                        ServerPlayer q = server.getPlayerList().getPlayer(u);
+                        if (q != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Estado(true, ponta.distanceTo(s.inicio), dentro.id()));
+                    }
+                }
+            }
+        }
+    }
+
+    /** A nave sai do hiperespaço (só no espaço vazio) com todo mundo dentro. */
+    private static void sairNave(ServerLevel l, com.lanterna.naves.NaveEntity n, Salto s, Vec3 onde, String motivo) {
+        var borda = l.getWorldBorder();
+        Vec3 fim = new Vec3(Math.max(borda.getMinX() + 32, Math.min(borda.getMaxX() - 32, onde.x)), Math.max(-480, Math.min(1480, onde.y)),
+                Math.max(borda.getMinZ() + 32, Math.min(borda.getMaxZ() - 32, onde.z)));
+        NAVES.remove(n.getUUID());
+        n.setInvisible(false);
+        n.teleportTo(fim.x, fim.y, fim.z);
+        n.setDeltaMovement(Vec3.ZERO);
+        double dist = fim.distanceTo(s.inicio);
+        for (var q : n.getPassengers()) {
+            q.setInvisible(false);
+            q.fallDistance = 0;
+            q.setDeltaMovement(Vec3.ZERO);
+        }
+        // quem pilota controla a posição da nave no cliente: avisa a posição nova antes do fim do túnel
+        if (n.getControllingPassenger() instanceof ServerPlayer piloto)
+            piloto.connection.send(new net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket(n));
+        for (UUID u : s.dentro) {
+            ServerPlayer q = l.getServer().getPlayerList().getPlayer(u);
+            if (q == null) continue;
+            q.setInvisible(false);
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Estado(false, dist, null));
+            q.displayClientMessage(Component.translatable("hiper.lanterna.chegou", String.format("%,d", (long) dist)).withStyle(ChatFormatting.AQUA), true);
+        }
+        l.playSound(null, BlockPos.containing(fim), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 3f, 0.6f);
+        ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> l.dimension()), new Rastro(n.getId(), s.inicio, s.dir, s.vel, s.t0, s.cor, dist));
+        LanternaMod.LOGGER.info("Lanterna: uma nave saiu do hiperespaço depois de {} blocos ({})", (long) dist, motivo);
     }
 
     /** Dentro de algum corpo celeste (planeta, lua, sol, buraco negro), com uma folga. */
@@ -139,25 +224,7 @@ public final class Hiperespaco {
         Vec3 fim = new Vec3(x, y, z);
         SALTOS.remove(p.getUUID());
         p.setInvisible(false);
-        com.lanterna.naves.NaveEntity n = naveDe(p, s);
-        if (s.nave != null) {
-            // a nave chega com todo mundo dentro
-            if (n != null) {
-                n.setInvisible(false);
-                n.teleportTo(fim.x, fim.y, fim.z);
-                n.setDeltaMovement(Vec3.ZERO);
-                for (var q : n.getPassengers()) {
-                    q.setInvisible(false);
-                    q.fallDistance = 0;
-                    if (q instanceof ServerPlayer sp && sp != p) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new Estado(false, fim.distanceTo(s.inicio), null));
-                }
-                // quem pilota controla a posição da nave no cliente: avisa a posição nova
-                if (n.getControllingPassenger() instanceof ServerPlayer piloto)
-                    piloto.connection.send(new net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket(n));
-            }
-        } else {
-            p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
-        }
+        p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
         l.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, 0.7f);
@@ -170,7 +237,9 @@ public final class Hiperespaco {
 
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || SALTOS.isEmpty()) return;
+        if (e.phase != TickEvent.Phase.END) return;
+        tickNaves(e.getServer());
+        if (SALTOS.isEmpty()) return;
         for (UUID id : new java.util.ArrayList<>(SALTOS.keySet())) {
             Salto s = SALTOS.get(id);
             ServerPlayer p = e.getServer().getPlayerList().getPlayer(id);
@@ -184,15 +253,8 @@ public final class Hiperespaco {
                 if (dentroDe(alvo) == null) { sair(p, s, alvo, "piloto"); continue; }
                 s.querSair = true;
             }
-            if (s.nave != null) {
-                // salto de nave: a nave (e quem está nela) fica guardada no ponto de partida
-                com.lanterna.naves.NaveEntity n = naveDe(p, s);
-                if (n == null || p.getVehicle() != n) { sair(p, s, s.inicio, "saiu da nave"); continue; }
-                n.setDeltaMovement(Vec3.ZERO);
-            } else {
-                // o corpo fica guardado no ponto de partida
-                if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
-            }
+            // o corpo fica guardado no ponto de partida
+            if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
             p.setDeltaMovement(Vec3.ZERO);
             p.fallDistance = 0;
             var borda = p.serverLevel().getWorldBorder();
@@ -211,20 +273,15 @@ public final class Hiperespaco {
 
     @SubscribeEvent
     public static void semDano(LivingAttackEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && ativo(p)) e.setCanceled(true);
+        if (e.getEntity() instanceof ServerPlayer p && (ativo(p) || naNaveEmSalto(p))) e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void saiuDoJogo(PlayerEvent.PlayerLoggedOutEvent e) {
         Salto s = SALTOS.remove(e.getEntity().getUUID());
-        if (s != null) {
-            e.getEntity().setInvisible(false);
-            com.lanterna.naves.NaveEntity n = e.getEntity() instanceof ServerPlayer p ? naveDe(p, s) : null;
-            if (n != null) {
-                n.setInvisible(false);
-                for (var q : n.getPassengers()) q.setInvisible(false);
-            }
-        }
+        if (s != null) e.getEntity().setInvisible(false);
+        for (Salto sn : NAVES.values()) sn.dentro.remove(e.getEntity().getUUID());
+        if (naNaveEmSalto(e.getEntity())) e.getEntity().setInvisible(false);
     }
 
     // ===================== pacotes =====================
@@ -238,7 +295,12 @@ public final class Hiperespaco {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) { ctx.get().setPacketHandled(true); return; }
                 if (m.entrar) Hiperespaco.entrar(p, new Vec3(m.dx, m.dy, m.dz), m.vel, m.limite);
-                else { Salto s = SALTOS.get(p.getUUID()); if (s != null) { s.querSair = true; } }
+                else {
+                    Salto s = SALTOS.get(p.getUUID());
+                    // 1.0.3: na nave, quem manda sair é o piloto (S), e sai a nave inteira
+                    if (s == null && p.getVehicle() instanceof com.lanterna.naves.NaveEntity n && n.getControllingPassenger() == p) s = NAVES.get(n.getUUID());
+                    if (s != null) s.querSair = true;
+                }
             }
             ctx.get().setPacketHandled(true);
         }

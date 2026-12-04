@@ -3965,12 +3965,13 @@ public final class DevAutoTest {
         waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
         at(1, () -> { glog("entrou no hiperespaço"); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
         at(5, () -> shot("tunel3d_entrando"));
-        at(20, () -> shot("tunel3d_1p"));
+        at(20, () -> { glog(String.format("primeira pessoa: olhar=%.1f/%.1f túnel=%.1f/%.1f", mc.player.getYRot(), mc.player.getXRot(),
+                com.lanterna.client.flight.HiperespacoCliente.yawEixo(), com.lanterna.client.flight.HiperespacoCliente.pitchEixo())); shot("tunel3d_1p"); });
         at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         at(10, () -> shot("tunel3d_f5"));
         // olhando para o lado: o corpo continua apontado para o fim do túnel (só a câmera vira)
         at(2, () -> { mc.player.setYRot(mc.player.getYRot() + 70); mc.player.setXRot(15); });
-        at(10, () -> { glog(String.format("olhando de lado: corpo=%.0f túnel=%.0f olhar=%.0f", mc.player.yBodyRot,
+        at(30, () -> { glog(String.format("olhando de lado (1,5 s depois, sem o piloto puxar de volta): corpo=%.0f túnel=%.0f olhar=%.0f", mc.player.yBodyRot,
                 com.lanterna.client.flight.HiperespacoCliente.yawEixo(), mc.player.getYRot())); shot("tunel3d_f5_olhando"); });
         at(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
         at(10, () -> shot("tunel3d_f5_frente"));
@@ -4013,7 +4014,8 @@ public final class DevAutoTest {
             com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.space.Hiperespaco.PedidoNave("oa")); });
         waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 10);
         at(1, () -> server(sp -> { var n = sp.serverLevel().getEntity(nave[0]);
-            glog("nave saltou: túnel=" + com.lanterna.client.flight.HiperespacoCliente.ativo + " invisível para os outros=" + (n != null && n.isInvisible())); }));
+            glog("nave saltou: túnel=" + com.lanterna.client.flight.HiperespacoCliente.ativo + " invisível para os outros=" + (n != null && n.isInvisible())
+                    + " salto é da nave=" + (n != null && com.lanterna.space.Hiperespaco.naveEmSalto(n)) + " salto do jogador=" + com.lanterna.space.Hiperespaco.ativo(sp)); }));
         at(20, () -> shot("tunelnave_f5"));
         at(2, () -> { mc.player.setYRot(mc.player.getYRot() + 80); });
         at(10, () -> { var v = mc.player.getVehicle(); glog(String.format("olhando de lado: nave=%.0f túnel=%.0f", v == null ? 0f : v.getYRot(), com.lanterna.client.flight.HiperespacoCliente.yawEixo())); shot("tunelnave_f5_olhando"); });
@@ -4022,7 +4024,13 @@ public final class DevAutoTest {
         at(2, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); com.lanterna.client.camera.CameraTeste.desloc = new double[]{9, 4, -6}; });
         at(10, () -> shot("tunelnave_lado"));
         at(2, () -> { com.lanterna.client.camera.CameraTeste.desloc = null; mc.options.hideGui = false; });
+        double[] inicioCli = new double[3];
+        at(1, () -> { inicioCli[0] = mc.player.getX(); inicioCli[1] = mc.player.getY(); inicioCli[2] = mc.player.getZ(); });
         waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 90);
+        // logo depois do fim: o jogador não pode aparecer no ponto de partida (o "pulinho")
+        for (int k = 0; k < 6; k++) { int kk = k;
+            at(2, () -> glog(String.format("chegada +%d ticks: na nave=%s distância da partida=%.0f", kk * 2, mc.player.getVehicle() != null,
+                    Math.sqrt(mc.player.distanceToSqr(inicioCli[0], inicioCli[1], inicioCli[2]))))); }
         at(10, () -> server(sp -> { var n = sp.serverLevel().getEntity(nave[0]);
             double d = sp.position().distanceTo(new net.minecraft.world.phys.Vec3(alvo[0], alvo[1], alvo[2])) - alvo[3];
             glog("chegou: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos; faltam " + Math.round(d)
@@ -4033,6 +4041,18 @@ public final class DevAutoTest {
         // perto demais: recusa
         at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.space.Hiperespaco.PedidoNave("oa")));
         at(20, () -> glog("pedido perto do destino: túnel=" + com.lanterna.client.flight.HiperespacoCliente.ativo));
+        // saltar de novo e sair no meio com o S
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.space.Hiperespaco.PedidoNave("korugar")));
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 10);
+        at(40, () -> { glog("apertando S no meio do salto"); mc.options.keyDown.setDown(true); });
+        waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 20);
+        at(1, () -> { mc.options.keyDown.setDown(false); glog("saiu com o S depois de " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos (na nave=" + (mc.player.getVehicle() != null) + ")"); });
+        // o J sem anel e fora da nave: não abre
+        at(10, () -> { glog("depois do S: na nave=" + (mc.player.getVehicle() != null)); mc.setScreen(null);
+            net.minecraft.client.KeyMapping.click(com.lanterna.client.KeyBindings.STAR_MAP.getKey()); });
+        at(10, () -> { glog("J na nave abre o mapa: " + (mc.screen instanceof com.lanterna.client.screen.StarMapScreen)); mc.setScreen(null); server(sp -> sp.stopRiding()); });
+        at(20, () -> { com.lanterna.client.ClientRingData.hasRing = false; net.minecraft.client.KeyMapping.click(com.lanterna.client.KeyBindings.STAR_MAP.getKey()); });
+        at(10, () -> { glog("J sem anel e fora da nave abre o mapa: " + (mc.screen instanceof com.lanterna.client.screen.StarMapScreen)); mc.setScreen(null); });
         at(10, () -> { glog("FIM tunelnave"); mc.stop(); });
     }
 

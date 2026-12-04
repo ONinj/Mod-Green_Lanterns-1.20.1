@@ -22,6 +22,17 @@ public final class LanternaRenderTypes extends RenderType {
                     .setOutputState(TRANSLUCENT_TARGET)
                     .createCompositeState(false));
 
+    /** 1.0.3: a parede do túnel do hiperespaço: opaca e escreve profundidade (nada de fora aparece através dela). */
+    public static final RenderType TUNEL = create("lanterna_tunel", DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS, 262144, false, false,
+            CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_SHADER)
+                    .setTransparencyState(NO_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE)
+                    .createCompositeState(false));
+
     /** Brilho somado (riscos de luz): clareia o que está atrás. */
     public static final RenderType GLOW = create("lanterna_glow", DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.QUADS, 65536, false, true,

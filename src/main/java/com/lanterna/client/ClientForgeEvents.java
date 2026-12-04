@@ -73,7 +73,15 @@ public final class ClientForgeEvents {
                 ModNetwork.sendToServer(new com.lanterna.portal.PortalPackets.Pedido(""));
         }
         while (KeyBindings.STAR_MAP.consumeClick()) {
-            // Com o piloto ligado, a tecla abre o mapa (onde dá para parar ou trocar o destino)
+            // Com o piloto ligado, a tecla abre o mapa (onde dá para parar ou trocar o destino).
+            // 1.0.3: só com o anel no dedo ou dentro de uma nave (na nave, o mapa é o da nave)
+            var eu = Minecraft.getInstance().player;
+            boolean naNave = eu != null && (eu.getVehicle() instanceof com.lanterna.naves.NaveEntity
+                    || eu.level().dimension().equals(com.lanterna.naves.NaveInterior.DIM));
+            if (eu != null && !naNave && !ClientRingData.hasRing) {
+                eu.displayClientMessage(net.minecraft.network.chat.Component.translatable("starmap.lanterna.precisa"), true);
+                continue;
+            }
             Minecraft.getInstance().setScreen(new com.lanterna.client.screen.StarMapScreen());
         }
         while (KeyBindings.TOGGLE_POWER.consumeClick()) {
@@ -168,6 +176,7 @@ public final class ClientForgeEvents {
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !ClientFlight.isFlying(mc.player)) return;
+        if (com.lanterna.client.flight.HiperespacoCliente.ativo) return;   // 1.0.3: no túnel a câmera fica reta
         float bank = ClientFlight.cameraBank(mc.player, (float) event.getPartialTick());
         float amount = mc.options.getCameraType().isFirstPerson() ? 0.3f : 0.15f;
         event.setRoll(event.getRoll() - bank * amount);

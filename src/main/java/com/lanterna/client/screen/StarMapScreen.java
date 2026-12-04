@@ -196,9 +196,11 @@ public class StarMapScreen extends Screen {
         Destinations.Destination d = selected == null ? null : Destinations.byId(selected);
         boolean naNave = player != null && player.level().dimension().equals(com.lanterna.naves.NaveInterior.DIM);
         boolean pilotando = pilotandoNoEspaco();
-        goButton.active = d != null && player != null && (naNave || (pilotando && !Destinations.isHere(player, d)) || (!Destinations.isHere(player, d)
+        boolean montado = player != null && player.getVehicle() instanceof com.lanterna.naves.NaveEntity;
+        // 1.0.3: dentro da nave, o mapa é o da nave: só o piloto, no espaço, manda saltar (o anel não entra)
+        goButton.active = d != null && player != null && (naNave || (pilotando && !Destinations.isHere(player, d)) || (!montado && !Destinations.isHere(player, d)
                 && ClientRingData.hasRing && ClientRingData.active));
-        goButton.setMessage(Component.translatable(naNave ? "starmap.lanterna.go_ship" : pilotando ? "starmap.lanterna.go_hiper" : "starmap.lanterna.go"));
+        goButton.setMessage(Component.translatable(naNave ? "starmap.lanterna.go_ship" : montado ? (pilotando ? "starmap.lanterna.go_hiper" : "starmap.lanterna.so_piloto") : "starmap.lanterna.go"));
         stopButton.visible = Autopilot.active();
     }
 

@@ -13,6 +13,8 @@ public abstract class MouseHandlerMixin {
 
     @Redirect(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
     private void lanterna$autopilotSteers(LocalPlayer player, double yaw, double pitch) {
+        // 1.0.3: no túnel do hiperespaço o mouse vira só a câmera (o rumo do salto não muda)
+        if (com.lanterna.client.flight.HiperespacoCliente.ativo) { player.turn(yaw, pitch); return; }
         if (!Autopilot.active() && !com.lanterna.client.morte.ClienteFrenesi.ativo()) player.turn(yaw, pitch);
     }
 }

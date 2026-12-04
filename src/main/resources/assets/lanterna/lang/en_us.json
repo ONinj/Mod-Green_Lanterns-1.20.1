@@ -4208,5 +4208,7 @@
   "necron.lanterna.saga_grupo": "The Necron saga has begun for everyone in this world. The missions are the same for the group: what one player does in the world counts for everyone (going somewhere is still up to each player). Anyone still wearing the Ring of Life must finish mastering it to unlock the second ring.",
   "starmap.lanterna.go_hiper": "Jump to hyperspace",
   "hiper.lanterna.nave_piloto": "Only the pilot can order the ship to jump",
-  "hiper.lanterna.nave_perto": "Too close for hyperspace: fly there"
+  "hiper.lanterna.nave_perto": "Too close for hyperspace: fly there",
+  "starmap.lanterna.precisa": "The star map needs a ring on your finger or a ship",
+  "starmap.lanterna.so_piloto": "Pilot only (in space)"
 }

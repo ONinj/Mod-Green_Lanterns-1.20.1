@@ -41,6 +41,10 @@ public final class HiperespacoCliente {
     private static Vec3 eixo = new Vec3(0, 0, 1);
     /** 1.0.3: no salto de nave, o id da nave (-1 = salto do anel). */
     private static int naveId = -1;
+    /** Onde o salto começou (o corpo fica guardado ali) e até quando o túnel continua aberto depois do fim do salto da nave. */
+    private static Vec3 partida = Vec3.ZERO;
+    private static long fechandoAte = -1;
+    private static int pedidoSairNave;
 
     /** Rumo do túnel (graus, como o yaw do Minecraft). */
     public static float yawEixo() { return (float) Math.toDegrees(Math.atan2(-eixo.x, eixo.z)); }
@@ -86,6 +90,8 @@ public final class HiperespacoCliente {
         vel = m.vel();
         limiteAtual = m.limite();
         naveId = m.nave();
+        fechandoAte = -1;
+        partida = mc.player != null ? mc.player.position() : Vec3.ZERO;
         preso = null;
         pedidoSair = 0;
         desde = mc.level.getGameTime();
@@ -108,15 +114,31 @@ public final class HiperespacoCliente {
     /** O servidor deixa o corpo (e a nave) invisível para os outros, que só veem o rastro; você continua se vendo no F5. */
     @SubscribeEvent
     public static void visivel(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
-        if (!ativo || e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         var mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null || mc.level == null) { fechandoAte = -1; return; }
+        if (fechandoAte >= 0 && (mc.level.getGameTime() > fechandoAte || mc.player.position().distanceToSqr(partida) > 300 * 300)) fechandoAte = -1;
+        if (!ativo) return;
+        // na nave: o piloto aperta S para sair do hiperespaço (a nave inteira sai, no espaço vazio)
+        if (naveId >= 0 && mc.screen == null && mc.options.keyDown.isDown() && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity n
+                && n.getControllingPassenger() == mc.player && --pedidoSairNave <= 0) {
+            ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0, 0));
+            pedidoSairNave = 20;
+        }
         if (mc.player.isInvisible()) mc.player.setInvisible(false);
         var v = mc.player.getVehicle();
         if (v != null) {
             if (v.isInvisible()) v.setInvisible(false);
             for (var q : v.getPassengers()) if (q.isInvisible()) q.setInvisible(false);
         }
+    }
+
+    /** No túnel do anel, o corpo aponta sempre para o fim do túnel (o jogo tenta virar o corpo para onde a cabeça olha). */
+    @SubscribeEvent
+    public static void corpo(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
+        if (!noTunelDoAnel() || e.getEntity() != Minecraft.getInstance().player) return;
+        e.getEntity().yBodyRot = yawEixo();
+        e.getEntity().yBodyRotO = yawEixo();
     }
 
     public static void estado(Hiperespaco.Estado m) {
@@ -129,6 +151,8 @@ public final class HiperespacoCliente {
         }
         if (ativo) {
             ativo = false;
+            // 1.0.3: na nave, o túnel fica aberto até a nave aparecer no destino (sem ver o ponto de partida no meio)
+            if (naveId >= 0 && mc.level != null) fechandoAte = mc.level.getGameTime() + 60;
             naveId = -1;
             ultimaDistancia = m.dist();
             HyperEffects.flash(0.8f);
@@ -190,20 +214,32 @@ public final class HiperespacoCliente {
         var r = new java.util.Random(42);
         for (int i = 0; i < RISCOS; i++) { ANG[i] = r.nextFloat() * Mth.TWO_PI; FASE[i] = r.nextFloat(); CORK[i] = r.nextFloat(); COMP[i] = 5 + r.nextFloat() * 12; }
     }
+    /** As estrelas do hiperespaço: ângulo, raio (fração), fase, velocidade, cor (branco/azulado) e se é pontinho. */
+    private static final int ESTRELAS = 700;
+    private static final float[] EA = new float[ESTRELAS], ER = new float[ESTRELAS], EF = new float[ESTRELAS], EV = new float[ESTRELAS], EC = new float[ESTRELAS];
+    private static final boolean[] EP = new boolean[ESTRELAS];
+    static {
+        var r = new java.util.Random(7);
+        for (int i = 0; i < ESTRELAS; i++) {
+            EA[i] = r.nextFloat() * Mth.TWO_PI; ER[i] = 0.25f + 0.7f * (float) Math.sqrt(r.nextFloat()); EF[i] = r.nextFloat();
+            EV[i] = 1.4f + r.nextFloat() * 1.2f; EC[i] = 0.75f + 0.25f * r.nextFloat(); EP[i] = r.nextFloat() < 0.4f;
+        }
+    }
+
     /** Raio do túnel, quanto ele vai para trás e para a frente (blocos), e a velocidade com que as paredes passam. */
     private static final float RAIO = 10f, ATRAS = 120f, FRENTE = 260f, PASSA = 4.5f;
 
     @SubscribeEvent
     public static void tunel(RenderLevelStageEvent e) {
         // logo depois do céu: assim a nave, o vidro da cabine e o próprio jogador ficam por cima do túnel
-        if (!ativo || e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        if (!(ativo || fechandoAte >= 0) || e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         float pt = e.getPartialTick();
         float t = mc.level.getGameTime() - desde + pt;
         float entrada = Mth.clamp(t / 14f, 0, 1);
         float raioBase = RAIO;
-        if (mc.player != null && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity nv) raioBase = Math.max(RAIO, (float) nv.alcance() + 7f);
+        if (mc.player != null && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity nv) raioBase = Math.max(RAIO, (float) nv.alcance() + 16f);
         float raio = Mth.lerp(entrada * entrada * (3 - 2 * entrada), Math.max(40f, raioBase * 2.5f), raioBase);
         int cor = ClientRingData.hasRing ? ClientRingData.color : 0x80C0FF;
         float cr = ((cor >> 16) & 255) / 255f, cg = ((cor >> 8) & 255) / 255f, cb = (cor & 255) / 255f;
@@ -215,24 +251,30 @@ public final class HiperespacoCliente {
         Vec3 S = D.cross(ref).normalize(), U = S.cross(D).normalize();
         Matrix4f m = e.getPoseStack().last().pose();
         var buf = mc.renderBuffers().bufferSource();
-        // 1) a parede: escura, tapando o espaço lá fora (as estrelas e os planetas somem), girando devagar
-        var vc = buf.getBuffer(LanternaRenderTypes.ENERGY);
+        // 1) a parede: preta e fechada nas duas pontas (o espaço lá fora some de verdade), com um brilho da Tropa bem fraco
+        var vc = buf.getBuffer(LanternaRenderTypes.TUNEL);
         int N = 40;
         float passo = 12f;
         for (float z = -ATRAS; z < FRENTE; z += passo) {
             float z1 = Math.min(FRENTE, z + passo);
-            float f0 = fundo(z), f1 = fundo(z1);
             for (int k = 0; k < N; k++) {
                 float a0 = k * Mth.TWO_PI / N, a1 = (k + 1) * Mth.TWO_PI / N;
-                float br = 0.05f + 0.03f * Mth.sin(a0 * 3 + t * 0.07f + z * 0.03f);
-                float al0 = 0.94f * entrada * f0, al1 = 0.94f * entrada * f1;
-                pv(vc, m, c, D, S, U, raio, a0, z, cr * br, cg * br, 0.06f + cb * br, al0);
-                pv(vc, m, c, D, S, U, raio, a1, z, cr * br, cg * br, 0.06f + cb * br, al0);
-                pv(vc, m, c, D, S, U, raio, a1, z1, cr * br, cg * br, 0.06f + cb * br, al1);
-                pv(vc, m, c, D, S, U, raio, a0, z1, cr * br, cg * br, 0.06f + cb * br, al1);
+                float br = (0.018f + 0.014f * Mth.sin(a0 * 3 + t * 0.07f + z * 0.03f)) * entrada;
+                tp(vc, m, c, D, S, U, raio, a0, z, cr * br, cg * br, cb * br + 0.006f);
+                tp(vc, m, c, D, S, U, raio, a1, z, cr * br, cg * br, cb * br + 0.006f);
+                tp(vc, m, c, D, S, U, raio, a1, z1, cr * br, cg * br, cb * br + 0.006f);
+                tp(vc, m, c, D, S, U, raio, a0, z1, cr * br, cg * br, cb * br + 0.006f);
             }
         }
-        buf.endBatch(LanternaRenderTypes.ENERGY);
+        // as tampas: atrás e lá no fundo (a luz do fim fica na frente da tampa)
+        for (float zt : new float[]{-ATRAS, FRENTE}) for (int k = 0; k < N; k++) {
+            float a0 = k * Mth.TWO_PI / N, a1 = (k + 1) * Mth.TWO_PI / N;
+            tp(vc, m, c, D, S, U, 0, a0, zt, 0, 0, 0.004f);
+            tp(vc, m, c, D, S, U, 0, a1, zt, 0, 0, 0.004f);
+            tp(vc, m, c, D, S, U, raio, a1, zt, 0, 0, 0.004f);
+            tp(vc, m, c, D, S, U, raio, a0, zt, 0, 0, 0.004f);
+        }
+        buf.endBatch(LanternaRenderTypes.TUNEL);
         var gl = buf.getBuffer(LanternaRenderTypes.GLOW);
         // 2) a luz no fim do túnel
         float zf = FRENTE - 4;
@@ -243,10 +285,26 @@ public final class HiperespacoCliente {
             pv(gl, m, c, D, S, U, raio * 0.9f, a1, zf, cr, cg, cb, 0);
             pv(gl, m, c, D, S, U, raio * 0.9f, a0, zf, cr, cg, cb, 0);
         }
+        // 2b) as estrelas do hiperespaço (como nos filmes): riscos brancos finos e pontinhos passando por todo lado,
+        // esticando quanto mais perto de você
+        float L = FRENTE + ATRAS;
+        for (int i = 0; i < ESTRELAS; i++) {
+            float z = FRENTE - ((t * PASSA * EV[i] + EF[i] * L) % L);
+            float perto = 1f - Mth.clamp(Math.abs(z) / 120f, 0, 1);
+            float comp = (EP[i] ? 0.25f : 1.2f + 9f * perto * perto) * (0.3f + 0.7f * entrada);
+            float rr = raio * ER[i];
+            float br = Mth.clamp(1.15f - Math.max(0, z) / FRENTE, 0, 1) * entrada * (EP[i] ? 0.8f : 1f);
+            float lw = (EP[i] ? 0.012f : 0.006f) / Math.max(0.3f, ER[i]);
+            br *= Mth.clamp((Math.abs(z) - 2f) / 10f, 0.2f, 1f);
+            float w = EC[i];
+            pv(gl, m, c, D, S, U, rr, EA[i] - lw, z, w, w, 1f, 0);
+            pv(gl, m, c, D, S, U, rr, EA[i] + lw, z, w, w, 1f, 0);
+            pv(gl, m, c, D, S, U, rr, EA[i] + lw, z + comp, w, w, 1f, br);
+            pv(gl, m, c, D, S, U, rr, EA[i] - lw, z + comp, w, w, 1f, br);
+        }
         // 3) os riscos de luz correndo pelas paredes, em espiral (o redemoinho do buraco de minhoca)
         float giro = t * 0.035f;
         for (int i = 0; i < RISCOS; i++) {
-            float L = FRENTE + ATRAS;
             float z = FRENTE - ((t * PASSA + FASE[i] * L) % L);
             float z1 = z + COMP[i] * (0.5f + 1.5f * entrada);
             float a = ANG[i] + giro + z * 0.012f, a1 = ANG[i] + giro + z1 * 0.012f;
@@ -262,7 +320,6 @@ public final class HiperespacoCliente {
         }
         // 4) anéis de luz da Tropa passando (dão a noção da velocidade)
         for (int k = 0; k < 10; k++) {
-            float L = FRENTE + ATRAS;
             float z = FRENTE - ((t * PASSA + k * L / 10f) % L);
             float al = 0.35f * entrada * Mth.clamp(1.1f - Math.max(0, z) / FRENTE, 0, 1);
             for (int s2 = 0; s2 < N; s2++) {
@@ -280,11 +337,10 @@ public final class HiperespacoCliente {
         buf.endBatch(LanternaRenderTypes.GLOW);
     }
 
-    /** A parede some aos poucos lá no fundo (para a luz do fim aparecer) e atrás de você. */
-    private static float fundo(float z) {
-        if (z > FRENTE - 60) return Mth.clamp((FRENTE - z) / 60f, 0, 1);
-        if (z < -ATRAS + 15) return Mth.clamp((z + ATRAS) / 15f, 0, 1);
-        return 1f;
+    /** Um ponto da parede opaca (sem transparência). */
+    private static void tp(com.mojang.blaze3d.vertex.VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 D, Vec3 S, Vec3 U, float r, float a, float z,
+                           float cr, float cg, float cb) {
+        pv(vc, m, c, D, S, U, r, a, z, cr, cg, cb, 1f);
     }
 
     /** Um ponto na parede do túnel: raio r, ângulo a, z ao longo do eixo (relativo ao jogador). */

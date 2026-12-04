@@ -31,14 +31,18 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 
 ## 🌀 Hiperespaço: túnel de verdade
 - O salto do piloto automático no espaço agora abre um **buraco de minhoca de verdade, em volta de você, no mundo** (antes era só uma animação na tela).
-- Paredes escuras com riscos de luz girando em espiral, anéis da cor da sua Tropa passando e a luz no fim do túnel.
+- Por dentro é tudo **preto, fechado, com estrelas passando** em riscos e pontinhos de luz (estilo Star Wars), junto com os riscos em espiral e os anéis da cor da sua Tropa, e a luz no fim do túnel. Não dá mais para ver os planetas congelados lá fora.
 - Aperte **F5**: você vê o seu personagem voando, deitado, dentro do túnel.
 - Os outros jogadores continuam vendo só o **rastro gigante** de luz, como antes.
-- No túnel, o corpo fica **apontado para o fim do túnel**: a câmera fica livre para olhar em volta, sem mudar o rumo.
+- No túnel, o corpo fica **apontado para o fim do túnel**: a câmera fica livre para olhar em volta (em primeira pessoa e no F5), sem mudar o rumo.
+- A câmera em primeira pessoa não fica mais torta dentro do túnel.
 
 ## 🚀 Hiperespaço da nave
 - Pilotando a sua nave no espaço, abra o **mapa** (o mesmo botão do anel), escolha o destino e clique em **Saltar para o hiperespaço**.
-- A nave entra no túnel com todo mundo que está nela e sai perto do destino, como o piloto automático do anel.
+- O salto é **da nave**, não do jogador: todo mundo que está nela vai junto e sai perto do destino.
+- O piloto aperta **S** para sair do hiperespaço antes da hora.
+- Na chegada não tem mais aquela "piscada" de voltar para o ponto de partida.
+- Dentro da nave, o **J** abre o mapa da nave. Fora da nave e sem anel, o J não abre nada.
 - Dentro da nave você vê o túnel (até pelo vidro da cabine); quem está de fora vê só o rastro de luz.
 - Durante o salto a nave não leva dano e fica apontada para o fim do túnel.
 - Perto demais do destino (menos de uns 2 mil blocos) não dá para saltar: voe até lá.
