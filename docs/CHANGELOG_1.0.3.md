@@ -26,6 +26,8 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 ## ✨ Banho de luz na Bateria Central
 - O banho (e a sobrecarga) não pinta mais o corpo com uma cor chapada: agora o jogador fica **envolto na energia da sua Tropa**, com a skin e o uniforme aparecendo por baixo e a energia correndo pelo corpo. Vale para todas as Tropas.
 - Com dois anéis, o efeito é mais fraco.
+- **A aura de chama agora anda com o corpo:** voando deitado, ela deita junto.
+- **Física de vento:** voando, a chama estica para trás e tremula na ponta; quando você para de repente, ela passa do ponto, balança e volta a subir. Parado, ela balança de leve.
 
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
