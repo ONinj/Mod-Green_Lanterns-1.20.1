@@ -2272,3 +2272,6 @@ O que aparece hoje (a prisão, o `/lantern entity`) é só a forma de energia de
 - **Sólidas, com textura:** pele de verdade em vez de luz transparente: couro de tubarão (Íon), carapaça quitinosa (Parallax), couro e chifre (Açougueiro), escamas (Ofidiano), penas (Adara), pele lisa de lula com cromatóforos (Prosélito), escamas grossas e osso (Predador). Olhos, veios e marcas brilhando na cor da Tropa.
 - **Energia em volta:** a mesma aura do portador (o halo da cor da Tropa contornando o corpo inteiro), em escala gigante.
 - **Tamanho:** maiores que os planetas (o Íon com uns 600 a 1.000 blocos de comprimento), vagando pelo espaço de tempos em tempos, como o Mogo.
+
+## 1.0.3 — Saga do Necron compartilhada (multiplayer)
+Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ainda está com o Anel da Vida, ao dominá-lo, divide sem cena e ganha o segundo anel. As missões da saga e o progresso do mundo são os mesmos para todos do mesmo lado (heróis com heróis, corrompidos com corrompidos); ir até um lugar, os dois anéis, a cratera e a sombra continuam de cada um.

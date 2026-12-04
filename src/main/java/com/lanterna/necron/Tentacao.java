@@ -158,6 +158,9 @@ public final class Tentacao {
         else recusar(p);
     }
 
+    /** Só para o teste automático. */
+    public static void aceitarTeste(ServerPlayer p) { aceitar(p); }
+
     /** SIM: o anel fica preto e começa a linha corrompida. */
     private static void aceitar(ServerPlayer p) {
         LoreData d = LoreCapability.get(p).orElse(null);

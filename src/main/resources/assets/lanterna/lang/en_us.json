@@ -4204,5 +4204,6 @@
   "missao.lanterna.escondidas": "Missions hidden from the screen (%s shows them again). They stay in the journal.",
   "missao.lanterna.visiveis": "Missions visible on screen again (%s hides them).",
   "journal.lanterna.esconder_missoes": "Hide from screen",
-  "journal.lanterna.mostrar_missoes": "Show on screen"
+  "journal.lanterna.mostrar_missoes": "Show on screen",
+  "necron.lanterna.saga_grupo": "The Necron saga has begun for everyone in this world. The missions are the same for the group: what one player does in the world counts for everyone (going somewhere is still up to each player). Anyone still wearing the Ring of Life must finish mastering it to unlock the second ring."
 }

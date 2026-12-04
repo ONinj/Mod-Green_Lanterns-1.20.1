@@ -119,7 +119,12 @@ public final class SagaNecron {
                 tag(p).putBoolean("nivel_cortado", true);
                 com.lanterna.tropa.Nivel.limitar(p, NIVEL_DEPOIS);
             }
-            if (!dividido(p) && Emocoes.dominada(p) && Emocoes.comAnelDaVida(p) && p.isAlive()) chamado(p);
+            if (!dividido(p) && Emocoes.dominada(p) && Emocoes.comAnelDaVida(p) && p.isAlive()) {
+                if (SagaGrupo.comecou(p.server)) silencioso(p); else chamado(p);
+            }
+            // quem entrou no jogo depois do começo (ou estava fora) vê a cena uma vez, só para assistir
+            if (p.tickCount % 20 == 17 && p.tickCount > 100 && SagaGrupo.comecou(p.server) && !dividido(p)
+                    && !tag(p).getBoolean("visto") && !tag(p).getBoolean("visto_grupo")) cenaCompartilhada(p, -1);
             else if (tag(p).getBoolean("chamado") && p.tickCount % 20 == 5) {
                 tag(p).remove("chamado");   // tirou o Anel da Vida no meio do caminho: o chamado espera ele voltar
                 ModNetwork.sendTo(p, new Chamado(2));
@@ -131,7 +136,7 @@ public final class SagaNecron {
         boolean revendo = REVENDO.getOrDefault(p.getUUID(), false);
         if (t == 0) {
             if (!revendo && (!Emocoes.comAnelDaVida(p) || dividido(p))) { parar(p); return; }
-            String tropa = revendo ? tag(p).getString("tropa") : tropaDeOrigem(p);
+            String tropa = revendo && Emocoes.aspecto(tag(p).getString("tropa")) ? tag(p).getString("tropa") : tropaDeOrigem(p);
             if (!Emocoes.aspecto(tropa)) tropa = "green";
             tag(p).putString("tropa", tropa);
             ModNetwork.sendTo(p, new Cinema(tropa, revendo));
@@ -145,7 +150,15 @@ public final class SagaNecron {
             p.connection.teleport(fixo.x, fixo.y, fixo.z, p.getYRot(), p.getXRot());
         }
         if (t >= 0) { p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); p.fallDistance = 0; }
-        if (t == TROCA && !revendo) dividir(p);
+        if (t == TROCA && !revendo) {
+            boolean primeiro = !SagaGrupo.comecou(p.server);
+            dividir(p);
+            // 1.0.3 (multiplayer): a saga começa para o mundo todo: quem está no jogo assiste junto (só assistir)
+            if (primeiro) {
+                SagaGrupo.marcarComeco(p.server);
+                for (ServerPlayer q : SagaGrupo.jogadores(p.server)) if (q != p) cenaCompartilhada(q, -1);
+            }
+        }
         if (t == RACHA) partirRyut(p.server);
         if (t >= DURACAO + 10) {
             boolean primeira = !revendo;
@@ -301,6 +314,33 @@ public final class SagaNecron {
                 String.join(",", Queda.caidas(p.server)), fendasDe(p), Cratera.estagio(p.server), BatalhaFinal.derrotado(p.server)));
     }
 
+    /**
+     * 1.0.3: a cena de Ryut para quem não dividiu o anel (outro jogador começou a saga): só assistir. No fim, as falas;
+     * as missões chegam pela saga compartilhada (SagaGrupo).
+     */
+    static void cenaCompartilhada(ServerPlayer q, int inicio) {
+        if (CENA.containsKey(q.getUUID()) || dividido(q) || !q.isAlive()) return;
+        tag(q).putBoolean("visto_grupo", true);
+        CENA.put(q.getUUID(), inicio);
+        REVENDO.put(q.getUUID(), true);
+        GRUPO.add(q.getUUID());
+    }
+
+    private static final java.util.Set<UUID> GRUPO = new java.util.HashSet<>();
+
+    /** Só para o teste automático: termina a cena agora. */
+    public static void pularCenaTeste(ServerPlayer p) { parar(p); }
+
+    /** 1.0.3: dominou a Vida depois que a saga já começou: o anel se divide sem cena e sem aviso; ganha o segundo anel. */
+    private static void silencioso(ServerPlayer p) {
+        tag(p).putString("tropa", tropaDeOrigem(p));
+        Emocoes.tag2(p);
+        dividir(p);
+        tag(p).putBoolean("visto", true);
+        Emocoes.sync(p);
+        LanternaMod.LOGGER.info("Lanterna: {} dominou a Vida depois do começo da saga: anel dividido sem cena (segundo anel liberado)", p.getGameProfile().getName());
+    }
+
     /** Começa a cena agora (comando / testes). revendo = só assistir de novo, sem mexer no anel. */
     public static boolean comecar(ServerPlayer p, boolean revendo) {
         if (CENA.containsKey(p.getUUID())) return false;
@@ -312,6 +352,8 @@ public final class SagaNecron {
     }
 
     private static void parar(ServerPlayer p) {
+        boolean grupo = GRUPO.remove(p.getUUID());
+        if (grupo) fimCompartilhado(p);
         CENA.remove(p.getUUID());
         PARADO.remove(p.getUUID());
         REVENDO.remove(p.getUUID());
@@ -388,6 +430,14 @@ public final class SagaNecron {
         data.setPowerActive(true);
         RingPowers.sync(p, data);
         LanternaMod.LOGGER.info("Lanterna: o Anel da Vida de {} se dividiu; ficou o anel {}", p.getGameProfile().getName(), tropa);
+    }
+
+    /** 1.0.3: o fim da cena para quem só assistiu (outro jogador começou a saga). */
+    private static void fimCompartilhado(ServerPlayer p) {
+        p.sendSystemMessage(Component.translatable("necron.lanterna.fim_1").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        p.sendSystemMessage(Component.translatable("necron.lanterna.fim_3").withStyle(ChatFormatting.DARK_PURPLE));
+        p.sendSystemMessage(Component.translatable("necron.lanterna.saga_grupo").withStyle(ChatFormatting.LIGHT_PURPLE));
+        mandarMundo(p);
     }
 
     /** Depois da cena: as falas no chat e o aviso do que vem. */

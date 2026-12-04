@@ -4951,6 +4951,65 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM criaturas"); mc.stop(); });
     }
 
+    /** 1.0.3: a saga do Necron compartilhada em multiplayer (heróis juntos, corrompidos juntos, Anel da Vida atrasado). */
+    private static void sceneSagaGrupo() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        java.util.List<net.minecraftforge.common.util.FakePlayer> amigos = new java.util.ArrayList<>();
+        java.util.function.Function<net.minecraft.server.level.ServerPlayer, String> ms = q -> {
+            var d = com.lanterna.mission.MissionManager.data(q);
+            return q.getGameProfile().getName() + "[" + com.lanterna.necron.SagaGrupo.lado(q) + "] ativas=" + d.active().keySet().stream().filter(k -> k.startsWith("necron_")).sorted().toList()
+                    + " feitas=" + d.completed().stream().filter(k -> k.startsWith("necron_")).sorted().toList();
+        };
+        java.util.function.Consumer<String> estado = o -> server(sp -> {
+            for (var q : com.lanterna.necron.SagaGrupo.jogadores(sp.server)) com.lanterna.mission.MissionManager.tick(q);
+            glog(o); for (var q : com.lanterna.necron.SagaGrupo.jogadores(sp.server)) glog("   " + ms.apply(q)); });
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring white");
+            com.lanterna.necron.SagaGrupo.zerar(sp.server);
+            for (String n : new String[]{"Amigo", "Atrasado"}) {
+                var a = net.minecraftforge.common.util.FakePlayerFactory.get(l, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(n.getBytes()), n));
+                a.moveTo(sp.getX() + 3, sp.getY(), sp.getZ(), 0, 0);
+                com.lanterna.necron.SagaGrupo.TESTE.add(a);
+                amigos.add(a);
+            }
+            // o "Atrasado" ainda está com o Anel da Vida (sem dominar)
+            sp.server.getCommands().performPrefixedCommand(amigos.get(1).createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring white");
+            com.lanterna.capability.ModCapabilities.get(amigos.get(1)).ifPresent(r -> r.refresh(com.lanterna.corps.BuiltinCorps.WHITE.id(), com.lanterna.corps.BuiltinCorps.WHITE.color(), 100, 100));
+            // o jogador começa a saga (a divisão do Anel da Vida, como na cena)
+        }));
+        at(20, () -> server(sp -> {
+            com.lanterna.vida.Emocoes.dominarTeste(sp);
+            glog("anel da vida=" + com.lanterna.vida.Emocoes.comAnelDaVida(sp) + " dividido=" + com.lanterna.necron.SagaNecron.dividido(sp)
+                    + " comecou=" + com.lanterna.necron.SagaGrupo.comecou(sp.server)
+                    + " cena=" + com.lanterna.necron.SagaNecron.comecar(sp, false)
+                    + " Atrasado anel da vida=" + com.lanterna.vida.Emocoes.comAnelDaVida(amigos.get(1)));
+        }));
+        waitFor(() -> { var s = mc.getSingleplayerServer(); return s != null && com.lanterna.necron.SagaGrupo.comecou(s); }, 20 * 60);
+        at(10, () -> server(sp -> glog("a saga começou no mundo; o Amigo está vendo a cena: " + com.lanterna.necron.SagaNecron.assistindo(amigos.get(0))
+                + " o Atrasado também: " + com.lanterna.necron.SagaNecron.assistindo(amigos.get(1)))));
+        at(10, () -> server(sp -> { com.lanterna.necron.SagaNecron.pularCenaTeste(sp); com.lanterna.mission.MissionManager.start(sp, "necron_a1"); }));
+        at(40, () -> estado.accept("1. o jogador recebeu a primeira missão"));
+        // o Amigo fala com o Sgt. Rui: conta para todos
+        at(5, () -> server(sp -> com.lanterna.mission.MissionManager.onTalk(amigos.get(0), "seguranca", "earth")));
+        at(45, () -> estado.accept("2. o Amigo falou com o Sgt. Rui"));
+        // chave pessoal (usar dois anéis) não passa para os outros
+        at(5, () -> server(sp -> { com.lanterna.fonte.FonteDados.chamado(sp, "necron:dois", 1); com.lanterna.fonte.FonteDados.chamado(sp, "necron:resgate_1", 1); }));
+        at(45, () -> server(sp -> { for (var a : amigos) glog("3. " + a.getGameProfile().getName() + ": resgate_1=" + com.lanterna.fonte.FonteDados.chamado(a, "necron:resgate_1") + " dois(pessoal)=" + com.lanterna.fonte.FonteDados.chamado(a, "necron:dois")); }));
+        // o Atrasado domina o Anel da Vida agora: sem cena, ganha o segundo anel
+        at(5, () -> server(sp -> { var a = amigos.get(1); com.lanterna.necron.SagaNecron.pularCenaTeste(a); com.lanterna.vida.Emocoes.dominarTeste(a); com.lanterna.necron.SagaNecron.tick(a);
+            glog("4. Atrasado dominou a Vida: dividido=" + com.lanterna.necron.SagaNecron.dividido(a) + " vendo cena=" + com.lanterna.necron.SagaNecron.assistindo(a)
+                    + " dois anéis=" + com.lanterna.vida.Emocoes.doisAneis(a)); }));
+        // o Amigo aceita a Morte: vai para o lado corrompido (as missões dele não passam para os heróis)
+        at(5, () -> server(sp -> { var a = amigos.get(0); com.lanterna.necron.SagaNecron.tag(a); com.lanterna.necron.Tentacao.aceitarTeste(a); }));
+        at(45, () -> estado.accept("5. o Amigo aceitou a Morte"));
+        at(5, () -> server(sp -> { com.lanterna.necron.SagaGrupo.TESTE.clear(); }));
+        at(10, () -> { glog("FIM sagagrupo"); mc.stop(); });
+    }
+
     /** 1.0.2: as dúvidas do guia, esconder as missões e o autocompletar do mission_complete. */
     private static void sceneAjuda102() {
         Minecraft mc = Minecraft.getInstance();
@@ -10132,6 +10191,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("liel")) sceneLiel();
         else if (ENABLED && SCENE.equals("zaelith")) sceneZaelith();
         else if (ENABLED && SCENE.equals("ajuda102")) sceneAjuda102();
+        else if (ENABLED && SCENE.equals("sagagrupo")) sceneSagaGrupo();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();
