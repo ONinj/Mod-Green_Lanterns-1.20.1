@@ -48,9 +48,10 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - Perto demais do destino (menos de uns 2 mil blocos) não dá para saltar: voe até lá.
 
 ## 🏆 Hall dos Heróis (prêmio da Corrida da Última Luz)
-- Na entrada sul da praça da **Bateria Central** de cada Tropa, um arco com a placa **Hall dos Heróis** e duas **estátuas em 3D**, cada uma no seu pedestal esculpido, uma de cada lado da avenida.
-- **Oeste: a Sombra (Shadow).** Ajoelhado, com o punho do anel cravado no pedestal, selando a Morte: rachaduras em volta do punho e uma capa caindo pelas costas. É **toda preta, sem rosto**, soltando fumaça escura. A placa: "??? · Aquele que selou a Morte em Ryut · Ninguém sabe o nome dele".
-- **Leste: PizzaMan, The Newest Light.** De pé, com o punho do anel para o alto, a mochila térmica de entregador nas costas e uma caixa de pizza na outra mão. A placa: "PizzaMan · The Newest Light · A entrega vai chegar".
+- **Dentro da Bateria Central** de cada Tropa: na Fonte (o mundo do outro lado do portal da Bateria), a leste da plataforma de chegada, uma ponte leva a um salão redondo com colunas e um anel de luz, com a placa **Hall dos Heróis** na entrada.
+- Lá dentro, duas **estátuas em 3D**, cada uma no seu pedestal esculpido, uma de cada lado do salão, de frente uma para a outra.
+- **Norte: a Sombra (Shadow).** Ajoelhado, com o punho do anel cravado no pedestal, selando a Morte: rachaduras em volta do punho e uma capa caindo pelas costas. É **toda preta, sem rosto**, soltando fumaça escura. A placa: "??? · Aquele que selou a Morte em Ryut · Ninguém sabe o nome dele".
+- **Sul: PizzaMan, The Newest Light.** De pé, com o punho do anel para o alto, a mochila térmica de entregador nas costas e uma caixa de pizza na outra mão. A placa: "PizzaMan · The Newest Light · A entrega vai chegar".
 - **Clique no pedestal** para ler a lenda completa em forma de livro.
 - **A revelação:** quando o Primeiro Lanterna for revelado na história, a estátua do Shadow ganha a skin dele, o selo e o anel acendem, e a placa vira "Shadow · The Strongest Light · O Primeiro Lanterna", com a lenda completa. Por enquanto isso é ativado com `/lantern hall reveal` (e desfeito com `/lantern hall hide`).
 - As estátuas usam a skin de cada jogador. Enquanto as skins não estão no mod, ficam de mármore branco.
@@ -60,4 +61,4 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
-- Teste no jogo do Hall dos Heróis em Oa: as duas estátuas 3D montadas (e os pedestais de blocos da versão de teste anterior removidos), clique abrindo o livro, a revelação trocando a estátua e a placa do Shadow, e as poses vistas de frente, de lado e de costas com uma skin de teste.
+- Teste no jogo do Hall dos Heróis dentro da Fonte Verde: o salão e as duas estátuas 3D montados, o Hall das versões de teste anteriores tirado da praça de Oa, clique abrindo o livro, a revelação trocando a estátua e a placa do Shadow, e as poses vistas de frente, de lado e de costas com uma skin de teste.

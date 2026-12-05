@@ -65,6 +65,12 @@ public final class FonteMundo {
             "indigo", new Cores(Blocks.PURPLE_STAINED_GLASS, Blocks.PEARLESCENT_FROGLIGHT, Blocks.SMOOTH_SANDSTONE, Blocks.PURPLE_TERRACOTTA),
             "violeta", new Cores(Blocks.MAGENTA_STAINED_GLASS, Blocks.PEARLESCENT_FROGLIGHT, Blocks.AMETHYST_BLOCK, Blocks.PURPUR_BLOCK));
 
+    /** 1.0.3: as cores da Fonte (vidro, luz, piso, borda), para o Hall dos Heróis. */
+    public static Block[] cores(String tropa) {
+        Cores c = CORES.getOrDefault(tropa, CORES.get("verde"));
+        return new Block[]{c.vidro(), c.luz(), c.piso(), c.borda()};
+    }
+
     public static final Map<String, String> CHEFE = Map.of("verde", "colosso_de_jade", "amarelo", "mae_das_sombras", "vermelho", "serpente_escarlate",
             "laranja", "rei_faminto", "azul", "arcanjo_da_aurora", "indigo", "cervo_sereno", "violeta", "rainha_de_cristal");
 
@@ -161,6 +167,8 @@ public final class FonteMundo {
         data.markSite("fonte_" + tropa + ":salas");
         data.markSite("fonte_" + tropa + ":memorias");
         data.markSite("fonte_" + tropa + ":prisao3");
+        // 1.0.3: a reforma limpa o lado leste: o Hall dos Heróis é montado de novo
+        com.lanterna.hall.HallHerois.refazer(l.getServer(), "fonte_" + tropa);
     }
 
     // ===================== 0.61.0: a marca de cada emoção e a reforma =====================
