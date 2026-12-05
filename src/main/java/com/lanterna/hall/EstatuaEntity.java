@@ -15,12 +15,22 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
- * 1.0.3: estátua de um herói no Hall dos Heróis (prêmio da Corrida da Última Luz). Não se mexe, não leva dano e,
- * clicando nela, abre o livro com a lenda do herói.
+ * 1.0.3: estátua de um herói no Hall dos Heróis (prêmio da Corrida da Última Luz): um modelo 3D (GeckoLib) com o
+ * pedestal esculpido. Não se mexe, não leva dano e, clicando nela, abre o livro com a lenda do herói. A caixa de
+ * colisão é a do pedestal (dá para subir nele); o desenho vai bem mais alto.
  *
  * "heroi": shadow ou pizzaman. "revelado": o Primeiro Lanterna já foi revelado (só muda a estátua do Shadow).
  */
-public class EstatuaEntity extends Entity {
+public class EstatuaEntity extends Entity implements software.bernie.geckolib.animatable.GeoEntity {
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar c) {}
+
+    @Override
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
+
     private static final EntityDataAccessor<String> HEROI = SynchedEntityData.defineId(EstatuaEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> REVELADO = SynchedEntityData.defineId(EstatuaEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -86,6 +96,7 @@ public class EstatuaEntity extends Entity {
     @Override public boolean isPushable() { return false; }
     @Override public boolean canBeCollidedWith() { return true; }
     @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 160 * 160; }
+    @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return getBoundingBox().expandTowards(0, 5, 0).inflate(1); }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {

@@ -112,6 +112,10 @@ Me manda os arquivos que eu compilo e te entrego o `.jar` novo. Se você mesmo c
 o Actions gera o `.jar`.
 
 ## Estátuas do Hall dos Heróis (1.0.3)
+- Modelos 3D (abrem no Blockbench, formato Bedrock/GeckoLib), gerados por `ferramentas/modelo_estatuas.py`:
+  - `geo/entity/estatua_shadow.geo.json` e `estatua_pizzaman.geo.json`: o corpo, pintado pela skin do jogador. As versões `_slim` têm braço fino.
+  - `geo/entity/estatua_base_shadow.geo.json` e `estatua_base_pizzaman.geo.json`: o pedestal e os detalhes (anel, selo, capa, mochila, pizza). Usam a textura `textures/entity/estatua/base_<heroi>.png` (+ `_glowmask`).
+  - O corpo e a base usam o mesmo esqueleto. Se refizer no Blockbench, mantenha os nomes dos arquivos e dos ossos e não rode o script de novo.
 - Skin do jogador (arquivo normal de skin, 64x64) em `src/main/resources/assets/lanterna/textures/entity/estatua/`:
   - `shadow.png` (só aparece depois da revelação; antes é uma sombra preta) e `pizzaman.png`.
   - Para o corpo de braço fino (skin "Alex"), use `shadow_slim.png` ou `pizzaman_slim.png`.

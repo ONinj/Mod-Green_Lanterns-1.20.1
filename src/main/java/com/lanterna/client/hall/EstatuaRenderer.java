@@ -4,116 +4,155 @@ import com.lanterna.LanternaMod;
 import com.lanterna.hall.EstatuaEntity;
 import com.lanterna.hall.HallHerois;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Mth;
+import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.texture.AutoGlowingTexture;
+import software.bernie.geckolib.core.object.Color;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 1.0.3: a estátua de um herói do Hall: o corpo de jogador, 1,25x maior, parado numa pose.
+ * 1.0.3: a estátua 3D de um herói do Hall: o corpo (geo/entity/estatua_HEROI[_slim].geo.json, com a skin do jogador)
+ * e a base (geo/entity/estatua_base_HEROI.geo.json: pedestal esculpido, anel, capa, selo, mochila...), que usam o mesmo
+ * esqueleto. O texto da placa do pedestal é escrito aqui, no idioma do jogo.
  *
- * Skins (o dono pode trocar sem mexer no código): textures/entity/estatua/shadow.png e pizzaman.png (skin normal de
- * jogador, 64x64). Se o arquivo terminar em _slim.png (shadow_slim.png...), usa o corpo de braço fino. Sem a skin, a
- * estátua fica de mármore. A do Shadow é uma sombra preta até a revelação.
+ * Skins (o dono troca sem mexer no código): textures/entity/estatua/HEROI.png (skin normal 64x64) ou HEROI_slim.png
+ * (braço fino). Sem a skin, o corpo fica de mármore. O Shadow é uma sombra preta até a revelação.
  */
-public class EstatuaRenderer extends EntityRenderer<EstatuaEntity> {
+public class EstatuaRenderer extends GeoEntityRenderer<EstatuaEntity> {
     private static final ResourceLocation MARMORE = LanternaMod.id("textures/entity/estatua/marmore.png");
-    private static final float ESCALA = 1.25f;
-    private final PlayerModel<LivingEntity> largo, fino;
+    static final float ESCALA = 1.25f;
     private static final Map<ResourceLocation, Boolean> EXISTE = new HashMap<>();
 
     public EstatuaRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx);
-        largo = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false);
-        fino = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
-        shadowRadius = 0.5f;
+        super(ctx, new Modelo());
+        withScale(ESCALA);
+        addRenderLayer(new Base(this));
+        shadowRadius = 1.3f;
     }
 
-    private static boolean existe(ResourceLocation rl) {
+    static boolean existe(ResourceLocation rl) {
         return EXISTE.computeIfAbsent(rl, r -> Minecraft.getInstance().getResourceManager().getResource(r).isPresent());
     }
 
-    /** {textura, fino?} da skin do herói, ou null (mármore). */
-    private static Object[] skin(String heroi) {
-        ResourceLocation slim = LanternaMod.id("textures/entity/estatua/" + heroi + "_slim.png"), wide = LanternaMod.id("textures/entity/estatua/" + heroi + ".png");
-        if (existe(slim)) return new Object[]{slim, true};
-        if (existe(wide)) return new Object[]{wide, false};
-        return null;
+    static boolean sombra(EstatuaEntity e) {
+        return HallHerois.SHADOW.equals(e.heroi()) && !e.revelado();
+    }
+
+    /** Só para testes: uma skin para ver o corpo pintado. */
+    public static ResourceLocation skinTeste;
+
+    /** A skin do herói (null: mármore). */
+    static ResourceLocation skin(EstatuaEntity e) {
+        if (sombra(e)) return null;
+        if (skinTeste != null) return skinTeste;
+        ResourceLocation slim = LanternaMod.id("textures/entity/estatua/" + e.heroi() + "_slim.png");
+        if (existe(slim)) return slim;
+        ResourceLocation wide = LanternaMod.id("textures/entity/estatua/" + e.heroi() + ".png");
+        return existe(wide) ? wide : null;
+    }
+
+    static class Modelo extends GeoModel<EstatuaEntity> {
+        @Override
+        public ResourceLocation getModelResource(EstatuaEntity e) {
+            ResourceLocation s = skin(e);
+            boolean fino = s != null && s.getPath().endsWith("_slim.png");
+            return LanternaMod.id("geo/entity/estatua_" + e.heroi() + (fino ? "_slim" : "") + ".geo.json");
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(EstatuaEntity e) {
+            ResourceLocation s = skin(e);
+            return s == null ? MARMORE : s;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(EstatuaEntity e) {
+            return LanternaMod.id("animations/entity/aelinos.animation.json");
+        }
+
+        @Override
+        public RenderType getRenderType(EstatuaEntity e, ResourceLocation tex) {
+            return RenderType.entityCutoutNoCull(tex);
+        }
+    }
+
+    /** A sombra: o corpo todo preto. */
+    @Override
+    public Color getRenderColor(EstatuaEntity e, float pt, int light) {
+        return sombra(e) ? Color.ofRGBA(0.05f, 0.05f, 0.06f, 1f) : Color.WHITE;
+    }
+
+    @Override
+    protected void applyRotations(EstatuaEntity e, PoseStack pose, float age, float yaw, float pt) {
+        super.applyRotations(e, pose, age, e.getYRot(), pt);
     }
 
     @Override
     public void render(EstatuaEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int luz) {
-        String h = e.heroi();
-        boolean sombra = HallHerois.SHADOW.equals(h) && !e.revelado();
-        Object[] s = sombra ? null : skin(h);
-        ResourceLocation tex = s == null ? MARMORE : (ResourceLocation) s[0];
-        PlayerModel<LivingEntity> m = s != null && (Boolean) s[1] ? fino : largo;
-        pose(m, h, sombra, e.tickCount + pt);
+        super.render(e, yaw, pt, ps, buf, luz);
+        placa(e, ps, buf, luz);
+    }
 
+    /** O pedestal e os detalhes, com a textura própria (e a luz do anel e do selo). */
+    private static class Base extends GeoRenderLayer<EstatuaEntity> {
+        Base(EstatuaRenderer r) { super(r); }
+
+        @Override
+        public void render(PoseStack pose, EstatuaEntity e, BakedGeoModel model, RenderType rt, MultiBufferSource buf, VertexConsumer vc,
+                           float pt, int light, int overlay) {
+            BakedGeoModel b = GeckoLibCache.getBakedModels().get(LanternaMod.id("geo/entity/estatua_base_" + e.heroi() + ".geo.json"));
+            if (b == null) return;
+            ResourceLocation tex = LanternaMod.id("textures/entity/estatua/base_" + e.heroi() + ".png");
+            RenderType tipo = RenderType.entityCutoutNoCull(tex);
+            getRenderer().reRender(b, pose, buf, e, tipo, buf.getBuffer(tipo), pt, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            if (!sombra(e)) {
+                RenderType brilho = AutoGlowingTexture.getRenderType(tex);
+                getRenderer().reRender(b, pose, buf, e, brilho, buf.getBuffer(brilho), pt, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            }
+        }
+    }
+
+    /** O texto da placa, na frente do pedestal: hall.lanterna.placa.LIVRO.1..4. */
+    private void placa(EstatuaEntity e, PoseStack ps, MultiBufferSource buf, int luz) {
+        Font f = Minecraft.getInstance().font;
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(180f - e.getYRot()));
-        ps.scale(-ESCALA, -ESCALA, ESCALA);
-        ps.translate(0, -1.501, 0);
-        if (sombra) {
-            // a sombra: todo preto, sem rosto, com uma borda de fumaça escura em volta
-            m.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(tex)), luz, OverlayTexture.NO_OVERLAY, 0.03f, 0.03f, 0.04f, 1f);
+        ps.scale(ESCALA, ESCALA, ESCALA);
+        ps.translate(0, 11.25 / 16, -11.95 / 16);
+        float larg = 17f / 16, alt = 7f / 16;
+        float s = alt / 40f;
+        String livro = e.livro();
+        int n = 0;
+        for (int i = 1; i <= 4; i++) if (net.minecraft.client.resources.language.I18n.exists("hall.lanterna.placa." + livro + "." + i)) n = i;
+        float y0 = -(n * 10 - 1) / 2f;
+        for (int i = 1; i <= n; i++) {
+            Component t = Component.translatable("hall.lanterna.placa." + livro + "." + i);
+            int w = f.width(t);
+            float sl = Math.min(s * (i == 1 ? 1.3f : 1f), larg / Math.max(1, w));
             ps.pushPose();
-            ps.translate(0, 0.75, 0);
-            ps.scale(1.06f, 1.03f, 1.06f);
-            ps.translate(0, -0.75, 0);
-            float a = 0.35f + 0.1f * (float) Math.sin((e.tickCount + pt) * 0.08f);
-            m.renderToBuffer(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), luz, OverlayTexture.NO_OVERLAY, 0f, 0f, 0f, a);
+            ps.translate(0, -(y0 + (i - 1) * 10 + 4.5f) * s, 0);
+            ps.scale(-sl, -sl, sl);
+            int cor = HallHerois.SHADOW.equals(e.heroi()) ? (i == 1 ? 0xD8DCE8 : 0x9AA0B0) : (i == 1 ? 0xFFE08A : 0xF0D8A8);
+            f.drawInBatch(t, -w / 2f, -4.5f, cor, false, ps.last().pose(), buf, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
             ps.popPose();
-        } else {
-            m.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(tex)), luz, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
         }
         ps.popPose();
-        super.render(e, yaw, pt, ps, buf, luz);
-    }
-
-    /** As poses: a sombra de cabeça baixa e braços caídos; o Primeiro Lanterna com o punho do anel à frente; o PizzaMan de punho para o alto. */
-    private static void pose(PlayerModel<LivingEntity> m, String h, boolean sombra, float t) {
-        m.young = false;
-        m.crouching = false;
-        m.riding = false;
-        m.head.resetPose(); m.body.resetPose(); m.rightArm.resetPose(); m.leftArm.resetPose(); m.rightLeg.resetPose(); m.leftLeg.resetPose();
-        m.head.xRot = 0; m.head.yRot = 0; m.head.zRot = 0;
-        m.rightArm.xRot = 0; m.rightArm.yRot = 0; m.rightArm.zRot = 0.06f;
-        m.leftArm.xRot = 0; m.leftArm.yRot = 0; m.leftArm.zRot = -0.06f;
-        m.rightLeg.xRot = 0; m.rightLeg.yRot = 0; m.rightLeg.zRot = 0.03f;
-        m.leftLeg.xRot = 0; m.leftLeg.yRot = 0; m.leftLeg.zRot = -0.03f;
-        if (sombra) {
-            m.head.xRot = 0.35f;
-            m.rightArm.zRot = 0.12f; m.leftArm.zRot = -0.12f;
-        } else if (HallHerois.SHADOW.equals(h)) {
-            m.rightArm.xRot = -1.5f; m.rightArm.yRot = -0.1f;
-            m.leftArm.zRot = -0.15f;
-        } else {
-            m.rightArm.xRot = (float) Math.PI; m.rightArm.zRot = -0.15f;
-            m.leftArm.xRot = -0.25f; m.leftArm.zRot = -0.45f;
-            m.rightLeg.xRot = -0.12f; m.leftLeg.xRot = 0.12f;
-            m.head.xRot = -0.12f;
-        }
-        m.hat.copyFrom(m.head);
-        m.jacket.copyFrom(m.body);
-        m.rightSleeve.copyFrom(m.rightArm);
-        m.leftSleeve.copyFrom(m.leftArm);
-        m.rightPants.copyFrom(m.rightLeg);
-        m.leftPants.copyFrom(m.leftLeg);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(EstatuaEntity e) {
-        return MARMORE;
     }
 }

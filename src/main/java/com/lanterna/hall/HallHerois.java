@@ -28,8 +28,10 @@ import net.minecraftforge.fml.common.Mod;
  * 1.0.3: o Hall dos Heróis, na entrada sul da praça da Bateria Central de cada Tropa (prêmio da Corrida da Última Luz).
  *
  *   - um arco sobre a avenida sul, com a placa "Hall dos Heróis";
- *   - a oeste, a estátua do Shadow: uma sombra toda preta, sem rosto, até a revelação do Primeiro Lanterna;
- *   - a leste, a estátua do PizzaMan, "The Newest Light".
+ *   - a oeste, a estátua do Shadow (modelo 3D: ajoelhado, o punho do anel selando a Morte): uma sombra toda preta, sem
+ *     rosto, até a revelação do Primeiro Lanterna;
+ *   - a leste, a estátua do PizzaMan, "The Newest Light" (de pé, punho para o alto, mochila térmica e a caixa de pizza).
+ *   A placa de cada pedestal é escrita pelo jogo ({@code EstatuaRenderer}).
  *
  * Clicar numa estátua abre o livro com a lenda. É construído quando alguém chega perto da Bateria Central; com a
  * revelação ({@code /lantern hall reveal}) as placas e a estátua do Shadow mudam.
@@ -51,7 +53,7 @@ public final class HallHerois {
     }
 
     private static String chave(String planeta, boolean rev) {
-        return "hall:" + planeta + ":v2" + (rev ? "r" : "s");
+        return "hall:" + planeta + ":v3" + (rev ? "r" : "s");
     }
 
     /** Faz o Hall ser construído de novo neste planeta na próxima visita. */
@@ -103,41 +105,47 @@ public final class HallHerois {
         placa(l, arco.offset(0, 5, 1), Direction.SOUTH, "hall.lanterna.placa_hall", "hall.lanterna.placa_hall2", null, null);
         placa(l, arco.offset(0, 5, -1), Direction.NORTH, "hall.lanterna.placa_hall", "hall.lanterna.placa_hall2", null, null);
 
-        // os pedestais: o Shadow a oeste, o PizzaMan a leste, um de frente para o outro
+        // tira os pedestais de blocos da primeira versão (as estátuas agora são modelos 3D com o pedestal esculpido)
+        for (int s = -1; s <= 1; s += 2) {
+            BlockPos ped = m.offset(s * X, 0, 0);
+            if (l.getBlockState(ped.offset(-s * 2, 1, 0)).is(Blocks.DARK_OAK_WALL_SIGN)) set(l, ped.offset(-s * 2, 1, 0), ar);
+            for (int z = -2; z <= 2; z += 4) {
+                BlockState t = l.getBlockState(ped.offset(s * 2, 4, z));
+                if (t.is(Blocks.SOUL_LANTERN) || t.equals(pal.luz())) set(l, ped.offset(s * 2, 4, z), ar);
+            }
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                if (l.getBlockState(ped.offset(x, 0, z)).is(Blocks.POLISHED_BLACKSTONE) || l.getBlockState(ped.offset(x, 1, z)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)
+                        || l.getBlockState(ped.offset(x, 1, z)).equals(pal.parede()) || l.getBlockState(ped.offset(x, 0, z)).equals(pal.destaque())) {
+                    int ax = ped.getX() + x - c.getX(), az = ped.getZ() + z - c.getZ();
+                    set(l, ped.offset(x, -1, z), ((ax + az) & 7) == 0 ? pal.parede() : pal.chao());
+                    for (int h = 0; h <= 1; h++) set(l, ped.offset(x, h, z), ar);
+                }
+            }
+            for (int z = -2; z <= 2; z += 4) {
+                BlockState v = l.getBlockState(ped.offset(s * 2, 0, z));
+                if (v.is(Blocks.POLISHED_BLACKSTONE) || v.equals(pal.pilar())) for (int h = 0; h <= 4; h++) set(l, ped.offset(s * 2, h, z), ar);
+            }
+        }
+        // o que caiu no chão quando os blocos antigos saíram (placas, lanternas)
+        for (var it : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(m).inflate(14, 8, 8))) it.discard();
+
+        // as estátuas: o Shadow a oeste, o PizzaMan a leste, uma de frente para a outra (a placa virada para a avenida)
         for (int s = -1; s <= 1; s += 2) {
             boolean sombra = s < 0;
             BlockPos ped = m.offset(s * X, 0, 0);
-            BlockState base = sombra ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : pal.destaque();
-            BlockState topo = sombra ? Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState() : pal.parede();
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
-                set(l, ped.offset(x, -1, z), base);
-                set(l, ped.offset(x, 0, z), base);
-                set(l, ped.offset(x, 1, z), x == 0 && z == 0 ? (sombra ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : pal.luz()) : topo);
-                for (int h = 2; h <= 5; h++) set(l, ped.offset(x, h, z), ar);
-            }
-            // dois pilares atrás do pedestal, com luz no topo
-            for (int z = -2; z <= 2; z += 4) for (int h = 0; h <= 4; h++)
-                set(l, ped.offset(s * 2, h, z), h == 4 ? (sombra ? Blocks.SOUL_LANTERN.defaultBlockState() : pal.luz()) : (sombra ? base : pal.pilar()));
-            // placa na frente do pedestal, virada para a avenida
-            Direction frente = sombra ? Direction.EAST : Direction.WEST;
-            BlockPos pp = ped.offset(-s * 2, 1, 0);
-            if (sombra) {
-                if (rev) placa(l, pp, frente, "hall.lanterna.shadow.nome", "hall.lanterna.shadow.titulo1", "hall.lanterna.shadow.titulo2", "hall.lanterna.clique");
-                else placa(l, pp, frente, "hall.lanterna.sombra.nome", null, null, "hall.lanterna.clique");
-            } else placa(l, pp, frente, "hall.lanterna.pizzaman.nome", "hall.lanterna.pizzaman.titulo1", "hall.lanterna.pizzaman.titulo2", "hall.lanterna.clique");
-
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int h = 0; h <= 5; h++)
+                if (!l.getBlockState(ped.offset(x, h, z)).isAir()) set(l, ped.offset(x, h, z), ar);
             EstatuaEntity e = HallEntities.ESTATUA.get().create(l);
             if (e == null) continue;
             e.setHeroi(sombra ? SHADOW : PIZZAMAN);
-            e.moveTo(ped.getX() + 0.5, y + 2, ped.getZ() + 0.5, sombra ? -90f : 90f, 0f);
-            e.setYHeadRot(e.getYRot());
+            e.moveTo(ped.getX() + 0.5, y, ped.getZ() + 0.5, sombra ? -90f : 90f, 0f);
             l.addFreshEntity(e);
         }
         LanternaMod.LOGGER.info("Lanterna: Hall dos Heróis montado em {} ({})", pl.planet, m);
     }
 
     private static void set(ServerLevel l, BlockPos p, BlockState s) {
-        l.setBlock(p, s, 2);
+        l.setBlock(p, s, 2 | 16);
     }
 
     /** Placa de parede presa no bloco atrás dela (a frente olha para "frente"). */
