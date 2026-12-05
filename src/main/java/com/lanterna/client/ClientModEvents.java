@@ -122,6 +122,7 @@ public final class ClientModEvents {
         event.registerEntityRenderer(com.lanterna.naves.NaveEntities.NAVE.get(),
                 ctx -> new com.lanterna.naves.client.NaveRenderer<>(ctx, LanternaMod.MODID));
         event.registerEntityRenderer(com.lanterna.tropa.TropaEntities.TIRO_PLASMA.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(com.lanterna.hall.HallEntities.ESTATUA.get(), com.lanterna.client.hall.EstatuaRenderer::new);
         event.registerEntityRenderer(com.lanterna.naves.NaveEntities.ASSENTO.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(com.lanterna.guilda.GuildaItems.BANDEIRA_BE.get(), com.lanterna.client.guilda.BandeiraRenderer::new);
         event.registerBlockEntityRenderer(com.lanterna.construct.ConstructRegistry.CONSTRUCT_BLOCK_ENTITY.get(), com.lanterna.client.construct.ConstructBlockRenderer::new);

@@ -3986,6 +3986,58 @@ public final class DevAutoTest {
     }
 
     /** 1.0.3: a nave salta para o hiperespaço pelo mapa do piloto (túnel para quem está nela, rastro para quem está fora). */
+    /** 1.0.3: o Hall dos Heróis em volta da Bateria Central (estátuas do Shadow e do PizzaMan). */
+    private static void sceneHall() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); mc.options.hideGui = true;
+            cmd("time set 6000"); cmd("gamerule doDaylightCycle false"); cmd("weather clear"); });
+        String pl = "oa";
+        at(10, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.byId(pl).dimension()), 0.5, 200, 160.5, 180f, 30f); }));
+        waitFor(() -> mc.level.dimension().location().getPath().equals(pl) && mc.screen == null, 900);
+        int[] y = {0};
+        at(300, () -> server(sp -> {
+            var l = sp.serverLevel();
+            y[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 130 + 27);
+            var st = l.getEntitiesOfClass(com.lanterna.hall.EstatuaEntity.class, new net.minecraft.world.phys.AABB(0, 0, 130, 1, 300, 170).inflate(20, 0, 10));
+            StringBuilder sb = new StringBuilder();
+            for (var e : st) sb.append(e.heroi()).append("@").append(e.blockPosition().toShortString()).append(" ");
+            glog("chão=" + y[0] + " estátuas=" + st.size() + ": " + sb);
+            sp.teleportTo(l, 0.5, y[0] + 5, 130.5 + 38, 180f, 10f); for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-14, y[0] - 2, 140, 14, y[0] + 8, 165))) e.discard(); }));
+        at(80, () -> shot("hall_entrada"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, y[0] + 2.6, 152.5, 106f, 2f)));
+        at(80, () -> shot("hall_sombra"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, y[0] + 2.6, 152.5, -108f, 2f)));
+        at(80, () -> shot("hall_pizzaman"));
+        // clica na estátua do PizzaMan (o livro abre)
+        at(10, () -> {
+            var st = mc.level.getEntitiesOfClass(com.lanterna.hall.EstatuaEntity.class, mc.player.getBoundingBox().inflate(20));
+            for (var e : st) if (e.heroi().equals("pizzaman")) mc.gameMode.interact(mc.player, e, net.minecraft.world.InteractionHand.MAIN_HAND);
+            mc.options.hideGui = false;
+        });
+        at(30, () -> { glog("tela depois do clique: " + (mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName())); shot("hall_livro_pizzaman"); });
+        at(10, () -> { if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen b) b.setPage(4); });
+        at(10, () -> shot("hall_livro_pizzaman5"));
+        at(10, () -> { mc.setScreen(null); com.lanterna.client.hall.LendaTela.abrir("sombra"); });
+        at(20, () -> shot("hall_livro_sombra"));
+        // a revelação
+        at(10, () -> { mc.setScreen(null); mc.options.hideGui = true; server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern hall reveal"); }); });
+        at(120, () -> server(sp -> {
+            var st = sp.serverLevel().getEntitiesOfClass(com.lanterna.hall.EstatuaEntity.class, sp.getBoundingBox().inflate(30));
+            StringBuilder sb = new StringBuilder();
+            for (var e : st) sb.append(e.heroi()).append(" revelado=").append(e.revelado()).append(" livro=").append(e.livro()).append("; ");
+            glog("depois da revelação: estátuas=" + st.size() + " " + sb);
+            sp.teleportTo(sp.serverLevel(), 0.5, y[0] + 2.6, 152.5, 106f, 2f); }));
+        at(80, () -> shot("hall_revelado"));
+        at(10, () -> { for (String g : GLOG) LanternaMod.LOGGER.info("AUTOTEST RES {}", g); mc.stop(); });
+    }
+
     private static void sceneTunelNave() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -10344,6 +10396,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("auravoo")) sceneAuraVoo();
         else if (ENABLED && SCENE.equals("tunel3d")) sceneTunel3d();
         else if (ENABLED && SCENE.equals("tunelnave")) sceneTunelNave();
+        else if (ENABLED && SCENE.equals("hall")) sceneHall();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

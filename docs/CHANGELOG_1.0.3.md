@@ -47,8 +47,16 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - Durante o salto a nave não leva dano e fica apontada para o fim do túnel.
 - Perto demais do destino (menos de uns 2 mil blocos) não dá para saltar: voe até lá.
 
+## 🏆 Hall dos Heróis (prêmio da Corrida da Última Luz)
+- Na entrada sul da praça da **Bateria Central** de cada Tropa, um arco com a placa **Hall dos Heróis** e duas estátuas, uma de cada lado da avenida.
+- **Oeste: a Sombra.** Uma estátua toda preta, sem rosto, de cabeça baixa, soltando fumaça escura. A placa diz só "???". A lenda conta de alguém sem nome que selou a Morte em Ryut, antes de existirem as Tropas.
+- **Leste: PizzaMan, The Newest Light.** A lenda conta como o entregador mais rápido da Vila Aurora ganhou o anel na noite em que a Terra escureceu.
+- **Clique numa estátua** para ler a lenda em forma de livro.
+- **A revelação:** quando o Primeiro Lanterna for revelado na história, a estátua do Shadow mostra quem ele é: placa "Shadow / The Strongest Light", pose com o punho do anel à frente e a lenda completa. Por enquanto isso é ativado com o comando `/lantern hall reveal` (e `/lantern hall hide` desfaz).
+
 ## 🐞 Correção
 - Corrigido o crash ao abrir o jogo ("MixinTransformerError ... DevAutoTest") da primeira versão de teste da 1.0.3.
 
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
+- Teste no jogo do Hall dos Heróis em Oa: arco, pedestais e as duas estátuas montados, clique abrindo o livro da lenda e a revelação trocando a estátua e a placa do Shadow.

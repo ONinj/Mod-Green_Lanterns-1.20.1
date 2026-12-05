@@ -110,3 +110,10 @@ assets/lanterna/animations/alien/<espécie>.animation.json
 ## Depois de trocar
 Me manda os arquivos que eu compilo e te entrego o `.jar` novo. Se você mesmo compilar, basta dar push no GitHub:
 o Actions gera o `.jar`.
+
+## Estátuas do Hall dos Heróis (1.0.3)
+- Skin do jogador (arquivo normal de skin, 64x64) em `src/main/resources/assets/lanterna/textures/entity/estatua/`:
+  - `shadow.png` (só aparece depois da revelação; antes é uma sombra preta) e `pizzaman.png`.
+  - Para o corpo de braço fino (skin "Alex"), use `shadow_slim.png` ou `pizzaman_slim.png`.
+- Sem o arquivo, a estátua fica de mármore (`marmore.png`).
+- Textos das placas e das lendas: chaves `hall.lanterna.*` nos arquivos de idioma.

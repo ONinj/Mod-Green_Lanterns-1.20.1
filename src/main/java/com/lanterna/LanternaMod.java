@@ -35,6 +35,7 @@ public class LanternaMod {
         com.lanterna.construct.oficina.OficinaRegistro.init();
         com.lanterna.especies.EspeciesEntities.init();
         com.lanterna.tropa.TropaEntities.init();
+        com.lanterna.hall.HallEntities.init();
         com.lanterna.tropa.TropaItems.init();
         com.lanterna.naves.bloco.NaveBlocks.init();
         com.lanterna.guilda.GuildaItems.init();

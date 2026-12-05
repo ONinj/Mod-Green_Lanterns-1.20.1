@@ -97,6 +97,24 @@ public final class LanternaCommand {
                             com.lanterna.hanks.HanksMissoes.pular(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "n"));
                             return 1;
                         }))))
+                // 1.0.3: Hall dos Heróis (revelar o Primeiro Lanterna, esconder de novo, remontar)
+                .then(Commands.literal("hall").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("reveal").executes(c -> {
+                            com.lanterna.hall.HallHerois.revelar(c.getSource().getServer(), true);
+                            c.getSource().sendSuccess(() -> Component.translatable("hall.lanterna.cmd_revelado"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("hide").executes(c -> {
+                            com.lanterna.hall.HallHerois.revelar(c.getSource().getServer(), false);
+                            c.getSource().sendSuccess(() -> Component.translatable("hall.lanterna.cmd_escondido"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("rebuild").executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            com.lanterna.hall.HallHerois.refazer(p.server, p.level().dimension().location().getPath());
+                            c.getSource().sendSuccess(() -> Component.translatable("hall.lanterna.cmd_refazer"), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("legendary").requires(source -> source.hasPermission(2))
                         .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
