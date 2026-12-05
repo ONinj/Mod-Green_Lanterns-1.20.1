@@ -4065,6 +4065,10 @@ public final class DevAutoTest {
         at(60, () -> shot("hall_sombra"));
         at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 40.5, 103, -1.0, 0f, -6f)));
         at(60, () -> shot("hall_pizzaman"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 40.5, 104.2, 3.2, 0f, 8f)));
+        at(60, () -> shot("hall_pizzaman_perto"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 43.5, 104.2, 9.8, 135f, 10f)));
+        at(60, () -> shot("hall_pizzaman_lado"));
         at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 51.5, 108, 0.5, 90f, 30f)));
         at(60, () -> shot("hall_cima"));
         // clica no pedestal do PizzaMan (o livro abre)

@@ -54,7 +54,7 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - **Sul: PizzaMan, The Newest Light.** De pé, com o punho do anel para o alto, a mochila térmica de entregador nas costas e uma caixa de pizza na outra mão. A placa: "PizzaMan · The Newest Light · A entrega vai chegar".
 - **Clique no pedestal** para ler a lenda completa em forma de livro.
 - **A revelação:** quando o Primeiro Lanterna for revelado na história, a estátua do Shadow ganha a skin dele, o selo e o anel acendem, e a placa vira "Shadow · The Strongest Light · O Primeiro Lanterna", com a lenda completa. Por enquanto isso é ativado com `/lantern hall reveal` (e desfeito com `/lantern hall hide`).
-- As estátuas usam a skin de cada jogador. Enquanto as skins não estão no mod, ficam de mármore branco.
+- A estátua do PizzaMan usa a skin dele **esculpida em mármore**: o mesmo desenho (cabelo, rosto, terno), em tons de pedra clara com veios. A mochila e a caixa de pizza também são de mármore. O Shadow continua sem skin: é a sombra preta até a revelação.
 
 ## 🐞 Correção
 - Corrigido o crash ao abrir o jogo ("MixinTransformerError ... DevAutoTest") da primeira versão de teste da 1.0.3.

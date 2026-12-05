@@ -116,7 +116,7 @@ o Actions gera o `.jar`.
   - `geo/entity/estatua_shadow.geo.json` e `estatua_pizzaman.geo.json`: o corpo, pintado pela skin do jogador. As versões `_slim` têm braço fino.
   - `geo/entity/estatua_base_shadow.geo.json` e `estatua_base_pizzaman.geo.json`: o pedestal e os detalhes (anel, selo, capa, mochila, pizza). Usam a textura `textures/entity/estatua/base_<heroi>.png` (+ `_glowmask`).
   - O corpo e a base usam o mesmo esqueleto. Se refizer no Blockbench, mantenha os nomes dos arquivos e dos ossos e não rode o script de novo.
-- Skin do jogador (arquivo normal de skin, 64x64) em `src/main/resources/assets/lanterna/textures/entity/estatua/`:
+- Skin do jogador: coloque a skin original (64x64) em `ferramentas/skins/<heroi>.png` e rode `python3 ferramentas/modelo_estatuas.py`. O script faz a versão em mármore (o mesmo desenho, em pedra) e salva em `textures/entity/estatua/` (com `_slim` se a skin for de braço fino). Também dá para pôr direto, sem o mármore:
   - `shadow.png` (só aparece depois da revelação; antes é uma sombra preta) e `pizzaman.png`.
   - Para o corpo de braço fino (skin "Alex"), use `shadow_slim.png` ou `pizzaman_slim.png`.
 - Sem o arquivo, a estátua fica de mármore (`marmore.png`).

@@ -223,8 +223,8 @@ def textura(heroi):
         ruido(px, 0, 0, 256, 128, (226, 224, 218), 7, (190, 188, 184))  # mármore branco
         ruido(px, 0, 128, 256, 192, (214, 170, 64), 10)                  # friso dourado
         ruido(px, 0, 192, 256, 224, (92, 58, 30), 6)                     # placa de bronze
-        ruido(px, 0, 224, 128, 256, (196, 40, 36), 8)                    # a mochila vermelha
-        ruido(px, 128, 224, 192, 256, (196, 150, 96), 8)                 # papelão
+        ruido(px, 0, 224, 128, 256, (200, 198, 194), 7, (168, 166, 162))  # a mochila (mármore, um tom mais escuro)
+        ruido(px, 128, 224, 192, 256, (232, 230, 224), 6)                # a caixa de pizza (mármore claro)
         ruido(px, 192, 224, 256, 256, (240, 255, 240), 8)                # a luz do anel
     pasta = os.path.join(RAIZ, "textures", "entity", "estatua")
     im.save(os.path.join(pasta, "base_" + heroi + ".png"))
@@ -234,7 +234,39 @@ def textura(heroi):
     gm.save(os.path.join(pasta, "base_" + heroi + "_glowmask.png"))
 
 
+def marmorizar(heroi):
+    """A skin original (ferramentas/skins/HEROI.png) vira uma escultura de mármore: o mesmo desenho, em tons de pedra
+    clara com veios e grão. Salva em textures/entity/estatua/HEROI.png (ou HEROI_slim.png se a skin for de braço fino)."""
+    src = os.path.join("ferramentas", "skins", heroi + ".png")
+    if not os.path.exists(src):
+        return
+    im = Image.open(src).convert("RGBA")
+    px = im.load()
+    rnd = random.Random(11)
+    out = Image.new("RGBA", im.size)
+    op = out.load()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            v = 92 + lum * 0.63
+            veio = math.sin(x * 0.45 + y * 0.8 + math.sin(y * 0.37 + x * 0.11) * 2.6)
+            if veio > 0.93:
+                v *= 0.86
+            elif veio > 0.84:
+                v *= 0.94
+            v += rnd.randint(-5, 5)
+            op[x, y] = (max(0, min(255, int(v + 3))), max(0, min(255, int(v + 1))), max(0, min(255, int(v - 3))), a)
+    slim = px[54, 20][3] == 0 and px[55, 20][3] == 0
+    pasta = os.path.join(RAIZ, "textures", "entity", "estatua")
+    out.save(os.path.join(pasta, heroi + ("_slim" if slim else "") + ".png"))
+
+
 if __name__ == "__main__":
+    for h in POSES:
+        marmorizar(h)
     for h in POSES:
         corpo(h, False)
         corpo(h, True)
