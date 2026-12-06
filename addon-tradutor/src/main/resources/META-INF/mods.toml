@@ -29,7 +29,7 @@ Complemento do New Lanterns: o que você fala no Simple Voice Chat aparece tradu
 
 [[dependencies.lanterna_tradutor]]
     modId="voicechat"
-    mandatory=true
+    mandatory=true #svc
     versionRange="*"
     ordering="AFTER"
     side="BOTH"

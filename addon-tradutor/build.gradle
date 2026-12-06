@@ -21,6 +21,11 @@ minecraft {
             workingDirectory project.file('run')
             mods { "${mod_id}" { source sourceSets.main } }
         }
+        testClient {
+            parent runs.client
+            property 'tradutor.teste', 'true'
+            args '--width', '1280', '--height', '720'
+        }
         server {
             workingDirectory project.file('run')
             args '--nogui'
@@ -50,7 +55,15 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Vendor' : mod_authors
         ])
     }
+    exclude 'com/lanterna/tradutor/client/teste/**'
     finalizedBy 'reobfJar'
+}
+
+// para testar sem o Simple Voice Chat instalado (gradle runTestClient -Psemsvc)
+processResources {
+    def sem = project.hasProperty('semsvc')
+    inputs.property 'semsvc', sem
+    filesMatching('META-INF/mods.toml') { filter { String l -> sem ? l.replace('mandatory=true #svc', 'mandatory=false') : l } }
 }
 
 tasks.withType(JavaCompile).configureEach {
