@@ -20,5 +20,28 @@ public final class HyperRules {
         return ModCapabilities.get(player).map(d -> d.hasRing() && d.flightEnabled() && d.hyper()).orElse(false);
     }
 
+    /** Quando cada jogador voou com o anel pela última vez (tempo do servidor, em ticks). */
+    private static final java.util.Map<java.util.UUID, Long> ULTIMO_VOO = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long EMBALO = 60;   // 3 s depois de desligar o voo ele ainda vai rápido
+
+    /**
+     * 1.0.3: o voo com o anel passa de 10 blocos por pacote e o servidor dedicado puxava o jogador de volta
+     * ("moved too quickly"; no jogo solo o Minecraft não confere, por isso não aparecia nos testes). Enquanto voa
+     * com o anel (e 3 s depois, pelo embalo), o servidor aceita a velocidade.
+     */
+    public static boolean voandoComAnel(ServerPlayer player) {
+        long agora = player.level().getGameTime();
+        boolean voando = ModCapabilities.get(player).map(d -> d.hasRing() && d.flightEnabled()).orElse(false);
+        if (voando) {
+            ULTIMO_VOO.put(player.getUUID(), agora);
+            return true;
+        }
+        Long u = ULTIMO_VOO.get(player.getUUID());
+        if (u == null) return false;
+        if (agora - u <= EMBALO && agora >= u) return true;
+        ULTIMO_VOO.remove(player.getUUID());
+        return false;
+    }
+
     private HyperRules() {}
 }
