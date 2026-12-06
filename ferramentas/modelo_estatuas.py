@@ -3,11 +3,11 @@ Gera os modelos 3D das estátuas do Hall dos Heróis (formato Bedrock/GeckoLib, 
 
   geo/entity/estatua_<heroi>.geo.json        o corpo, com a skin do jogador (64x64, mapeamento de skin normal)
   geo/entity/estatua_<heroi>_slim.geo.json   o mesmo com braços finos (skins "Alex")
-  geo/entity/estatua_base_<heroi>.geo.json   o pedestal esculpido e os detalhes (anel, capa, selo, mochila, pizza)
+  geo/entity/estatua_base_<heroi>.geo.json   o pedestal esculpido e os detalhes (anel do Shadow, capa, selo, pizza)
   textures/entity/estatua/base_<heroi>.png   (+ _glowmask) a textura do pedestal e dos detalhes (256x256)
 
-heroi: shadow (ajoelhado, o punho do anel no chão, selando a Morte) e pizzaman (de pé, punho para o alto, a mochila
-térmica nas costas e uma caixa de pizza na outra mão).
+heroi: shadow (ajoelhado, o punho do anel no chão, selando a Morte) e pizzaman (de pé, punho para o alto e uma caixa
+de pizza na outra mão).
 
 Rodar na raiz do projeto:  python3 ferramentas/modelo_estatuas.py
 
@@ -18,15 +18,19 @@ import json
 import math
 import os
 import random
+import sys
 
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modelo_anel_shadow  # noqa: E402
 
 RAIZ = os.path.join("src", "main", "resources", "assets", "lanterna")
 P = 18          # altura do pedestal (pixels do modelo)
 
 # ---------------------------------------------------------------- poses (graus; x negativo = membro para a frente)
 POSES = {
-    "shadow": dict(quadril=6.5, tronco=(58, 0, 0), cabeca=(-45, 0, 0),
+    "shadow": dict(quadril=8.3, tronco=(58, 0, 0), cabeca=(-45, 0, 0),
                    arm_r=(-60, 0, -4), forearm_r=(0, 0, 0), arm_l=(-30, 0, 25), forearm_l=(-40, 0, 0),
                    leg_r=(15, 0, 0), shin_r=(75, 0, 0), leg_l=(-80, 0, -4), shin_l=(80, 0, 0)),
     "pizzaman": dict(quadril=12, tronco=(0, 0, 0), cabeca=(-10, 0, 0),
@@ -51,7 +55,7 @@ class Geo:
         return o
 
     def cubo(self, osso, origem, tam, uv, inflate=0.0, pivo=None, rot=None):
-        c = {"origin": [round(float(x), 4) for x in origem], "size": [round(float(x), 4) for x in tam], "uv": list(uv)}
+        c = {"origin": [round(float(x), 4) for x in origem], "size": [round(float(x), 4) for x in tam], "uv": uv if isinstance(uv, dict) else list(uv)}
         if inflate:
             c["inflate"] = inflate
         if rot:
@@ -183,13 +187,9 @@ def base(heroi):
         g.cubo("capa_3", (-5.8, Y(2.5), 2.2), (11.6, 4.5, 0.6), PANO)
         # a gola da capa nos ombros
         g.cubo("tronco", (-4.6, Y(22.6), -2.4), (9.2, 1.6, 4.8), PANO)
+        # o anel exclusivo dele, na parte de baixo da mão direita (ver modelo_anel_shadow.py)
+        modelo_anel_shadow.anel(g, "forearm_r", -4 - aw / 2, Y(12) + 0.25, 0)
     else:
-        # a mochila térmica de entregador nas costas
-        g.cubo("tronco", (-4, Y(12.5), 2.1), (8, 10, 4.5), PANO)
-        g.cubo("tronco", (-4.3, Y(22.3), 1.9), (8.6, 1.4, 4.9), PANO)
-        g.cubo("tronco", (-2, Y(15.5), 6.55), (4, 4, 0.3), PAPELAO)
-        g.cubo("tronco", (-4.2, Y(16), -2.3), (1.2, 8, 4.6), PANO)
-        g.cubo("tronco", (3.0, Y(16), -2.3), (1.2, 8, 4.6), PANO)
         # a caixa de pizza deitada na mão esquerda
         po = POSES["pizzaman"]
         cancela = -(po["arm_l"][0] + po["forearm_l"][0])
@@ -217,13 +217,16 @@ def textura(heroi):
         ruido(px, 0, 128, 256, 192, (70, 72, 80), 7)                     # friso de prata escura
         ruido(px, 0, 192, 256, 224, (22, 22, 26), 3)                     # placa
         ruido(px, 0, 224, 128, 256, (14, 14, 18), 3)                     # a capa
-        ruido(px, 128, 224, 192, 256, (14, 14, 18), 3)
+        ruido(px, 128, 224, 144, 256, (52, 54, 62), 4)                   # o anel: aço escuro
+        ruido(px, 144, 224, 160, 256, (176, 182, 194), 6)                # aço claro
+        ruido(px, 160, 224, 176, 256, (255, 122, 18), 6)                 # esmalte laranja
+        ruido(px, 176, 224, 192, 256, (255, 212, 140), 4)                # o miolo quente
         ruido(px, 192, 224, 256, 256, (44, 44, 52), 4)                   # o selo apagado (a luz vem do glowmask)
     else:
         ruido(px, 0, 0, 256, 128, (226, 224, 218), 7, (190, 188, 184))  # mármore branco
         ruido(px, 0, 128, 256, 192, (214, 170, 64), 10)                  # friso dourado
         ruido(px, 0, 192, 256, 224, (92, 58, 30), 6)                     # placa de bronze
-        ruido(px, 0, 224, 128, 256, (200, 198, 194), 7, (168, 166, 162))  # a mochila (mármore, um tom mais escuro)
+        ruido(px, 0, 224, 128, 256, (200, 198, 194), 7, (168, 166, 162))  # (sem uso desde que a mochila saiu)
         ruido(px, 128, 224, 192, 256, (232, 230, 224), 6)                # a caixa de pizza (mármore claro)
         ruido(px, 192, 224, 256, 256, (240, 255, 240), 8)                # a luz do anel
     pasta = os.path.join(RAIZ, "textures", "entity", "estatua")
@@ -232,6 +235,24 @@ def textura(heroi):
     gp = gm.load()
     ruido(gp, 192, 224, 256, 256, (232, 240, 255) if heroi == "shadow" else (240, 255, 240), 10)
     gm.save(os.path.join(pasta, "base_" + heroi + "_glowmask.png"))
+
+
+NEGROS = ("shadow",)   # heróis com estátua de mármore negro
+
+
+def marmore_negro():
+    """marmore.png (o corpo sem skin) em versão de mármore negro, para o Shadow revelado sem skin."""
+    pasta = os.path.join(RAIZ, "textures", "entity", "estatua")
+    im = Image.open(os.path.join(pasta, "marmore.png")).convert("RGBA")
+    px = im.load()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = px[x, y]
+            if a:
+                lum = 0.299 * r + 0.587 * g + 0.114 * b
+                v = int(lum * 0.22)
+                px[x, y] = (v, v, min(255, v + 5), a)
+    im.save(os.path.join(pasta, "marmore_negro.png"))
 
 
 def marmorizar(heroi):
@@ -251,9 +272,11 @@ def marmorizar(heroi):
             if a == 0:
                 continue
             lum = 0.299 * r + 0.587 * g + 0.114 * b
-            v = 92 + lum * 0.63
+            v = (14 + lum * 0.3) if heroi in NEGROS else (92 + lum * 0.63)
             veio = math.sin(x * 0.45 + y * 0.8 + math.sin(y * 0.37 + x * 0.11) * 2.6)
-            if veio > 0.93:
+            if heroi in NEGROS:
+                v += 22 if veio > 0.93 else 9 if veio > 0.84 else 0   # o mármore negro tem veios claros
+            elif veio > 0.93:
                 v *= 0.86
             elif veio > 0.84:
                 v *= 0.94
@@ -265,6 +288,7 @@ def marmorizar(heroi):
 
 
 if __name__ == "__main__":
+    marmore_negro()
     for h in POSES:
         marmorizar(h)
     for h in POSES:

@@ -121,8 +121,8 @@ o Actions gera o `.jar`.
   - Para o corpo de braço fino (skin "Alex"), use `shadow_slim.png` ou `pizzaman_slim.png`.
 - Sem o arquivo, a estátua fica de mármore (`marmore.png`).
 - Textos das placas e das lendas: chaves `hall.lanterna.*` nos arquivos de idioma.
-- Anéis das estátuas (modelos de item, abrem no Blockbench):
-  - Shadow: `models/item/ring/anel_shadow.json` (o metal) e `anel_shadow_luz.json` (o que brilha), textura `textures/item/ring/anel_shadow.png`. Gerados por `ferramentas/modelo_anel_shadow.py`. Se o dono fizer o anel dele no Blockbench, é só salvar por cima desses dois arquivos (com o mesmo nome); a pedra fica para cima (+Y) e o furo no eixo Z.
-  - PizzaMan: usa `models/item/ring/anel_vontade_verde.json`.
-  - Posição e tamanho do anel na mão: `ANEL_TAM` e `ANEL_ALTURA` em `client/hall/EstatuaRenderer.java`.
+- Anéis das estátuas:
+  - Shadow: o anel exclusivo fica dentro de `geo/entity/estatua_base_shadow.geo.json`, no osso `anel_shadow` (abre no Blockbench junto com a base; dá para editar ali). Gerado por `ferramentas/modelo_anel_shadow.py` (tamanho em `TAMANHO`). Cores na textura `base_shadow.png`, de x=128 a 191, y=224 a 255: aço escuro, aço claro, esmalte laranja, miolo quente.
+  - PizzaMan: usa o anel verde do mod (`models/item/ring/anel_vontade_verde.json`), desenhado na ponta da mão como no jogador. Posição e tamanho: `ANEL_TAM` e `ANEL_PONTA` em `client/hall/EstatuaRenderer.java`.
+- O Shadow sem skin usa `textures/entity/estatua/marmore_negro.png` (mármore negro); com skin, o script faz a versão em mármore negro.
 - A estátua grande do Salão da Sombra (Fonte Laranja) é a mesma estátua com tamanho 4.3 (`HallHerois.GIGANTE`).

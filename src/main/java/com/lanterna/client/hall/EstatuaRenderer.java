@@ -37,6 +37,7 @@ import java.util.Map;
  */
 public class EstatuaRenderer extends GeoEntityRenderer<EstatuaEntity> {
     private static final ResourceLocation MARMORE = LanternaMod.id("textures/entity/estatua/marmore.png");
+    private static final ResourceLocation MARMORE_NEGRO = LanternaMod.id("textures/entity/estatua/marmore_negro.png");
     static final float ESCALA = 1.25f;
     private static final Map<ResourceLocation, Boolean> EXISTE = new HashMap<>();
 
@@ -66,7 +67,9 @@ public class EstatuaRenderer extends GeoEntityRenderer<EstatuaEntity> {
         ResourceLocation slim = LanternaMod.id("textures/entity/estatua/" + e.heroi() + "_slim.png");
         if (existe(slim)) return slim;
         ResourceLocation wide = LanternaMod.id("textures/entity/estatua/" + e.heroi() + ".png");
-        return existe(wide) ? wide : null;
+        if (existe(wide)) return wide;
+        // o Shadow é de mármore negro, mesmo sem skin
+        return HallHerois.SHADOW.equals(e.heroi()) ? MARMORE_NEGRO : null;
     }
 
     static class Modelo extends GeoModel<EstatuaEntity> {
@@ -116,57 +119,42 @@ public class EstatuaRenderer extends GeoEntityRenderer<EstatuaEntity> {
         ps.popPose();
     }
 
-    /** O anel do Shadow: o exclusivo dele (aço + luz laranja). */
-    public static final ResourceLocation ANEL_SHADOW = LanternaMod.id("item/ring/anel_shadow");
-    public static final ResourceLocation ANEL_SHADOW_LUZ = LanternaMod.id("item/ring/anel_shadow_luz");
-    /** O anel do PizzaMan: o anel verde (Vontade) do mod. */
+    /** O anel do PizzaMan: o anel verde (Vontade) do mod. O do Shadow é esculpido no modelo da base (anel_shadow). */
     public static final ResourceLocation ANEL_PIZZAMAN = LanternaMod.id("item/ring/anel_vontade_verde");
 
     /** Os modelos de anel que as estátuas usam (registrados como modelos extras). */
     public static void registrarModelos(net.minecraftforge.client.event.ModelEvent.RegisterAdditional ev) {
-        ev.register(ANEL_SHADOW);
-        ev.register(ANEL_SHADOW_LUZ);
         ev.register(ANEL_PIZZAMAN);
     }
 
     /**
-     * O anel 3D na mão direita, no punho fechado (na face dos dedos), com a pedra para fora. Usa o modelo 3D do anel
-     * (o mesmo formato dos itens do mod). Fica no osso do antebraço, então acompanha a pose da estátua.
-     * Ajuste fino: ANEL_TAM (tamanho) e ANEL_ALTURA (pixels acima da ponta do punho).
+     * O anel 3D do mod na parte de baixo da mão direita, do mesmo jeito que aparece no jogador (RingHandLayer): no meio
+     * da mão, quase na ponta, com a pedra saindo pela ponta da mão. Fica no osso do antebraço e acompanha a pose.
+     * Ajuste fino: ANEL_TAM (tamanho; no jogador é 0.24) e ANEL_PONTA (pixels antes da ponta da mão).
      */
     private static class Anel extends GeoRenderLayer<EstatuaEntity> {
-        static final float ANEL_TAM = 0.45f, ANEL_ALTURA = 1.9f;
+        static final float ANEL_TAM = 0.28f, ANEL_PONTA = 0.25f;
 
         Anel(EstatuaRenderer r) { super(r); }
 
         @Override
         public void renderForBone(PoseStack pose, EstatuaEntity e, software.bernie.geckolib.cache.object.GeoBone bone, RenderType rt,
                                   MultiBufferSource buf, VertexConsumer vc, float pt, int light, int overlay) {
-            if (!"forearm_r".equals(bone.getName())) return;
-            boolean shadow = HallHerois.SHADOW.equals(e.heroi());
+            if (!"forearm_r".equals(bone.getName()) || HallHerois.SHADOW.equals(e.heroi())) return;
             ResourceLocation s = skin(e);
             float aw = s != null && s.getPath().endsWith("_slim.png") ? 3 : 4;
-            // a ponta do punho no modelo (pedestal 18 + quadril; ver ferramentas/modelo_estatuas.py)
-            float punho = 18 + (shadow ? 6.5f : 12f);
-            // o Shadow tem o punho no chão (o anel na frente); o PizzaMan ergue o braço (o anel vira para o outro lado)
-            float lado = shadow ? -1 : 1;
-            var mm = Minecraft.getInstance().getModelManager();
+            // a ponta da mão no modelo (pedestal 18 + quadril 12 do PizzaMan; ver ferramentas/modelo_estatuas.py)
+            float ponta = 18 + 12f;
             var mr = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
             VertexConsumer v = buf.getBuffer(RenderType.entityCutoutNoCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
             pose.pushPose();
-            pose.translate((4 + aw / 2) / 16f, (punho + ANEL_ALTURA) / 16f, lado * 1.75f / 16f);
-            pose.mulPose(Axis.XP.rotationDegrees(lado * 90f));
+            pose.translate((4 + aw / 2) / 16f, (ponta + ANEL_PONTA) / 16f, 0);
+            // como no jogador: a pedra (que fica em +Y no item) sai pela ponta da mão
+            pose.mulPose(Axis.ZP.rotationDegrees(180f));
             pose.scale(ANEL_TAM, ANEL_TAM, ANEL_TAM);
-            pose.translate(-0.5f, -7.3f / 16f, -0.5f);
-            if (shadow) {
-                mr.renderModel(pose.last(), v, null, mm.getModel(ANEL_SHADOW), 1, 1, 1, Math.max(light, LightTexture.pack(8, 8)),
-                        OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
-                mr.renderModel(pose.last(), v, null, mm.getModel(ANEL_SHADOW_LUZ), 1, 1, 1, LightTexture.FULL_BRIGHT,
-                        OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
-            } else {
-                mr.renderModel(pose.last(), v, null, mm.getModel(ANEL_PIZZAMAN), 1, 1, 1, LightTexture.FULL_BRIGHT,
-                        OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
-            }
+            pose.translate(-0.5f, -0.5f, -0.5f);
+            mr.renderModel(pose.last(), v, null, Minecraft.getInstance().getModelManager().getModel(ANEL_PIZZAMAN), 1, 1, 1,
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, RenderType.cutout());
             pose.popPose();
             buf.getBuffer(rt);
         }

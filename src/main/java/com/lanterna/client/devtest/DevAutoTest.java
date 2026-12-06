@@ -4054,6 +4054,12 @@ public final class DevAutoTest {
         at(80, () -> { glog("camera " + mc.player.position() + " olho " + mc.player.getEyeY()); shot("anel_gigante"); });
         at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -2.5, 208.5, 9.0, 165f, 24f)));
         at(60, () -> shot("anel_gigante_perto"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -6.0, 205.6, 2.6, 270f, 18f)));
+        at(60, () -> shot("anel_gigante_lado"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 2.2, 205.6, 6.0, 160f, 30f)));
+        at(60, () -> shot("anel_gigante_lado2"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -1.5, 205.0, 8.0, 180f, 20f)));
+        at(60, () -> shot("anel_gigante_frente"));
         at(10, () -> server(sp -> {
             var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
             sp.server.getCommands().performPrefixedCommand(src, "lantern hall hide"); }));
