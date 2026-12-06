@@ -90,6 +90,7 @@ public final class Ouvido {
         String b = t.toLowerCase(Locale.ROOT);
         for (String s : INVENTADAS) if (b.contains(s)) return "";
         if (b.matches("[\\p{Punct}\\s]*")) return "";
+        if (b.replaceAll("[^\\p{L}]", "").length() <= 2) return "";      // "e", "oh", "ah": barulho, não frase
         if (b.equals("obrigado.") || b.equals("obrigada.") || b.equals("thank you.") || b.equals("you")) return "";
         if (t.startsWith("[") && t.endsWith("]") || t.startsWith("(") && t.endsWith(")")) return "";
         return t.length() > Rede.Fala.MAX ? t.substring(0, Rede.Fala.MAX) : t;
