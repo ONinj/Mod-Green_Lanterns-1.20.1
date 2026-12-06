@@ -61,7 +61,8 @@ public final class HallHerois {
 
     /** O Hall desta Fonte já existe. */
     private static String chave(String tropa) {
-        return "hall_fonte:" + tropa + ":v1";
+        // v2 na laranja: o PizzaMan no centro e sem o Shadow pequeno (o Shadow grande fica no Salão da Sombra)
+        return "hall_fonte:" + tropa + (TROPA_SANTUARIO.equals(tropa) ? ":v2" : ":v1");
     }
 
     /** A Tropa laranja tem um segundo salão, só com a estátua grande do Shadow. */
@@ -140,6 +141,7 @@ public final class HallHerois {
         BlockState vidro = cor[0].defaultBlockState(), luz = cor[1].defaultBlockState(), piso = cor[2].defaultBlockState(), borda = cor[3].defaultBlockState();
         BlockState ar = Blocks.AIR.defaultBlockState();
         BlockPos c = CENTRO;
+        boolean laranja = TROPA_SANTUARIO.equals(tropa);
         for (EstatuaEntity e : l.getEntitiesOfClass(EstatuaEntity.class, new AABB(c).inflate(R + 4, 12, R + 4))) e.discard();
 
         // o chão redondo (com uma estrela de luz no meio) e o espaço livre em cima
@@ -159,6 +161,7 @@ public final class HallHerois {
             double a = Math.PI * 2 * i / 16;
             int x = (int) Math.round(Math.cos(a) * (R - 1)), z = (int) Math.round(Math.sin(a) * (R - 1));
             if (x < -R + 4 && Math.abs(z) <= 3) continue;
+            if (laranja && x > R - 4 && Math.abs(z) <= 3) continue;   // a passagem para o Salão da Sombra
             for (int y = 1; y <= 9; y++) set(l, c.offset(x, y, z), y == 9 ? luz : y % 4 == 0 ? vidro : borda);
         }
         for (int i = 0; i < 96; i++) {
@@ -179,8 +182,19 @@ public final class HallHerois {
             for (int y = 1; y <= 3; y++) set(l, new BlockPos(x, c.getY() + y, w), ar);
         }
 
+        // Fonte Laranja: só o PizzaMan, no centro, olhando para a entrada (o Shadow grande fica no Salão da Sombra)
+        if (laranja) {
+            EstatuaEntity e = HallEntities.ESTATUA.get().create(l);
+            if (e != null) {
+                e.setHeroi(PIZZAMAN);
+                e.moveTo(c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 90f, 0f);
+                l.addFreshEntity(e);
+            }
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                if (Math.abs(dx) == 2 || Math.abs(dz) == 2) set(l, c.offset(dx, 0, dz), luz);
+        }
         // as estátuas: o Shadow ao norte, o PizzaMan ao sul, de frente uma para a outra (a placa para o corredor)
-        for (int s = -1; s <= 1; s += 2) {
+        for (int s = -1; s <= 1 && !laranja; s += 2) {
             boolean sombra = s < 0;
             EstatuaEntity e = HallEntities.ESTATUA.get().create(l);
             if (e == null) continue;

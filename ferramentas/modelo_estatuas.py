@@ -30,7 +30,7 @@ P = 18          # altura do pedestal (pixels do modelo)
 
 # ---------------------------------------------------------------- poses (graus; x negativo = membro para a frente)
 POSES = {
-    "shadow": dict(quadril=8.3, tronco=(58, 0, 0), cabeca=(-45, 0, 0),
+    "shadow": dict(quadril=7.4, tronco=(58, 0, 0), cabeca=(-45, 0, 0),
                    arm_r=(-60, 0, -4), forearm_r=(0, 0, 0), arm_l=(-30, 0, 25), forearm_l=(-40, 0, 0),
                    leg_r=(15, 0, 0), shin_r=(75, 0, 0), leg_l=(-80, 0, -4), shin_l=(80, 0, 0)),
     "pizzaman": dict(quadril=12, tronco=(0, 0, 0), cabeca=(-10, 0, 0),
@@ -170,13 +170,24 @@ def base(heroi):
     if heroi == "shadow":
         # o selo: rachaduras que saem do punho no topo do pedestal, e um círculo em volta
         fx, fz = -6.2, -7.4
+        # (menores e sempre dentro do topo do pedestal, que tem uns 12 pixels de raio)
+        def dentro(x, z):
+            return math.hypot(x, z) <= 11.6
+
         for i in range(9):
             a = 360 * i / 9 + 13
-            comp = 5 + (i * 7) % 5
-            g.cubo("pedestal", (fx, P, fz - 0.3), (comp, 0.15, 0.6), BRILHO, pivo=(fx, P, fz), rot=(0, a, 0))
+            comp = 2.6 + (i * 7) % 3 * 0.6
+            # GeckoLib gira o eixo X para o ângulo a: a ponta da rachadura fica em (cos, -sen) * comp
+            ra = math.radians(a)
+            while comp > 1 and not dentro(fx + math.cos(ra) * comp, fz - math.sin(ra) * comp) \
+                    or comp > 1 and not dentro(fx + math.cos(ra) * comp, fz + math.sin(ra) * comp):
+                comp -= 0.2
+            g.cubo("pedestal", (fx, P, fz - 0.2), (comp, 0.15, 0.4), BRILHO, pivo=(fx, P, fz), rot=(0, a, 0))
         for i in range(16):
             a = 2 * math.pi * i / 16
-            g.cubo("pedestal", (fx + math.cos(a) * 4.5 - 0.5, P, fz + math.sin(a) * 4.5 - 0.5), (1, 0.12, 1), BRILHO)
+            x, z = fx + math.cos(a) * 2.9, fz + math.sin(a) * 2.9
+            if dentro(x, z):
+                g.cubo("pedestal", (x - 0.35, P, z - 0.35), (0.7, 0.12, 0.7), BRILHO)
         # a capa em três partes, caindo das costas até o pedestal
         # a capa: deitada sobre as costas curvadas e caindo do quadril até o pedestal
         g.osso("capa_1", "tronco", (0, Y(23.5), 2.2), (4, 0, 0))

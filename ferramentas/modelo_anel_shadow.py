@@ -42,7 +42,7 @@ N = 48                       # pedaços do aro
 INCLINA = 0                  # a cabeça sai pela ponta da mão, como no jogador
 
 
-TAMANHO = 1.4               # o anel todo maior que o do jogador (estátua), em volta do centro do aro
+TAMANHO = 0.75              # do tamanho do anel do jogador (o aro tem uns 1.6 pixel de diâmetro)
 
 
 class _Escala:
