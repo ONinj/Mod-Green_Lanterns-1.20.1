@@ -52,7 +52,10 @@ public final class Whisper {
         if (ctx == null) return "";
         WhisperFullParams p = new WhisperFullParams(WhisperSamplingStrategy.GREEDY);
         p.language = idioma.toLowerCase(Locale.ROOT);
-        p.nThreads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
+        p.nThreads = Math.max(2, Math.min(6, Runtime.getRuntime().availableProcessors() / 2));
+        // o Whisper sempre "olha" 30 segundos de áudio; aqui ele olha só o tamanho da frase (fica umas 5x mais rápido)
+        float segundos = audio.length / 16000f;
+        p.audioCtx = Math.max(384, Math.min(1500, Math.round(segundos * 50) + 128));
         p.noTimestamps = true;
         p.singleSegment = false;
         p.suppressBlank = true;

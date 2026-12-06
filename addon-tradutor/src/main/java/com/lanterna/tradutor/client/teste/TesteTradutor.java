@@ -67,7 +67,7 @@ public final class TesteTradutor {
         }
         if (t == 90) Rede.CANAL.sendToServer(new Rede.Fala("vem cá a gente precisa recarregar o anel", "pt"));
         if (t == 120) Screenshot.grab(mc.gameDirectory, "tradutor_baloes.png", mc.getMainRenderTarget(), m -> {});
-        if (t == 140) mc.stop();
+        if (t == 500) mc.stop();
     }
 
     private TesteTradutor() {}
