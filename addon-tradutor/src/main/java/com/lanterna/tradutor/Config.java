@@ -12,7 +12,7 @@ public final class Config {
     public static final ForgeConfigSpec.ConfigValue<String> CHAVE_DEEPL;
     public static final ForgeConfigSpec.IntValue ALCANCE;
     public static final ForgeConfigSpec.ConfigValue<String> IDIOMA_FALA;
-    public static final ForgeConfigSpec.BooleanValue ATIVO;
+    public static final ForgeConfigSpec.BooleanValue ATIVO, MOSTRAR_RETORNO;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -28,6 +28,8 @@ public final class Config {
         IDIOMA_FALA = c.comment("Idioma em que você fala: pt ou en (troca no jogo com a tecla Ç). / Language you speak: pt or en (switch in game with the ; key).")
                 .define("idiomaFala", "auto");
         ATIVO = c.comment("Liga o reconhecimento da sua voz. / Turns on recognition of your voice.").define("ativo", true);
+        MOSTRAR_RETORNO = c.comment("Mostra no chat (só para você) o que o anel entendeu da sua fala e a tradução. / Shows in chat (only to you) what the ring understood and the translation.")
+                .define("mostrarRetorno", true);
         CLIENT_SPEC = c.build();
     }
 

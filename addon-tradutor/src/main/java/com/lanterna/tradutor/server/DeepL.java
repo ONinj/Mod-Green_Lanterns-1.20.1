@@ -27,6 +27,12 @@ public final class DeepL {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 500; }
     };
     private static volatile long avisado;
+    private static volatile String falha = "";
+
+    /** Por que a última tradução não saiu, como código (chave, 403, 456, 429, conexao, outro) para quem falou. */
+    public static String motivoFalha() {
+        return Config.CHAVE_DEEPL.get().trim().isEmpty() ? "chave" : falha;
+    }
 
     public static CompletableFuture<String> traduzir(String texto, String de, String para) {
         String chave = Config.CHAVE_DEEPL.get().trim();
@@ -47,6 +53,7 @@ public final class DeepL {
                 .build();
         return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenApply(r -> {
             if (r.statusCode() != 200) {
+                falha = switch (r.statusCode()) { case 403, 456, 429 -> String.valueOf(r.statusCode()); default -> "outro"; };
                 avisar("DeepL respondeu " + r.statusCode() + motivo(r.statusCode()));
                 return null;
             }
@@ -55,6 +62,7 @@ public final class DeepL {
             synchronized (CACHE) { CACHE.put(k, t); }
             return t;
         }).exceptionally(e -> {
+            falha = "conexao";
             avisar("não consegui falar com o DeepL: " + e.getMessage());
             return null;
         });

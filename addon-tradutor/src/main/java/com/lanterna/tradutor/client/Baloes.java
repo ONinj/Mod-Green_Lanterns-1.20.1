@@ -39,6 +39,20 @@ public final class Baloes {
         ATIVOS.put(b.entidade(), new Balao(t, b.cor(), System.currentTimeMillis() + dura));
     }
 
+    /** O que o anel entendeu da SUA fala e a tradução (aparece no chat, só para você). */
+    public static void retorno(Rede.Retorno r) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !com.lanterna.tradutor.Config.MOSTRAR_RETORNO.get()) return;
+        String outro = "pt".equals(r.idioma()) ? "EN" : "PT";
+        Component c = Component.literal("[" + r.idioma().toUpperCase() + "] " + r.original()).withStyle(net.minecraft.ChatFormatting.GRAY);
+        if (!r.traducao().isEmpty())
+            c = c.copy().append(Component.literal("  →  [" + outro + "] " + r.traducao()).withStyle(net.minecraft.ChatFormatting.AQUA));
+        else
+            c = c.copy().append(Component.literal("  ").append(Component.translatable("tradutor.lanterna_tradutor.falha." + r.erro()))
+                    .withStyle(net.minecraft.ChatFormatting.YELLOW));
+        mc.player.displayClientMessage(c, false);
+    }
+
     static void limpar() {
         long agora = System.currentTimeMillis();
         ATIVOS.values().removeIf(b -> b.ate < agora);

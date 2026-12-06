@@ -20,6 +20,7 @@ public final class Ouvido {
     private static final LinkedBlockingQueue<short[]> FILA = new LinkedBlockingQueue<>(500);
     private static final long SILENCIO_MS = 800;   // parou de falar por 0,8 s = fim da frase
     private static Thread linha;
+    private static final Reamostrador REAMOSTRA = new Reamostrador();
 
     /** Chamado pelo Simple Voice Chat com 20 ms de áudio do seu microfone (48 000 amostras por segundo). */
     public static void audio(short[] a) {
@@ -58,7 +59,7 @@ public final class Ouvido {
                 }
                 if (rec == null) continue;
                 if (a != null) {
-                    short[] b = reduzir(a);
+                    short[] b = REAMOSTRA.reduzir(a);
                     temAudio = true;
                     ultimoAudio = System.currentTimeMillis();
                     if (lib.vosk_recognizer_accept_waveform_s(rec, b, b.length) == 1) {
@@ -77,13 +78,6 @@ public final class Ouvido {
         }
     }
 
-    /** 48 000 -> 16 000 amostras por segundo (a média de cada 3). */
-    private static short[] reduzir(short[] a) {
-        short[] b = new short[a.length / 3];
-        for (int i = 0; i < b.length; i++) b[i] = (short) ((a[3 * i] + a[3 * i + 1] + a[3 * i + 2]) / 3);
-        return b;
-    }
-
     private static void enviar(String json, String idioma) {
         if (json == null) return;
         String texto;
@@ -99,7 +93,7 @@ public final class Ouvido {
         mc.execute(() -> {
             if (mc.getConnection() == null || !Rede.CANAL.isRemotePresent(mc.getConnection().getConnection())) return;
             Rede.CANAL.sendToServer(new Rede.Fala(t, idioma));
-            // você vê o que o anel entendeu
+            // você vê na hora o que o anel entendeu (a tradução chega logo depois, no chat)
             mc.gui.setOverlayMessage(Component.literal("[" + idioma.toUpperCase() + "] " + t).withStyle(ChatFormatting.GRAY), false);
         });
     }

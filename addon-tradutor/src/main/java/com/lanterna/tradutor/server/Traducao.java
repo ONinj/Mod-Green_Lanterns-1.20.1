@@ -49,6 +49,8 @@ public final class Traducao {
         MinecraftServer server = quem.server;
         int id = quem.getId();
         final String original = texto;
+        String outro = Idiomas.PT.equals(idioma) ? Idiomas.EN : Idiomas.PT;
+        porIdioma.computeIfAbsent(outro, k -> new ArrayList<>());     // o retorno de quem falou usa essa tradução
         for (Map.Entry<String, List<ServerPlayer>> e : porIdioma.entrySet()) {
             String alvo = e.getKey();
             List<ServerPlayer> leitores = e.getValue();
@@ -59,6 +61,8 @@ public final class Traducao {
             DeepL.traduzir(original, idioma, alvo).whenComplete((t, erro) -> server.execute(() -> {
                 boolean ok = erro == null && t != null && !t.isBlank();
                 enviar(leitores, new Rede.Balao(id, ok ? t : original, cor, idioma, ok));
+                if (alvo.equals(outro) && !quem.hasDisconnected())
+                    Rede.paraJogador(quem, new Rede.Retorno(original, idioma, ok ? t : "", ok ? "" : DeepL.motivoFalha()));
             }));
         }
     }

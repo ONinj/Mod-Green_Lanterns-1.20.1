@@ -3,5 +3,11 @@
   "key.lanterna_tradutor.trocar": "Trocar idioma da fala (PT/EN)",
   "tradutor.lanterna_tradutor.falando_pt": "O anel agora entende você em português",
   "tradutor.lanterna_tradutor.falando_en": "O anel agora entende você em inglês",
-  "tradutor.lanterna_tradutor.erro": "Tradutor do Anel: o reconhecimento de voz não funcionou neste PC (%s)"
+  "tradutor.lanterna_tradutor.erro": "Tradutor do Anel: o reconhecimento de voz não funcionou neste PC (%s)",
+  "tradutor.lanterna_tradutor.falha.chave": "(sem tradução: o servidor não tem a chave do DeepL)",
+  "tradutor.lanterna_tradutor.falha.403": "(sem tradução: a chave do DeepL está errada)",
+  "tradutor.lanterna_tradutor.falha.456": "(sem tradução: a cota do DeepL deste mês acabou)",
+  "tradutor.lanterna_tradutor.falha.429": "(sem tradução: DeepL ocupado, tente de novo)",
+  "tradutor.lanterna_tradutor.falha.conexao": "(sem tradução: o servidor não conseguiu falar com o DeepL)",
+  "tradutor.lanterna_tradutor.falha.outro": "(sem tradução: erro do DeepL, veja o log do servidor)"
 }

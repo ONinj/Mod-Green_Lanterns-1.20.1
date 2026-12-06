@@ -53,7 +53,21 @@ Sem chave o mod continua funcionando, mas o balão mostra a frase original com a
   português" ou "em inglês". Na primeira vez, o mod usa o idioma do seu jogo.
 - **Idioma em que você lê os balões:** é o idioma do seu Minecraft (Opções → Idioma).
 - Fale normalmente no Voice Chat. Quando você para de falar (quase 1 segundo), a frase vai para o servidor e o
-  balão aparece. Você mesmo vê embaixo da tela o que o anel entendeu.
+  balão aparece.
+- **Para conferir a tradução mesmo jogando sozinho:** no chat aparece uma linha que só você vê, com o que o anel
+  entendeu e a tradução. Por exemplo: `[PT] vem cá  →  [EN] come here`. Se a tradução falhar, aparece em amarelo o
+  motivo, por exemplo "o servidor não tem a chave do DeepL". Dá para desligar essa linha em
+  `config/lanterna_tradutor-client.toml` (`mostrarRetorno = false`).
+- O balão em cima da cabeça aparece no idioma do jogo de **quem olha**. Então, com o seu jogo em português, você vê
+  o seu próprio balão em português. Quem está com o jogo em inglês vê em inglês.
+
+### Para o anel entender melhor
+- Use **apertar para falar** no Voice Chat (tecla V → configurações). Na ativação por voz, o começo da frase às vezes
+  é cortado.
+- Fale frases curtas, com uma pausa no fim.
+- Um microfone de headset entende bem melhor que o microfone do notebook ou da webcam.
+- O reconhecimento em português usa um modelo pequeno, que erra mais que o do celular. Palavras comuns funcionam
+  melhor. Nomes como "Sinestro" e "Oa" ele quase nunca acerta.
 - A tecla pode ser trocada em Opções → Controles → "Lanterna - Tradutor do Anel".
 
 ## 5. Privacidade

@@ -30,6 +30,7 @@ public final class Rede {
         CANAL.registerMessage(i++, Fala.class, Fala::escrever, Fala::ler, Fala::tratar, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CANAL.registerMessage(i++, Leitura.class, Leitura::escrever, Leitura::ler, Leitura::tratar, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CANAL.registerMessage(i++, Balao.class, Balao::escrever, Balao::ler, Balao::tratar, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CANAL.registerMessage(i++, Retorno.class, Retorno::escrever, Retorno::ler, Retorno::tratar, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void paraJogador(ServerPlayer p, Object msg) {
@@ -69,6 +70,19 @@ public final class Rede {
         }
         void tratar(Supplier<NetworkEvent.Context> c) {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.tradutor.client.Baloes.receber(this)));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    /**
+     * Servidor -> quem falou: o que o anel entendeu e como ficou no outro idioma (ou por que não traduziu). Assim dá
+     * para conferir a tradução mesmo jogando sozinho.
+     */
+    public record Retorno(String original, String idioma, String traducao, String erro) {
+        void escrever(FriendlyByteBuf b) { b.writeUtf(original, 1000); b.writeUtf(idioma, 8); b.writeUtf(traducao, 1000); b.writeUtf(erro, 300); }
+        static Retorno ler(FriendlyByteBuf b) { return new Retorno(b.readUtf(1000), b.readUtf(8), b.readUtf(1000), b.readUtf(300)); }
+        void tratar(Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.tradutor.client.Baloes.retorno(this)));
             c.get().setPacketHandled(true);
         }
     }
