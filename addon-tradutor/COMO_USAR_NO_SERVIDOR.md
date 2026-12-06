@@ -66,17 +66,19 @@ Sem chave o mod continua funcionando, mas o balão mostra a frase original com a
   é cortado.
 - Fale frases curtas, com uma pausa no fim.
 - Um microfone de headset entende bem melhor que o microfone do notebook ou da webcam.
-- O reconhecimento em português usa um modelo pequeno, que erra mais que o do celular. Palavras comuns funcionam
-  melhor. Nomes como "Sinestro" e "Oa" ele quase nunca acerta.
+- Nomes inventados ("Sinestro", "Oa", "Korugar") às vezes saem escritos de outro jeito.
+- Quem usou a versão 1.0.0 ou 1.0.1 pode apagar, dentro de `.minecraft/lanterna_tradutor/`, as pastas `natives`, `modelos/pt` e `modelos/en`. Eram do Vosk e não são mais usadas (uns 300 MB).
 - A tecla pode ser trocada em Opções → Controles → "Lanterna - Tradutor do Anel".
 
 ## 5. Privacidade
 
-- A sua **voz não sai do seu PC** para ser reconhecida. O reconhecimento é feito pelo Vosk, dentro do próprio
-  jogo.
+- A sua **voz não sai do seu PC** para ser reconhecida. O reconhecimento é feito pelo Whisper, dentro do
+  próprio jogo.
 - Só o **texto** da frase vai para o servidor, e de lá para o DeepL, que traduz.
-- Na primeira vez, o mod copia os arquivos de reconhecimento de voz (uns 100 MB) para a pasta
+- Na primeira vez, o mod copia o arquivo de reconhecimento de voz (190 MB) para a pasta
   `.minecraft/lanterna_tradutor/`. Nada é baixado da internet.
+- O Whisper usa o processador do seu PC por um ou dois segundos depois de cada frase. Em PC fraco, o balão pode
+  demorar um pouco mais para aparecer.
 
 ## 6. Se algo der errado
 

@@ -1,9 +1,9 @@
 package com.lanterna.tradutor.client;
 
 /**
- * Passa o áudio do Voice Chat (48 000 amostras por segundo) para o que o Vosk espera (16 000), cortando antes os
+ * Passa o áudio do Voice Chat (48 000 amostras por segundo) para o que o Whisper espera (16 000), cortando antes os
  * sons agudos que ele não usa (filtro passa-baixa). Sem esse corte, os agudos "dobram" para dentro da voz e
- * atrapalham o reconhecimento. Também ajusta o volume: microfone baixo demais vira chiado para o Vosk.
+ * atrapalham o reconhecimento. Também ajusta o volume: microfone baixo demais vira chiado para o reconhecimento.
  */
 final class Reamostrador {
     private static final int TAPS = 63;

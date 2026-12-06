@@ -3,7 +3,7 @@ package com.lanterna.tradutor.client.teste;
 import com.lanterna.tradutor.Rede;
 import com.lanterna.tradutor.TradutorMod;
 import com.lanterna.tradutor.client.Baloes;
-import com.lanterna.tradutor.client.Vosk;
+import com.lanterna.tradutor.client.Whisper;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -43,11 +43,15 @@ public final class TesteTradutor {
         if (t == 40) {
             new Thread(() -> {
                 long t0 = System.currentTimeMillis();
-                var l = Vosk.lib();
-                TradutorMod.LOGGER.info("TESTE vosk lib={} erro={}", l != null, Vosk.erro);
+                boolean ok = Whisper.abrir();
+                TradutorMod.LOGGER.info("TESTE whisper ok={} erro={} ({} ms)", ok, Whisper.erro, System.currentTimeMillis() - t0);
+                float[] a = new float[16000 * 3];
+                java.util.Random r = new java.util.Random(1);
+                for (int k = 0; k < a.length; k++) a[k] = (float) (r.nextGaussian() * 0.02);
                 for (String i : new String[]{"pt", "en"}) {
-                    var m = Vosk.modelo(i);
-                    TradutorMod.LOGGER.info("TESTE modelo {} ok={} erro={} ({} ms)", i, m != null, Vosk.erro, System.currentTimeMillis() - t0);
+                    long t1 = System.currentTimeMillis();
+                    String txt = Whisper.ouvir(a, i);
+                    TradutorMod.LOGGER.info("TESTE whisper {} 3s de chiado -> '{}' em {} ms", i, txt, System.currentTimeMillis() - t1);
                 }
             }).start();
             mc.player.connection.sendCommand("time set noon");

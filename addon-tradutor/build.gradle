@@ -35,13 +35,22 @@ minecraft {
 }
 
 repositories {
+    mavenCentral()
     // Simple Voice Chat (só a API, para compilar; o mod em si o jogador instala)
     maven { url = 'https://maven.maxhenkel.de/repository/public' }
+}
+
+configurations {
+    // bibliotecas que vão dentro do .jar do complemento (o Whisper)
+    embutir
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.5.0'
+    // Whisper (reconhecimento de voz no próprio PC): vai dentro do jar
+    minecraftLibrary 'io.github.givimad:whisper-jni:1.7.1'
+    embutir 'io.github.givimad:whisper-jni:1.7.1'
 }
 
 tasks.named('jar', Jar).configure {
@@ -56,6 +65,9 @@ tasks.named('jar', Jar).configure {
         ])
     }
     exclude 'com/lanterna/tradutor/client/teste/**'
+    from({ configurations.embutir.collect { zipTree(it) } }) {
+        exclude 'META-INF/**', 'debian-armv7l/**'
+    }
     finalizedBy 'reobfJar'
 }
 

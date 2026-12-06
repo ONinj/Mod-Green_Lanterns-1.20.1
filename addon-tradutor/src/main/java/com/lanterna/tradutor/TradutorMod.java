@@ -12,7 +12,7 @@ import org.slf4j.Logger;
  * Tradutor do Anel (complemento do New Lanterns).
  *
  * Como funciona:
- *  1. o jogador fala no Simple Voice Chat; no PC dele o Vosk transforma a voz em texto (no idioma que ele escolheu
+ *  1. o jogador fala no Simple Voice Chat; no PC dele o Whisper transforma a voz em texto (no idioma que ele escolheu
  *     com a tecla Ç);
  *  2. o texto vai para o servidor, que traduz pelo DeepL (a chave fica só no servidor) para o idioma de cada
  *     jogador perto;
