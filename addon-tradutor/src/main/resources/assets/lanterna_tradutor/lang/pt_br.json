@@ -1,0 +1,7 @@
+{
+  "key.categories.lanterna_tradutor": "Lanterna - Tradutor do Anel",
+  "key.lanterna_tradutor.trocar": "Trocar idioma da fala (PT/EN)",
+  "tradutor.lanterna_tradutor.falando_pt": "O anel agora entende você em português",
+  "tradutor.lanterna_tradutor.falando_en": "O anel agora entende você em inglês",
+  "tradutor.lanterna_tradutor.erro": "Tradutor do Anel: o reconhecimento de voz não funcionou neste PC (%s)"
+}

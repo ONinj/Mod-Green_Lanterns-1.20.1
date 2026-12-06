@@ -1,0 +1,7 @@
+{
+  "key.categories.lanterna_tradutor": "Lantern - Ring Translator",
+  "key.lanterna_tradutor.trocar": "Switch speech language (PT/EN)",
+  "tradutor.lanterna_tradutor.falando_pt": "The ring now understands you in Portuguese",
+  "tradutor.lanterna_tradutor.falando_en": "The ring now understands you in English",
+  "tradutor.lanterna_tradutor.erro": "Ring Translator: voice recognition didn't work on this PC (%s)"
+}

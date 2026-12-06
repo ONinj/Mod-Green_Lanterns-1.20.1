@@ -1,0 +1,42 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="lanterna_tradutor"
+version="${file.jarVersion}"
+displayName="Lanterna - Tradutor do Anel"
+authors="Johann"
+description='''
+Addon for New Lanterns: what you say on Simple Voice Chat appears translated in a bubble above your head, in your Corps color.
+
+Complemento do New Lanterns: o que você fala no Simple Voice Chat aparece traduzido num balão em cima da sua cabeça, na cor da sua Tropa.
+'''
+
+[[dependencies.lanterna_tradutor]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.lanterna_tradutor]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.lanterna_tradutor]]
+    modId="voicechat"
+    mandatory=true
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.lanterna_tradutor]]
+    modId="lanterna"
+    mandatory=false
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

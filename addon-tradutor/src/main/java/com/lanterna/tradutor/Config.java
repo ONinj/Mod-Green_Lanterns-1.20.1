@@ -1,0 +1,35 @@
+package com.lanterna.tradutor;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/**
+ * Configurações.
+ *  - lanterna_tradutor-common.toml (na pasta config do SERVIDOR): a chave do DeepL e o alcance do balão;
+ *  - lanterna_tradutor-client.toml (na pasta config de cada jogador): o idioma da fala.
+ */
+public final class Config {
+    public static final ForgeConfigSpec COMMON_SPEC, CLIENT_SPEC;
+    public static final ForgeConfigSpec.ConfigValue<String> CHAVE_DEEPL;
+    public static final ForgeConfigSpec.IntValue ALCANCE;
+    public static final ForgeConfigSpec.ConfigValue<String> IDIOMA_FALA;
+    public static final ForgeConfigSpec.BooleanValue ATIVO;
+
+    static {
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        CHAVE_DEEPL = b.comment(
+                "Chave da API do DeepL (DeepL API Free ou Pro). Só precisa no SERVIDOR. Vazio = sem tradução (o balão mostra o texto original).",
+                "DeepL API key (Free or Pro). Only needed on the SERVER. Empty = no translation (the bubble shows the original text).")
+                .define("chaveDeepL", "");
+        ALCANCE = b.comment("Até quantos blocos de distância os jogadores veem o balão. / How far (blocks) players see the bubble.")
+                .defineInRange("alcance", 32, 4, 256);
+        COMMON_SPEC = b.build();
+
+        ForgeConfigSpec.Builder c = new ForgeConfigSpec.Builder();
+        IDIOMA_FALA = c.comment("Idioma em que você fala: pt ou en (troca no jogo com a tecla Ç). / Language you speak: pt or en (switch in game with the ; key).")
+                .define("idiomaFala", "auto");
+        ATIVO = c.comment("Liga o reconhecimento da sua voz. / Turns on recognition of your voice.").define("ativo", true);
+        CLIENT_SPEC = c.build();
+    }
+
+    private Config() {}
+}
