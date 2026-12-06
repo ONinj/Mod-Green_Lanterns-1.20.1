@@ -33,6 +33,8 @@ public class EstatuaEntity extends Entity implements software.bernie.geckolib.an
 
     private static final EntityDataAccessor<String> HEROI = SynchedEntityData.defineId(EstatuaEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> REVELADO = SynchedEntityData.defineId(EstatuaEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Tamanho da estátua: 1 = normal (uns 3 blocos); a estátua grande do Shadow na Fonte laranja usa uns 4.5. */
+    private static final EntityDataAccessor<Float> TAMANHO = SynchedEntityData.defineId(EstatuaEntity.class, EntityDataSerializers.FLOAT);
 
     public EstatuaEntity(EntityType<? extends EstatuaEntity> type, Level level) {
         super(type, level);
@@ -44,6 +46,25 @@ public class EstatuaEntity extends Entity implements software.bernie.geckolib.an
     protected void defineSynchedData() {
         entityData.define(HEROI, HallHerois.SHADOW);
         entityData.define(REVELADO, false);
+        entityData.define(TAMANHO, 1f);
+    }
+
+    public float tamanho() { return entityData.get(TAMANHO); }
+
+    public void setTamanho(float t) {
+        entityData.set(TAMANHO, Math.max(0.25f, Math.min(10f, t)));
+        refreshDimensions();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (TAMANHO.equals(key)) refreshDimensions();
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        return super.getDimensions(pose).scale(tamanho());
     }
 
     public String heroi() { return entityData.get(HEROI); }
@@ -66,9 +87,10 @@ public class EstatuaEntity extends Entity implements software.bernie.geckolib.an
             entityData.set(REVELADO, HallHerois.revelado(level().getServer()));
         if (level().isClientSide && HallHerois.SHADOW.equals(heroi()) && !revelado() && random.nextInt(4) == 0) {
             // a sombra solta uma fumaça escura em volta do corpo
-            double a = random.nextDouble() * Math.PI * 2, r = 0.35 + random.nextDouble() * 0.3;
-            level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, getX() + Math.cos(a) * r,
-                    getY() + random.nextDouble() * 2.3, getZ() + Math.sin(a) * r, 0, 0.01, 0);
+            float t = tamanho();
+            double a = random.nextDouble() * Math.PI * 2, r = (0.35 + random.nextDouble() * 0.3) * t;
+            level().addParticle(t > 2 ? net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE : net.minecraft.core.particles.ParticleTypes.SMOKE,
+                    getX() + Math.cos(a) * r, getY() + random.nextDouble() * 2.3 * t, getZ() + Math.sin(a) * r, 0, 0.01, 0);
         }
     }
 
@@ -95,16 +117,18 @@ public class EstatuaEntity extends Entity implements software.bernie.geckolib.an
     @Override public boolean isPickable() { return true; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean canBeCollidedWith() { return true; }
-    @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 160 * 160; }
-    @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return getBoundingBox().expandTowards(0, 5, 0).inflate(1); }
+    @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 256 * 256; }
+    @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return getBoundingBox().expandTowards(0, 5 * tamanho(), 0).inflate(tamanho()); }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (tag.contains("heroi")) setHeroi(tag.getString("heroi"));
+        if (tag.contains("tamanho")) setTamanho(tag.getFloat("tamanho"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putString("heroi", heroi());
+        tag.putFloat("tamanho", tamanho());
     }
 }

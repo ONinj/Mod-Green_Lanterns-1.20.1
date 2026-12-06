@@ -147,6 +147,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional event) {
         com.lanterna.client.uniform.UniformPieces.register(event);
+        com.lanterna.client.hall.EstatuaRenderer.registrarModelos(event);
     }
 
     @SubscribeEvent

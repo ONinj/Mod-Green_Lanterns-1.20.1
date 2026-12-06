@@ -55,6 +55,9 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 - **Clique no pedestal** para ler a lenda completa em forma de livro.
 - **A revelação:** quando o Primeiro Lanterna for revelado na história, a estátua do Shadow ganha a skin dele, o selo e o anel acendem, e a placa vira "Shadow · The Strongest Light · O Primeiro Lanterna", com a lenda completa. Por enquanto isso é ativado com `/lantern hall reveal` (e desfeito com `/lantern hall hide`).
 - A estátua do PizzaMan usa a skin dele **esculpida em mármore**: o mesmo desenho (cabelo, rosto, terno), em tons de pedra clara com veios. A mochila e a caixa de pizza também são de mármore. O Shadow continua sem skin: é a sombra preta até a revelação.
+- **Salão da Sombra (só na Bateria da Tropa Laranja):** na Fonte Laranja, o Hall ganha um segundo salão. Um corredor sai do fundo do Hall (lado leste) e chega a um salão redondo e alto, só com uma **estátua grande do Shadow, de uns 13 blocos**, na mesma pose e proporções da pequena, olhando para a entrada. Placa na passagem: "Salão da Sombra · Tropa Laranja". As outras Tropas continuam só com o Hall e a estátua pequena.
+- **Anéis 3D nas estátuas:** cada estátua usa um anel 3D no punho direito, com a pedra para fora. O PizzaMan usa o anel verde do mod.
+- **Anel exclusivo do Shadow:** um anel de sinete redondo feito a partir da referência: aro grosso de aço escuro que alarga até a cabeça, painéis nas laterais com esmalte laranja brilhando e linhas de aço em relevo tipo circuito com um ponto no meio, e na frente um disco com aro de aço, esmalte laranja e o **símbolo dos Lanternas Laranjas**. O anel brilha mesmo antes da revelação, na sombra preta.
 
 ## 🐞 Correção
 - Corrigido o crash ao abrir o jogo ("MixinTransformerError ... DevAutoTest") da primeira versão de teste da 1.0.3.
@@ -62,3 +65,4 @@ A Saga do Necron agora anda junta no multiplayer. Abre os mundos da 1.0, 1.0.1 e
 ## 🧪 Testado
 - Teste automático com 3 jogadores (um que começa, um amigo, um atrasado com o Anel da Vida e um novato na primeira saga): cena para todos, missões e progresso compartilhados, chaves pessoais separadas, divisão silenciosa com segundo anel e separação dos lados herói/corrompido, e o novato não recebeu nada do Necron.
 - Teste no jogo do Hall dos Heróis dentro da Fonte Verde: o salão e as duas estátuas 3D montados, o Hall das versões de teste anteriores tirado da praça de Oa, clique abrindo o livro, a revelação trocando a estátua e a placa do Shadow, e as poses vistas de frente, de lado e de costas com uma skin de teste.
+- Teste no jogo da Fonte Laranja: Hall, corredor e Salão da Sombra montados, com a estátua grande (tamanho 4.3) no lugar certo. Fotos de perto dos anéis: o anel exclusivo do Shadow (frente e lateral, na estátua pequena e na grande) e o anel verde do PizzaMan.

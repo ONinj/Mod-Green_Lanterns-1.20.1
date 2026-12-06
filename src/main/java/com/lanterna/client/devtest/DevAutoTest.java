@@ -4020,6 +4020,83 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+    /** 1.0.3: os anéis 3D nas mãos das estátuas, de perto, e a estátua grande. */
+    private static void sceneEstatuaAnel() {
+        Minecraft mc = Minecraft.getInstance();
+        palco(mc);
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern hall reveal");
+            var l = sp.serverLevel();
+            String[] h = {"shadow", "pizzaman"};
+            for (int i = 0; i < 2; i++) {
+                var e = com.lanterna.hall.HallEntities.ESTATUA.get().create(l);
+                e.setHeroi(h[i]);
+                e.moveTo(-3 + i * 6 + 0.5, 200, 0.5, 0f, 0f);
+                l.addFreshEntity(e);
+            }
+        }));
+        at(10, () -> server(sp -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); sp.teleportTo(sp.serverLevel(), -4.0, 201.0, 3.0, 180f, 31f); }));
+        at(60, () -> shot("anel_shadow_perto"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -5.6, 200.9, 2.4, 215f, 30f)));
+        at(40, () -> shot("anel_shadow_lado"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 2.9, 202.5, 2.4, 180f, 6f)));
+        at(40, () -> shot("anel_pizzaman_frente"));
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 2.9, 202.5, -1.6, 0f, 6f)));
+        at(40, () -> shot("anel_pizzaman_costas"));
+        at(10, () -> server(sp -> {
+            for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.hall.EstatuaEntity.class, sp.getBoundingBox().inflate(40))) e.discard();
+            var e = com.lanterna.hall.HallEntities.ESTATUA.get().create(sp.serverLevel());
+            e.setHeroi("shadow"); e.setTamanho(com.lanterna.hall.HallHerois.GIGANTE);
+            e.moveTo(0.5, 200, 0.5, 0f, 0f);
+            sp.serverLevel().addFreshEntity(e);
+            sp.teleportTo(sp.serverLevel(), 10.5, 203, 12.5, 140f, -14f); }));
+        at(80, () -> { glog("camera " + mc.player.position() + " olho " + mc.player.getEyeY()); shot("anel_gigante"); });
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -2.5, 208.5, 9.0, 165f, 24f)));
+        at(60, () -> shot("anel_gigante_perto"));
+        at(10, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern hall hide"); }));
+        at(60, () -> shot("anel_gigante_sombra"));
+        at(10, () -> mc.stop());
+    }
+
+    /** 1.0.3: o segundo salão do Hall, só na Fonte laranja, com a estátua grande do Shadow. */
+    private static void sceneSantuario() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); mc.options.hideGui = true; });
+        at(10, () -> server(sp -> { sp.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            sp.teleportTo(sp.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                new net.minecraft.resources.ResourceLocation("lanterna", "fonte_laranja"))), 0.5, 103, 0.5, -90f, 0f); }));
+        waitFor(() -> mc.level.dimension().location().getPath().equals("fonte_laranja") && mc.screen == null, 900);
+        for (int i = 0; i < 4; i++) {
+            at(150, () -> {});
+            waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 60000);
+        }
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 45.5, 104, 0.5, -90f, 0f)));
+        at(200, () -> {});
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 60000);
+        at(100, () -> server(sp -> {
+            var st = sp.serverLevel().getEntitiesOfClass(com.lanterna.hall.EstatuaEntity.class, new net.minecraft.world.phys.AABB(com.lanterna.hall.HallHerois.CENTRO).inflate(80, 30, 30));
+            StringBuilder sb = new StringBuilder();
+            for (var e : st) sb.append(e.heroi()).append("x").append(e.tamanho()).append("@").append(e.blockPosition().toShortString()).append(" ");
+            glog("Fonte Laranja: estátuas=" + st.size() + ": " + sb);
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            sp.teleportTo(sp.serverLevel(), 31.5, 104, 0.5, -90f, 8f); }));
+        at(80, () -> shot("santuario_hall"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 50.5, 103.6, 0.5, -90f, 2f)));
+        at(80, () -> shot("santuario_corredor"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 66.5, 104, 0.5, -90f, -8f)));
+        at(80, () -> shot("santuario_estatua"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 77.5, 106, 6.5, -120f, 15f)));
+        at(60, () -> shot("santuario_perto"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 84.5, 128, -24.5, 0f, 40f)));
+        at(80, () -> shot("santuario_cima"));
+        at(10, () -> mc.stop());
+    }
+
     /** 1.0.3: o Hall dos Heróis dentro da Bateria Central (na Fonte), e a limpeza do Hall antigo da praça da cidade. */
     private static void sceneHall() {
         Minecraft mc = Minecraft.getInstance();
@@ -10452,6 +10529,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("tunelnave")) sceneTunelNave();
         else if (ENABLED && SCENE.equals("hall")) sceneHall();
         else if (ENABLED && SCENE.equals("estatuapose")) sceneEstatuaPose();
+        else if (ENABLED && SCENE.equals("estatuaanel")) sceneEstatuaAnel();
+        else if (ENABLED && SCENE.equals("santuario")) sceneSantuario();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

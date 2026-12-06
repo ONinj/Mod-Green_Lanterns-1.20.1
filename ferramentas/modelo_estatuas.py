@@ -162,7 +162,7 @@ def base(heroi):
         g.cubo("pedestal", (math.cos(a) * 3.2 - 0.6, 11 + math.sin(a) * 3.2 - 0.6, 11.05), (1.2, 1.2, 0.5), FRISO)
     g.cubo("pedestal", (-0.8, 10.2, 11.0), (1.6, 1.6, 0.6), BRILHO)
 
-    anel(g, Y, aw)
+    # o anel agora é o modelo 3D do anel (desenhado pelo jogo na mão: EstatuaRenderer.Anel)
     if heroi == "shadow":
         # o selo: rachaduras que saem do punho no topo do pedestal, e um círculo em volta
         fx, fz = -6.2, -7.4

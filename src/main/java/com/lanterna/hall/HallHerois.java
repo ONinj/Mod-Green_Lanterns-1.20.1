@@ -64,9 +64,23 @@ public final class HallHerois {
         return "hall_fonte:" + tropa + ":v1";
     }
 
+    /** A Tropa laranja tem um segundo salão, só com a estátua grande do Shadow. */
+    public static final String TROPA_SANTUARIO = "laranja";
+    /** Centro do segundo salão, a leste do Hall (ligado por um corredor). */
+    public static final BlockPos SANTUARIO = new BlockPos(84, 100, 0);
+    public static final int RS = 17;
+    /** Tamanho da estátua grande (1 = a normal, de uns 3 blocos): uns 13 blocos de altura. */
+    public static final float GIGANTE = 4.3f;
+
+    private static String chaveSantuario(String tropa) {
+        return "hall_fonte:" + tropa + ":santuario:v1";
+    }
+
     /** Faz o Hall da Fonte em que o jogador está ser construído de novo. */
     public static void refazer(MinecraftServer s, String dimensao) {
-        if (dimensao.startsWith("fonte_")) LoreWorldData.get(s).resetSite(chave(dimensao.substring(6)));
+        if (!dimensao.startsWith("fonte_")) return;
+        LoreWorldData.get(s).resetSite(chave(dimensao.substring(6)));
+        LoreWorldData.get(s).resetSite(chaveSantuario(dimensao.substring(6)));
     }
 
     @SubscribeEvent
@@ -76,7 +90,20 @@ public final class HallHerois {
         var d = LoreWorldData.get(p.server);
         String tropa = Fonte.fonteDe(l);
         if (tropa != null) {
-            if (d.siteBuilt(chave(tropa)) || !d.siteBuilt("fonte_" + tropa + ":v061c")) return;
+            if (!d.siteBuilt("fonte_" + tropa + ":v061c")) return;
+            if (d.siteBuilt(chave(tropa))) {
+                if (!TROPA_SANTUARIO.equals(tropa) || d.siteBuilt(chaveSantuario(tropa))) return;
+                double sx = p.getX() - SANTUARIO.getX(), sz = p.getZ() - SANTUARIO.getZ();
+                if (sx * sx + sz * sz > 110 * 110 || !l.hasChunkAt(SANTUARIO.offset(RS + 1, 0, RS + 1))
+                        || !l.hasChunkAt(SANTUARIO.offset(RS + 1, 0, -RS - 1)) || !l.hasChunkAt(CENTRO.offset(R, 0, 0))) return;
+                d.markSite(chaveSantuario(tropa));
+                try {
+                    construirSantuario(l, tropa);
+                } catch (Exception ex) {
+                    LanternaMod.LOGGER.warn("Lanterna: falha ao montar o Santuário da Sombra na Fonte {}", tropa, ex);
+                }
+                return;
+            }
             double dx = p.getX() - CENTRO.getX(), dz = p.getZ() - CENTRO.getZ();
             if (dx * dx + dz * dz > 90 * 90 || !l.hasChunkAt(CENTRO.offset(R, 0, R)) || !l.hasChunkAt(CENTRO.offset(-R - 14, 0, -R))) return;
             d.markSite(chave(tropa));
@@ -165,6 +192,76 @@ public final class HallHerois {
                 if (Math.abs(dx) == 2 || Math.abs(dz) == 2) set(l, c.offset(dx, 0, s * LADO + dz), sombra ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : luz);
         }
         LanternaMod.LOGGER.info("Lanterna: Hall dos Heróis montado na Fonte {} ({})", tropa, c);
+    }
+
+    /**
+     * O segundo salão (só na Fonte laranja): um corredor sai do lado leste do Hall e chega a um salão redondo e alto,
+     * com a estátua grande do Shadow (uns 13 blocos) olhando para a entrada.
+     */
+    public static void construirSantuario(ServerLevel l, String tropa) {
+        Block[] cor = FonteMundo.cores(tropa);
+        BlockState vidro = cor[0].defaultBlockState(), luz = cor[1].defaultBlockState(), piso = cor[2].defaultBlockState(), borda = cor[3].defaultBlockState();
+        BlockState ar = Blocks.AIR.defaultBlockState(), preto = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+        BlockPos c = SANTUARIO;
+        int alto = 20;
+        for (EstatuaEntity e : l.getEntitiesOfClass(EstatuaEntity.class, new AABB(c).inflate(RS + 4, 30, RS + 4))) e.discard();
+
+        // o chão redondo: anéis de pedra e luz, com um caminho até a estátua
+        for (int dx = -RS; dx <= RS; dx++) for (int dz = -RS; dz <= RS; dz++) {
+            double dd = Math.sqrt(dx * dx + dz * dz);
+            if (dd > RS + 0.5) continue;
+            for (int y = 1; y <= alto + 2; y++) set(l, c.offset(dx, y, dz), ar);
+            BlockState chao = dd > RS - 0.7 ? borda : ((int) dd % 4 == 0) ? luz : ((dx + dz) & 1) == 0 ? piso : borda;
+            if (dd <= 6.5) chao = ((int) dd == 6) ? luz : preto;  // o chão escuro em volta do pedestal
+            set(l, c.offset(dx, 0, dz), chao);
+            set(l, c.offset(dx, -1, dz), Blocks.BLACK_CONCRETE.defaultBlockState());
+        }
+        for (int dx = -RS + 1; dx <= -7; dx++) for (int w = -1; w <= 1; w++) set(l, c.offset(dx, 0, w), w == 0 && dx % 3 == 0 ? luz : piso);
+
+        // colunas altas em roda (menos na entrada, a oeste) e dois anéis de vidro no alto
+        for (int i = 0; i < 20; i++) {
+            double a = Math.PI * 2 * i / 20;
+            int x = (int) Math.round(Math.cos(a) * (RS - 1)), z = (int) Math.round(Math.sin(a) * (RS - 1));
+            if (x < -RS + 4 && Math.abs(z) <= 3) continue;
+            for (int y = 1; y <= alto - 1; y++) set(l, c.offset(x, y, z), y == alto - 1 ? luz : y % 5 == 0 ? vidro : borda);
+        }
+        for (int i = 0; i < 140; i++) {
+            double a = Math.PI * 2 * i / 140;
+            for (int r = RS - 2; r <= RS - 1; r++)
+                set(l, c.offset((int) Math.round(Math.cos(a) * r), alto, (int) Math.round(Math.sin(a) * r)), vidro);
+        }
+
+        // o corredor do Hall até aqui (abre as colunas do lado leste do Hall)
+        BlockPos h = CENTRO;
+        for (int z = -3; z <= 3; z++) for (int y = 1; y <= 9; y++) set(l, h.offset(R - 1, y, z), ar);
+        int x0 = h.getX() + R - 2, x1 = c.getX() - RS + 1;
+        for (int x = x0; x <= x1; x++) for (int w = -3; w <= 3; w++) {
+            BlockPos q = new BlockPos(x, c.getY(), w);
+            boolean lado = Math.abs(w) == 3;
+            if (x > h.getX() + R) {
+                set(l, q, lado ? borda : (w == 0 && x % 3 == 0) ? luz : piso);
+                set(l, q.below(), Blocks.BLACK_CONCRETE.defaultBlockState());
+                for (int y = 1; y <= 7; y++) set(l, q.above(y), lado ? (y == 7 ? luz : y % 3 == 0 ? vidro : borda) : y == 7 ? vidro : ar);
+            } else if (!lado) {
+                set(l, q, (w == 0 && x % 3 == 0) ? luz : piso);
+            }
+        }
+        // a placa na saída do Hall
+        BlockPos arco = new BlockPos(h.getX() + R + 1, c.getY(), 0);
+        for (int z = -3; z <= 3; z++) set(l, arco.offset(0, 8, z), Math.abs(z) == 3 || z == 0 ? luz : borda);
+        for (int z = -3; z <= 3; z += 6) set(l, arco.offset(0, 8, z).above(), luz);
+        placa(l, arco.offset(-1, 8, 0), Direction.WEST, "hall.lanterna.placa_santuario", "hall.lanterna.placa_santuario2");
+        placa(l, arco.offset(1, 8, 0), Direction.EAST, "hall.lanterna.placa_santuario", "hall.lanterna.placa_santuario2");
+
+        // a estátua grande, olhando para a entrada (oeste)
+        EstatuaEntity e = HallEntities.ESTATUA.get().create(l);
+        if (e != null) {
+            e.setHeroi(SHADOW);
+            e.setTamanho(GIGANTE);
+            e.moveTo(c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 90f, 0f);
+            l.addFreshEntity(e);
+        }
+        LanternaMod.LOGGER.info("Lanterna: Santuário da Sombra montado na Fonte {} ({})", tropa, c);
     }
 
     // ===================== limpeza da praça da cidade (versões de teste) =====================
