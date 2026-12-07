@@ -2283,3 +2283,10 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - **Capítulo 7, Hora Zero.** O Dario tenta refazer o tempo para trazer Porto Celeste de volta. Três **fendas do tempo** abrem em volta da Vila Aurora: vença os Ecos do Tempo e fique 5 segundos dentro de cada fenda para selá-la. Depois Aurora começa a sumir: defenda o centro da vila de três ondas.
 - **Capítulo 8, O Confronto.** Sobre Porto Celeste, a luta contra **Dario Vale, o Arauto do Parallax**, em três fases: construtos verdes, o medo e, por fim, o **Parallax** aparecendo gigante para fora do corpo dele, com ondas de choque. O Dario não morre: cai de joelhos.
 - **Capítulo 9, Renascimento.** Fique perto do Dario e **agache** para arrancar o Parallax com a força de vontade (levantar perde força aos poucos). O Parallax foge para Oa e é preso na Bateria Central, que se reacende. O Dario se redime e volta para a Tropa. Prêmio: 30 níveis de experiência.
+
+## 1.8.0 — O Setor Proibido e a Dimensão das Entidades
+- O Setor Proibido (o centro do universo) fica depois de todos os planetas da saga: pega o quadrado que cobre Terra, Tropas e lendários, a ponta mais longe da Terra, e a poeira começa 200 blocos depois (portão a ~602 mil blocos da Terra).
+- Só Arautos veem o setor no mapa e passam pelo portão; quem não é Arauto é empurrado para longe.
+- Piloto automático de um Arauto indo para lá: o salto no hiperespaço chega em ~35 s (testado: 36,2 s, ~20 mil blocos/s).
+- Galáxia de poeira cósmica redonda (~20 mil blocos) com estrelas, 14 mini sóis e o Portão das Entidades modelado em blocos no meio.
+- Dimensão `lanterna:entidades`: morros e vales, céu estrelado e sete biomas (um por entidade): Campos da Fúria, Desfiladeiro da Cobiça, Ermo do Medo, Selva da Vontade, Bosque da Esperança, Vale da Compaixão, Jardim do Amor. Voando bem alto volta para o espaço, ao lado do portão.
