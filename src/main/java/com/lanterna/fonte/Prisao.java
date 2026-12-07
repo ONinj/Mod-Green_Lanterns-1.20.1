@@ -49,6 +49,9 @@ public final class Prisao {
     }
 
     public static void falar(ServerPlayer p, String tropa) {
+        // 1.6.0: a prisão quebrada (a entidade já saiu) e o caminho à força
+        if (com.lanterna.arauto.ArautoDados.get(p.server).livre(tropa)) { com.lanterna.arauto.Arautos.informar(p, tropa); return; }
+        if (com.lanterna.arauto.ArautoMissoes.clique(p, tropa)) return;
         var anel = com.lanterna.lore.Factions.playerCorps(p);
         String alvo = anel != null ? anel.id().getPath() : com.lanterna.fonte.Desafios.tropa(tropa).corps().id().getPath();
         p.level().playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.6f, 0.45f);

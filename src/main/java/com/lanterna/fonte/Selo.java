@@ -82,12 +82,26 @@ public final class Selo {
         for (Vec3[] c : Prisao.correntes())
             for (int i = 0; i < c.length - 1 && ponto == null; i++) ponto = toca(de, ate, c[i], c[i + 1]);
         if (ponto == null) return;
+        // 1.6.0: a entidade já saiu: as correntes estão no chão
+        if (com.lanterna.arauto.ArautoDados.get(p.server).livre(tropa)) {
+            p.displayClientMessage(Component.translatable("arauto.lanterna.selo_quebrado"), true);
+            return;
+        }
         long agora = p.serverLevel().getGameTime();
         CompoundTag d = p.getPersistentData();
         if (agora - d.getLong("lanterna_selo_ultimo") < 10) return;   // a cada meio segundo
         d.putLong("lanterna_selo_ultimo", agora);
         ServerLevel l = p.serverLevel();
         Tropa t = Desafios.tropa(tropa);
+        // 1.6.0: tomando o poder à força (missão 1): o laser de qualquer anel enfraquece o selo, sem castigo
+        if (com.lanterna.arauto.ArautoMissoes.forcando(p, tropa)) {
+            somar(p.server, tropa, -1);
+            l.sendParticles(ParticleTypes.SMOKE, ponto.x, ponto.y, ponto.z, 12, 0.3, 0.3, 0.3, 0.02);
+            l.playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
+            p.displayClientMessage(Component.translatable("arauto.lanterna.selo_cedendo", Math.round(forca(p.server, tropa)), com.lanterna.arauto.Arautos.SELO_FORCA).withStyle(ChatFormatting.DARK_PURPLE), true);
+            enviar(p, tropa);
+            return;
+        }
         var anel = com.lanterna.lore.Factions.playerCorps(p);
         if (t == null || anel != t.corps()) {
             p.displayClientMessage(Component.translatable("selo.lanterna.outro_anel").withStyle(ChatFormatting.GRAY), true);
@@ -123,6 +137,7 @@ public final class Selo {
             return;
         }
         somar(p.server, tropa, 1);
+        com.lanterna.arauto.Arautos.reforcou(p, tropa);
         Tarefas.contar(p, "selo", 1);
         l.sendParticles(ParticleTypes.END_ROD, ponto.x, ponto.y, ponto.z, 6, 0.3, 0.3, 0.3, 0.05);
         l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.8f + antes / 100f);
@@ -160,15 +175,16 @@ public final class Selo {
         if (tropa != null) enviar(p, tropa);
     }
 
-    static void enviar(ServerPlayer p, String tropa) {
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Sync(tropa, forca(p.server, tropa)));
+    public static void enviar(ServerPlayer p, String tropa) {
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Sync(tropa, forca(p.server, tropa), com.lanterna.arauto.ArautoDados.get(p.server).livre(tropa)));
     }
 
-    public record Sync(String tropa, float forca) {
-        public static void encode(Sync m, FriendlyByteBuf b) { b.writeUtf(m.tropa); b.writeFloat(m.forca); }
-        public static Sync decode(FriendlyByteBuf b) { return new Sync(b.readUtf(), b.readFloat()); }
+    /** 1.6.0: livre = a entidade já saiu (a prisão fica quebrada e apagada). */
+    public record Sync(String tropa, float forca, boolean livre) {
+        public static void encode(Sync m, FriendlyByteBuf b) { b.writeUtf(m.tropa); b.writeFloat(m.forca); b.writeBoolean(m.livre); }
+        public static Sync decode(FriendlyByteBuf b) { return new Sync(b.readUtf(), b.readFloat(), b.readBoolean()); }
         public static void handle(Sync m, Supplier<NetworkEvent.Context> ctx) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.PrisaoCliente.forcaSelo = m.forca);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> { com.lanterna.client.entidades.PrisaoCliente.forcaSelo = m.forca; com.lanterna.client.entidades.PrisaoCliente.livre = m.livre; });
             ctx.get().setPacketHandled(true);
         }
     }

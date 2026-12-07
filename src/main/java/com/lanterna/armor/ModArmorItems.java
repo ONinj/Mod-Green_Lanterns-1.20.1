@@ -13,6 +13,16 @@ public class ModArmorItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, ModArmorMaterials.MODID);
 
+    // 1.6.0: o uniforme 3D do Dario Vale (só a entidade dele usa)
+    public static final RegistryObject<Item> DARIO_HELMET = ITEMS.register("traje_dario_helmet", () -> new TrajeDarioItem(ArmorItem.Type.HELMET, false));
+    public static final RegistryObject<Item> DARIO_CHESTPLATE = ITEMS.register("traje_dario_chestplate", () -> new TrajeDarioItem(ArmorItem.Type.CHESTPLATE, false));
+    public static final RegistryObject<Item> DARIO_LEGGINGS = ITEMS.register("traje_dario_leggings", () -> new TrajeDarioItem(ArmorItem.Type.LEGGINGS, false));
+    public static final RegistryObject<Item> DARIO_BOOTS = ITEMS.register("traje_dario_boots", () -> new TrajeDarioItem(ArmorItem.Type.BOOTS, false));
+    public static final RegistryObject<Item> DARIO_PX_HELMET = ITEMS.register("traje_dario_parallax_helmet", () -> new TrajeDarioItem(ArmorItem.Type.HELMET, true));
+    public static final RegistryObject<Item> DARIO_PX_CHESTPLATE = ITEMS.register("traje_dario_parallax_chestplate", () -> new TrajeDarioItem(ArmorItem.Type.CHESTPLATE, true));
+    public static final RegistryObject<Item> DARIO_PX_LEGGINGS = ITEMS.register("traje_dario_parallax_leggings", () -> new TrajeDarioItem(ArmorItem.Type.LEGGINGS, true));
+    public static final RegistryObject<Item> DARIO_PX_BOOTS = ITEMS.register("traje_dario_parallax_boots", () -> new TrajeDarioItem(ArmorItem.Type.BOOTS, true));
+
     public static final RegistryObject<Item> TROPA_VERDE_HELMET = ITEMS.register("tropa_verde_helmet",
             () -> new UniformeTropaItem(ModArmorMaterials.TROPA_VERDE, ArmorItem.Type.HELMET, new Item.Properties(), "verde"));
     public static final RegistryObject<Item> TROPA_VERDE_CHESTPLATE = ITEMS.register("tropa_verde_chestplate",
@@ -121,7 +131,7 @@ public class ModArmorItems {
     /** Todas as peças, na ordem das Tropas (para a aba criativa). */
     public static java.util.List<Item> all() {
         java.util.List<Item> list = new java.util.ArrayList<>();
-        for (RegistryObject<Item> item : ITEMS.getEntries()) list.add(item.get());
+        for (RegistryObject<Item> item : ITEMS.getEntries()) if (!(item.get() instanceof TrajeDarioItem)) list.add(item.get());
         return list;
     }
 }

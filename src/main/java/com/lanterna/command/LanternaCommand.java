@@ -66,6 +66,20 @@ public final class LanternaCommand {
                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("hiper.lanterna.cmd_sair"), false);
                     return 1;
                 })))
+                // 1.6.0: quem é o Arauto de cada entidade (qualquer jogador); prender de volta (operador)
+                .then(Commands.literal("arauto")
+                        .executes(c -> { arautos(c.getSource()); return 1; })
+                        .then(Commands.literal("prender").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
+                                        .executes(c -> {
+                                            String t = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa");
+                                            if (com.lanterna.arauto.Arautos.tropa(t) == null) return 0;
+                                            com.lanterna.arauto.Arautos.prender(c.getSource().getServer(), t);
+                                            c.getSource().sendSuccess(() -> Component.translatable("arauto.lanterna.preso", com.lanterna.arauto.Arautos.entidade(t)), true);
+                                            return 1;
+                                        }))))
                 // 1.3.1: qualquer jogador: seguir outro no hiperespaço (sem nome = parar)
                 .then(Commands.literal("seguir")
                         .executes(c -> { com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(), ""); return 1; })
@@ -518,5 +532,19 @@ public final class LanternaCommand {
         final int a = ligados, b = presos;
         src.sendSuccess(() -> Component.translatable("commands.lanterna.acabar", raio, a, b), true);
         return a + b;
+    }
+
+    /** 1.6.0: a lista das entidades: presa (com a força do selo) ou com Arauto (quem, como e quanto). */
+    private static void arautos(CommandSourceStack src) {
+        var d = com.lanterna.arauto.ArautoDados.get(src.getServer());
+        src.sendSuccess(() -> Component.translatable("arauto.lanterna.lista").withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        for (var t : com.lanterna.baterias.Tropa.values()) {
+            Component linha = d.livre(t.nome)
+                    ? Component.translatable("arauto.lanterna.lista_livre", com.lanterna.arauto.Arautos.entidade(t.nome), d.nome(t.nome),
+                        Component.translatable("arauto.lanterna.modo." + d.modo(t.nome)), Math.round(d.forca(t.nome)))
+                    : Component.translatable("arauto.lanterna.lista_presa", com.lanterna.arauto.Arautos.entidade(t.nome),
+                        Math.round(com.lanterna.fonte.Selo.forca(src.getServer(), t.nome)));
+            src.sendSuccess(() -> linha.copy().withStyle(s -> s.withColor(t.cor)), false);
+        }
     }
 }

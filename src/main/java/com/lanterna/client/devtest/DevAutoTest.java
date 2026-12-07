@@ -4319,6 +4319,107 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM parallax4"); mc.stop(); });
     }
 
+    /** 1.6.0: o uniforme 3D do Dario (verde e Parallax). */
+    private static void sceneDario3d() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("time set noon"); mc.options.hideGui = true; });
+        at(10, () -> server(sp -> {
+            var l = sp.serverLevel();
+            sp.teleportTo(l, sp.getX(), sp.getY() + 40, sp.getZ(), 180, 10);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            String[] roles = {"dario", "dario_parallax"};
+            for (int i = 0; i < 2; i++) {
+                var e = com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.TERRANO).create(l);
+                e.moveTo(sp.getX() + (i == 0 ? 1.1 : -1.1), sp.getY(), sp.getZ() - 3.4, 0, 0);
+                e.setRole(roles[i], e.blockPosition());
+                e.setNoAi(true); e.setNoGravity(true); e.setInvulnerable(true); e.addTag("teste_dario");
+                e.setYHeadRot(0); e.setYBodyRot(0);
+                l.addFreshEntity(e);
+            }
+        }));
+        at(40, () -> shot("dario3d_frente"));
+        at(5, () -> server(sp -> { for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(8), x -> x.getTags().contains("teste_dario"))) { e.setYRot(180); e.setYHeadRot(180); e.setYBodyRot(180); } }));
+        at(20, () -> shot("dario3d_costas"));
+        at(5, () -> server(sp -> { for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(8), x -> x.getTags().contains("teste_dario"))) { e.setYRot(60); e.setYHeadRot(60); e.setYBodyRot(60); } }));
+        at(20, () -> shot("dario3d_lado"));
+        at(10, () -> { glog("FIM dario3d"); mc.stop(); });
+    }
+
+    /** 1.6.0: os Arautos das entidades (confiança e força) e a prisão quebrada. */
+    private static void sceneArauto() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        Runnable estado = () -> server(sp -> { var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            var md = com.lanterna.mission.MissionManager.data(sp);
+            glog("arauto: verde livre=" + d.livre("verde") + " nome=" + d.nome("verde") + " pct=" + d.forca("verde") + " | vermelho livre=" + d.livre("vermelho")
+                    + " nome=" + d.nome("vermelho") + " pct=" + d.forca("vermelho") + " modo=" + d.modo("vermelho")
+                    + " | missoes=" + md.active().keySet().stream().filter(k -> k.startsWith("arauto_")).toList()
+                    + " resist=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE) + " forca=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)); });
+        at(40, () -> { cmd("gamemode creative"); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            com.lanterna.arauto.Arautos.prender(sp.server, "verde");
+            com.lanterna.arauto.Arautos.prender(sp.server, "vermelho");
+            var md = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(md.active().keySet())) if (k.startsWith("arauto_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_verde"));
+            sp.teleportTo(sp.server.getLevel(k), 30.5, 112, -30.5, 135, 15); sp.getAbilities().invulnerable = true; sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(10, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 48.5, 136, -22.5, 135, 25)));
+        at(110, () -> { mc.options.hideGui = true; var alvo = new net.minecraft.world.phys.Vec3(0.5, 108, -92); var d = alvo.subtract(mc.player.getEyePosition());
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)))); });
+        at(10, () -> shot("prisao_inteira"));
+        at(2, () -> mc.options.hideGui = false);
+        // confiança: a vigília quase completa e o selo cedendo
+        at(5, () -> server(sp -> { sp.getPersistentData().getCompound("lanterna_arauto").putInt("vig_verde", com.lanterna.arauto.Arautos.VIGILIA - 3);
+            com.lanterna.fonte.Selo.somar(sp.server, "verde", -100); }));
+        at(100, estado);
+        at(60, () -> { mc.options.hideGui = true; var alvo = new net.minecraft.world.phys.Vec3(0.5, 108, -92); var d = alvo.subtract(mc.player.getEyePosition());
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)))); });
+        at(10, () -> shot("prisao_quebrada"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -40.5, 122, -20.5, 0, 0)));
+        at(30, () -> { var alvo = new net.minecraft.world.phys.Vec3(0.5, 108, -92); var d = alvo.subtract(mc.player.getEyePosition());
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)))); });
+        at(10, () -> shot("prisao_quebrada_2"));
+        at(2, () -> mc.options.hideGui = false);
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 104, -40.5, 180, 12)));
+        at(40, () -> shot("prisao_quebrada_frente"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), -32.5, 108, -70.5, -120, 18)));
+        at(40, () -> shot("prisao_quebrada_lado"));
+        // clique direito na prisão quebrada
+        at(5, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL);
+            var alvo = new net.minecraft.world.phys.Vec3(0.5, 110, -92); var d = alvo.subtract(mc.player.getEyePosition());
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)))); });
+        at(5, () -> { glog("mira na prisao quebrada=" + com.lanterna.client.entidades.PrisaoCliente.miraCorrente()); net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey()); });
+        at(30, () -> shot("prisao_info"));
+        // à força: a prisão do Açougueiro
+        at(10, () -> server(sp -> { var k = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_vermelho"));
+            sp.teleportTo(sp.server.getLevel(k), 0.5, 103, -40.5, 180, 0); }));
+        at(80, () -> server(sp -> { sp.setShiftKeyDown(true); com.lanterna.fonte.Prisao.falar(sp, "vermelho"); sp.setShiftKeyDown(false); }));
+        at(10, estado);
+        at(5, () -> server(sp -> com.lanterna.fonte.Selo.somar(sp.server, "vermelho", -90)));
+        at(40, estado);
+        at(5, () -> server(sp -> { var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            for (String c : new String[]{"clear @s", "give @s minecraft:nether_star 1", "give @s minecraft:echo_shard 8", "give @s minecraft:crying_obsidian 16"}) sp.server.getCommands().performPrefixedCommand(src, c);
+            com.lanterna.mission.MissionManager.evaluate(sp, com.lanterna.mission.MissionManager.data(sp)); }));
+        at(20, () -> server(sp -> { estado.run(); glog("lamina=" + sp.getInventory().countItem(com.lanterna.lore.LoreItems.QUEBRA_SELO.get())); }));
+        at(60, () -> server(sp -> glog("carcereiro=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80),
+                m -> m.getTags().contains("lanterna_carcereiro")).size())));
+        at(20, () -> shot("carcereiro"));
+        at(5, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(120),
+                m -> m.getTags().contains("lanterna_carcereiro")).forEach(m -> m.hurt(sp.damageSources().playerAttack(sp), 10000))));
+        at(20, estado);
+        at(5, () -> server(sp -> { int slot = -1; for (int i = 0; i < 36; i++) if (sp.getInventory().getItem(i).is(com.lanterna.lore.LoreItems.QUEBRA_SELO.get())) slot = i;
+            if (slot >= 0) { var it = sp.getInventory().getItem(slot); sp.getInventory().setItem(slot, sp.getInventory().getItem(sp.getInventory().selected)); sp.getInventory().setItem(sp.getInventory().selected, it); }
+            com.lanterna.fonte.Prisao.falar(sp, "vermelho"); }));
+        at(60, estado);
+        at(10, () -> shot("forca_fim"));
+        at(5, () -> server(sp -> { try { sp.server.getCommands().getDispatcher().execute("lantern arauto", sp.createCommandSourceStack()); glog("comando arauto ok"); } catch (Exception ex) { glog("comando arauto erro " + ex.getMessage()); } }));
+        at(20, () -> shot("lista"));
+        at(5, () -> server(sp -> { com.lanterna.arauto.Arautos.prender(sp.server, "verde"); com.lanterna.arauto.Arautos.prender(sp.server, "vermelho");
+            sp.getAbilities().invulnerable = false; sp.onUpdateAbilities(); sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }));
+        at(20, () -> { glog("FIM arauto"); mc.stop(); });
+    }
+
     /** 1.4.2: o comando /lantern saga pular. */
     private static void scenePular() {
         Minecraft mc = Minecraft.getInstance();
@@ -10960,6 +11061,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
         else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
+        else if (ENABLED && SCENE.equals("dario3d")) sceneDario3d();
+        else if (ENABLED && SCENE.equals("arauto")) sceneArauto();
         else if (ENABLED && SCENE.equals("pular")) scenePular();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();

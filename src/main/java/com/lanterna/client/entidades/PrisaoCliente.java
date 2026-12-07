@@ -55,14 +55,15 @@ public final class PrisaoCliente {
     }
 
     static final class Modelo extends GeoModel<Ator> {
-        @Override public ResourceLocation getModelResource(Ator a) { return LanternaMod.id("geo/entity/prisao_caixao.geo.json"); }
-        @Override public ResourceLocation getTextureResource(Ator a) { return LanternaMod.id("textures/entity/prisao_caixao.png"); }
+        // 1.6.0: depois que a entidade sai, o caixão quebrado e apagado (ferramentas/modelo_prisao_quebrada.py)
+        @Override public ResourceLocation getModelResource(Ator a) { return LanternaMod.id(livre ? "geo/entity/prisao_caixao_quebrado.geo.json" : "geo/entity/prisao_caixao.geo.json"); }
+        @Override public ResourceLocation getTextureResource(Ator a) { return LanternaMod.id(livre ? "textures/entity/prisao_caixao_quebrado.png" : "textures/entity/prisao_caixao.png"); }
         @Override public ResourceLocation getAnimationResource(Ator a) { return LanternaMod.id("animations/entity/necron.animation.json"); }
 
         @Override
         public void setCustomAnimations(Ator a, long id, AnimationState<Ator> st) {
             // a tampa treme quando a entidade fala
-            float tr = falando;
+            float tr = livre ? 0 : falando;
             getBone("tampa").ifPresent(b -> {
                 b.setRotX((float) Math.sin(a.tempo * 2.1) * 0.006f * tr);
                 b.setRotZ((float) Math.sin(a.tempo * 1.7 + 1) * 0.008f * tr);
@@ -85,6 +86,7 @@ public final class PrisaoCliente {
                 public void render(PoseStack ps, Ator an, BakedGeoModel model, RenderType type, MultiBufferSource bufs, VertexConsumer buffer, float pt, int luz, int ov) {
                     // 0.60.8: as rachaduras brilham como lava/energia correndo, na cor da própria Tropa: duas fases da lava
                     // que se alternam devagar (o calor parece andar pelas rachaduras)
+                    if (livre) return;   // apagada: as rachaduras não brilham mais
                     ps.pushPose();
                     ps.translate(-0.5, -0.51, -0.5);
                     for (int k = 0; k < 2; k++) {
@@ -112,6 +114,8 @@ public final class PrisaoCliente {
 
     /** A força do selo (0..100), mandada pelo servidor: correntes fracas piscam e perdem o brilho. */
     public static float forcaSelo = 100;
+    /** 1.6.0: a entidade já saiu desta prisão (mandado pelo servidor com a força do selo). */
+    public static boolean livre;
 
     public static List<Vec3[]> correntes() { return com.lanterna.fonte.Prisao.correntes(); }
 
@@ -161,7 +165,7 @@ public final class PrisaoCliente {
         PoseStack ps = e.getPoseStack();
         var buf = mc.renderBuffers().bufferSource();
         if (rend == null) rend = new Rend();
-        rend.brilho = 0.75f + 0.25f * (float) Math.sin(tempo * 0.05) + 0.4f * falando;
+        rend.brilho = livre ? 0 : 0.75f + 0.25f * (float) Math.sin(tempo * 0.05) + 0.4f * falando;
         rend.tropa = t.nome;
         rend.fase = 0.5f + 0.5f * (float) Math.sin(tempo * 0.035);
         rend.ator.tempo = tempo;
@@ -180,7 +184,7 @@ public final class PrisaoCliente {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         Tropa t = tropaDaFonte();
-        if (t == null) return;
+        if (t == null || livre) return;   // 1.6.0: quebrada: as correntes de energia estão no chão (parte do modelo)
         float tempo = mc.level.getGameTime() + e.getPartialTick();
         boolean fala = mc.screen instanceof com.lanterna.client.fonte.PrisaoScreen;
         falando += ((fala ? 1 : 0) - falando) * 0.03f;
@@ -293,6 +297,9 @@ public final class PrisaoCliente {
         var mc = Minecraft.getInstance();
         if (mc.player == null || tropaDaFonte() == null) return false;
         Vec3 olho = mc.player.getEyePosition(), dir = mc.player.getViewVector(1);
+        // 1.6.0: na prisão quebrada, o clique em qualquer parte do caixão
+        if (livre) return new net.minecraft.world.phys.AABB(CAIXAO.x - HX, CAIXAO.y, CAIXAO.z - HZ, CAIXAO.x + HX, TOPO, CAIXAO.z + HZ)
+                .clip(olho, olho.add(dir.scale(40))).isPresent();
         for (Vec3[] c : correntes())
             for (int i = 0; i < c.length - 1; i++) if (distancia(olho, dir, 60, c[i], c[i + 1]) < 1.4) return true;
         return false;

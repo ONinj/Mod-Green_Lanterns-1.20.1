@@ -68,6 +68,7 @@ public final class Tarefas {
                 d.putInt("c" + k, c);
                 if (c >= t.meta) {
                     FonteDados.essencia(p, FonteDados.essencia(p) + 6);
+                    com.lanterna.arauto.Arautos.tarefaFeita(p);
                     p.sendSystemMessage(Component.translatable("tarefa.lanterna.feita", Component.translatable("tarefa.lanterna." + t.tipo, t.meta), 6).withStyle(ChatFormatting.GREEN));
                     p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.3f);
                 }

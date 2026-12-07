@@ -266,6 +266,9 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
+        // 1.6.0: os Darios criados antes do uniforme 3D vestem o traje
+        if (tickCount % 100 == 7 && role().startsWith("dario") && getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty())
+            com.lanterna.armor.TrajeDarioItem.vestir(this, role());
         long now = level().getGameTime();
         if (timerUntil > 0 && now > timerUntil) {
             timerUntil = 0;
@@ -717,6 +720,7 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
 
     public void setRole(String role, @Nullable BlockPos home) {
         entityData.set(ROLE, role);
+        com.lanterna.armor.TrajeDarioItem.vestir(this, role);
         this.home = home;
         if (home != null && race() != Race.GUARDIAO) restrictTo(home, 6);
         setPersistenceRequired();

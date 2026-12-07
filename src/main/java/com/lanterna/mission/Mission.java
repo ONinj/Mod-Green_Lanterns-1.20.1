@@ -25,6 +25,7 @@ public record Mission(String id, String line, int color, List<Objective> objecti
         if (id.startsWith("ct_")) return com.lanterna.tropa.Contratos.titulo(id);
         if (com.lanterna.cidade.CidadeMissoes.eDaCidade(id)) return com.lanterna.cidade.CidadeMissoes.titulo(id);
         if (com.lanterna.lore.entity.FavoresVesKai.eFavor(id)) return com.lanterna.lore.entity.FavoresVesKai.titulo(id);
+        if (com.lanterna.arauto.ArautoMissoes.eDoArauto(id)) return com.lanterna.arauto.ArautoMissoes.titulo(id);
         return titleArg == null ? Component.translatable("mission.lanterna." + id + ".title")
                 : Component.translatable("mission.lanterna." + id + ".title", Component.translatable(titleArg));
     }
@@ -33,6 +34,7 @@ public record Mission(String id, String line, int color, List<Objective> objecti
         if (id.startsWith("ct_")) return com.lanterna.tropa.Contratos.descricao(id);
         if (com.lanterna.cidade.CidadeMissoes.eDaCidade(id)) return com.lanterna.cidade.CidadeMissoes.descricao(id);
         if (com.lanterna.lore.entity.FavoresVesKai.eFavor(id)) return com.lanterna.lore.entity.FavoresVesKai.descricao(id);
+        if (com.lanterna.arauto.ArautoMissoes.eDoArauto(id)) return com.lanterna.arauto.ArautoMissoes.descricao(id);
         return Component.translatable("mission.lanterna." + id + ".desc");
     }
 
