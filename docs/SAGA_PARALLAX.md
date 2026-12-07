@@ -79,3 +79,25 @@ como o Lanterna dos quadrinhos, e termina como em *Noite Final*.
 - **Final da linha do Parallax:** o jogador escolhe entre a **redenção** (Noite Final) e **dominar tudo**.
 - **Começar pela linha do herói**, capítulo por capítulo.
 - **Em aberto:** como cada jogador cai em uma linha. O dono quer fazer algumas perguntas antes.
+
+### Abertura da linha do Parallax (decidida pelo dono, 7/12)
+
+Para o jogador que terminou a saga do Necron como Arauto da Morte:
+
+1. **A Partida do Necron.** A Terra ficou devastada e sem vida. Não há mais nada para o Necron consumir, então
+   ele parte para muito longe e nunca mais é visto. É uma cutscene.
+2. **A Purificação.** Os Lanternas que sobraram purificam o Arauto à força, sem escolha. O anel negro se parte, e
+   o jogador recobra a consciência.
+3. **A Volta a Aurora.** O jogador precisa ir até a Vila Aurora. Ela está destruída, e ele vê o estrago.
+4. **A Cidade de Luz.** Em Aurora, o jogador aperta a tecla de construto **uma vez** e ergue uma cidade inteira
+   feita de construtos. Em menos de 15 segundos, o anel cai para **10%** de carga. Nesta parte da história, a
+   carga não desce abaixo de 10%.
+5. **O Guardião.** Um Guardião vem até o jogador para recolher o anel. O jogador não deixa e mata o Guardião. É
+   uma cutscene.
+6. Daqui começa de fato a saga do Parallax, nesta linha.
+
+Escolhas do Claude que o dono pode mudar:
+- Depois da purificação, o anel volta a ser o da **Tropa de origem** do jogador. Os construtos da cidade têm a cor
+  dessa Tropa.
+- A purificação é feita pelos Lanternas da Resistência (os que se esconderam no final corrompido), numa cutscene
+  quando a saga começa.
