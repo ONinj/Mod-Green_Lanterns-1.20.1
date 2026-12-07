@@ -18,25 +18,32 @@ import org.joml.Matrix4f;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Os balões em cima da cabeça de quem falou: fundo na cor da Tropa (do anel), texto já traduzido para o idioma do
- * seu jogo. Ficam de 4 a 12 segundos, conforme o tamanho da frase. Quando a frase não foi traduzida (mesmo idioma
- * que o seu, ou o DeepL falhou), aparece a sigla do idioma original.
+ * seu jogo. Funcionam como o chat: a fala nova entra embaixo, as anteriores sobem, e cada uma some no seu tempo
+ * (de 6 a 15 segundos, conforme o tamanho; nos últimos 1,5 s ela vai sumindo aos poucos). No máximo 4 falas por
+ * jogador. Quando a frase não foi traduzida (mesmo idioma que o seu, ou o DeepL falhou), aparece a sigla do idioma
+ * original.
  */
 @Mod.EventBusSubscriber(modid = TradutorMod.MODID, value = Dist.CLIENT)
 public final class Baloes {
     private record Balao(String texto, int cor, long ate) {}
 
-    private static final Map<Integer, Balao> ATIVOS = new ConcurrentHashMap<>();
+    private static final Map<Integer, List<Balao>> ATIVOS = new ConcurrentHashMap<>();
+    private static final int MAX_FALAS = 4;
+    private static final long SUMINDO_MS = 1500;
     private static final int LARGURA = 170;      // largura máxima de uma linha (em pixels da fonte)
 
     public static void receber(Rede.Balao b) {
         String t = b.texto();
         Minecraft mc = Minecraft.getInstance();
         if (!b.traduzido() && !b.idiomaOriginal().equals(Teclas.idiomaJogo())) t = "[" + b.idiomaOriginal().toUpperCase() + "] " + t;
-        long dura = Math.min(12_000, 4_000 + 60L * t.length());
-        ATIVOS.put(b.entidade(), new Balao(t, b.cor(), System.currentTimeMillis() + dura));
+        long dura = Math.min(15_000, 6_000 + 60L * t.length());
+        List<Balao> l = ATIVOS.computeIfAbsent(b.entidade(), k -> new CopyOnWriteArrayList<>());
+        l.add(new Balao(t, b.cor(), System.currentTimeMillis() + dura));
+        while (l.size() > MAX_FALAS) l.remove(0);
     }
 
     /** O que o anel entendeu da SUA fala e a tradução (aparece no chat, só para você). */
@@ -55,32 +62,43 @@ public final class Baloes {
 
     static void limpar() {
         long agora = System.currentTimeMillis();
-        ATIVOS.values().removeIf(b -> b.ate < agora);
+        ATIVOS.values().forEach(l -> l.removeIf(b -> b.ate < agora));
+        ATIVOS.values().removeIf(List::isEmpty);
     }
 
     @SubscribeEvent
     public static void desenhar(RenderLivingEvent.Post<?, ?> e) {
         LivingEntity ent = e.getEntity();
-        Balao b = ATIVOS.get(ent.getId());
-        if (b == null || b.ate < System.currentTimeMillis()) return;
+        List<Balao> falas = ATIVOS.get(ent.getId());
+        if (falas == null || falas.isEmpty()) return;
+        long agora = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
-        List<FormattedCharSequence> linhas = font.split(Component.literal(b.texto), LARGURA);
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         ps.translate(0, ent.getBbHeight() + 0.5, 0);          // a mesma altura do nome do jogador
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         ps.scale(-0.025f, -0.025f, 0.025f);
         Matrix4f m = ps.last().pose();
-        int fundo = 0xC8000000 | (b.cor & 0xFFFFFF);
-        int r = (b.cor >> 16) & 255, g = (b.cor >> 8) & 255, bl = b.cor & 255;
-        int letra = (r * 299 + g * 587 + bl * 114) / 1000 > 150 ? 0xFF101010 : 0xFFFFFFFF;  // letra escura em cor clara
-        int n = linhas.size();
-        for (int i = 0; i < n; i++) {
-            FormattedCharSequence l = linhas.get(i);
-            float x = -font.width(l) / 2f;
-            float y = -14 - (n - i) * 10;                        // de cima para baixo, terminando logo acima do nome
-            font.drawInBatch(l, x, y, letra, false, m, e.getMultiBufferSource(), Font.DisplayMode.NORMAL, fundo, LightTexture.FULL_BRIGHT);
+        // de baixo para cima: a fala mais nova fica logo acima do nome, as antigas vão subindo
+        float y = -14;
+        for (int k = falas.size() - 1; k >= 0; k--) {
+            Balao b = falas.get(k);
+            long resta = b.ate - agora;
+            if (resta <= 0) continue;
+            float alfa = Math.min(1f, resta / (float) SUMINDO_MS);   // some aos poucos no fim
+            List<FormattedCharSequence> linhas = font.split(Component.literal(b.texto), LARGURA);
+            int r = (b.cor >> 16) & 255, g = (b.cor >> 8) & 255, bl = b.cor & 255;
+            int aFundo = Math.round(0xC8 * alfa), aLetra = Math.max(8, Math.round(0xFF * alfa));   // letra com alfa < 4 o jogo pinta opaca
+            int fundo = (aFundo << 24) | (b.cor & 0xFFFFFF);
+            int letra = (aLetra << 24) | ((r * 299 + g * 587 + bl * 114) / 1000 > 150 ? 0x101010 : 0xFFFFFF);  // letra escura em cor clara
+            y -= linhas.size() * 10;
+            for (int i = 0; i < linhas.size(); i++) {
+                FormattedCharSequence l = linhas.get(i);
+                float x = -font.width(l) / 2f;
+                font.drawInBatch(l, x, y + i * 10, letra, false, m, e.getMultiBufferSource(), Font.DisplayMode.NORMAL, fundo, LightTexture.FULL_BRIGHT);
+            }
+            y -= 3;                                              // um respiro entre uma fala e outra
         }
         ps.popPose();
     }

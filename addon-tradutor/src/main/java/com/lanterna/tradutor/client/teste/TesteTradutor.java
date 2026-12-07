@@ -65,9 +65,11 @@ public final class TesteTradutor {
                 if (en.getType() == net.minecraft.world.entity.EntityType.VILLAGER)
                     Baloes.receber(new Rede.Balao(en.getId(), "I need help, the yellow ring is too strong!", 0xFF8A1A, "en", false));
         }
+        if (t == 84) Baloes.receber(new Rede.Balao(mc.player.getId(), "Segunda fala, logo depois da primeira.", 0x2BFF4A, "pt", false));
+        if (t == 88) Baloes.receber(new Rede.Balao(mc.player.getId(), "E a terceira, que é a mais nova e fica embaixo.", 0x2BFF4A, "pt", false));
         if (t == 90) Rede.CANAL.sendToServer(new Rede.Fala("vem cá a gente precisa recarregar o anel", "pt"));
         if (t == 120) Screenshot.grab(mc.gameDirectory, "tradutor_baloes.png", mc.getMainRenderTarget(), m -> {});
-        if (t == 500) mc.stop();
+        if (t == 200) mc.stop();
     }
 
     private TesteTradutor() {}
