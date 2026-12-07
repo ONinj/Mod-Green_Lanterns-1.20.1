@@ -9,7 +9,7 @@
         {
           "biome": "lanterna:entidades_vermelho",
           "parameters": {
-            "temperature": 0.45,
+            "temperature": 0.36,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,
@@ -21,7 +21,7 @@
         {
           "biome": "lanterna:entidades_laranja",
           "parameters": {
-            "temperature": 0.3,
+            "temperature": 0.24,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,
@@ -33,7 +33,7 @@
         {
           "biome": "lanterna:entidades_amarelo",
           "parameters": {
-            "temperature": 0.15,
+            "temperature": 0.12,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,
@@ -57,7 +57,7 @@
         {
           "biome": "lanterna:entidades_azul",
           "parameters": {
-            "temperature": -0.15,
+            "temperature": -0.12,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,
@@ -69,7 +69,7 @@
         {
           "biome": "lanterna:entidades_indigo",
           "parameters": {
-            "temperature": -0.3,
+            "temperature": -0.24,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,
@@ -81,7 +81,7 @@
         {
           "biome": "lanterna:entidades_violeta",
           "parameters": {
-            "temperature": -0.45,
+            "temperature": -0.36,
             "humidity": 0.0,
             "continentalness": 0.0,
             "erosion": 0.0,

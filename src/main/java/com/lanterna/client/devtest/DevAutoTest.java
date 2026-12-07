@@ -4376,7 +4376,7 @@ public final class DevAutoTest {
             at(5, () -> server(sp -> {
                 var l = sp.serverLevel();
                 var alvo = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, com.lanterna.LanternaMod.id("entidades_" + cor));
-                var achou = l.findClosestBiome3d(h -> h.is(alvo), sp.blockPosition(), 6400, 32, 64);
+                var achou = l.findClosestBiome3d(h -> h.is(alvo), sp.blockPosition(), 12000, 64, 64);
                 if (achou == null) { glog("proibido: bioma " + cor + " NAO achado"); return; }
                 var b = achou.getFirst();
                 // um pouco para dentro do bioma

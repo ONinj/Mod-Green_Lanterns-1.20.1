@@ -284,6 +284,8 @@ public final class ProibidoRender {
         double s = SpaceSkyEffects.DRAW_LIMIT / (dist + RAIO * 1.2);
         // de longe a galáxia some aos poucos (a 600 mil blocos ela é um borrão de luz)
         float longe = (float) Mth.clamp(1.4 - dist / 900_000.0, 0.35, 1.0);
+        // por dentro, as nuvens se somam (ficava tudo branco): mais fraco quanto mais para o miolo
+        longe *= (float) (0.3 + 0.7 * Mth.clamp((dist - RAIO * 0.2) / (RAIO * 1.3), 0, 1));
 
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
