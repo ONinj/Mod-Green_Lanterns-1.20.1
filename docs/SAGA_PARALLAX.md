@@ -124,4 +124,18 @@ Escolhas do Claude que o dono pode mudar:
   aceitar.
 - Tropas Negra e Branca não têm entidade própria entre as 7. Para elas, toda entidade conta como "de outra
   Tropa".
-- Em aberto: **onde fica o portal** da Dimensão das Entidades.
+
+**Portal** (decisão do dono): fica no **centro do universo**, a pelo menos **180 mil blocos** da Terra.
+
+**Setores do universo** (decisão do dono): o universo é dividido em setores. Cada vez que o jogador entra num
+setor, o anel avisa na tela:
+- o nome do setor;
+- se é da Tropa do jogador;
+- se é de outra Tropa;
+- se é um setor não conquistado;
+- se é um setor morto;
+- se é o **Setor Proibido**: o único que existe, onde fica o portal da Dimensão das Entidades.
+
+**Quem não terminou a saga do Necron** (decisão do dono): pode jogar normalmente. Segue a saga atual e faz a
+missão inicial. Se a Vila Aurora estiver destruída, ele recebe outro tipo de missão para escolher. Os detalhes
+serão definidos com o dono quando chegar a hora.

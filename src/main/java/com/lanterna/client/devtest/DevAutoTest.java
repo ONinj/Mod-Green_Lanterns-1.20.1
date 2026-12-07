@@ -4068,6 +4068,23 @@ public final class DevAutoTest {
     }
 
     /** 1.0.3: o segundo salão do Hall, só na Fonte laranja, com a estátua grande do Shadow. */
+    /** 1.1: os setores do universo (o aviso do anel ao entrar em cada setor). */
+    private static void sceneSetores() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); });
+        double[][] pontos = {{2000, 2000}, {-12000, -12000}, {-6000, -26000}, {60000, 60000}, {-129000, 131000}};
+        String[] nomes = {"terra", "korugar", "ryut", "longe", "proibido"};
+        for (int i = 0; i < pontos.length; i++) {
+            double[] q = pontos[i];
+            String n = nomes[i];
+            at(20, () -> server(sp -> { sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), q[0], 1200, q[1], 0f, 0f);
+                sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+            waitFor(() -> mc.level.dimension().location().getPath().equals("space") && mc.screen == null, 900);
+            at(70, () -> take("setor_" + n));
+        }
+    }
+
     private static void sceneSantuario() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
@@ -10537,6 +10554,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("estatuapose")) sceneEstatuaPose();
         else if (ENABLED && SCENE.equals("estatuaanel")) sceneEstatuaAnel();
         else if (ENABLED && SCENE.equals("santuario")) sceneSantuario();
+        else if (ENABLED && SCENE.equals("setores")) sceneSetores();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

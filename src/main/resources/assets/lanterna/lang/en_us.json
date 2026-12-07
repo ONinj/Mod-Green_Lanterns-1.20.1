@@ -4258,5 +4258,13 @@
   "hall.lanterna.placa.pizzaman.3": "The delivery will arrive",
   "hall.lanterna.placa.pizzaman.4": "(click to read the legend)",
   "hall.lanterna.placa_santuario": "Shadow Shrine",
-  "hall.lanterna.placa_santuario2": "Orange Corps"
+  "hall.lanterna.placa_santuario2": "Orange Corps",
+  "setor.lanterna.titulo": "Sector %s",
+  "setor.lanterna.sua_tropa": "your Corps' territory (%s)",
+  "setor.lanterna.outra_tropa": "territory of the %s",
+  "setor.lanterna.nao_conquistado": "unclaimed sector",
+  "setor.lanterna.morto": "dead sector: no sign of life",
+  "setor.lanterna.morto_tropa": "dead sector: the %s fell here",
+  "setor.lanterna.proibido": "FORBIDDEN SECTOR",
+  "setor.lanterna.proibido_sub": "Sector %s · the ring trembles. Something very old waits at the center of the universe."
 }
