@@ -263,6 +263,7 @@ public final class Missions {
         if (m == null && com.lanterna.terra.TerraHistoria.eDaTerra(id)) return com.lanterna.terra.TerraHistoria.mission(id);
         if (m == null && com.lanterna.mogo.MogoMissoes.eDoMogo(id)) return com.lanterna.mogo.MogoMissoes.mission(id);
         if (m == null && com.lanterna.necron.MissoesNecron.eDoNecron(id)) return com.lanterna.necron.MissoesNecron.mission(id);
+        if (m == null && com.lanterna.parallax.MissoesParallax.eDoParallax(id)) return com.lanterna.parallax.MissoesParallax.mission(id);
         if (m == null && com.lanterna.hanks.HanksMissoes.eDoHanks(id)) return com.lanterna.hanks.HanksMissoes.mission(id);
         return m;
     }

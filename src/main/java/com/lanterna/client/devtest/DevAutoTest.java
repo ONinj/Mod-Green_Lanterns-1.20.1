@@ -4095,6 +4095,70 @@ public final class DevAutoTest {
         at(40, () -> mc.stop());
     }
 
+    /** 1.1: saga do Parallax, Capítulo 1 (O Despertar), do começo ao fim, com fotos. */
+    private static void sceneParallax1() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            com.lanterna.parallax.Despertar.zerar(sp);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.lore.LoreWorldData.get(sp.server).markSite(com.lanterna.necron.ProximaSaga.PARALLAX);
+        }));
+        // a visão: o olho, as rachaduras e a fuga
+        waitFor(() -> com.lanterna.client.necron.CenaMundo.ativa(), 400);
+        at(60, () -> shot("par_olho"));
+        at(75, () -> shot("par_racha"));
+        at(85, () -> shot("par_foge"));
+        waitFor(() -> !com.lanterna.client.necron.CenaMundo.ativa(), 400);
+        at(10, () -> server(sp -> glog("cap1: parallax_1 ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_1"))));
+        // Korugar: a prisão vazia
+        at(10, () -> server(sp -> { var lv = sp.server.getLevel(com.lanterna.space.SpaceBodies.byId("korugar").dimension());
+            var h = com.lanterna.lore.PlanetLore.HUB; sp.teleportTo(lv, h.getX() + 70.5, 160, h.getZ() + 0.5, 90, 20);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        waitFor(() -> mc.level.dimension().location().getPath().contains("korugar") && mc.screen == null, 900);
+        at(80, () -> server(sp -> { var h = com.lanterna.lore.PlanetLore.HUB; var l = sp.serverLevel();
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, h.getX() + 22, h.getZ() + 4);
+            sp.teleportTo(l, h.getX() + 22.5, y + 1, h.getZ() + 4.5, 90, 0); }));
+        waitFor(() -> com.lanterna.client.necron.CenaMundo.ativa(), 200);
+        at(40, () -> shot("par_prisao_1"));
+        at(90, () -> shot("par_prisao_2"));
+        waitFor(() -> !com.lanterna.client.necron.CenaMundo.ativa(), 400);
+        at(30, () -> server(sp -> glog("cap1: parallax_2 ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_2"))));
+        // as três marcas
+        for (int i = 1; i <= 3; i++) {
+            int n = i;
+            at(10, () -> server(sp -> { var m = com.lanterna.parallax.Despertar.marca(n); var l = sp.serverLevel();
+                l.getChunk(m.getX() >> 4, m.getZ() >> 4);
+                int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX() + 3, m.getZ() + 3);
+                sp.teleportTo(l, m.getX() + 3.5, y + 6, m.getZ() + 3.5, 135, 35); }));
+            at(130, () -> { if (n == 1) shot("par_marca"); });
+            at(10, () -> server(sp -> glog("cap1: marca " + n + " lida=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:rastro_" + n))));
+        }
+        at(30, () -> server(sp -> glog("cap1: parallax_3 ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_3"))));
+        // o ninho: duas ondas
+        at(10, () -> server(sp -> { var m = com.lanterna.parallax.Despertar.ninho(); var l = sp.serverLevel();
+            l.getChunk(m.getX() >> 4, m.getZ() >> 4);
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX() + 9, m.getZ() + 9);
+            sp.teleportTo(l, m.getX() + 9.5, y + 5, m.getZ() + 9.5, 135, 30); }));
+        at(80, () -> shot("par_ninho"));
+        for (int onda = 1; onda <= 2; onda++) {
+            int o = onda;
+            at(20, () -> server(sp -> { var l = sp.serverLevel();
+                var vivas = l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80), x -> x.getTags().contains(com.lanterna.parallax.Despertar.CRIA));
+                glog("cap1: onda " + o + " criaturas=" + vivas.size());
+                for (var x : vivas) x.kill(); }));
+            at(40, () -> {});
+        }
+        at(30, () -> shot("par_fim"));
+        at(20, () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            glog("cap1: ninho=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ninho") + " parallax_3 feita=" + d.isDone("parallax_3")); }));
+        at(40, () -> mc.stop());
+    }
+
     private static void sceneSantuario() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
@@ -10565,6 +10629,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("estatuaanel")) sceneEstatuaAnel();
         else if (ENABLED && SCENE.equals("santuario")) sceneSantuario();
         else if (ENABLED && SCENE.equals("setores")) sceneSetores();
+        else if (ENABLED && SCENE.equals("parallax1")) sceneParallax1();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

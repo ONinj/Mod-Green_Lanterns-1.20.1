@@ -33,6 +33,8 @@ public final class Cenas {
             case "parallax" -> 200;
             case "parallax_anel" -> 120;
             case "espectro" -> 110;
+            case "parallax_fuga" -> 280;
+            case "prisao_vazia" -> 220;
             default -> 100;
         };
     }

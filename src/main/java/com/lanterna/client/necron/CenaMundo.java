@@ -129,6 +129,22 @@ public final class CenaMundo {
                 if (t < 60) { Vec3 s = anc(0); for (int k = 0; k < 4; k++)
                     l.addParticle(ParticleTypes.SCULK_SOUL, s.x + (l.random.nextDouble() - 0.5), s.y + 0.1, s.z + (l.random.nextDouble() - 0.5), 0, 0.05, 0); }
             }
+            case "prisao_vazia" -> {
+                // o medo amarelo escorrendo da Bateria rachada; o estalo do vidro
+                Vec3 b = anc(0);
+                if (t == 8 || t == 70) som(SoundEvents.GLASS_BREAK, 1f, 0.5f);
+                if (t % 22 == 0) som(SoundEvents.WARDEN_HEARTBEAT, 0.6f, 1.7f);
+                if (t == 150) som(SoundEvents.ELDER_GUARDIAN_CURSE, 0.3f, 0.8f);
+                for (int k = 0; k < 4; k++)
+                    l.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.82f, 0.12f), 1.8f),
+                            b.x + (l.random.nextDouble() - 0.5) * 3, b.y + 1 + l.random.nextDouble() * 9, b.z + (l.random.nextDouble() - 0.5) * 3, 0, 0.05, 0);
+            }
+            case "parallax_fuga" -> {
+                if (t > 20 && t < 200 && t % 18 == 0) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.6f);
+                if (t == 110 || t == 140) som(SoundEvents.GLASS_BREAK, 0.9f, 0.5f);
+                if (t == 200) som(SoundEvents.ELDER_GUARDIAN_CURSE, 0.5f, 0.6f);
+                if (t == 215) som(SoundEvents.PHANTOM_SWOOP, 1f, 0.5f);
+            }
             case "parallax", "parallax_anel" -> {
                 int ritmo = t < 100 ? 24 : 16;
                 if (t > 20 && t % ritmo == 0) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.6f);
@@ -155,6 +171,7 @@ public final class CenaMundo {
             case "juramento" -> camJuramento(tt);
             case "noite" -> camNoite(tt);
             case "espectro" -> camEspectro(tt);
+            case "prisao_vazia" -> camPrisao(tt);
             default -> null; // parallax: a tela fica escura (a câmera não importa)
         };
     }
@@ -177,6 +194,18 @@ public final class CenaMundo {
         float k = suave(faixa(tt, 150, 230));
         Vec3 cam = n.add(frente.scale(6 + 24 * k)).add(lado.scale(3 * k)).add(0, 3 + 24 * k, 0);
         return olhar(cam, n.add(0, 1, 0).lerp(anc(1), k * 0.5));
+    }
+
+    /** A prisão vazia: a câmera chega pela praça e gira devagar em volta da Bateria rachada, depois sobe. */
+    private static double[] camPrisao(float tt) {
+        Vec3 b = anc(0), de = a.length > 1 ? anc(1) : b.add(20, 0, 0);
+        Vec3 frente = dir(de, b);
+        double ang0 = Math.atan2(-frente.z, -frente.x);
+        float k = suave(faixa(tt, 0, 200));
+        double ang = ang0 + k * Math.PI * 1.2;
+        double r = 16 - 4 * suave(faixa(tt, 0, 60)) + 10 * suave(faixa(tt, 150, 220));
+        double y = 4 + 2 * Math.sin(tt * 0.02) + 10 * suave(faixa(tt, 150, 220));
+        return olhar(b.add(Math.cos(ang) * r, y, Math.sin(ang) * r), b.add(0, 4, 0));
     }
 
     /** Onde o Embrião está na cena do Despertar (o mesmo caminho que o mundo desenha). */
@@ -301,6 +330,10 @@ public final class CenaMundo {
             case "espectro" -> new Legenda[]{new Legenda(52, 108, "necron.lanterna.espectro_fala")};
             case "parallax" -> new Legenda[]{new Legenda(70, 190, "necron.lanterna.parallax_1")};
             case "parallax_anel" -> new Legenda[]{new Legenda(40, 116, "necron.lanterna.c4_epilogo_3")};
+            case "parallax_fuga" -> new Legenda[]{new Legenda(20, 95, "parallax.lanterna.fuga_1"), new Legenda(105, 185, "parallax.lanterna.fuga_2"),
+                    new Legenda(198, 268, "parallax.lanterna.fuga_3")};
+            case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),
+                    new Legenda(156, 214, "parallax.lanterna.prisao_3")};
             default -> new Legenda[0];
         };
     }
@@ -356,8 +389,11 @@ public final class CenaMundo {
         boolean anel = id.equals("parallax_anel");
         float abre = suave(faixa(tt, anel ? 20 : 30, anel ? 60 : 100)) * (1 - faixa(tt, dur - 22, dur - 6));
         if (abre <= 0.01f) return;
-        int cx = w / 2, cy = anel ? h / 2 : h * 2 / 5;
-        float larg = (anel ? 0.18f : 0.32f) * w, alt = larg * 0.42f * abre;
+        boolean fuga = id.equals("parallax_fuga");
+        // na fuga, o olho sobe e some no alto da tela, cada vez menor
+        float foge = fuga ? suave(faixa(tt, 195, 255)) : 0;
+        int cx = w / 2, cy = (int) ((anel ? h / 2 : h * 2 / 5) - foge * h * 0.55f);
+        float larg = (anel ? 0.18f : 0.32f) * w * (1 - 0.7f * foge), alt = larg * 0.42f * abre;
         float pulso = 0.85f + 0.15f * Mth.sin(tt * 0.18f);
         // brilho em volta
         for (int k = 6; k >= 1; k--) {
@@ -372,6 +408,21 @@ public final class CenaMundo {
         elipse(g, cx, cy, pw, alt * 0.48f, (int) (250 * preto) << 24 | 0x140A00);
         // o reflexo
         g.fill((int) (cx - larg * 0.12f), (int) (cy - alt * 0.22f), (int) (cx - larg * 0.12f + 3), (int) (cy - alt * 0.22f + 2), (int) (200 * preto * abre) << 24 | 0xFFF6D0);
+        // na fuga: rachaduras amarelas atravessando a tela (a Bateria se partindo)
+        if (fuga && tt > 108) {
+            var rr = net.minecraft.util.RandomSource.create(31);
+            float cresce = faixa(tt, 108, 175);
+            for (int c = 0; c < 7; c++) {
+                float x = w / 2f + (rr.nextFloat() - 0.5f) * w * 0.2f, y = h * 0.4f;
+                double ang = rr.nextDouble() * Math.PI * 2;
+                int passos = (int) (40 * cresce);
+                for (int i = 0; i < passos; i++) {
+                    ang += (rr.nextDouble() - 0.5) * 0.9;
+                    x += (float) Math.cos(ang) * 6; y += (float) Math.sin(ang) * 6;
+                    g.fill((int) x, (int) y, (int) x + 2, (int) y + 2, (int) (200 * preto) << 24 | 0xF2C230);
+                }
+            }
+        }
         // faíscas de medo subindo
         var r = net.minecraft.util.RandomSource.create(7);
         for (int i = 0; i < 40; i++) {
