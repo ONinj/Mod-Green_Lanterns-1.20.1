@@ -25,6 +25,9 @@ public final class Teclas {
     public static final KeyMapping TROCAR = new KeyMapping("key.lanterna_tradutor.trocar", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_SEMICOLON, "key.categories.lanterna_tradutor");
 
+    public static final KeyMapping LIGAR = new KeyMapping("key.lanterna_tradutor.ligar", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_APOSTROPHE, "key.categories.lanterna_tradutor");
+
     /** O idioma da fala: o escolhido, ou ("auto") o idioma do jogo. */
     public static String idiomaFala() {
         String c = Config.IDIOMA_FALA.get();
@@ -38,7 +41,7 @@ public final class Teclas {
     @Mod.EventBusSubscriber(modid = TradutorMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registro {
         @SubscribeEvent
-        public static void teclas(RegisterKeyMappingsEvent e) { e.register(TROCAR); }
+        public static void teclas(RegisterKeyMappingsEvent e) { e.register(TROCAR); e.register(LIGAR); }
     }
 
     @Mod.EventBusSubscriber(modid = TradutorMod.MODID, value = Dist.CLIENT)
@@ -54,6 +57,12 @@ public final class Teclas {
             if (e.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.getConnection() == null) return;
+            while (LIGAR.consumeClick()) {
+                boolean ligado = !Config.ATIVO.get();
+                Config.ATIVO.set(ligado);
+                mc.gui.setOverlayMessage(Component.translatable(ligado ? "tradutor.lanterna_tradutor.ligado" : "tradutor.lanterna_tradutor.desligado")
+                        .withStyle(ligado ? ChatFormatting.GREEN : ChatFormatting.RED), false);
+            }
             while (TROCAR.consumeClick()) {
                 String novo = Idiomas.PT.equals(idiomaFala()) ? Idiomas.EN : Idiomas.PT;
                 Config.IDIOMA_FALA.set(novo);

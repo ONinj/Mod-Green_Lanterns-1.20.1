@@ -37,6 +37,7 @@ public final class Baloes {
     private static final int LARGURA = 170;      // largura máxima de uma linha (em pixels da fonte)
 
     public static void receber(Rede.Balao b) {
+        if (!com.lanterna.tradutor.Config.ATIVO.get()) return;      // tradutor desligado: não mostra balões
         String t = b.texto();
         Minecraft mc = Minecraft.getInstance();
         if (!b.traduzido() && !b.idiomaOriginal().equals(Teclas.idiomaJogo())) t = "[" + b.idiomaOriginal().toUpperCase() + "] " + t;
@@ -49,7 +50,7 @@ public final class Baloes {
     /** O que o anel entendeu da SUA fala e a tradução (aparece no chat, só para você). */
     public static void retorno(Rede.Retorno r) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !com.lanterna.tradutor.Config.MOSTRAR_RETORNO.get()) return;
+        if (mc.player == null || !com.lanterna.tradutor.Config.MOSTRAR_RETORNO.get() || !com.lanterna.tradutor.Config.ATIVO.get()) return;
         String outro = "pt".equals(r.idioma()) ? "EN" : "PT";
         Component c = Component.literal("[" + r.idioma().toUpperCase() + "] " + r.original()).withStyle(net.minecraft.ChatFormatting.GRAY);
         if (!r.traducao().isEmpty())
@@ -69,6 +70,7 @@ public final class Baloes {
     @SubscribeEvent
     public static void desenhar(RenderLivingEvent.Post<?, ?> e) {
         LivingEntity ent = e.getEntity();
+        if (!com.lanterna.tradutor.Config.ATIVO.get()) return;
         List<Balao> falas = ATIVOS.get(ent.getId());
         if (falas == null || falas.isEmpty()) return;
         long agora = System.currentTimeMillis();

@@ -27,7 +27,7 @@ public final class Config {
         ForgeConfigSpec.Builder c = new ForgeConfigSpec.Builder();
         IDIOMA_FALA = c.comment("Idioma em que você fala: pt ou en (troca no jogo com a tecla Ç). / Language you speak: pt or en (switch in game with the ; key).")
                 .define("idiomaFala", "auto");
-        ATIVO = c.comment("Liga o reconhecimento da sua voz. / Turns on recognition of your voice.").define("ativo", true);
+        ATIVO = c.comment("Tradutor ligado (ouve a sua voz e mostra os balões). Liga/desliga no jogo com a tecla ~ (ao lado do Ç). / Translator on (listens to your voice and shows bubbles). Toggle in game with the ' key.").define("ativo", true);
         MOSTRAR_RETORNO = c.comment("Mostra no chat (só para você) o que o anel entendeu da sua fala e a tradução. / Shows in chat (only to you) what the ring understood and the translation.")
                 .define("mostrarRetorno", true);
         CLIENT_SPEC = c.build();

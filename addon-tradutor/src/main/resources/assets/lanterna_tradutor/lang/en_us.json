@@ -9,5 +9,8 @@
   "tradutor.lanterna_tradutor.falha.456": "(no translation: this month's DeepL quota is used up)",
   "tradutor.lanterna_tradutor.falha.429": "(no translation: DeepL busy, try again)",
   "tradutor.lanterna_tradutor.falha.conexao": "(no translation: the server couldn't reach DeepL)",
-  "tradutor.lanterna_tradutor.falha.outro": "(no translation: DeepL error, see the server log)"
+  "tradutor.lanterna_tradutor.falha.outro": "(no translation: DeepL error, see the server log)",
+  "key.lanterna_tradutor.ligar": "Turn translator on/off",
+  "tradutor.lanterna_tradutor.ligado": "Ring Translator on",
+  "tradutor.lanterna_tradutor.desligado": "Ring Translator off"
 }

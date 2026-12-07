@@ -9,5 +9,8 @@
   "tradutor.lanterna_tradutor.falha.456": "(sem tradução: a cota do DeepL deste mês acabou)",
   "tradutor.lanterna_tradutor.falha.429": "(sem tradução: DeepL ocupado, tente de novo)",
   "tradutor.lanterna_tradutor.falha.conexao": "(sem tradução: o servidor não conseguiu falar com o DeepL)",
-  "tradutor.lanterna_tradutor.falha.outro": "(sem tradução: erro do DeepL, veja o log do servidor)"
+  "tradutor.lanterna_tradutor.falha.outro": "(sem tradução: erro do DeepL, veja o log do servidor)",
+  "key.lanterna_tradutor.ligar": "Ligar/desligar o tradutor",
+  "tradutor.lanterna_tradutor.ligado": "Tradutor do Anel ligado",
+  "tradutor.lanterna_tradutor.desligado": "Tradutor do Anel desligado"
 }

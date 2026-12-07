@@ -51,6 +51,8 @@ Sem chave o mod continua funcionando, mas o balão mostra a frase original com a
 
 - **Idioma em que você fala:** aperte **Ç** (no teclado americano é **;**). Aparece "O anel agora entende você em
   português" ou "em inglês". Na primeira vez, o mod usa o idioma do seu jogo.
+- **Ligar/desligar o tradutor:** aperte **~** (a tecla ao lado do Ç; no teclado americano é **'**). Desligado, ele
+  não ouve a sua voz e esconde os balões e a linha do chat. A voz no Voice Chat continua normal.
 - **Idioma em que você lê os balões:** é o idioma do seu Minecraft (Opções → Idioma).
 - Fale normalmente no Voice Chat. Quando você para de falar (quase 1 segundo), a frase vai para o servidor e o
   balão aparece.
