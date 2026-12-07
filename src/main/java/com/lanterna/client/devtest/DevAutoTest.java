@@ -4282,6 +4282,12 @@ public final class DevAutoTest {
         at(10, () -> server(sp -> { var c = com.lanterna.parallax.PortoCeleste.centro;
             sp.teleportTo(sp.server.overworld(), c.getX() + 0.5, c.getY(), c.getZ() + 9.5, 180, 5); }));
         at(120, () -> shot("porto_dario"));
+        at(5, () -> server(sp -> glog("cap2: darios=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(150, 80, 150), e -> "dario".equals(e.role())).size()
+                + " predios=" + com.lanterna.parallax.PortoCeleste.PREDIOS_N)));
+        // o Dario de perto (o uniforme e o anel no dedo)
+        at(5, () -> server(sp -> { var d = com.lanterna.parallax.PortoCeleste.dario(sp.serverLevel());
+            if (d != null) sp.teleportTo(sp.serverLevel(), d.getX() + 1.2, d.getY(), d.getZ() - 2.2, 30, 10); }));
+        at(40, () -> shot("porto_dario_perto"));
         waitFor(() -> com.lanterna.client.necron.CenaMundo.ativa(), 600);
         at(60, () -> shot("porto_ataque_1"));
         at(110, () -> shot("porto_ataque_2"));

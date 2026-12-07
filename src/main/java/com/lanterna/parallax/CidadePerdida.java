@@ -91,6 +91,7 @@ public final class CidadePerdida {
         if (FonteDados.chamado(p, "parallax:porto") >= 1 || !PortoCeleste.estado(p.server, PortoCeleste.CONSTRUIDA)) return;
         BlockPos c = PortoCeleste.centro;
         if (dist(p, c) > 45) { INICIO.remove(p.getUUID()); return; }
+        if (!PortoCeleste.estado(p.server, PortoCeleste.DESTRUIDA) && PortoCeleste.dario(p.serverLevel()) == null && PortoCeleste.darioCarregando(p.serverLevel())) return;
         boolean comDario = !PortoCeleste.estado(p.server, PortoCeleste.DESTRUIDA) && PortoCeleste.dario(p.serverLevel()) != null;
         if (!comDario) { FonteDados.chamado(p, "parallax:porto", 1); MissionManager.evaluate(p, MissionManager.data(p)); return; }
         long t0 = INICIO.computeIfAbsent(p.getUUID(), k -> agora(p));
@@ -117,7 +118,7 @@ public final class CidadePerdida {
         BlockPos c = PortoCeleste.centro;
         Long t0 = INICIO.get(p.getUUID());
         if (t0 == null) {
-            if (dist(p, c) > 70 || Cenas.emCena(p)) return;
+            if (dist(p, c) > 100 || Cenas.emCena(p)) return;
             INICIO.put(p.getUUID(), agora(p));
             Cenas.mostrar(p, "porto_ataque", Vec3.atBottomCenterOf(c), Vec3.atBottomCenterOf(c.offset(PortoCeleste.FX, 0, PortoCeleste.FZ)));
             return;

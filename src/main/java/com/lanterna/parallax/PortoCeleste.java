@@ -59,35 +59,89 @@ import java.util.function.Supplier;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PortoCeleste {
-    public static final int R = 34;
+    /** 1.4.1: a cidade cresceu (raio 90: avenidas, quarteirões, arranha-céus perto da praça). */
+    public static final int R = 90;
+    /** Versão do desenho da cidade: cidades feitas com um desenho mais antigo são refeitas (no mesmo lugar). */
+    static final int VERSAO = 2;
     public static final String TAG = "lanterna_porto_celeste", DARIO = "dario";
     static final String CONSTRUIDA = "porto:construida", DESTRUIDA = "porto:destruida", LUZ = "porto:luz", PARTIU = "porto:dario_partiu";
 
     /** Centro da praça (servidor e cliente). */
     @Nullable public static volatile BlockPos centro;
 
-    /** Os prédios: dx, dz, meia-largura, meia-profundidade, andares, porta (0 = sul, 1 = norte). */
-    static final int[][] PREDIOS = {
-            {-17, -17, 6, 5, 3, 0}, {17, -17, 5, 6, 4, 0}, {-17, 17, 6, 5, 2, 1}, {17, 17, 5, 5, 3, 1},
-            {-29, -10, 3, 3, 2, 0}, {29, -10, 3, 3, 3, 0}, {-29, 10, 3, 3, 3, 1}, {-8, -28, 4, 3, 2, 0}};
+    /** Os prédios: dx, dz, meia-largura, meia-profundidade, andares, porta (0 = sul, 1 = norte).
+     *  Os quatro primeiros são os grandes (um em cada lado da praça), onde a missão procura sobreviventes. */
+    static final int[][] PREDIOS = predios();
+    public static final int PREDIOS_N = PREDIOS.length;
     static final int ANDAR = 4;
-    /** O farol (canto nordeste). */
-    static final int FX = 27, FZ = 27, FH = 24;
+    static final int[][] PREDIOS_POR_DISTANCIA = java.util.Arrays.stream(PREDIOS).sorted(java.util.Comparator.comparingDouble(p -> Math.hypot(p[0], p[1]))).toArray(int[][]::new);
+    /** O farol (canto sudeste, perto do mar se houver). */
+    static final int FX = 80, FZ = 80, FH = 34;
+    /** Ruas transversais (além das duas avenidas nos eixos). */
+    static final int[] RUAS = {-62, -32, 32, 62};
+    static final int PRACA = 15;
+
+    private static int hash(int a, int b) {
+        int v = a * 73856093 ^ b * 19349663;
+        v ^= v >>> 13; v *= 0x5bd1e995; return (v ^ (v >>> 15)) & 0x7fffffff;
+    }
+
+    /** O desenho da cidade: em cada quarteirão, até quatro lotes; mais altos perto da praça. */
+    private static int[][] predios() {
+        List<int[]> grandes = new ArrayList<>(), outros = new ArrayList<>();
+        int[] bordas = {-R + 2, -65, -59, -35, -29, -4, 4, 29, 35, 59, 65, R - 2};   // quarteirões entre as ruas (pares de/até)
+        for (int i = 0; i + 1 < bordas.length; i += 2) for (int j = 0; j + 1 < bordas.length; j += 2) {
+            int x0 = bordas[i] + 2, x1 = bordas[i + 1] - 2, z0 = bordas[j] + 2, z1 = bordas[j + 1] - 2;
+            for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+                int lx0 = x0 + (x1 - x0 + 1) * a / 2, lx1 = x0 + (x1 - x0 + 1) * (a + 1) / 2 - 1;
+                int lz0 = z0 + (z1 - z0 + 1) * b / 2, lz1 = z0 + (z1 - z0 + 1) * (b + 1) / 2 - 1;
+                int cx = (lx0 + lx1) / 2, cz = (lz0 + lz1) / 2;
+                if (Math.abs(cx) < PRACA + 6 && Math.abs(cz) < PRACA + 6) continue;          // a praça
+                if (Math.abs(cx - FX) < 10 && Math.abs(cz - FZ) < 10) continue;               // o farol
+                int r = hash(cx, cz);
+                int dist = Math.max(Math.abs(cx), Math.abs(cz));
+                boolean casa = dist > 30 && r % 4 == 0;                                       // casas entre os prédios
+                int hw = Math.max(3, (lx1 - lx0) / 2 - 1 - r % 2), hd = Math.max(3, (lz1 - lz0) / 2 - 1 - (r / 2) % 2);
+                if (casa) { hw = Math.min(hw, 4); hd = Math.min(hd, 4); }
+                int andares = casa ? 1 + r % 2 : dist < 32 ? 7 + r % 5 : dist < 62 ? 4 + r % 4 : 2 + r % 3;
+                int[] pr = {cx, cz, hw, hd, andares, cz > 0 ? 1 : 0};
+                // os quatro grandes: o lote mais perto da praça em cada canto
+                outros.add(pr);
+            }
+        }
+        // os quatro de busca: o mais perto do centro em cada quadrante
+        for (int q = 0; q < 4; q++) {
+            int sx = q % 2 == 0 ? -1 : 1, sz = q < 2 ? -1 : 1;
+            int[] melhor = null;
+            for (int[] pr : outros) if (Integer.signum(pr[0]) == sx && Integer.signum(pr[1]) == sz
+                    && (melhor == null || Math.hypot(pr[0], pr[1]) < Math.hypot(melhor[0], melhor[1]))) melhor = pr;
+            if (melhor != null) { outros.remove(melhor); melhor[4] = Math.max(melhor[4], 9); grandes.add(melhor); }
+        }
+        grandes.addAll(outros);
+        return grandes.toArray(new int[0][]);
+    }
 
     // ===================== dados =====================
 
     public static final class Dados extends SavedData {
         @Nullable BlockPos c;
+        /** 1.4.1: o desenho com que a cidade foi construída, e qual é o Dario de verdade (antes nasciam vários). */
+        int versao;
+        @Nullable java.util.UUID dario;
 
         static Dados ler(CompoundTag t) {
             Dados d = new Dados();
             if (t.contains("x")) d.c = new BlockPos(t.getInt("x"), t.getInt("y"), t.getInt("z"));
+            d.versao = t.getInt("versao");
+            if (t.hasUUID("dario")) d.dario = t.getUUID("dario");
             return d;
         }
 
         @Override
         public CompoundTag save(CompoundTag t) {
             if (c != null) { t.putInt("x", c.getX()); t.putInt("y", c.getY()); t.putInt("z", c.getZ()); }
+            t.putInt("versao", versao);
+            if (dario != null) t.putUUID("dario", dario);
             return t;
         }
 
@@ -159,10 +213,21 @@ public final class PortoCeleste {
 
     /** Constrói a cidade (uma vez por mundo), em etapas, sem travar o servidor. */
     public static void garantir(MinecraftServer s) {
-        if (estado(s, CONSTRUIDA) || construindo) return;
+        if (construindo) return;
+        Dados dd = Dados.get(s);
+        boolean refazer = estado(s, CONSTRUIDA) && dd.versao < VERSAO;
+        if (estado(s, CONSTRUIDA) && !refazer) return;
         construindo = true;
         ServerLevel l = s.overworld();
         BlockPos c = escolher(l);
+        // 1.4.1: a cidade antiga (pequena) é refeita maior no mesmo lugar; depois volta ao estado da história
+        boolean eraDestruida = refazer && estado(s, DESTRUIDA), eraLuz = refazer && estado(s, LUZ);
+        if (refazer) {
+            LanternaMod.LOGGER.info("Lanterna: Porto Celeste é refeita com o desenho novo (destruída={}, luz={})", eraDestruida, eraLuz);
+            for (String f : new String[]{CONSTRUIDA, DESTRUIDA, LUZ}) LoreWorldData.get(s).resetSite(f);
+            for (RaceEntity v : l.getEntitiesOfClass(RaceEntity.class, new AABB(c).inflate(R + 30, 60, R + 30), v -> v.getTags().contains(TAG) && !DARIO.equals(v.role())))
+                v.discard();
+        }
         Kit k = new Kit(l, paleta());
         List<ChunkPos> pedacos = new ArrayList<>();
         for (int x = -R - 8; x <= R + 8; x += 16) for (int z = -R - 8; z <= R + 8; z += 16) pedacos.add(new ChunkPos(c.offset(x, 0, z)));
@@ -178,8 +243,11 @@ public final class PortoCeleste {
         Obra.etapa(l, lv -> pessoas(lv, c));
         Obra.etapa(l, lv -> {
             marcar(s, CONSTRUIDA);
+            Dados.get(s).versao = VERSAO;
+            Dados.get(s).setDirty();
             construindo = false;
-            LanternaMod.LOGGER.info("Lanterna: Porto Celeste pronta em {}", c);
+            LanternaMod.LOGGER.info("Lanterna: Porto Celeste pronta em {} ({} prédios)", c, PREDIOS.length);
+            if (eraDestruida) { destruir(s); luzDepois = eraLuz; }
         });
     }
 
@@ -195,21 +263,30 @@ public final class PortoCeleste {
                 for (int y = Math.min(h, alvo) - 3; y < alvo; y++) k.s(x, y, z, Kit.b(y == alvo - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT));
                 continue;
             }
-            for (int y = c.getY(); y <= Math.max(h, c.getY()) + 28; y++) k.s(x, y, z, Kit.b(Blocks.AIR));
+            int hl = k.L.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            for (int y = c.getY(); y <= Math.max(Math.max(h, hl), c.getY() + 1) + 1; y++) k.s(x, y, z, Kit.b(Blocks.AIR));
             for (int y = Math.min(h, c.getY()) - 4; y < c.getY(); y++)
                 k.s(x, y, z, Kit.b(y == c.getY() - 1 ? Blocks.GRASS_BLOCK : y > c.getY() - 4 ? Blocks.DIRT : Blocks.STONE));
         }
     }
 
     private static void ruas(Kit k, BlockPos c) {
-        for (int i = -R; i <= R; i++) for (int w = -2; w <= 2; w++) {
-            BlockState st = Kit.b(Math.abs(w) == 2 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE);
-            k.s(c.offset(i, -1, w), st);
-            k.s(c.offset(w, -1, i), st);
+        // as duas avenidas (nos eixos, mais largas) e as ruas transversais
+        for (int i = -R; i <= R; i++) {
+            for (int w = -3; w <= 3; w++) {
+                BlockState st = Kit.b(Math.abs(w) == 3 ? Blocks.POLISHED_ANDESITE : Math.abs(w) == 0 && (i & 3) < 2 ? Blocks.WHITE_CONCRETE : Blocks.GRAY_CONCRETE);
+                k.s(c.offset(i, -1, w), st);
+                k.s(c.offset(w, -1, i), st);
+            }
+            for (int r : RUAS) for (int w = -2; w <= 2; w++) {
+                BlockState st = Kit.b(Math.abs(w) == 2 ? Blocks.POLISHED_ANDESITE : Blocks.GRAY_CONCRETE);
+                k.s(c.offset(i, -1, r + w), st);
+                k.s(c.offset(r + w, -1, i), st);
+            }
         }
-        for (int i = -R + 3; i <= R - 3; i += 8) {
-            if (Math.abs(i) < 8) continue;
-            for (int s : new int[]{-4, 4}) { poste(k, c.offset(i, 0, s)); poste(k, c.offset(s, 0, i)); }
+        for (int i = -R + 4; i <= R - 4; i += 10) {
+            if (Math.abs(i) < PRACA + 2) continue;
+            for (int s : new int[]{-5, 5}) { poste(k, c.offset(i, 0, s)); poste(k, c.offset(s, 0, i)); }
         }
     }
 
@@ -221,8 +298,15 @@ public final class PortoCeleste {
     }
 
     private static void praca(Kit k, BlockPos c) {
-        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
-            boolean anel = Math.abs(dx) == 6 || Math.abs(dz) == 6;
+        for (int dx = -PRACA; dx <= PRACA; dx++) for (int dz = -PRACA; dz <= PRACA; dz++) {
+            boolean anel = Math.abs(dx) == PRACA || Math.abs(dz) == PRACA || (Math.abs(dx) == 6 || Math.abs(dz) == 6) && Math.max(Math.abs(dx), Math.abs(dz)) == 6;
+            if (Math.max(Math.abs(dx), Math.abs(dz)) > 6 && !anel) {
+                // o gramado da praça, com canteiros
+                boolean canteiro = (Math.abs(dx) == 11 || Math.abs(dz) == 11) && Math.abs(dx) > 4 && Math.abs(dz) > 4;
+                k.s(c.offset(dx, -1, dz), Kit.b(Math.abs(dx) <= 1 || Math.abs(dz) <= 1 ? Blocks.SMOOTH_QUARTZ : Blocks.GRASS_BLOCK));
+                if (canteiro) k.s(c.offset(dx, 0, dz), Kit.b((dx + dz) % 3 == 0 ? Blocks.POPPY : Blocks.DANDELION));
+                continue;
+            }
             k.s(c.offset(dx, -1, dz), Kit.b(anel ? Blocks.CYAN_TERRACOTTA : ((dx + dz) % 2 == 0 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_DIORITE)));
         }
         // a fonte com o símbolo da Tropa Verde: um anel de esmeralda
@@ -261,7 +345,8 @@ public final class PortoCeleste {
     /** Os moradores e o Dario na praça. */
     private static void pessoas(ServerLevel l, BlockPos c) {
         if (!estado(l.getServer(), DESTRUIDA)) {
-            int[][] onde = {{-9, -9}, {9, -8}, {-8, 9}, {10, 10}, {-20, 0}, {20, 1}, {0, -20}, {1, 21}};
+            int[][] onde = {{-9, -9}, {9, -8}, {-8, 9}, {10, 10}, {-20, 0}, {20, 1}, {0, -20}, {1, 21}, {-45, 1}, {45, -1}, {1, -45}, {-1, 45},
+                    {-32, -20}, {32, 20}, {-20, 32}, {20, -32}, {-70, 0}, {70, 1}, {0, 70}, {1, -70}};
             for (int[] o : onde) {
                 RaceEntity e = LoreEntities.typeOf(Race.TERRANO).create(l);
                 if (e == null) continue;
@@ -281,8 +366,18 @@ public final class PortoCeleste {
     public static RaceEntity dario(ServerLevel l) {
         BlockPos c = centro;
         if (c == null || estado(l.getServer(), PARTIU) || !l.hasChunkAt(c)) return null;
-        var lista = l.getEntitiesOfClass(RaceEntity.class, new AABB(c).inflate(R + 20, 40, R + 20), e -> DARIO.equals(e.role()));
-        if (!lista.isEmpty()) return lista.get(0);
+        Dados dd = Dados.get(l.getServer());
+        // 1.4.1: só existe UM Dario (o guardado). Antes, se o pedaço do mundo estava carregado mas as criaturas dele
+        // ainda não, o jogo achava que o Dario tinha sumido e criava outro (o mundo ficava cheio de Darios)
+        if (dd.dario != null) {
+            if (l.getEntity(dd.dario) instanceof RaceEntity e && e.isAlive()) {
+                if (!e.getOffhandItem().isEmpty()) e.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);   // o anel agora é desenhado no dedo
+                return e;
+            }
+            // ainda carregando: espera (só cria de novo se ficar sumido por muito tempo com a praça carregada)
+            if (++darioSumido < 600) return null;
+        }
+        darioSumido = 0;
         RaceEntity e = LoreEntities.typeOf(Race.TERRANO).create(l);
         if (e == null) return null;
         BlockPos at = c.offset(0, 0, 4);
@@ -292,18 +387,40 @@ public final class PortoCeleste {
         e.setCustomName(Component.literal("Dario Vale").withStyle(s -> s.withColor(BuiltinCorps.GREEN.color())));
         e.setCustomNameVisible(true);
         e.setInvulnerable(true);
-        e.setItemInHand(InteractionHand.OFF_HAND, PowerRingItem.create(BuiltinCorps.GREEN.id(), BuiltinCorps.GREEN.color(), 100));
         for (EquipmentSlot s : EquipmentSlot.values()) e.setDropChance(s, 0f);
         e.addTag(TAG);
         l.addFreshEntity(e);
+        dd.dario = e.getUUID();
+        dd.setDirty();
         return e;
+    }
+
+    private static int darioSumido;
+
+    /** O Dario existe mas ainda não carregou (quem chega espera um pouco em vez de pular a conversa). */
+    public static boolean darioCarregando(ServerLevel l) {
+        Dados dd = Dados.get(l.getServer());
+        return dd.dario != null && !estado(l.getServer(), PARTIU) && !(l.getEntity(dd.dario) instanceof RaceEntity e && e.isAlive()) && darioSumido < 600;
+    }
+
+    /** 1.4.1: apaga os Darios a mais (de mundos da 1.3.x) e os que sobraram depois que ele partiu. */
+    private static void limparDarios(ServerLevel l) {
+        BlockPos c = centro;
+        if (c == null || !l.hasChunkAt(c)) return;
+        Dados dd = Dados.get(l.getServer());
+        boolean partiu = estado(l.getServer(), PARTIU);
+        var lista = l.getEntitiesOfClass(RaceEntity.class, new AABB(c).inflate(R + 40, 80, R + 40), e -> DARIO.equals(e.role()));
+        if (dd.dario == null && !partiu && !lista.isEmpty()) { dd.dario = lista.get(0).getUUID(); dd.setDirty(); }
+        for (RaceEntity e : lista) if (partiu || !e.getUUID().equals(dd.dario)) e.discard();
     }
 
     // ===================== a tempestade do medo =====================
 
     /** Ticks desde que a destruição começou (-1 = parada). */
     private static int onda = -1;
-    static final int ONDA = 110;
+    static final int ONDA = 150;
+    /** Ao refazer uma cidade que já estava na fase da luz: depois da onda, a cidade de luz sobe de novo. */
+    private static boolean luzDepois;
 
     /** Começa a destruir a cidade (uma vez por mundo); a onda vai do centro para fora. */
     public static void destruir(MinecraftServer s) {
@@ -316,8 +433,16 @@ public final class PortoCeleste {
     public static void tick(TickEvent.ServerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || centro == null) return;
         ServerLevel l = e.getServer().overworld();
+        if (e.getServer().getTickCount() % 100 == 37) {
+            limparDarios(l);
+            // uma cidade feita com o desenho antigo é refeita quando alguém passa perto
+            if (!construindo && estado(e.getServer(), CONSTRUIDA) && Dados.get(e.getServer()).versao < VERSAO
+                    && l.players().stream().anyMatch(p -> p.distanceToSqr(centro.getX(), p.getY(), centro.getZ()) < 400 * 400))
+                garantir(e.getServer());
+        }
         if (onda >= 0) {
-            double r0 = (R + 6) * Math.pow(onda / (double) ONDA, 0.8), r1 = (R + 6) * Math.pow((onda + 1) / (double) ONDA, 0.8);
+            double alcance = R * Math.sqrt(2) + 8;   // até os cantos da cidade
+            double r0 = alcance * Math.pow(onda / (double) ONDA, 0.8), r1 = alcance * Math.pow((onda + 1) / (double) ONDA, 0.8);
             arruinar(l, centro, r0, r1);
             if (onda % 6 == 0) {
                 double a = l.random.nextDouble() * Math.PI * 2;
@@ -325,7 +450,10 @@ public final class PortoCeleste {
                 l.playSound(null, b, onda % 18 == 0 ? SoundEvents.GENERIC_EXPLODE : SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.AMBIENT, 3f, 0.6f + l.random.nextFloat() * 0.3f);
                 l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, b.getX(), b.getY(), b.getZ(), 1, 0, 0, 0, 0);
             }
-            if (++onda > ONDA) onda = -1;
+            if (++onda > ONDA) {
+                onda = -1;
+                if (luzDepois) { luzDepois = false; erguer(e.getServer()); }
+            }
         }
         if (luz >= 0) {
             ergueLuz(l, centro, luz);
@@ -383,7 +511,8 @@ public final class PortoCeleste {
     // ===================== a cidade de luz =====================
 
     private static int luz = -1;
-    static final int LUZ_DURA = 200;
+    /** A cidade de luz sobe em 24 passos de 5 ticks (vários prédios por passo), depois o farol e a fonte. */
+    static final int PASSOS = 24, LUZ_DURA = 5 * (PASSOS + 3);
 
     /** O Dario ergue a cidade de construtos sobre as ruínas (uma vez por mundo). */
     public static void erguer(MinecraftServer s) {
@@ -394,40 +523,45 @@ public final class PortoCeleste {
 
     /** Um prédio de construto verde a cada 18 ticks (o farol por último). */
     private static void ergueLuz(ServerLevel l, BlockPos c, int t) {
-        if (t % 18 != 0) return;
-        int i = t / 18;
-        if (i < PREDIOS.length) {
-            int[] p = PREDIOS[i];
-            BlockPos b = c.offset(p[0], 0, p[1]);
-            caixa(l, b, p[2], p[3], p[4] * ANDAR);
-            l.playSound(null, b, SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 2f, 1.3f + i * 0.05f);
-            l.sendParticles(ParticleTypes.END_ROD, b.getX(), b.getY() + 4, b.getZ(), 60, p[2], 4, p[3], 0.02);
-        } else if (i == PREDIOS.length) {
+        if (t % 5 != 0) return;
+        int i = t / 5;
+        if (i < PASSOS) {
+            // do centro para fora: os prédios em ordem de distância
+            int por = (PREDIOS.length + PASSOS - 1) / PASSOS;
+            for (int j = i * por; j < Math.min(PREDIOS.length, (i + 1) * por); j++) {
+                int[] p = PREDIOS_POR_DISTANCIA[j];
+                BlockPos b = c.offset(p[0], 0, p[1]);
+                caixa(l, b, p[2], p[3], p[4] * ANDAR);
+                l.sendParticles(ParticleTypes.END_ROD, b.getX(), b.getY() + 4, b.getZ(), 30, p[2], 4, p[3], 0.02);
+            }
+            l.playSound(null, c, SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 3f, 1.0f + i * 0.03f);
+        } else if (i == PASSOS) {
             BlockPos b = c.offset(FX, 0, FZ);
             caixa(l, b, 3, 3, FH);
-            l.setBlock(b.above(FH + 1), Blocks.VERDANT_FROGLIGHT.defaultBlockState(), 3);
+            construto(l, b.above(FH + 1), FH / 2);
             l.playSound(null, b, SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 2.5f, 1.2f);
-        } else if (i == PREDIOS.length + 1) {
+        } else if (i == PASSOS + 1) {
             // a fonte volta, de luz
-            l.setBlock(c, Blocks.VERDANT_FROGLIGHT.defaultBlockState(), 3);
-            l.setBlock(c.above(), Blocks.LIME_STAINED_GLASS.defaultBlockState(), 3);
-            l.setBlock(c.above(2), Blocks.VERDANT_FROGLIGHT.defaultBlockState(), 3);
+            for (int y = 0; y < 3; y++) construto(l, c.above(y), y * 3);
         }
     }
 
-    /** As arestas e as faixas de cada andar de um prédio, em vidro verde com cantos de luz. */
+    /** Construtos da cidade de luz: o mesmo bloco da parede do anel, na cor do Dario, e não somem. */
+    private static void construto(ServerLevel l, BlockPos q, int atraso) {
+        BlockState st = l.getBlockState(q);
+        if (!st.isAir() && !st.is(com.lanterna.construct.ConstructRegistry.CONSTRUCT_BLOCK.get())) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16);
+        com.lanterna.construct.ConstructBlock.place(l, q, BuiltinCorps.GREEN.color(), Integer.MAX_VALUE, atraso);
+    }
+
+    /**
+     * 1.4.1: um prédio de construto (o bloco da parede do anel): as quinas, uma faixa em cada andar e o teto. Ele se forma
+     * de baixo para cima, como a parede do anel se forma a partir do fio.
+     */
     private static void caixa(ServerLevel l, BlockPos b, int hw, int hd, int alto) {
         for (int y = 0; y <= alto; y++) for (int dx = -hw; dx <= hw; dx++) for (int dz = -hd; dz <= hd; dz++) {
             boolean bx = Math.abs(dx) == hw, bz = Math.abs(dz) == hd;
-            if (!bx && !bz) {
-                if (y == alto) l.setBlock(b.offset(dx, y, dz), Blocks.GREEN_STAINED_GLASS.defaultBlockState(), 2);
-                continue;
-            }
-            boolean canto = bx && bz, faixa = y % ANDAR == 0;
-            BlockPos q = b.offset(dx, y, dz);
-            if (canto) l.setBlock(q, (y % 3 == 0 ? Blocks.VERDANT_FROGLIGHT : Blocks.LIME_STAINED_GLASS).defaultBlockState(), 2);
-            else if (faixa) l.setBlock(q, Blocks.LIME_STAINED_GLASS.defaultBlockState(), 2);
-            else if (l.getBlockState(q).isAir()) l.setBlock(q, Blocks.GREEN_STAINED_GLASS_PANE.defaultBlockState(), 2);
+            boolean teto = y == alto, canto = bx && bz, faixa = (bx || bz) && y % ANDAR == 0;
+            if (teto || canto || faixa) construto(l, b.offset(dx, y, dz), y / 2);
         }
     }
 
@@ -468,7 +602,10 @@ public final class PortoCeleste {
         for (String k : new String[]{CONSTRUIDA, DESTRUIDA, LUZ, PARTIU}) LoreWorldData.get(s).resetSite(k);
         onda = -1;
         luz = -1;
+        luzDepois = false;
         construindo = false;
+        Dados.get(s).dario = null;
+        Dados.get(s).setDirty();
     }
 
     private PortoCeleste() {}

@@ -62,6 +62,7 @@ public final class RastroAneis {
     private static final Race[] RACAS = {Race.VELTARI, Race.VES_KAI, Race.AELINOS};
     private static final String[] NOMES = {"Kell Arrun", "Sira Vo", "Tavo Lumen"};
     private static final Map<UUID, int[]> LEITURAS = new HashMap<>();
+    private static final int[] SUMIDO = new int[4];
     private static final Map<UUID, Long> INICIO = new HashMap<>();
     private static final DustParticleOptions MEDO = new DustParticleOptions(new Vector3f(1f, 0.82f, 0.12f), 2f);
     private static final DustParticleOptions VERDE = new DustParticleOptions(new Vector3f(0.17f, 0.85f, 0.29f), 1.6f);
@@ -141,9 +142,19 @@ public final class RastroAneis {
         var lista = l.getEntitiesOfClass(RaceEntity.class, new AABB(b).inflate(40), e -> e.getTags().contains(tag));
         if (!lista.isEmpty()) {
             RaceEntity f = lista.get(0);
+            SUMIDO[i] = 0;
+            // 1.4.1: nunca dois do mesmo ferido (nem dois anéis girando)
+            for (int k = 1; k < lista.size(); k++) lista.get(k).discard();
+            var aneis = l.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(b).inflate(40), e -> e.getTags().contains(tag));
+            for (int k = 1; k < aneis.size(); k++) aneis.get(k).discard();
             if (f.distanceToSqr(Vec3.atBottomCenterOf(b)) > 9) f.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5);
             return f;
         }
+        // já foi criado: as criaturas do pedaço podem ainda estar carregando; só cria de novo se sumir de vez
+        var wd = com.lanterna.lore.LoreWorldData.get(l.getServer());
+        if (wd.siteBuilt("rastro:" + tag) && ++SUMIDO[i] < 600) return null;
+        SUMIDO[i] = 0;
+        wd.markSite("rastro:" + tag);
         RaceEntity f = LoreEntities.typeOf(RACAS[i - 1]).create(l);
         if (f == null) return null;
         f.moveTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 40 * i, 30);

@@ -142,11 +142,11 @@ public final class CenaMundo {
             case "porto_ataque" -> {
                 // a tempestade de medo caindo sobre a cidade
                 Vec3 c = anc(0);
-                if (t > 80 && t < 250) for (int k = 0; k < 14; k++)
+                if (t > 80 && t < 250) for (int k = 0; k < 40; k++)
                     l.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.78f, 0.1f), 3f),
-                            c.x + (l.random.nextDouble() - 0.5) * 80, c.y + 30 + l.random.nextDouble() * 20, c.z + (l.random.nextDouble() - 0.5) * 80, 0, -0.6, 0);
+                            c.x + (l.random.nextDouble() - 0.5) * 190, c.y + 50 + l.random.nextDouble() * 30, c.z + (l.random.nextDouble() - 0.5) * 190, 0, -0.9, 0);
                 if (t > 80 && t < 250 && t % 2 == 0) l.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
-                        c.x + (l.random.nextDouble() - 0.5) * 60, c.y + 2 + l.random.nextDouble() * 10, c.z + (l.random.nextDouble() - 0.5) * 60, 0, 0.08, 0);
+                        c.x + (l.random.nextDouble() - 0.5) * 170, c.y + 2 + l.random.nextDouble() * 20, c.z + (l.random.nextDouble() - 0.5) * 170, 0, 0.08, 0);
                 if (t == 86) som(SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.5f);
                 if (t == 100) som(SoundEvents.ELDER_GUARDIAN_CURSE, 0.5f, 0.5f);
                 if (t == 240) som(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.6f);
@@ -245,12 +245,12 @@ public final class CenaMundo {
         Vec3 c = anc(0);
         if (tt < 90) {
             float k = suave(tt / 90f);
-            return olhar(c.add(-48 + 8 * k, 20, -40 + 6 * k), c.add(0, 6, 0));
+            return olhar(c.add(-150 + 25 * k, 75, -130 + 20 * k), c.add(0, 10, 0));
         }
         if (tt < 235) {
             double ang = -2.3 + faixa(tt, 90, 235) * 1.4;
             double tremor = tt < 230 ? Math.sin(tt * 1.7) * 0.25 : 0;
-            return olhar(c.add(Math.cos(ang) * 52, 34 + tremor, Math.sin(ang) * 52), c.add(0, 4, 0));
+            return olhar(c.add(Math.cos(ang) * 125, 80 + tremor, Math.sin(ang) * 125), c.add(0, 8, 0));
         }
         // de perto, na praça: a fonte destruída e o Dario
         Vec3 d = c.add(0.5, 0, 4.5);
@@ -283,7 +283,7 @@ public final class CenaMundo {
         if (tt < 240) {
             float k = suave(faixa(tt, 80, 200));
             // sobe primeiro (acima dos prédios) e só então se afasta, pelo lado oposto ao farol
-            Vec3 perto = d.add(frente.scale(3)).add(0, 2, 0), longe = c.add(-30, 30, -34);
+            Vec3 perto = d.add(frente.scale(3)).add(0, 2, 0), longe = c.add(-95, 85, -105);
             double kh = Math.min(1, k * 3), ky = Math.sqrt(k);
             Vec3 cam = new Vec3(perto.x + (longe.x - perto.x) * k * k, perto.y + (longe.y - perto.y) * ky, perto.z + (longe.z - perto.z) * k * k);
             return olhar(cam, d.add(0, 1.6, 0).lerp(c.add(0, 6, 0), kh));
