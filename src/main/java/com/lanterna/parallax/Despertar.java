@@ -67,7 +67,7 @@ public final class Despertar {
     public static BlockPos marca(int i) {
         BlockPos h = PlanetLore.HUB;
         double a = Math.toRadians(30 + 105 * (i - 1));
-        int r = 95 + 45 * (i - 1);
+        int r = 170 + 55 * (i - 1);   // fora da cidade
         return new BlockPos(h.getX() + (int) (Math.cos(a) * r), 0, h.getZ() + (int) (Math.sin(a) * r));
     }
 
@@ -75,7 +75,7 @@ public final class Despertar {
     public static BlockPos ninho() {
         BlockPos h = PlanetLore.HUB;
         double a = Math.toRadians(30 + 105 * 3);
-        return new BlockPos(h.getX() + (int) (Math.cos(a) * 235), 0, h.getZ() + (int) (Math.sin(a) * 235));
+        return new BlockPos(h.getX() + (int) (Math.cos(a) * 340), 0, h.getZ() + (int) (Math.sin(a) * 340));
     }
 
     private static BlockPos noChao(ServerLevel l, BlockPos p) {
@@ -94,11 +94,27 @@ public final class Despertar {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
         if (p.tickCount % 100 == 41) comecar(p);
         LoreData d = MissionManager.data(p);
-        if (d == null || !emKorugar(p)) return;
+        if (d == null) return;
+        if (p.tickCount % 20 == 13) acompanhar(p, d);
+        if (!emKorugar(p)) return;
         if (d.isActive("parallax_1") && p.tickCount % 10 == 0) chegou(p);
         if (d.isActive("parallax_2")) rastro(p);
         if (d.isActive("parallax_3") && p.tickCount % 10 == 5) ninho(p);
         if (p.tickCount % 10 == 0 && FonteDados.chamado(p, "parallax:korugar") >= 1 && !d.isDone("parallax_3")) bateriaRachada(p);
+    }
+
+    private static final Map<UUID, String> ACOMPANHADA = new HashMap<>();
+
+    /** Cada missão nova do capítulo passa a ser a acompanhada na tela (uma vez; depois o jogador escolhe). */
+    private static void acompanhar(ServerPlayer p, LoreData d) {
+        for (String id : new String[]{"parallax_1", "parallax_2", "parallax_3"}) {
+            if (!d.isActive(id)) continue;
+            if (id.equals(ACOMPANHADA.get(p.getUUID()))) return;
+            ACOMPANHADA.put(p.getUUID(), id);
+            d.setTracked(id);
+            MissionManager.sync(p, d);
+            return;
+        }
     }
 
     /** Começa o capítulo para quem venceu o Necron como herói (e não está no meio de outra parte da saga). */
@@ -233,6 +249,9 @@ public final class Despertar {
             double a = Math.PI * 2 * i / n;
             BlockPos at = noChao(l, ch.offset((int) (Math.cos(a) * 5), 0, (int) (Math.sin(a) * 5)));
             m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, l.random.nextFloat() * 360, 0);
+            // nunca dentro de um tronco ou de uma pedra (morreria sufocada e a onda acabaria sozinha)
+            for (int k = 0; k < 10 && !l.noCollision(m); k++) m.moveTo(m.getX(), m.getY() + 1, m.getZ());
+            if (!l.noCollision(m)) m.moveTo(ch.getX() + 0.5, ch.getY() + 1, ch.getZ() + 0.5);
             m.finalizeSpawn(l, l.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
             m.setPersistenceRequired();
             m.addTag(CRIA);

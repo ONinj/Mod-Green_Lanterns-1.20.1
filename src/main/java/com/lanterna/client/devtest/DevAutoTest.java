@@ -4142,14 +4142,14 @@ public final class DevAutoTest {
         // o ninho: duas ondas
         at(10, () -> server(sp -> { var m = com.lanterna.parallax.Despertar.ninho(); var l = sp.serverLevel();
             l.getChunk(m.getX() >> 4, m.getZ() >> 4);
-            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX() + 9, m.getZ() + 9);
-            sp.teleportTo(l, m.getX() + 9.5, y + 5, m.getZ() + 9.5, 135, 30); }));
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX(), m.getZ());
+            sp.teleportTo(l, m.getX() + 9.5, y + 9, m.getZ() + 9.5, 135, 38); }));
         at(80, () -> shot("par_ninho"));
         for (int onda = 1; onda <= 2; onda++) {
             int o = onda;
             at(20, () -> server(sp -> { var l = sp.serverLevel();
                 var vivas = l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80), x -> x.getTags().contains(com.lanterna.parallax.Despertar.CRIA));
-                glog("cap1: onda " + o + " criaturas=" + vivas.size());
+                glog("cap1: onda " + o + " criaturas=" + vivas.size() + " onda_salva=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:onda"));
                 for (var x : vivas) x.kill(); }));
             at(40, () -> {});
         }
