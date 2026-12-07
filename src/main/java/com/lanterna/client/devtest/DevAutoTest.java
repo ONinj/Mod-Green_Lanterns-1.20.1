@@ -4308,6 +4308,21 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM parallax3"); mc.stop(); });
     }
 
+    /** 1.7.0: o anel verde fraco no Capítulo 5 (sobrevivência: o criativo enche o anel). */
+    private static void sceneCarga5() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("gamemode survival"); cmd("lantern ring green"); });
+        at(10, () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_")); for (int i = 1; i <= 12; i++) d.completed().add("parallax_" + i);
+            com.lanterna.parallax.TropaSemLuz.zerar(sp);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> com.lanterna.power.RingPowers.setCharge(sp, r, r.maxCharge())); }));
+        at(40, () -> server(sp -> glog("carga5: " + com.lanterna.capability.ModCapabilities.get(sp).map(r -> r.charge() + "/" + r.maxCharge()).orElse("?") + " corps=" + com.lanterna.lore.Factions.playerCorps(sp))));
+        at(10, () -> server(sp -> { com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ultimo_anel", 1); com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> com.lanterna.power.RingPowers.setCharge(sp, r, r.maxCharge())); }));
+        at(40, () -> server(sp -> glog("carga5 depois do ultimo anel: " + com.lanterna.capability.ModCapabilities.get(sp).map(r -> r.charge() + "/" + r.maxCharge()).orElse("?"))));
+        at(10, () -> { cmd("gamemode creative"); glog("FIM carga5"); mc.stop(); });
+    }
+
     /** 1.7.0: Capítulos 5 a 9 da saga do Parallax (linha do herói), do começo ao fim. */
     private static void sceneParallax5() {
         Minecraft mc = Minecraft.getInstance();
@@ -11416,6 +11431,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
         else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
         else if (ENABLED && SCENE.equals("parallax5")) sceneParallax5();
+        else if (ENABLED && SCENE.equals("carga5")) sceneCarga5();
         else if (ENABLED && SCENE.equals("dario3d")) sceneDario3d();
         else if (ENABLED && SCENE.equals("arauto")) sceneArauto();
         else if (ENABLED && SCENE.equals("pular")) scenePular();

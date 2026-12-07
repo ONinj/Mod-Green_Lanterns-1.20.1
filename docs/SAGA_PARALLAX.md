@@ -158,3 +158,10 @@ mostra os planetas das Tropas: os que estão fora da tela aparecem na borda, com
 | Nok (Índigo) | -188.000, 112.000 | (-2, 1) | 219 mil blocos |
 | Ryut (Negra, morto) | -104.000, -508.000 | (-1, -5) | 519 mil blocos |
 | Setor Proibido (portal) | 0, -200.000 | (0, -2) | 200 mil blocos |
+
+## Andamento
+
+- 1.1 a 1.5: Capítulos 1 a 4 da linha do herói.
+- 1.7.0: Capítulos 5 a 9 da linha do herói (`parallax/TropaSemLuz.java`, `HoraZero.java`, `Confronto.java`, `Ondas.java`; missões parallax_13 a parallax_23; marca do mundo `saga:parallax_heroi_fim`). **A linha do herói está completa.** Falta: a linha 2 (Eu Sou o Medo), quando o dono pedir.
+
+Escolhas do Claude que o dono pode mudar: nomes da Guardiã Orvela e dos líderes aliados (Sábio Aurenn, Irmã Velyn, Comandante Skarr); aliados escolhidos (Odym, Nok, Korugar); carga do anel verde fraco (20% + 15% por aliança); vida do Dario no Confronto (600); 30 níveis de prêmio no fim.
