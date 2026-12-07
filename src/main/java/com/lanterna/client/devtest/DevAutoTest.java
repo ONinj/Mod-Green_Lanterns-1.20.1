@@ -4395,7 +4395,7 @@ public final class DevAutoTest {
     }
 
     /** 1.8.1: o comando de Arauto, a barra das entidades, a escolha (Alt+B) e o tamanho da forma com a câmera F5. */
-    private static void sceneEscolha() {
+    private static void sceneArautoBarra() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
         java.util.function.Consumer<String> comando = c -> server(sp -> {
@@ -11503,7 +11503,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("terra")) sceneTerra();
         else if (ENABLED && SCENE.equals("oficina")) sceneOficina();
         else if (ENABLED && SCENE.equals("energia")) sceneEnergia();
-        else if (ENABLED && SCENE.equals("escolha")) sceneEscolha();
+        else if (ENABLED && SCENE.equals("arautobarra")) sceneArautoBarra();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();
         else if (ENABLED && SCENE.equals("visao")) sceneVisao();
