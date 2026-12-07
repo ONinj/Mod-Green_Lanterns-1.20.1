@@ -139,3 +139,22 @@ setor, o anel avisa na tela:
 **Quem não terminou a saga do Necron** (decisão do dono): pode jogar normalmente. Segue a saga atual e faz a
 missão inicial. Se a Vila Aurora estiver destruída, ele recebe outro tipo de missão para escolher. Os detalhes
 serão definidos com o dono quando chegar a hora.
+
+## Mapa do universo (decisão do dono, 7/12)
+
+Setores de **100 mil blocos** de lado. A Terra fica no meio do Setor 2814. Cada planeta de Tropa fica sozinho no
+seu setor, e esse setor é o território da Tropa. O Mogo anda pelo setor da Terra (Tropa Verde). O mapa (J) sempre
+mostra os planetas das Tropas: os que estão fora da tela aparecem na borda, com o nome e a distância.
+
+| Lugar | Posição (x, z) | Setor (grade) | Distância da Terra |
+|---|---|---|---|
+| Oa (Verde) | 96.000, -188.000 | (1, -2) | 211 mil blocos |
+| Korugar (Amarela) | -212.000, -296.000 | (-2, -3) | 364 mil blocos |
+| Hanks (Amarela, anda) | -108.000, -304.000 | (-1, -3) | 323 mil blocos |
+| Ysmault (Vermelha) | 304.000, -412.000 | (3, -4) | 512 mil blocos |
+| Zamaron (Violeta) | -296.000, -92.000 | (-3, -1) | 310 mil blocos |
+| Okaara (Laranja) | 208.000, 104.000 | (2, 1) | 233 mil blocos |
+| Odym (Azul) | 12.000, 196.000 | (0, 2) | 196 mil blocos |
+| Nok (Índigo) | -188.000, 112.000 | (-2, 1) | 219 mil blocos |
+| Ryut (Negra, morto) | -104.000, -508.000 | (-1, -5) | 519 mil blocos |
+| Setor Proibido (portal) | 0, -200.000 | (0, -2) | 200 mil blocos |

@@ -64,15 +64,19 @@ public class StarMapScreen extends Screen {
             viewX = here.x;
             viewZ = here.z;
             // Começa mostrando os planetas das Tropas e os primeiros planetas gerados (dá zoom para ver mais)
+            // (os planetas das Tropas estão muito longe uns dos outros: mostra os 3 mais perto; os outros ficam na borda)
             double far = 1000;
             int generated = 0;
+            java.util.List<Double> tropas = new java.util.ArrayList<>();
             for (var d : destinations) {
                 double dd = Math.hypot(d.center().x - here.x, d.center().z - here.z);
                 boolean proc = com.lanterna.space.ProceduralPlanets.byId(d.id()) != null;
-                if (!proc) far = Math.max(far, dd);
+                if (!proc) tropas.add(dd);
                 else if (generated++ < 4) far = Math.max(far, dd);
             }
-            zoom = Math.min(far * 1.15 / (Math.min(mapW, mapH) / 2.0), 400);
+            java.util.Collections.sort(tropas);
+            if (!tropas.isEmpty()) far = Math.max(far, tropas.get(Math.min(2, tropas.size() - 1)));
+            zoom = Math.min(far * 1.15 / (Math.min(mapW, mapH) / 2.0), 6000);
             if (Autopilot.active() && Autopilot.target() != null) selected = Autopilot.target().id();
         }
 
@@ -254,6 +258,27 @@ public class StarMapScreen extends Screen {
     /** 1.0.1: as naves do jogador (x, z em pares), pedidas ao abrir o mapa. */
     public static double[] naves = new double[0];
 
+    /** Marca na borda do mapa um planeta de Tropa que está fora da tela (com o nome e a distância). */
+    private void bordaPlaneta(GuiGraphics g, Destinations.Destination d, int x, int y) {
+        int cx = mapX + mapW / 2, cy = mapY + mapH / 2;
+        double dx = x - cx, dy = y - cy;
+        double k = Math.min((mapW / 2.0 - 8) / Math.max(1e-6, Math.abs(dx)), (mapH / 2.0 - 8) / Math.max(1e-6, Math.abs(dy)));
+        int ex = cx + (int) (dx * k), ey = cy + (int) (dy * k);
+        int cor = 0xFF000000 | d.color();
+        disc(g, ex, ey, 3, cor);
+        if (d.id().equals(selected)) ring(g, ex, ey, 6, 0xFFFFFFFF);
+        Vec3 aqui = here();
+        String txt = d.name().getString() + " " + FlightHud.formatDistance(Math.hypot(d.center().x - aqui.x, d.center().z - aqui.z));
+        int w = (int) (font.width(txt) * 0.75);
+        int tx = Mth.clamp(ex - w / 2, mapX + 2, mapX + mapW - w - 2);
+        int ty = ey > cy ? ey - 12 : ey + 6;
+        g.pose().pushPose();
+        g.pose().translate(tx, ty, 0);
+        g.pose().scale(0.75f, 0.75f, 1);
+        g.drawString(font, txt, 0, 0, cor, true);
+        g.pose().popPose();
+    }
+
     private int sx(double x) { return mapX + mapW / 2 + (int) Math.round((x - viewX) / zoom); }
     private int sy(double z) { return mapY + mapH / 2 + (int) Math.round((z - viewZ) / zoom); }
 
@@ -297,7 +322,11 @@ public class StarMapScreen extends Screen {
         for (var d : desenhar) {
             boolean match = bate(d);
             int x = sx(d.center().x), y = sy(d.center().z);
-            if (x < mapX - 40 || x > mapX + mapW + 40 || y < mapY - 40 || y > mapY + mapH + 40) continue;
+            if (x < mapX - 40 || x > mapX + mapW + 40 || y < mapY - 40 || y > mapY + mapH + 40) {
+                // os planetas das Tropas aparecem sempre: fora da tela, um ponto na borda do mapa aponta para eles
+                if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) bordaPlaneta(g, d, x, y);
+                continue;
+            }
             int r = Math.max(2, (int) (d.radius() / zoom));
             disc(g, x, y, r, 0xFF000000 | darken(d.color(), match ? 0.55f : 0.18f));
             disc(g, x - r / 4, y - r / 4, Math.max(1, r * 2 / 3), 0xFF000000 | (match ? d.color() : darken(d.color(), 0.3f)));
@@ -497,7 +526,7 @@ public class StarMapScreen extends Screen {
     public boolean mouseScrolled(double mx, double my, double delta) {
         if (inMap(mx, my)) {
             double wx = viewX + (mx - mapX - mapW / 2.0) * zoom, wz = viewZ + (my - mapY - mapH / 2.0) * zoom;
-            zoom = Mth.clamp(zoom * (delta > 0 ? 0.8 : 1.25), 0.5, 2000);
+            zoom = Mth.clamp(zoom * (delta > 0 ? 0.8 : 1.25), 0.5, 6000);
             viewX = wx - (mx - mapX - mapW / 2.0) * zoom;
             viewZ = wz - (my - mapY - mapH / 2.0) * zoom;
             return true;

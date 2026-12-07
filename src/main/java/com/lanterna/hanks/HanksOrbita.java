@@ -30,7 +30,7 @@ import java.util.function.Supplier;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HanksOrbita {
-    public static final Vec3 PADRAO = new Vec3(42000, 200, -30000);
+    public static final Vec3 PADRAO = new Vec3(-108000, 200, -304000);
     public static final double RAIO_VOLTA = 520;
     public static final long VOLTA = 20L * 60 * 40;
     public static final double DIST_MIN = 40000, DIST_MAX = 55000;

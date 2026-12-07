@@ -27,20 +27,20 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 1.1 (saga do Parallax): os setores do universo.
  *
- * O espaço é dividido numa grade de setores de 8 000 blocos (o mesmo tamanho dos setores em que nascem os planetas
- * gerados). Quando quem usa um anel entra num setor novo, o anel avisa na tela:
+ * O espaço é dividido numa grade de setores de 100 mil blocos (a Terra fica no meio do Setor 2814; cada planeta de
+ * Tropa fica sozinho no seu setor). Quando quem usa um anel entra num setor novo, o anel avisa na tela:
  *  - o número do setor (a Terra fica no Setor 2814);
- *  - de quem é: da Tropa do jogador, de outra Tropa (o setor de um planeta de Tropa e os 8 em volta), não
+ *  - de quem é: da Tropa do jogador, de outra Tropa (o setor onde fica um planeta de Tropa), não
  *    conquistado, morto (o de Ryut, o de uma Tropa que caiu na saga do Necron e alguns perdidos pelo universo);
- *  - ou o Setor Proibido: o único, no centro do universo (a mais de 180 mil blocos da Terra), onde fica o portal da
+ *  - ou o Setor Proibido: o único, no centro do universo (a 200 mil blocos da Terra, ao lado de Oa), onde fica o portal da
  *    Dimensão das Entidades.
  * O aviso só aparece depois de 1 s parado no setor (na hiperpropulsão os setores passam rápido demais).
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Setores {
-    public static final int TAMANHO = 8000;
-    /** O centro do universo: o Setor Proibido (a uns 184 mil blocos da Terra). */
-    public static final Vec3 CENTRO = new Vec3(-130000, 0, 130000);
+    public static final int TAMANHO = 100_000;
+    /** O centro do universo: o Setor Proibido (a 200 mil blocos da Terra). */
+    public static final Vec3 CENTRO = new Vec3(0, 0, -200000);
     private static final int NUMERO_TERRA = 2814, LADO = 121;   // números únicos num quadrado de 121x121 setores
 
     public enum Tipo { TROPA, NAO_CONQUISTADO, MORTO, PROIBIDO }
@@ -66,7 +66,7 @@ public final class Setores {
             new Base("ryut", "black", PlanetLore.RYUT),
     };
 
-    public static int coord(double v) { return (int) Math.floor(v / TAMANHO); }
+    public static int coord(double v) { return (int) Math.floor((v + TAMANHO / 2.0) / TAMANHO); }   // a Terra fica no meio do setor dela
 
     public static int numero(int sx, int sz) {
         int n = Math.floorMod(sx + 60, LADO) * LADO + Math.floorMod(sz + 60, LADO);
@@ -78,15 +78,15 @@ public final class Setores {
         int sx = coord(x), sz = coord(z);
         int num = numero(sx, sz);
         if (sx == coord(CENTRO.x) && sz == coord(CENTRO.z)) return new Setor(sx, sz, num, Tipo.PROIBIDO, "");
-        // de quem é: o planeta de Tropa mais perto, se estiver neste setor ou num dos 8 em volta
+        // de quem é: o planeta de Tropa que fica neste setor
         Base dona = null;
         double melhor = Double.MAX_VALUE;
-        double cx = (sx + 0.5) * TAMANHO, cz = (sz + 0.5) * TAMANHO;
+        double cx = sx * (double) TAMANHO, cz = sz * (double) TAMANHO;
         for (Base b : BASES) {
             SpaceBodies.Body corpo = corpo(b.corpo);
             if (corpo == null) continue;
             Vec3 c = corpo.center();
-            if (Math.abs(coord(c.x) - sx) > 1 || Math.abs(coord(c.z) - sz) > 1) continue;
+            if (coord(c.x) != sx || coord(c.z) != sz) continue;
             double d = Math.hypot(c.x - cx, c.z - cz);
             if (d < melhor) { melhor = d; dona = b; }
         }
@@ -94,8 +94,8 @@ public final class Setores {
             if (morta(s, dona)) return new Setor(sx, sz, num, Tipo.MORTO, dona.tropa);
             return new Setor(sx, sz, num, Tipo.TROPA, dona.tropa);
         }
-        // pelo universo, alguns setores estão mortos há muito tempo (um em cada nove, longe das Tropas)
-        if (Math.floorMod(hash(sx, sz), 9) == 0) return new Setor(sx, sz, num, Tipo.MORTO, "");
+        // pelo universo, alguns setores estão mortos há muito tempo (um em cada seis, longe das Tropas)
+        if (Math.floorMod(hash(sx, sz), 6) == 0) return new Setor(sx, sz, num, Tipo.MORTO, "");
         return new Setor(sx, sz, num, Tipo.NAO_CONQUISTADO, "");
     }
 

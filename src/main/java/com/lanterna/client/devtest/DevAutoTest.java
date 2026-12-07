@@ -4073,7 +4073,7 @@ public final class DevAutoTest {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
         at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); });
-        double[][] pontos = {{2000, 2000}, {-12000, -12000}, {-6000, -26000}, {60000, 60000}, {-129000, 131000}};
+        double[][] pontos = {{2000, 2000}, {-205000, -290000}, {-100000, -500000}, {420000, 420000}, {5000, -195000}};
         String[] nomes = {"terra", "korugar", "ryut", "longe", "proibido"};
         for (int i = 0; i < pontos.length; i++) {
             double[] q = pontos[i];
@@ -4083,6 +4083,10 @@ public final class DevAutoTest {
             waitFor(() -> mc.level.dimension().location().getPath().equals("space") && mc.screen == null, 900);
             at(70, () -> shot("setor_" + n));
         }
+        // o mapa (J) visto da Terra: os planetas das Tropas mais longe ficam marcados na borda
+        at(20, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 2000, 1200, 2000, 0f, 0f)));
+        at(60, () -> mc.setScreen(new com.lanterna.client.screen.StarMapScreen()));
+        at(40, () -> shot("setor_mapa"));
         at(40, () -> mc.stop());
     }
 
