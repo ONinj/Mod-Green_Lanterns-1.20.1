@@ -38,6 +38,7 @@ public final class Cenas {
             case "porto_ataque" -> 330;
             case "porto_luz" -> 320;
             case "rastro_memoria" -> 300;
+            case "oa_queda" -> com.lanterna.parallax.QuedaDeOa.DURACAO;
             case "ferido_envio", "ferido_envio_vivo" -> 150;
             default -> 100;
         };

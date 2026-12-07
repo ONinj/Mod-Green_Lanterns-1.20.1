@@ -25,7 +25,7 @@ import java.util.Set;
  *  parallax_cap3   + o Capítulo 3
  */
 public final class PularSaga {
-    public static final List<String> DESTINOS = List.of("necron", "parallax_cap1", "parallax_cap2", "parallax_cap3");
+    public static final List<String> DESTINOS = List.of("necron", "parallax_cap1", "parallax_cap2", "parallax_cap3", "parallax_cap4");
 
     private static final String[] NECRON_HEROI = {"necron_a1", "necron_a2", "necron_a3", "necron_a4", "necron_1", "necron_2", "necron_3", "necron_3d",
             "necron_5", "necron_5b", "necron_5c", "necron_5d", "necron_5e", "necron_5f", "necron_6a", "necron_6", "necron_7", "necron_8", "necron_9", "necron_10"};
@@ -34,10 +34,11 @@ public final class PularSaga {
     private static final String[][] FONTES = {
             {"parallax:korugar", "parallax:rastro_1", "parallax:rastro_2", "parallax:rastro_3", "parallax:ninho", "parallax:onda"},
             {"parallax:porto", "parallax:ataque", "parallax:busca_1", "parallax:busca_2", "parallax:busca_3", "parallax:busca_4", "parallax:luz"},
-            {"parallax:ferido_1", "parallax:ferido_2", "parallax:ferido_3", "parallax:sentinela", "parallax:memoria", "parallax:oa"}};
+            {"parallax:ferido_1", "parallax:ferido_2", "parallax:ferido_3", "parallax:sentinela", "parallax:memoria", "parallax:oa"},
+            {"parallax:oa_onda", "parallax:oa_solta", "parallax:defesa", "parallax:queda"}};
 
     /** Último id de cada capítulo do Parallax e o primeiro do capítulo seguinte (null = ainda não existe). */
-    private static final String[][] CAPITULOS = {{"parallax_3", "parallax_4"}, {"parallax_7", "parallax_8"}, {"parallax_10", null}};
+    private static final String[][] CAPITULOS = {{"parallax_3", "parallax_4"}, {"parallax_7", "parallax_8"}, {"parallax_10", "parallax_11"}, {"parallax_12", null}};
 
     public static Component pular(ServerPlayer p, String destino) {
         LoreData d = MissionManager.data(p);

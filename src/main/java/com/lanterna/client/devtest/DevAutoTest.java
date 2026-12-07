@@ -4266,6 +4266,59 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM parallax3"); mc.stop(); });
     }
 
+    /** 1.5.0: Capítulo 4, A Queda de Oa. */
+    private static void sceneParallax4() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); cmd("lantern full"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            for (int i = 1; i <= 10; i++) d.completed().add("parallax_" + i);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("parallax_cap1", true);
+            com.lanterna.parallax.QuedaDeOa.zerar(sp);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_11");
+        }));
+        at(10, () -> server(sp -> { var oa = sp.server.getLevel(com.lanterna.space.SpaceBodies.byId("oa").dimension());
+            var h = com.lanterna.parallax.MissoesParallax.mission("parallax_11").objectives().get(0).pos(); oa.getChunk(h.getX() >> 4, h.getZ() >> 4);
+            int y = oa.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, h.getX() - 6, h.getZ() + 22);
+            glog("cap4: bateria de oa em " + h.toShortString());
+            sp.teleportTo(oa, h.getX() - 5.5, y + 1, h.getZ() + 22.5, 200, 10); }));
+        java.util.function.Supplier<Boolean> emCena = () -> com.lanterna.client.necron.CenaMundo.ativa();
+        Runnable conta = () -> server(sp -> { int toran = 0, guard = 0, copias = 0;
+            for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(120, 200, 120), x -> true)) {
+                if (e.role().equals("instrutor")) toran++; if (e.role().equals("guardiao")) guard++; if (e.getTags().contains("lanterna_oa_queda")) copias++; }
+            glog("cap4: reais toran=" + toran + " guardioes=" + guard + " copias=" + copias + " onda=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:oa_onda")
+                    + " mobs=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(120, 200, 120), m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).size()); });
+        for (int w = 1; w <= 3; w++) {
+            final int onda = w;
+            waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                    .allMatch(sp -> com.lanterna.fonte.FonteDados.chamado(sp, "parallax:oa_solta") >= onda), 400);
+            at(50, conta);
+            at(5, () -> { if (onda == 1 || onda == 3) shot("oa_onda_" + onda); });
+            at(80, () -> { if (onda == 1) shot("oa_toran_luta"); });
+            at(5, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(150, 200, 150),
+                    m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).forEach(m -> m.kill())));
+        }
+        waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                .allMatch(sp -> com.lanterna.mission.MissionManager.data(sp).isActive("parallax_12")), 400);
+        at(5, () -> server(sp -> glog("cap4: defesa=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:defesa") + " parallax_12=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_12"))));
+        waitFor(emCena::get, 300);
+        at(5, conta);
+        int[] fotos = {45, 115, 160, 228, 330, 450, 540, 595};
+        int antes = 5;
+        for (int k : fotos) { final int quando = k; at(k - antes, () -> shot("oa_queda_" + quando)); antes = k; }
+        waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                .allMatch(sp -> com.lanterna.fonte.FonteDados.chamado(sp, "parallax:queda") >= 1), 300);
+        at(30, () -> shot("oa_fim"));
+        at(5, conta);
+        at(5, () -> server(sp -> glog("cap4: queda=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:queda") + " parallax_12 feita=" + com.lanterna.mission.MissionManager.data(sp).isDone("parallax_12"))));
+        at(10, () -> { glog("FIM parallax4"); mc.stop(); });
+    }
+
     /** 1.4.2: o comando /lantern saga pular. */
     private static void scenePular() {
         Minecraft mc = Minecraft.getInstance();
@@ -10906,6 +10959,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hiper2")) sceneHiper2();
         else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
+        else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
         else if (ENABLED && SCENE.equals("pular")) scenePular();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();

@@ -46,7 +46,10 @@ public final class MissoesParallax {
             // Capítulo 3: O Rastro de Anéis
             case "parallax_8" -> m(id, List.of(espaco("parallax:ferido_1", RastroAneis.ferido(1)), espaco("parallax:ferido_2", RastroAneis.ferido(2))), "parallax_9");
             case "parallax_9" -> m(id, List.of(espaco("parallax:memoria", RastroAneis.ferido(3))), "parallax_10");
-            case "parallax_10" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:oa", 1, "oa", PlanetLore.HUB)), null);
+            case "parallax_10" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:oa", 1, "oa", PlanetLore.HUB)), "parallax_11");
+            // Capítulo 4: A Queda de Oa
+            case "parallax_11" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:defesa", 1, "oa", PlanetLore.HUB)), "parallax_12");
+            case "parallax_12" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:queda", 1, "oa", PlanetLore.HUB)), null);
             default -> null;
         };
     }

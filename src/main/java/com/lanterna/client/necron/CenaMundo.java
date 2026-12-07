@@ -164,6 +164,11 @@ public final class CenaMundo {
                 if (t == 180) som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.5f);
                 if (t == 250) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.5f);
             }
+            case "oa_queda" -> {
+                if (t == 60) som(SoundEvents.BELL_BLOCK, 1f, 0.5f);
+                if (t == 178) som(SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.4f);
+                if (t > 530 && t < 600 && t % 16 == 0) som(SoundEvents.WARDEN_HEARTBEAT, 1f, 1.4f);
+            }
             case "ferido_envio", "ferido_envio_vivo" -> {
                 if (t == 8) som(SoundEvents.BEACON_POWER_SELECT, 1f, 1.3f);
                 if (t == 40) som(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.5f);
@@ -220,6 +225,7 @@ public final class CenaMundo {
             case "porto_ataque" -> camAtaque(tt);
             case "porto_luz" -> camLuz(tt);
             case "rastro_memoria" -> camMemoria(tt);
+            case "oa_queda" -> camOa(tt);
             case "ferido_envio", "ferido_envio_vivo" -> camEnvio(tt);
             default -> null; // parallax: a tela fica escura (a câmera não importa)
         };
@@ -274,6 +280,43 @@ public final class CenaMundo {
         }
         Vec3 alvo = ini.add(frente.scale(com.lanterna.parallax.RastroAneis.desloc(tt))).add(0, 1, 0);
         return olhar(ini.add(lado.scale(4)).subtract(frente.scale(3)).add(0, 2, 0), alvo);
+    }
+
+    /** A Queda de Oa: o Dario chegando, o Toran caindo, os Guardiões, a Bateria Central e a transformação. */
+    private static double[] camOa(float tt) {
+        Vec3 base = anc(0), topo = anc(1), toran0 = anc(2), hover = anc(3), guard = anc(4);
+        Vec3 dv = com.lanterna.parallax.QuedaDeOa.dario(topo, hover, tt);
+        if (tt < 90) {
+            // de longe e do alto (acima dos arcos da praça): o Dario descendo sobre Oa
+            float k = suave(tt / 90f);
+            return olhar(base.add(-20 + 4 * k, 13, 44 - 6 * k), dv.add(0, 1.2, 0));
+        }
+        if (tt < 185) {
+            Vec3 f = dir(toran0, hover), l = lado(f);
+            Vec3 meio = toran0.lerp(hover, 0.5);
+            Vec3 tv = com.lanterna.parallax.QuedaDeOa.toran(toran0, hover, tt);
+            return olhar(meio.add(l.scale(13)).add(0, 1.5, 0), tv.add(0, 1, 0).lerp(meio, 0.3));
+        }
+        if (tt < 290) {
+            Vec3 f = dir(guard, hover), l = lado(f);
+            return olhar(hover.add(f.scale(4.5)).add(l.scale(1.8)).add(0, 1.8, 0), guard.add(0, 1, 0));
+        }
+        if (tt < 385) {
+            float k = suave(faixa(tt, 290, 385));
+            return olhar(base.add(22, 10 + 12 * k, 30 - 6 * k), dv.add(0, 1, 0));
+        }
+        if (tt < 520) {
+            double ang = 0.9 + (tt - 385) * 0.012;
+            return olhar(topo.add(Math.cos(ang) * 9, 3, Math.sin(ang) * 9), topo.lerp(dv, 0.75));
+        }
+        Vec3 olho = hover.add(0, -8, 30);
+        Vec3 parado = com.lanterna.parallax.QuedaDeOa.dario(topo, hover, 565);
+        Vec3 f = dir(parado, olho);
+        Vec3 cam = parado.add(f.scale(3.4)).add(0, 1.7, 0);
+        if (tt < 570) return olhar(cam, parado.add(0, 1.6, 0));
+        // ele parte: a câmera recua e olha para cima, seguindo o rastro
+        float k = suave(faixa(tt, 570, 600));
+        return olhar(cam.add(f.scale(6 * k)).add(0, -2 * k, 0), dv.add(0, 1.6, 0));
     }
 
     /** A memória do anel: a câmera gira devagar em volta do ferido e, no fim, olha para longe, na direção de Oa. */
@@ -451,6 +494,10 @@ public final class CenaMundo {
                     new Legenda(176, 236, "parallax.lanterna.luz_3"), new Legenda(246, 316, "parallax.lanterna.luz_4")};
             case "ferido_envio" -> new Legenda[]{new Legenda(6, 56, "parallax.lanterna.envio_1"), new Legenda(66, 144, "parallax.lanterna.envio_2")};
             case "ferido_envio_vivo" -> new Legenda[]{new Legenda(6, 56, "parallax.lanterna.vivo_1"), new Legenda(66, 144, "parallax.lanterna.vivo_2")};
+            case "oa_queda" -> new Legenda[]{new Legenda(10, 85, "parallax.lanterna.oa_cena_1"), new Legenda(92, 136, "parallax.lanterna.oa_cena_2"),
+                    new Legenda(146, 200, "parallax.lanterna.oa_cena_3"), new Legenda(205, 286, "parallax.lanterna.oa_cena_4"),
+                    new Legenda(296, 380, "parallax.lanterna.oa_cena_5"), new Legenda(392, 510, "parallax.lanterna.oa_cena_6"),
+                    new Legenda(532, 612, "parallax.lanterna.oa_cena_7")};
             case "rastro_memoria" -> new Legenda[]{new Legenda(12, 80, "parallax.lanterna.memoria_1"), new Legenda(88, 148, "parallax.lanterna.memoria_2"),
                     new Legenda(156, 222, "parallax.lanterna.memoria_3"), new Legenda(232, 294, "parallax.lanterna.memoria_4")};
             case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),
@@ -483,6 +530,12 @@ public final class CenaMundo {
                 // o relâmpago e depois o céu amarelo-escuro da tempestade
                 if (tt > 84 && tt < 94) { fade = 0.8f * (1 - faixa(tt, 86, 94)); fadeCor = 0xFFF6D0; }
                 else { fade = 0.32f * faixa(tt, 90, 110) * (1 - faixa(tt, 235, 260)); fadeCor = 0x3A2A00; }
+            }
+            case "oa_queda" -> {
+                // o golpe no Toran (amarelo) e a transformação (branco, depois um céu amarelo-escuro)
+                if (tt > 136 && tt < 150) { fade = 0.7f * (1 - faixa(tt, 138, 150)); fadeCor = 0xFFE070; }
+                else if (tt > 512 && tt < 545) { fade = faixa(tt, 512, 520) * (1 - faixa(tt, 524, 545)); fadeCor = 0xFFFFFF; }
+                else if (tt >= 545) { fade = 0.18f * faixa(tt, 545, 560); fadeCor = 0x4A3A00; }
             }
             case "rastro_memoria" -> {
                 // a memória: um véu verde, que fica amarelo quando o Dario arranca o anel

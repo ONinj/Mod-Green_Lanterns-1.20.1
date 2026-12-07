@@ -30,6 +30,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
         return switch (e.role()) {
             case "dario" -> 1;
             case "dario_memoria" -> 4;
+            case "dario_parallax" -> 8;
             default -> 0;
         };
     }
@@ -38,7 +39,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
     public static int brilho(RaceEntity e) {
         return switch (e.role()) {
             case "dario" -> 0x2BD94A;
-            case "dario_memoria" -> 0xF2C230;
+            case "dario_memoria", "dario_parallax" -> 0xF2C230;
             default -> -1;
         };
     }
@@ -59,11 +60,15 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
             if (n <= 0 || e.isInvisible() || !getParentModel().rightArm.visible) return;
             int cor = brilho(e) == 0xF2C230 ? 0x7CFF6A : 0x2BD94A;
             var anel = ANEL.computeIfAbsent(cor, c -> com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.GREEN.id(), c, 100));
-            float esc = 0.24f * (n == 1 ? 1f : n == 2 ? 0.8f : 0.62f);
+            float esc = 0.24f * (n == 1 ? 1f : n == 2 ? 0.8f : n <= 4 ? 0.62f : 0.46f);
+            // 1.5.0: até 9 anéis, numa grade de 2x2 ou 3x3 embaixo da mão
+            int col = n <= 4 ? 2 : 3;
+            float passo = col == 2 ? 1.8f : 1.2f;
             for (int i = 0; i < n; i++) {
                 ps.pushPose();
                 getParentModel().rightArm.translateAndRotate(ps);
-                float ox = n == 1 ? 0 : (i % 2 == 0 ? -0.9f : 0.9f), oz = n <= 2 ? 0 : (i < 2 ? -0.9f : 0.9f);
+                int cx = i % col, cz = i / col, linhas = (n + col - 1) / col;
+                float ox = n == 1 ? 0 : (cx - (Math.min(n, col) - 1) / 2f) * passo, oz = n <= 2 ? 0 : (cz - (linhas - 1) / 2f) * passo;
                 ps.translate((-1f + ox) / 16f, 9.75f / 16f, oz / 16f);
                 ps.scale(esc, esc, esc);
                 net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(anel, net.minecraft.world.item.ItemDisplayContext.FIXED,
@@ -78,6 +83,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
         String r = e.role();
         if (r.equals("cientista") || r.equals("assistente")) return LanternaMod.id("textures/entity/terrano/terrano_cientista.png");
         if (r.equals("seguranca")) return LanternaMod.id("textures/entity/terrano/terrano_seguranca.png");
+        if (r.equals("dario_parallax")) return LanternaMod.id("textures/entity/terrano/terrano_dario_parallax2.png");
         if (r.equals("dario_memoria")) return LanternaMod.id("textures/entity/terrano/terrano_dario_parallax.png");
         if (r.equals("dario")) return LanternaMod.id("textures/entity/terrano/terrano_dario.png");
         return MORADORES[Math.floorMod(e.getUUID().hashCode(), 4)];
