@@ -4087,6 +4087,11 @@ public final class DevAutoTest {
         at(20, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 2000, 1200, 2000, 0f, 0f)));
         at(60, () -> mc.setScreen(new com.lanterna.client.screen.StarMapScreen()));
         at(40, () -> shot("setor_mapa"));
+        // filtro: tira os planetas não explorados (ficam Tropas, lendários, explorados, sóis e buracos negros)
+        at(10, () -> { try { var f = com.lanterna.client.screen.StarMapScreen.class.getDeclaredField("ATIVOS"); f.setAccessible(true);
+            ((java.util.Set<?>) f.get(null)).removeIf(o -> o.toString().equals("OUTROS")); } catch (Exception ex) { glog("filtro: " + ex); }
+            mc.setScreen(new com.lanterna.client.screen.StarMapScreen()); });
+        at(40, () -> shot("setor_mapa_filtro"));
         at(40, () -> mc.stop());
     }
 

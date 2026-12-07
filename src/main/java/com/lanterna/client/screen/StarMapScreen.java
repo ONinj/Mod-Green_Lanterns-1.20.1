@@ -52,9 +52,10 @@ public class StarMapScreen extends Screen {
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
         mapX = left + 8;
-        mapY = top + 22;
+        mapY = top + 36;   // em cima do mapa: a fileira de filtros
         mapW = panelW - LIST_W - 24;
-        mapH = panelH - 54;
+        mapH = panelH - 68;
+        if (minecraft != null) minecraft.getToasts().clear();   // nada de notificações por cima do mapa
         listX = mapX + mapW + 8;
 
         destinations = Destinations.all();
@@ -138,7 +139,8 @@ public class StarMapScreen extends Screen {
         query = text == null ? "" : text.trim();
         listScroll = 0;
         if (query.isEmpty()) {
-            shown = destinations;
+            shown = new java.util.ArrayList<>(destinations);
+            shown.removeIf(d -> !visivel(d));
             return;
         }
         String q = norm(query);
@@ -147,7 +149,7 @@ public class StarMapScreen extends Screen {
             boolean ok = true;
             String k = chave(d);
             for (String part : q.split("\\s+")) if (!k.contains(part)) { ok = false; break; }
-            if (ok) found.add(d);
+            if (ok && visivel(d)) found.add(d);
         }
         Vec3 here = here();
         found.sort(Comparator.comparingDouble(d -> d.center().distanceTo(here) - d.radius()));
@@ -189,6 +191,108 @@ public class StarMapScreen extends Screen {
 
     private Vec3 here() {
         return Minecraft.getInstance().player != null ? Destinations.spacePosition(Minecraft.getInstance().player) : Vec3.ZERO;
+    }
+
+    // ===================== Filtros =====================
+
+    /** O que o mapa mostra (cada um liga e desliga; fica lembrado enquanto o jogo estiver aberto). */
+    private enum Filtro {
+        TROPAS(0x5CFF7A), LENDARIOS(0xFFD24A), EXPLORADOS(0x7FC8FF), OUTROS(0x8C96AA), SOIS(0xFFE070), BURACOS(0xFFB060);
+        final int cor;
+        Filtro(int cor) { this.cor = cor; }
+        Component nome() { return Component.translatable("starmap.lanterna.filtro." + name().toLowerCase(java.util.Locale.ROOT)); }
+    }
+    private static final java.util.EnumSet<Filtro> ATIVOS = java.util.EnumSet.allOf(Filtro.class);
+    private static final int CHIP_H = 11;
+
+    private static Filtro categoria(Destinations.Destination d) {
+        for (var b : com.lanterna.lendarios.PlanetasLendarios.CORPOS) if (b.id().equals(d.id())) return Filtro.LENDARIOS;
+        if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) return Filtro.TROPAS;
+        return com.lanterna.client.mission.ClientLoreData.DATA.visitados().contains(d.id()) ? Filtro.EXPLORADOS : Filtro.OUTROS;
+    }
+
+    private static boolean visivel(Destinations.Destination d) { return ATIVOS.contains(categoria(d)); }
+
+    /** Os botões de filtro: [x0, x1] de cada um, na fileira em cima do mapa. */
+    private int[][] chips() {
+        Filtro[] fs = Filtro.values();
+        int[][] r = new int[fs.length][2];
+        int x = mapX;
+        for (int i = 0; i < fs.length; i++) {
+            int w = (int) Math.ceil(font.width(fs[i].nome()) * 0.75) + 14;
+            r[i][0] = x; r[i][1] = x + w;
+            x += w + 3;
+        }
+        return r;
+    }
+
+    private void renderChips(GuiGraphics g, int mouseX, int mouseY) {
+        Filtro[] fs = Filtro.values();
+        int[][] r = chips();
+        int y = mapY - CHIP_H - 3;
+        for (int i = 0; i < fs.length; i++) {
+            boolean on = ATIVOS.contains(fs[i]);
+            boolean hover = mouseX >= r[i][0] && mouseX < r[i][1] && mouseY >= y && mouseY < y + CHIP_H;
+            g.fill(r[i][0], y, r[i][1], y + CHIP_H, on ? (hover ? 0xFF2A3348 : 0xFF1C2333) : (hover ? 0xFF161B26 : 0xFF0C0F16));
+            int c = 0xFF000000 | fs[i].cor;
+            if (fs[i] == Filtro.BURACOS) { disc(g, r[i][0] + 6, y + 5, 3, on ? c : 0xFF3A3A3A); disc(g, r[i][0] + 6, y + 5, 2, 0xFF000000); }
+            else disc(g, r[i][0] + 6, y + 5, 3, on ? c : 0xFF3A3A3A);
+            g.pose().pushPose();
+            g.pose().translate(r[i][0] + 11, y + 2.5f, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, fs[i].nome(), 0, 0, on ? 0xFFE8F0F8 : 0xFF5A6070, false);
+            g.pose().popPose();
+        }
+    }
+
+    private boolean clicouChip(double mx, double my) {
+        int y = mapY - CHIP_H - 3;
+        if (my < y || my >= y + CHIP_H) return false;
+        Filtro[] fs = Filtro.values();
+        int[][] r = chips();
+        for (int i = 0; i < fs.length; i++) {
+            if (mx >= r[i][0] && mx < r[i][1]) {
+                if (!ATIVOS.remove(fs[i])) ATIVOS.add(fs[i]);
+                filtrar(query);
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Sóis e buracos negros perto, se o filtro deixar. */
+    private void renderPerigos(GuiGraphics g, int mouseX, int mouseY, java.util.List<int[]> labels) {
+        if (!ATIVOS.contains(Filtro.SOIS) && !ATIVOS.contains(Filtro.BURACOS)) return;
+        for (var p : com.lanterna.space.Perigos.near(here(), Destinations.MAP_SECTORS + 2)) {
+            boolean sol = p.tipo() == com.lanterna.space.Perigos.Tipo.SOL;
+            if (!ATIVOS.contains(sol ? Filtro.SOIS : Filtro.BURACOS)) continue;
+            int x = sx(p.centro().x), y = sy(p.centro().z);
+            if (x < mapX - 30 || x > mapX + mapW + 30 || y < mapY - 30 || y > mapY + mapH + 30) continue;
+            int r = Math.max(3, (int) (p.raio() / zoom));
+            int c = 0xFF000000 | p.cor();
+            if (sol) {
+                disc(g, x, y, r + 2, 0x55000000 | (p.cor() & 0xFFFFFF));
+                disc(g, x, y, r, c);
+            } else {
+                ring(g, x, y, r + 2, c);
+                disc(g, x, y, r, 0xFF000000);
+            }
+            boolean hover = Math.hypot(mouseX - x, mouseY - y) <= r + 4;
+            String nome = p.nome();
+            int w = (int) Math.ceil(font.width(nome) * 0.75);
+            int tx = Mth.clamp(x - w / 2, mapX + 2, mapX + mapW - w - 2), ty = y + r + 3;
+            int[] rect = {tx, ty, tx + w, ty + 8};
+            boolean livre = true;
+            for (int[] o : labels) if (rect[0] < o[2] && rect[2] > o[0] && rect[1] < o[3] && rect[3] > o[1]) { livre = false; break; }
+            if (!livre && !hover) continue;
+            labels.add(rect);
+            g.pose().pushPose();
+            g.pose().translate(tx, ty, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, nome, 0, 0, hover ? 0xFFFFFFFF : c, true);
+            g.pose().popPose();
+        }
     }
 
     private void sortByDistance(Vec3 here) {
@@ -249,6 +353,7 @@ public class StarMapScreen extends Screen {
         Component hint = Component.translatable("starmap.lanterna.hint");
         g.drawString(font, hint, left + panelW - 8 - font.width(hint), top + 7, 0xFF7A8499, false);
 
+        renderChips(g, mouseX, mouseY);
         renderMap(g, mouseX, mouseY);
         renderList(g, mouseX, mouseY);
         updateButtons();
@@ -269,7 +374,7 @@ public class StarMapScreen extends Screen {
         if (d.id().equals(selected)) ring(g, ex, ey, 6, 0xFFFFFFFF);
         Vec3 aqui = here();
         String txt = d.name().getString() + " " + FlightHud.formatDistance(Math.hypot(d.center().x - aqui.x, d.center().z - aqui.z));
-        int w = (int) (font.width(txt) * 0.75);
+        int w = (int) Math.ceil(font.width(txt) * 0.75);
         int tx = Mth.clamp(ex - w / 2, mapX + 2, mapX + mapW - w - 2);
         int ty = ey > cy ? ey - 12 : ey + 6;
         // sem encavalar com os nomes de outros planetas na borda: desce (ou sobe) até achar lugar
@@ -327,14 +432,15 @@ public class StarMapScreen extends Screen {
         java.util.List<int[]> labels = new java.util.ArrayList<>();
         String hoverId = null;
         java.util.List<Destinations.Destination> desenhar = new java.util.ArrayList<>(destinations);
+        desenhar.removeIf(d -> !visivel(d));
         if (!query.isEmpty()) for (var d : shown) if (desenhar.stream().noneMatch(o -> o.id().equals(d.id()))) desenhar.add(d);
-        java.util.List<int[]> bordas = new java.util.ArrayList<>();
+        java.util.List<Destinations.Destination> fora = new java.util.ArrayList<>();
         for (var d : desenhar) {
             boolean match = bate(d);
             int x = sx(d.center().x), y = sy(d.center().z);
             if (x < mapX - 40 || x > mapX + mapW + 40 || y < mapY - 40 || y > mapY + mapH + 40) {
                 // os planetas das Tropas aparecem sempre: fora da tela, um ponto na borda do mapa aponta para eles
-                if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) bordaPlaneta(g, d, x, y, bordas);
+                if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) fora.add(d);
                 continue;
             }
             int r = Math.max(2, (int) (d.radius() / zoom));
@@ -347,6 +453,8 @@ public class StarMapScreen extends Screen {
                 if (!d.id().equals(selected)) ring(g, x, y, r + 3, 0x88FFFFFF);
             }
         }
+        // os planetas das Tropas fora da tela primeiro (eles sempre aparecem), depois os nomes que couberem
+        for (var d : fora) bordaPlaneta(g, d, sx(d.center().x), sy(d.center().z), labels);
         // Nomes: escolhido e o do mouse primeiro, depois os planetas das Tropas, depois os gerados
         java.util.List<Destinations.Destination> order = new java.util.ArrayList<>(desenhar);
         order.removeIf(d -> !bate(d) && !d.id().equals(selected));
@@ -357,8 +465,9 @@ public class StarMapScreen extends Screen {
             int x = sx(d.center().x), y = sy(d.center().z);
             int r = Math.max(2, (int) (d.radius() / zoom));
             Component name = d.name();
-            int w = font.width(name);
-            int[] rect = {x - w / 2 - 1, y + r + 2, x + w / 2 + 1, y + r + 12};
+            int w = (int) Math.ceil(font.width(name) * 0.75);
+            int lx = Mth.clamp(x - w / 2, mapX + 2, mapX + mapW - w - 2);
+            int[] rect = {lx - 1, y + r + 2, lx + w + 1, y + r + 10};
             boolean important = d.id().equals(selected) || d.id().equals(hov);
             boolean free = true;
             for (int[] o : labels) {
@@ -366,8 +475,14 @@ public class StarMapScreen extends Screen {
             }
             if (!free && !important) continue;
             labels.add(rect);
-            g.drawString(font, name, x - w / 2, y + r + 3, important ? 0xFFFFFFFF : 0xFFB8C0D0, true);
+            g.pose().pushPose();
+            g.pose().translate(lx, y + r + 3, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, name, 0, 0, important ? 0xFFFFFFFF : 0xFFB8C0D0, true);
+            g.pose().popPose();
         }
+
+        renderPerigos(g, mouseX, mouseY, labels);
 
         // 1.0.1: as suas naves, com um ícone
         for (int i = 0; i + 1 < naves.length; i += 2) {
@@ -479,6 +594,7 @@ public class StarMapScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
+        if (clicouChip(mx, my)) return true;
         // Lista
         if (mx >= listX && mx < listX + LIST_W && my >= mapY + SEARCH_H && my < mapY + mapH) {
             int idx = listScroll + (int) ((my - mapY - SEARCH_H) / 24);
@@ -493,6 +609,7 @@ public class StarMapScreen extends Screen {
         // Mapa
         if (inMap(mx, my)) {
             java.util.List<Destinations.Destination> clicaveis = new java.util.ArrayList<>(destinations);
+            clicaveis.removeIf(d -> !visivel(d));
             if (!query.isEmpty()) clicaveis.addAll(shown);
             for (var d : clicaveis) {
                 int x = sx(d.center().x), y = sy(d.center().z);
