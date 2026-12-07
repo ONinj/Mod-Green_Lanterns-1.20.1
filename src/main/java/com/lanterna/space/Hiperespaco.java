@@ -39,6 +39,8 @@ import java.util.function.Supplier;
 public final class Hiperespaco {
     /** Velocidade máxima aceita (blocos por tick), a do Anel Branco. */
     static final double MAX = 230;
+    /** 1.3.1: o salto do piloto automático (com distância marcada) vai até 15 mil blocos/s. */
+    static final double MAX_AUTO = 750;
 
     static final class Salto {
         final Vec3 inicio, dir; final double vel; final long t0; final int cor;
@@ -49,6 +51,8 @@ public final class Hiperespaco {
         UUID nave;
         /** Os jogadores que estão na nave (e veem o túnel). */
         final java.util.Set<UUID> dentro = new java.util.HashSet<>();
+        /** 1.3.1: quem entrou no hiperespaço de outro jogador (pelo rastro ou seguindo pelo mapa): o líder e o lugar na fila. */
+        UUID lider; int fila;
         Salto(Vec3 inicio, Vec3 dir, double vel, long t0, int cor) { this.inicio = inicio; this.dir = dir; this.vel = vel; this.t0 = t0; this.cor = cor; }
         Vec3 ponta(long agora) { return inicio.add(dir.scale(vel * (agora - t0))); }
     }
@@ -60,7 +64,7 @@ public final class Hiperespaco {
     // ===================== o salto da nave (1.0.3) =====================
 
     /** Velocidade do salto das naves (blocos por tick). */
-    static final double NAVE_VEL = 115;
+    static final double NAVE_VEL = 500;
     /** Os saltos das naves: a chave é a nave (quem está nela vai junto). */
     private static final Map<UUID, Salto> NAVES = new HashMap<>();
 
@@ -197,13 +201,21 @@ public final class Hiperespaco {
         return null;
     }
 
+    /** O teto do salto do piloto automático: 500 (Tropas), 650 (Tropa Negra), 750 (Anel Branco) blocos por tick. */
+    static double maxAuto(ServerPlayer p) {
+        var c = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.corps() : null).orElse(null);
+        if (com.lanterna.corps.BuiltinCorps.WHITE.id().equals(c)) return MAX_AUTO;
+        if (com.lanterna.corps.BuiltinCorps.BLACK.id().equals(c)) return 650;
+        return 500;
+    }
+
     static void entrar(ServerPlayer p, Vec3 dir, double vel, double limite) {
         if (ativo(p) || !p.level().dimension().equals(SpaceBodies.SPACE) || dir.lengthSqr() < 1e-6) {
             LanternaMod.LOGGER.info("Lanterna: hiperespaço recusado (ativo={}, dim={}, dir={})", ativo(p), p.level().dimension().location(), dir);
             return;
         }
         int cor = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.color() : 0xFFFFFF).orElse(0xFFFFFF);
-        Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(MAX, vel)), p.level().getGameTime(), cor);
+        Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(limite > 0 ? maxAuto(p) : MAX, vel)), p.level().getGameTime(), cor);
         s.limite = Math.max(0, limite);
         SALTOS.put(p.getUUID(), s);
         p.setInvisible(true);
@@ -212,6 +224,115 @@ public final class Hiperespaco {
         ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> p.level().dimension()),
                 new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, cor, -1));
         LanternaMod.LOGGER.info("Lanterna: {} entrou no hiperespaço a {} blocos/s", p.getGameProfile().getName(), (int) (s.vel * 20));
+        // 1.3.1: quem está seguindo este jogador pelo mapa entra junto, de onde estiver no espaço
+        for (var e : new java.util.ArrayList<>(SEGUINDO.entrySet())) {
+            if (!e.getValue().equals(p.getUUID())) continue;
+            ServerPlayer q = p.server.getPlayerList().getPlayer(e.getKey());
+            if (q != null) juntar(q, p, s);
+        }
+    }
+
+    // ===================== 1.3.1: voar junto no hiperespaço de outro jogador =====================
+
+    /** Quem segue quem (pelo mapa): seguidor -> líder. */
+    static final Map<UUID, UUID> SEGUINDO = new HashMap<>();
+
+    /** q entra no hiperespaço de quem está em salto (lider); sai junto, um pouco atrás dele. */
+    static boolean juntar(ServerPlayer q, ServerPlayer lider, Salto ls) {
+        if (q == lider || ativo(q) || ls.lider != null || ls.nave != null || q.isSpectator() || q.getVehicle() != null || naNaveEmSalto(q)
+                || !q.level().dimension().equals(SpaceBodies.SPACE) || !lider.level().dimension().equals(SpaceBodies.SPACE)
+                || com.lanterna.portal.PortalEstelar.viajando(q.getUUID())) return false;
+        boolean anel = com.lanterna.capability.ModCapabilities.get(q).map(r -> r.hasRing()).orElse(false);
+        if (!anel) return false;
+        long agora = q.level().getGameTime();
+        int fila = 1;
+        for (Salto o : SALTOS.values()) if (lider.getUUID().equals(o.lider)) fila++;
+        int cor = com.lanterna.capability.ModCapabilities.get(q).map(r -> r.color()).orElse(ls.cor);
+        Salto fs = new Salto(q.position(), ls.dir, ls.vel, agora, cor);
+        fs.lider = lider.getUUID();
+        fs.fila = fila;
+        SALTOS.put(q.getUUID(), fs);
+        q.setInvisible(true);
+        q.setDeltaMovement(Vec3.ZERO);
+        double falta = ls.limite > 0 ? Math.max(1, ls.limite - ls.vel * (agora - ls.t0)) : 0;
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Inicio(ls.dir.x, ls.dir.y, ls.dir.z, ls.vel, falta, -2));
+        q.level().playSound(null, q.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 2f, 0.7f);
+        q.displayClientMessage(Component.translatable("hiper.lanterna.junto", lider.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
+        lider.displayClientMessage(Component.translatable("hiper.lanterna.entrou_junto", q.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
+        LanternaMod.LOGGER.info("Lanterna: {} entrou no hiperespaço de {}", q.getGameProfile().getName(), lider.getGameProfile().getName());
+        return true;
+    }
+
+    /** Quem encosta no rastro de um salto (até 5 blocos da linha) entra junto. */
+    private static void tocarRastros(net.minecraft.server.MinecraftServer server) {
+        ServerLevel l = server.getLevel(SpaceBodies.SPACE);
+        if (l == null) return;
+        for (var e : new java.util.ArrayList<>(SALTOS.entrySet())) {
+            Salto s = e.getValue();
+            if (s.lider != null) continue;
+            ServerPlayer lider = server.getPlayerList().getPlayer(e.getKey());
+            if (lider == null) continue;
+            Vec3 a = s.inicio, b = s.ponta(l.getGameTime());
+            for (ServerPlayer q : l.players()) {
+                if (q == lider || ativo(q)) continue;
+                Vec3 ab = b.subtract(a), aq = q.position().add(0, 0.9, 0).subtract(a);
+                double t = Math.max(0, Math.min(1, aq.dot(ab) / Math.max(1e-6, ab.lengthSqr())));
+                if (a.add(ab.scale(t)).distanceToSqr(q.position().add(0, 0.9, 0)) < 25) juntar(q, lider, s);
+            }
+        }
+    }
+
+    /** Onde quem voa junto sai: atrás do líder, em fila, um pouco para os lados. */
+    private static Vec3 atras(Vec3 fimLider, Vec3 dir, int fila) {
+        Vec3 lado = dir.cross(new Vec3(0, 1, 0));
+        if (lado.lengthSqr() < 1e-6) lado = new Vec3(1, 0, 0);
+        lado = lado.normalize();
+        return fimLider.subtract(dir.scale(4 + 3 * fila)).add(lado.scale((fila % 2 == 0 ? 1 : -1) * 2.5));
+    }
+
+    /** O líder saiu (ou caiu fora): todos que voavam junto saem atrás dele. */
+    private static void sairSeguidores(net.minecraft.server.MinecraftServer server, UUID lider, Vec3 fimLider, Vec3 dir) {
+        for (var e : new java.util.ArrayList<>(SALTOS.entrySet())) {
+            Salto fs = e.getValue();
+            if (!lider.equals(fs.lider)) continue;
+            ServerPlayer q = server.getPlayerList().getPlayer(e.getKey());
+            if (q == null) { SALTOS.remove(e.getKey()); continue; }
+            sair(q, fs, atras(fimLider, dir, fs.fila), "seguindo");
+        }
+    }
+
+    /**
+     * 1.3.1: encerra o salto na hora, onde o corpo está (trocou de mundo pela Porta Estelar, morreu, comando de socorro).
+     * Antes o servidor esquecia o salto sem avisar o cliente, e o túnel ficava aberto para sempre.
+     */
+    public static void cancelar(ServerPlayer p, String motivo) {
+        Salto s = SALTOS.remove(p.getUUID());
+        p.setInvisible(false);
+        if (s != null) {
+            long agora = p.serverLevel().getGameTime();
+            double dist = Math.min(s.vel * (agora - s.t0), s.limite > 0 ? s.limite : Double.MAX_VALUE);
+            if (s.lider == null) {
+                ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> SpaceBodies.SPACE), new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, s.cor, dist));
+                sairSeguidores(p.server, p.getUUID(), s.inicio.add(s.dir.scale(dist)), s.dir);
+            }
+            LanternaMod.LOGGER.info("Lanterna: o salto de {} foi encerrado ({})", p.getGameProfile().getName(), motivo);
+        }
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Estado(false, 0, "!reset"));
+    }
+
+    /** Pelo mapa: seguir um jogador (nome vazio = parar de seguir). */
+    public static void seguir(ServerPlayer q, String nome) {
+        if (nome == null || nome.isEmpty()) {
+            if (SEGUINDO.remove(q.getUUID()) != null) q.displayClientMessage(Component.translatable("hiper.lanterna.seguir_parou"), true);
+            return;
+        }
+        ServerPlayer l = q.server.getPlayerList().getPlayerByName(nome);
+        if (l == null || l == q) { q.displayClientMessage(Component.translatable("hiper.lanterna.seguir_nao"), true); return; }
+        SEGUINDO.put(q.getUUID(), l.getUUID());
+        q.displayClientMessage(Component.translatable("hiper.lanterna.seguir_ok", l.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
+        l.displayClientMessage(Component.translatable("hiper.lanterna.seguido", q.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
+        Salto ls = SALTOS.get(l.getUUID());
+        if (ls != null) juntar(q, l, ls);
     }
 
     /** Tenta sair (só no espaço vazio). */
@@ -230,9 +351,10 @@ public final class Hiperespaco {
         l.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, 0.7f);
         double dist = fim.distanceTo(s.inicio);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Estado(false, dist, null));
-        ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> l.dimension()), new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, s.cor, dist));
+        if (s.lider == null) ModNetwork.CHANNEL.send(PacketDistributor.DIMENSION.with(() -> l.dimension()), new Rastro(p.getId(), s.inicio, s.dir, s.vel, s.t0, s.cor, dist));
         p.displayClientMessage(Component.translatable("hiper.lanterna.chegou", String.format("%,d", (long) dist)).withStyle(ChatFormatting.AQUA), true);
         LanternaMod.LOGGER.info("Lanterna: {} saiu do hiperespaço depois de {} blocos ({})", p.getGameProfile().getName(), (long) dist, motivo);
+        if (s.lider == null) sairSeguidores(p.server, p.getUUID(), fim, s.dir);
     }
 
     @SubscribeEvent
@@ -240,12 +362,27 @@ public final class Hiperespaco {
         if (e.phase != TickEvent.Phase.END) return;
         tickNaves(e.getServer());
         if (SALTOS.isEmpty()) return;
+        if (e.getServer().getTickCount() % 2 == 0) tocarRastros(e.getServer());
         for (UUID id : new java.util.ArrayList<>(SALTOS.keySet())) {
             Salto s = SALTOS.get(id);
             ServerPlayer p = e.getServer().getPlayerList().getPlayer(id);
+            if (s == null) continue;
             if (p == null) { SALTOS.remove(id); continue; }
-            if (!p.level().dimension().equals(SpaceBodies.SPACE)) { SALTOS.remove(id); p.setInvisible(false); continue; }
+            if (!p.level().dimension().equals(SpaceBodies.SPACE)) { cancelar(p, "trocou de mundo"); continue; }
             long agora = p.level().getGameTime();
+            if (s.lider != null) {
+                // voando junto: o corpo fica guardado; com S, sai ali mesmo (atrás da ponta do líder, se for espaço vazio)
+                if (p.position().distanceToSqr(s.inicio) > 4) p.teleportTo(p.serverLevel(), s.inicio.x, s.inicio.y, s.inicio.z, p.getYRot(), p.getXRot());
+                p.setDeltaMovement(Vec3.ZERO);
+                p.fallDistance = 0;
+                Salto ls = SALTOS.get(s.lider);
+                if (ls == null) { cancelar(p, "o líder sumiu"); continue; }
+                if (s.querSair) {
+                    Vec3 onde = atras(ls.ponta(agora), ls.dir, s.fila);
+                    if (dentroDe(onde) == null) sair(p, s, onde, "pedido");
+                }
+                continue;
+            }
             Vec3 ponta = s.ponta(agora);
             // piloto automático: chegou perto do destino, sai ali (se não estiver dentro de nada)
             if (s.limite > 0 && s.vel * (agora - s.t0) >= s.limite) {
@@ -277,8 +414,20 @@ public final class Hiperespaco {
     }
 
     @SubscribeEvent
+    public static void trocouDeMundo(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && SALTOS.containsKey(p.getUUID())) cancelar(p, "trocou de mundo");
+    }
+
+    @SubscribeEvent
     public static void saiuDoJogo(PlayerEvent.PlayerLoggedOutEvent e) {
-        Salto s = SALTOS.remove(e.getEntity().getUUID());
+        UUID u = e.getEntity().getUUID();
+        SEGUINDO.remove(u);
+        SEGUINDO.values().removeIf(u::equals);
+        if (SALTOS.containsKey(u) && e.getEntity() instanceof ServerPlayer p) {
+            Salto s = SALTOS.get(u);
+            if (s.lider == null) sairSeguidores(p.server, u, s.ponta(p.level().getGameTime()), s.dir);
+        }
+        Salto s = SALTOS.remove(u);
         if (s != null) e.getEntity().setInvisible(false);
         for (Salto sn : NAVES.values()) sn.dentro.remove(e.getEntity().getUUID());
         if (naNaveEmSalto(e.getEntity())) e.getEntity().setInvisible(false);
@@ -313,6 +462,17 @@ public final class Hiperespaco {
         public static void handle(PedidoNave m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) Hiperespaco.entrarNave(p, m.destino);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** 1.3.1: pelo mapa, seguir um jogador (vazio = parar). */
+    public record Seguir(String nome) {
+        public static void encode(Seguir m, FriendlyByteBuf b) { b.writeUtf(m.nome, 32); }
+        public static Seguir decode(FriendlyByteBuf b) { return new Seguir(b.readUtf(32)); }
+        public static void handle(Seguir m, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) Hiperespaco.seguir(p, m.nome);
             ctx.get().setPacketHandled(true);
         }
     }

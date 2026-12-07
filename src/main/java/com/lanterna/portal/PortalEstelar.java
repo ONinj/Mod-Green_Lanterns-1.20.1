@@ -143,6 +143,8 @@ public final class PortalEstelar {
         long falta = d.portalCd() - System.currentTimeMillis();
         if (falta > 0 && !p.isCreative()) return Component.translatable("portal.lanterna.erro.espera", com.lanterna.guilda.Invasao.tempo(falta));
         if (r.charge() < CUSTO && !p.isCreative()) return Component.translatable("portal.lanterna.erro.carga", CUSTO);
+        // 1.3.1: no hiperespaço a porta não abre (o corpo está guardado no ponto de partida; o túnel ficava preso)
+        if (com.lanterna.space.Hiperespaco.ativo(p) || com.lanterna.space.Hiperespaco.naNaveEmSalto(p)) return Component.translatable("portal.lanterna.erro.hiper");
         return null;
     }
 
@@ -150,6 +152,10 @@ public final class PortalEstelar {
         LoreData d = LoreCapability.get(p).orElse(null);
         RingData r = ModCapabilities.get(p).orElse(null);
         if (d == null) return;
+        if (com.lanterna.space.Hiperespaco.ativo(p) || com.lanterna.space.Hiperespaco.naNaveEmSalto(p)) {
+            p.displayClientMessage(Component.translatable("portal.lanterna.erro.hiper").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         if (!d.portal()) {
             p.displayClientMessage(Component.translatable("portal.lanterna.erro.bloqueado", NIVEL).withStyle(ChatFormatting.GRAY), true);
             return;

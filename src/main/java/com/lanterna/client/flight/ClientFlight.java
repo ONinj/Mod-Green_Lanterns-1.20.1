@@ -54,6 +54,14 @@ public final class ClientFlight {
      * 0.52.2: a velocidade máxima da propulsão no espaço cresce com o nível: de 1.800 blocos/s (nível 1) a 3.000
      * (nível 75). O anel Preto chega a 4.000 e o Branco a 4.500, na mesma progressão. Em blocos por tick (÷20).
      */
+    /** 1.3.1: o salto do piloto automático (o túnel do buraco negro) é muito mais rápido que a hiperpropulsão
+     *  pilotada: 10 mil blocos/s para as Tropas, 13 mil para a Tropa Negra e 15 mil para o Anel Branco (a Vida). */
+    public static double autoHyperVel() {
+        if (ClientRingData.hasRing && com.lanterna.corps.BuiltinCorps.WHITE.id().equals(ClientRingData.corps)) return 750.0;
+        if (ClientRingData.hasRing && com.lanterna.corps.BuiltinCorps.BLACK.id().equals(ClientRingData.corps)) return 650.0;
+        return 500.0;
+    }
+
     public static double hyperMax() {
         int lvl = com.lanterna.tropa.Nivel.nivel(com.lanterna.client.mission.ClientLoreData.DATA.xp());
         double f = Mth.clamp((lvl - 1) / 74.0, 0, 1);
@@ -264,7 +272,7 @@ public final class ClientFlight {
                     double falta = alvo == null ? 0 : alvo.center().distanceTo(player.position()) - alvo.radius() - 500;
                     if (inSpace && alvo != null && falta > 1500) {
                         hyperCharge = 0;
-                        HiperespacoCliente.entrar(alvo.center().subtract(player.position()).normalize(), hyperMax(), falta);
+                        HiperespacoCliente.entrar(alvo.center().subtract(player.position()).normalize(), autoHyperVel(), falta);
                     } else engageHyper(player, v);
                 }
             } else {

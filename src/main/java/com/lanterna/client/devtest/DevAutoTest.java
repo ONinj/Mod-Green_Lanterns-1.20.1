@@ -3900,6 +3900,44 @@ public final class DevAutoTest {
     }
 
     /** 0.61.7: o salto para o hiperespaço: entra, vê o túnel, tenta sair dentro de um planeta e sai depois dele. */
+    /** 1.3.1: o túnel não fica preso: trocar de mundo no meio do salto, a Porta Estelar no túnel e o comando de socorro. */
+    private static void sceneHiper3() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        Runnable prepara = () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring " + System.getProperty("lanterna.autotest.cor", "white"));
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            var b = com.lanterna.space.SpaceBodies.byId("oa");
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.center().x + 300, b.center().y, b.center().z - b.radius() - 90000, 0, 0);
+        });
+        at(20, prepara);
+        at(30, () -> { if (!com.lanterna.client.ClientRingData.flight) com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.network.ToggleFlightPacket()); });
+        at(40, () -> glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa"))));
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        at(20, () -> glog("1s no túnel: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.distanciaAgora()) + " blocos"));
+        // a Porta Estelar no túnel: recusada
+        at(5, () -> server(sp -> { com.lanterna.mission.LoreCapability.get(sp).ifPresent(d -> d.setPortal(true));
+            com.lanterna.portal.PortalEstelar.pedir(sp, "earth");
+            glog("porta no túnel: viajando=" + com.lanterna.portal.PortalEstelar.viajando(sp.getUUID())); }));
+        // trocar de mundo no meio do salto (como a porta fazia antes)
+        at(10, () -> server(sp -> sp.teleportTo(sp.server.overworld(), 0, 120, 0, 0, 0)));
+        at(40, () -> glog("depois de trocar de mundo: túnel=" + com.lanterna.client.flight.HiperespacoCliente.ativo + " piloto=" + com.lanterna.client.flight.Autopilot.active()
+                + " salto no servidor=" + (mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream().anyMatch(com.lanterna.space.Hiperespaco::ativo))));
+        at(10, () -> shot("hiper3_mundo"));
+        // de novo no espaço; no meio do salto, o comando de socorro
+        at(10, prepara);
+        at(30, () -> glog("piloto 2: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa"))));
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        at(20, () -> server(sp -> sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack(), "lantern hiper sair")));
+        at(30, () -> glog("depois do comando: túnel=" + com.lanterna.client.flight.HiperespacoCliente.ativo + " piloto=" + com.lanterna.client.flight.Autopilot.active()
+                + " invisível=" + mc.player.isInvisible()));
+        at(10, () -> { glog("FIM hiper3"); mc.stop(); });
+    }
+
     private static void sceneHiper2() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -3935,7 +3973,7 @@ public final class DevAutoTest {
         at(40, () -> glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa")).getString()));
         waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
         at(1, () -> glog("piloto entrou no hiperespaço em z=" + Math.round(mc.player.getZ())));
-        at(20, () -> shot("hiper_tunel"));
+        at(20, () -> { glog("no túnel: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.distanciaAgora()) + " blocos em ~1 s"); shot("hiper_tunel"); });
         waitFor(() -> !com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 60);
         at(5, () -> { double d = mc.player.position().distanceTo(new net.minecraft.world.phys.Vec3(alvo[0], alvo[1], alvo[2])) - alvo[3];
             glog("piloto saiu: " + Math.round(com.lanterna.client.flight.HiperespacoCliente.ultimaDistancia) + " blocos; faltam " + Math.round(d) + " até a superfície"); });
@@ -10764,6 +10802,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("capsula")) sceneCapsula();
         else if (ENABLED && SCENE.equals("hiper")) sceneHiper();
         else if (ENABLED && SCENE.equals("hiper2")) sceneHiper2();
+        else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();
         else if (ENABLED && SCENE.equals("necron")) sceneNecron();

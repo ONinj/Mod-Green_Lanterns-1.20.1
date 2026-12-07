@@ -4341,5 +4341,16 @@
   "dialog.lanterna.terrano.dario": "Dario Vale, Green Lantern of Sector 2814.",
   "dialog.lanterna.terrano.dario.cidade": "Porto Celeste is my home. I swore to protect every person in this city.",
   "dialog.lanterna.terrano.dario.ruinas": "I should have been here. I'm always here...",
-  "dialog.lanterna.terrano.dario.luz": "See? It's standing again. Now I just need to bring the people back."
+  "dialog.lanterna.terrano.dario.luz": "See? It's standing again. Now I just need to bring the people back.",
+  "portal.lanterna.erro.hiper": "The door won't open in hyperspace: leave the tunnel first.",
+  "hiper.lanterna.como_carona": "Flying along in hyperspace · S exits here",
+  "hiper.lanterna.junto": "You joined %s's hyperspace jump: you'll exit together",
+  "hiper.lanterna.entrou_junto": "%s joined your hyperspace jump and flies behind you",
+  "hiper.lanterna.seguir_ok": "Following %s: when they jump to hyperspace, you go along",
+  "hiper.lanterna.seguido": "%s is following you in hyperspace",
+  "hiper.lanterna.seguir_parou": "You stopped following",
+  "hiper.lanterna.seguir_nao": "That player is not online",
+  "hiper.lanterna.cmd_sair": "Hyperspace ended: you are back where your body was.",
+  "starmap.lanterna.seguir": "Follow: %s",
+  "starmap.lanterna.seguir_ninguem": "Follow player: nobody"
 }

@@ -376,6 +376,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.parallax.PortoCeleste.Sync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.parallax.PortoCeleste.Sync::encode).decoder(com.lanterna.parallax.PortoCeleste.Sync::decode)
                 .consumerMainThread(com.lanterna.parallax.PortoCeleste.Sync::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Seguir.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.space.Hiperespaco.Seguir::encode).decoder(com.lanterna.space.Hiperespaco.Seguir::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Seguir::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

@@ -45,6 +45,21 @@ public final class LanternaCommand {
                                 .executes(ctx -> acabar(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
                 .then(Commands.literal("rituals")
                         .executes(LanternaCommand::rituals))
+                // 1.3.1: qualquer jogador: sai do hiperespaço na hora (socorro para o túnel preso)
+                .then(Commands.literal("hiper").then(Commands.literal("sair").executes(c -> {
+                    net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+                    com.lanterna.space.Hiperespaco.cancelar(p, "comando");
+                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("hiper.lanterna.cmd_sair"), false);
+                    return 1;
+                })))
+                // 1.3.1: qualquer jogador: seguir outro no hiperespaço (sem nome = parar)
+                .then(Commands.literal("seguir")
+                        .executes(c -> { com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(), ""); return 1; })
+                        .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
+                            com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(),
+                                    net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador").getGameProfile().getName());
+                            return 1;
+                        })))
 
                 // Daqui para baixo: só operador (cheats)
                 .then(Commands.literal("mogo")

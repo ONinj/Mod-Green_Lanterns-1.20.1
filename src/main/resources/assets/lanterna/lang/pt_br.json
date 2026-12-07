@@ -4341,5 +4341,16 @@
   "dialog.lanterna.terrano.dario": "Dario Vale, Lanterna Verde do Setor 2814.",
   "dialog.lanterna.terrano.dario.cidade": "Porto Celeste é a minha casa. Eu juro proteger cada pessoa desta cidade.",
   "dialog.lanterna.terrano.dario.ruinas": "Eu devia estar aqui. Eu sempre estou aqui...",
-  "dialog.lanterna.terrano.dario.luz": "Está vendo? Ela está de pé de novo. Só falta trazer as pessoas de volta."
+  "dialog.lanterna.terrano.dario.luz": "Está vendo? Ela está de pé de novo. Só falta trazer as pessoas de volta.",
+  "portal.lanterna.erro.hiper": "No hiperespaço a porta não se abre: saia do túnel primeiro.",
+  "hiper.lanterna.como_carona": "Voando junto no hiperespaço · S sai aqui",
+  "hiper.lanterna.junto": "Você entrou no hiperespaço de %s: vocês saem juntos",
+  "hiper.lanterna.entrou_junto": "%s entrou no seu hiperespaço e voa atrás de você",
+  "hiper.lanterna.seguir_ok": "Seguindo %s: quando entrar no hiperespaço, você vai junto",
+  "hiper.lanterna.seguido": "%s está seguindo você no hiperespaço",
+  "hiper.lanterna.seguir_parou": "Você parou de seguir",
+  "hiper.lanterna.seguir_nao": "Esse jogador não está online",
+  "hiper.lanterna.cmd_sair": "Hiperespaço encerrado: você está de volta onde o seu corpo estava.",
+  "starmap.lanterna.seguir": "Seguir: %s",
+  "starmap.lanterna.seguir_ninguem": "Seguir jogador: ninguém"
 }

@@ -45,6 +45,10 @@ public final class HiperespacoCliente {
     private static Vec3 partida = Vec3.ZERO;
     private static long fechandoAte = -1;
     private static int pedidoSairNave;
+    /** 1.3.1: voando junto no hiperespaço de outro jogador (S sai). */
+    public static boolean carona;
+    /** 1.3.1: quem este jogador segue pelo mapa ("" = ninguém). */
+    public static String seguindo = "";
 
     /** Rumo do túnel (graus, como o yaw do Minecraft). */
     public static float yawEixo() { return (float) Math.toDegrees(Math.atan2(-eixo.x, eixo.z)); }
@@ -65,6 +69,7 @@ public final class HiperespacoCliente {
         limiteAtual = limite;
         ativo = true;
         naveId = -1;
+        carona = false;
         eixo = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
         // olhando para o fim do túnel
         var mc0 = Minecraft.getInstance();
@@ -89,7 +94,10 @@ public final class HiperespacoCliente {
         eixo = new Vec3(m.dx(), m.dy(), m.dz()).normalize();
         vel = m.vel();
         limiteAtual = m.limite();
-        naveId = m.nave();
+        // 1.3.1: nave = -2 é voar junto no hiperespaço de outro jogador (túnel do anel)
+        carona = m.nave() == -2;
+        naveId = carona ? -1 : m.nave();
+        if (carona && mc.player != null) { mc.player.setYRot(yawEixo()); mc.player.setXRot(pitchEixo()); }
         fechandoAte = -1;
         partida = mc.player != null ? mc.player.position() : Vec3.ZERO;
         preso = null;
@@ -105,6 +113,7 @@ public final class HiperespacoCliente {
     static void tick(boolean querContinuar) {
         if (!ativo) return;
         if (naveId >= 0) return;   // na nave quem decide é o piloto automático da nave
+        if (carona) querContinuar = !Minecraft.getInstance().options.keyDown.isDown();
         if (!querContinuar && --pedidoSair <= 0) {
             ModNetwork.sendToServer(new Hiperespaco.Pedido(false, 0, 0, 0, 0, 0));
             pedidoSair = 20;
@@ -119,6 +128,8 @@ public final class HiperespacoCliente {
         if (mc.player == null || mc.level == null) { fechandoAte = -1; return; }
         if (fechandoAte >= 0 && (mc.level.getGameTime() > fechandoAte || mc.player.position().distanceToSqr(partida) > 300 * 300)) fechandoAte = -1;
         if (!ativo) return;
+        // 1.3.1: o túnel do anel só existe no espaço: trocou de mundo (Porta Estelar, morte...) fecha na hora
+        if (naveId < 0 && !mc.level.dimension().equals(com.lanterna.space.SpaceBodies.SPACE)) { resetar(); return; }
         // na nave: o piloto aperta S para sair do hiperespaço (a nave inteira sai, no espaço vazio)
         if (naveId >= 0 && mc.screen == null && mc.options.keyDown.isDown() && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity n
                 && n.getControllingPassenger() == mc.player && --pedidoSairNave <= 0) {
@@ -141,8 +152,22 @@ public final class HiperespacoCliente {
         e.getEntity().yBodyRotO = yawEixo();
     }
 
+    /** 1.3.1: fecha o túnel na hora e desliga o piloto automático (o servidor encerrou o salto, ou trocou de mundo). */
+    public static void resetar() {
+        boolean estava = ativo;
+        ativo = false;
+        carona = false;
+        naveId = -1;
+        fechandoAte = -1;
+        preso = null;
+        ClientFlight.saiuDoHiperespaco();
+        Autopilot.stop(null);
+        if (estava) HyperEffects.flash(0.6f);
+    }
+
     public static void estado(Hiperespaco.Estado m) {
         var mc = Minecraft.getInstance();
+        if (!m.ativo() && "!reset".equals(m.preso())) { resetar(); return; }
         if (m.ativo()) {
             preso = m.preso();
             if (preso != null && mc.player != null)
@@ -151,6 +176,7 @@ public final class HiperespacoCliente {
         }
         if (ativo) {
             ativo = false;
+            carona = false;
             // 1.0.3: na nave, o túnel fica aberto até a nave aparecer no destino (sem ver o ponto de partida no meio)
             if (naveId >= 0 && mc.level != null) fechandoAte = mc.level.getGameTime() + 60;
             naveId = -1;
@@ -364,7 +390,7 @@ public final class HiperespacoCliente {
         double dist = vel * t;
         if (limiteAtual > 0) dist = Math.min(dist, limiteAtual);
         Component l1 = Component.translatable("hiper.lanterna.hud", String.format("%,d", (long) dist), String.format("%,d", (long) (vel * 20)));
-        Component l2 = Component.translatable(preso != null ? "hiper.lanterna.preso" : "hiper.lanterna.como_piloto");
+        Component l2 = Component.translatable(preso != null ? "hiper.lanterna.preso" : carona ? "hiper.lanterna.como_carona" : "hiper.lanterna.como_piloto");
         Hud.textCenter(g, Hud.bold(l1), w / 2, h - 46, 0xFFFFFFFF);
         Hud.textCenter(g, Hud.body(l2), w / 2, h - 34, preso != null ? 0xFFFFB060 : 0xFFB8C8D8);
     }

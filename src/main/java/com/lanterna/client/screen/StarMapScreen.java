@@ -99,7 +99,41 @@ public class StarMapScreen extends Screen {
         }).bounds(mapX, by, 100, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(mapX + mapW - 70, by, 70, 20).build());
+        // 1.3.1: seguir um jogador: quando ele entrar no hiperespaço, você entra junto e sai atrás dele
+        if (mapW > 280) addRenderableWidget(Button.builder(rotuloSeguir(), b -> { proximoSeguir(); b.setMessage(rotuloSeguir()); })
+                .bounds(mapX + 104, by, Math.min(150, mapW - 178), 20).build());
         updateButtons();
+    }
+
+    /** 1.3.1: os outros jogadores online, para o botão "Seguir". */
+    private static java.util.List<String> outrosJogadores() {
+        var mc = Minecraft.getInstance();
+        java.util.List<String> l = new java.util.ArrayList<>();
+        if (mc.getConnection() == null || mc.player == null) return l;
+        for (var i : mc.getConnection().getOnlinePlayers()) {
+            String n = i.getProfile().getName();
+            if (!n.equals(mc.player.getGameProfile().getName())) l.add(n);
+        }
+        java.util.Collections.sort(l, String.CASE_INSENSITIVE_ORDER);
+        return l;
+    }
+
+    private static Component rotuloSeguir() {
+        String s = com.lanterna.client.flight.HiperespacoCliente.seguindo;
+        return s.isEmpty() ? Component.translatable("starmap.lanterna.seguir_ninguem") : Component.translatable("starmap.lanterna.seguir", s);
+    }
+
+    /** Cada clique passa para o próximo jogador; depois do último, para de seguir. */
+    private static void proximoSeguir() {
+        var l = outrosJogadores();
+        String atual = com.lanterna.client.flight.HiperespacoCliente.seguindo;
+        String prox = "";
+        if (!l.isEmpty()) {
+            int i = l.indexOf(atual);
+            prox = i < 0 ? (atual.isEmpty() ? l.get(0) : "") : (i + 1 < l.size() ? l.get(i + 1) : "");
+        }
+        com.lanterna.client.flight.HiperespacoCliente.seguindo = prox;
+        com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.space.Hiperespaco.Seguir(prox));
     }
 
     /** Normaliza para a busca: minúsculas e sem acento. */
