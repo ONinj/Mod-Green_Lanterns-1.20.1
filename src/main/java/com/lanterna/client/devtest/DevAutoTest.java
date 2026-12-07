@@ -4081,8 +4081,9 @@ public final class DevAutoTest {
             at(20, () -> server(sp -> { sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), q[0], 1200, q[1], 0f, 0f);
                 sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
             waitFor(() -> mc.level.dimension().location().getPath().equals("space") && mc.screen == null, 900);
-            at(70, () -> take("setor_" + n));
+            at(70, () -> shot("setor_" + n));
         }
+        at(40, () -> mc.stop());
     }
 
     private static void sceneSantuario() {
