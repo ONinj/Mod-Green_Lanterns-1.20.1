@@ -32,15 +32,41 @@ import java.util.concurrent.ConcurrentHashMap;
  *  - o número do setor (a Terra fica no Setor 2814);
  *  - de quem é: da Tropa do jogador, de outra Tropa (o setor onde fica um planeta de Tropa), não
  *    conquistado, morto (o de Ryut, o de uma Tropa que caiu na saga do Necron e alguns perdidos pelo universo);
- *  - ou o Setor Proibido: o único, no centro do universo (a 200 mil blocos da Terra, ao lado de Oa), onde fica o portal da
+ *  - ou o Setor Proibido: o único, no centro do universo (1.8.0: depois de todos os planetas, ~600 mil blocos), onde fica o portal da
  *    Dimensão das Entidades.
  * O aviso só aparece depois de 1 s parado no setor (na hiperpropulsão os setores passam rápido demais).
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Setores {
     public static final int TAMANHO = 100_000;
-    /** O centro do universo: o Setor Proibido (a 200 mil blocos da Terra). */
-    public static final Vec3 CENTRO = new Vec3(0, 0, -200000);
+    /**
+     * 1.8.0: o raio da poeira cósmica do Setor Proibido (uma galáxia redonda de uns 20 mil blocos, com o portão da
+     * Dimensão das Entidades no meio).
+     */
+    public static final double RAIO_PROIBIDO = 10_000;
+    /**
+     * O centro do universo: o Setor Proibido. 1.8.0: fica longe de todos os planetas da saga. Pega o quadrado que
+     * cobre todos os planetas (Terra, Tropas, lendários...), a ponta dele mais longe da Terra, e a poeira começa 200
+     * blocos depois dessa ponta (o portão fica no meio da poeira, uns 600 mil blocos da Terra).
+     */
+    public static final Vec3 CENTRO = calcularCentro();
+
+    private static Vec3 calcularCentro() {
+        double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, z0 = Double.MAX_VALUE, z1 = -Double.MAX_VALUE;
+        for (SpaceBodies.Body b : SpaceBodies.TODOS) {
+            x0 = Math.min(x0, b.center().x - b.radius()); x1 = Math.max(x1, b.center().x + b.radius());
+            z0 = Math.min(z0, b.center().z - b.radius()); z1 = Math.max(z1, b.center().z + b.radius());
+        }
+        Vec3 terra = SpaceBodies.EARTH.center(), ponta = null;
+        for (double x : new double[]{x0, x1}) for (double z : new double[]{z0, z1}) {
+            Vec3 c = new Vec3(x, 0, z);
+            if (ponta == null || c.distanceToSqr(terra.x, 0, terra.z) > ponta.distanceToSqr(terra.x, 0, terra.z)) ponta = c;
+        }
+        // para fora do quadrado, na diagonal
+        double sx = Math.signum(ponta.x - (x0 + x1) / 2), sz = Math.signum(ponta.z - (z0 + z1) / 2);
+        double d = (200 + RAIO_PROIBIDO) / Math.sqrt(2);
+        return new Vec3(Math.round(ponta.x + sx * d), 0, Math.round(ponta.z + sz * d));
+    }
     private static final int NUMERO_TERRA = 2814, LADO = 121;   // números únicos num quadrado de 121x121 setores
 
     public enum Tipo { TROPA, NAO_CONQUISTADO, MORTO, PROIBIDO }

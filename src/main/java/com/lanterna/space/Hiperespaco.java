@@ -215,7 +215,11 @@ public final class Hiperespaco {
             return;
         }
         int cor = com.lanterna.capability.ModCapabilities.get(p).map(r -> r.hasRing() ? r.color() : 0xFFFFFF).orElse(0xFFFFFF);
-        Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(limite > 0 ? maxAuto(p) : MAX, vel)), p.level().getGameTime(), cor);
+        double teto = limite > 0 ? maxAuto(p) : MAX;
+        // 1.8.0: o Arauto no piloto automático indo para o Setor Proibido chega em ~35 s (até 100 mil blocos por segundo)
+        if (com.lanterna.proibido.SetorProibido.saltoProibido(p.position(), dir, limite) && com.lanterna.arauto.Arautos.eArauto(p))
+            teto = Math.max(teto, Math.min(5000, limite / (com.lanterna.proibido.SetorProibido.SALTO_TICKS - 100)));
+        Salto s = new Salto(p.position(), dir.normalize(), Math.max(10, Math.min(teto, vel)), p.level().getGameTime(), cor);
         s.limite = Math.max(0, limite);
         SALTOS.put(p.getUUID(), s);
         p.setInvisible(true);

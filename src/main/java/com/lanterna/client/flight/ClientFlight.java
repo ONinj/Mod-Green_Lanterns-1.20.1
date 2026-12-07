@@ -272,7 +272,11 @@ public final class ClientFlight {
                     double falta = alvo == null ? 0 : alvo.center().distanceTo(player.position()) - alvo.radius() - 500;
                     if (inSpace && alvo != null && falta > 1500) {
                         hyperCharge = 0;
-                        HiperespacoCliente.entrar(alvo.center().subtract(player.position()).normalize(), autoHyperVel(), falta);
+                        // 1.8.0: Arauto indo para o Setor Proibido: chega em ~35 s, por mais longe que esteja
+                        double vel = autoHyperVel();
+                        if (com.lanterna.proibido.SetorProibido.ID.equals(alvo.id()) && com.lanterna.client.space.ProibidoRender.arauto)
+                            vel = Math.max(vel, Math.min(5000, falta / (com.lanterna.proibido.SetorProibido.SALTO_TICKS - 100)));
+                        HiperespacoCliente.entrar(alvo.center().subtract(player.position()).normalize(), vel, falta);
                     } else engageHyper(player, v);
                 }
             } else {

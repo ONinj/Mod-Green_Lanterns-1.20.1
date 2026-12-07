@@ -35,10 +35,20 @@ public final class Destinations {
             if ("ryut".equals(b.id()) && com.lanterna.client.necron.ClientSaga.ryutPartida) continue;   // partida: não dá para ir
             list.add(new Destination(b.id(), b.displayName(), b.dimension(), b.center(), b.radius(), b.atmosphere()));
         }
+        Destination p = proibido();
+        if (p != null) list.add(p);
         return list;
     }
 
+    /** 1.8.0: o Setor Proibido (só um Arauto conhece o caminho). */
+    public static Destination proibido() {
+        if (!com.lanterna.client.space.ProibidoRender.arauto) return null;
+        return new Destination(com.lanterna.proibido.SetorProibido.ID, Component.translatable("proibido.lanterna.nome"),
+                com.lanterna.proibido.SetorProibido.ENTIDADES, com.lanterna.space.Setores.CENTRO, com.lanterna.proibido.SetorProibido.PORTAO * 0.5, 0xC070FF);
+    }
+
     public static Destination byId(String id) {
+        if (com.lanterna.proibido.SetorProibido.ID.equals(id)) return proibido();
         SpaceBodies.Body b = id == null ? null : SpaceBodies.byId(id);
         if (b == null || !b.landable() || b.dimension() == null) return null;
         return new Destination(b.id(), b.displayName(), b.dimension(), b.center(), b.radius(), b.atmosphere());
@@ -59,6 +69,7 @@ public final class Destinations {
 
     /** Destino onde o jogador já está (não dá para ir para ele). */
     public static boolean isHere(Player player, Destination d) {
+        if (com.lanterna.proibido.SetorProibido.ID.equals(d.id())) return player.level().dimension().equals(d.dimension());
         if (!player.level().dimension().equals(d.dimension())) return false;
         SpaceBodies.Body here = SpaceBodies.bodyAt(d.dimension(), player.getX(), player.getZ());
         return here != null && here.id().equals(d.id());

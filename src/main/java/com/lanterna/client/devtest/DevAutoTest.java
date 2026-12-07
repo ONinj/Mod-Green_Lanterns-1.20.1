@@ -4309,6 +4309,91 @@ public final class DevAutoTest {
     }
 
     /** 1.7.0: o anel verde fraco no Capítulo 5 (sobrevivência: o criativo enche o anel). */
+    /** 1.8.0: o Setor Proibido: a galáxia, o portão, o salto rápido do Arauto e os biomas da Dimensão das Entidades. */
+    private static void sceneProibido() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        net.minecraft.world.phys.Vec3 C = com.lanterna.space.Setores.CENTRO;
+        net.minecraft.world.phys.Vec3 terra = com.lanterna.space.SpaceBodies.EARTH.center().subtract(C);
+        net.minecraft.world.phys.Vec3 F = new net.minecraft.world.phys.Vec3(terra.x, 0, terra.z).normalize(), Rr = new net.minecraft.world.phys.Vec3(0, 1, 0).cross(F).normalize();
+        var espaco = com.lanterna.space.SpaceBodies.SPACE;
+        java.util.function.BiConsumer<net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3> ir = (de, alvo) -> server(sp -> {
+            net.minecraft.world.phys.Vec3 d = alvo.subtract(de).normalize();
+            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.asin(d.y));
+            sp.teleportTo(sp.server.getLevel(espaco), de.x, de.y, de.z, yaw, pitch);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        });
+        java.util.function.BiConsumer<net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3> mirar = (de, alvo) -> { net.minecraft.world.phys.Vec3 d = alvo.subtract(de).normalize();
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(d.y))); };
+        at(40, () -> { cmd("gamemode creative"); mc.options.hideGui = true; server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "time set 18000");
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            d.libertar("verde", sp.getUUID(), sp.getGameProfile().getName(), "confianca", 100, 100, sp.serverLevel().getGameTime());
+            com.lanterna.proibido.SetorProibido.enviar(sp, true);
+            sp.getAbilities().invulnerable = true; sp.onUpdateAbilities();
+            glog("proibido: centro=" + C + " dist terra=" + (int) C.distanceTo(com.lanterna.space.SpaceBodies.EARTH.center()) + " arauto=" + com.lanterna.arauto.Arautos.eArauto(sp)
+                    + " setor=" + com.lanterna.space.Setores.em(sp.server, C.x, C.z));
+            for (var b : com.lanterna.space.SpaceBodies.TODOS) if (b.center().distanceTo(C) < 40000) glog("proibido: PERTO DEMAIS " + b.id());
+        }); });
+        at(20, () -> glog("proibido: destino no mapa=" + (com.lanterna.client.flight.Destinations.proibido() != null) + " arauto cliente=" + com.lanterna.client.space.ProibidoRender.arauto));
+        // a galáxia de longe, mais perto, e por dentro
+        net.minecraft.world.phys.Vec3[] pontos = {C.add(F.scale(70000)).add(0, 9000, 0), C.add(F.scale(20000)).add(0, 5000, 0), C.add(F.scale(6000)).add(Rr.scale(3000)).add(0, 1200, 0), C.add(F.scale(2500)).add(0, 400, 0)};
+        String[] nomes = {"proibido_galaxia_longe", "proibido_galaxia_perto", "proibido_galaxia_dentro", "proibido_galaxia_miolo"};
+        for (int i = 0; i < pontos.length; i++) { int k = i;
+            at(10, () -> ir.accept(pontos[k], C));
+            at(60, () -> mirar.accept(pontos[k], C));
+            at(10, () -> shot(nomes[k])); }
+        // o portão
+        net.minecraft.world.phys.Vec3[] cams = {C.add(F.scale(420)).add(0, 40, 0), C.add(F.scale(230)).add(Rr.scale(200)).add(0, -30, 0), C.add(F.scale(140)).add(0, 10, 0)};
+        String[] cn = {"proibido_portao", "proibido_portao_lado", "proibido_portao_perto"};
+        for (int i = 0; i < cams.length; i++) { int k = i;
+            at(10, () -> ir.accept(cams[k], C.add(0, k == 1 ? 20 : 0, 0)));
+            at(50, () -> mirar.accept(cams[k], C.add(0, k == 1 ? 20 : 0, 0)));
+            at(10, () -> shot(cn[k])); }
+        // quem não é Arauto é empurrado
+        at(5, () -> server(sp -> { com.lanterna.arauto.ArautoDados.get(sp.server).prender("verde"); sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); }));
+        at(5, () -> ir.accept(C.add(F.scale(150)), C));
+        at(20, () -> server(sp -> glog("proibido: sem arauto, distancia do portao=" + (int) sp.position().distanceTo(C) + " (empurrado se > 420)")));
+        at(5, () -> server(sp -> { var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            d.libertar("verde", sp.getUUID(), sp.getGameProfile().getName(), "confianca", 100, 100, sp.serverLevel().getGameTime());
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE); sp.getAbilities().invulnerable = true; sp.onUpdateAbilities();
+            com.lanterna.proibido.SetorProibido.enviar(sp, true); }));
+        // o salto: do lado da Terra até o portão pelo piloto automático
+        long[] t0 = new long[1];
+        at(10, () -> ir.accept(new net.minecraft.world.phys.Vec3(0, 150, 2500), C));
+        at(60, () -> { mc.options.hideGui = false; t0[0] = mc.level.getGameTime();
+            glog("proibido: piloto " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.proibido())); });
+        at(200, () -> shot("proibido_salto"));
+        waitFor(() -> mc.player != null && mc.player.level().dimension().equals(com.lanterna.proibido.SetorProibido.ENTIDADES), 2400);
+        at(1, () -> glog("proibido: chegou em " + (mc.level.getGameTime() - t0[0]) / 20.0 + " s, dim=" + mc.player.level().dimension().location()));
+        at(80, () -> { mc.options.hideGui = true; look(mc.player.getYRot(), 15); });
+        at(20, () -> shot("proibido_chegada"));
+        // os sete biomas
+        String[] cores = {"verde", "vermelho", "laranja", "amarelo", "azul", "indigo", "violeta"};
+        for (String cor : cores) {
+            at(5, () -> server(sp -> {
+                var l = sp.serverLevel();
+                var alvo = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, com.lanterna.LanternaMod.id("entidades_" + cor));
+                var achou = l.findClosestBiome3d(h -> h.is(alvo), sp.blockPosition(), 6400, 32, 64);
+                if (achou == null) { glog("proibido: bioma " + cor + " NAO achado"); return; }
+                var b = achou.getFirst();
+                // um pouco para dentro do bioma
+                net.minecraft.world.phys.Vec3 v = com.lanterna.util.LugarSeguro.superficie(l, b.getX() + 40, b.getZ() + 40);
+                sp.teleportTo(l, b.getX() + 40.5, v.y + 28, b.getZ() + 40.5, 45, 28);
+                sp.getAbilities().flying = true; sp.onUpdateAbilities();
+                glog("proibido: bioma " + cor + " em " + b + " dist=" + (int) Math.sqrt(b.distSqr(sp.blockPosition())));
+            }));
+            at(120, () -> look(45, 28));
+            at(10, () -> shot("proibido_bioma_" + cor));
+        }
+        // voando alto volta para o espaço, ao lado do portão
+        at(5, () -> server(sp -> sp.teleportTo(sp.getX(), 335, sp.getZ())));
+        at(40, () -> glog("proibido: voltou para " + mc.player.level().dimension().location() + " a " + (int) mc.player.position().distanceTo(C) + " do portao"));
+        at(20, () -> { glog("AUTOTEST done"); mc.stop(); });
+    }
+
     private static void sceneCarga5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("gamemode survival"); cmd("lantern ring green"); });
@@ -11431,6 +11516,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
         else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
         else if (ENABLED && SCENE.equals("parallax5")) sceneParallax5();
+        else if (ENABLED && SCENE.equals("proibido")) sceneProibido();
         else if (ENABLED && SCENE.equals("carga5")) sceneCarga5();
         else if (ENABLED && SCENE.equals("dario3d")) sceneDario3d();
         else if (ENABLED && SCENE.equals("arauto")) sceneArauto();

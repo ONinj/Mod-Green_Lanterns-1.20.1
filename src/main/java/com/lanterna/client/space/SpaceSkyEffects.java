@@ -73,6 +73,9 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
         RenderSystem.defaultBlendFunc();
 
         drawStars(poseStack, projectionMatrix);
+        ProibidoRender.desenhar(poseStack.last().pose(), camera.getPosition(), ticks + partialTick);   // 1.8.0
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         drawBodies(level, poseStack, camera, ticks + partialTick);
         VisaoLongeCliente.desenharCeu(poseStack.last().pose(), camera.getPosition(), partialTick);
 

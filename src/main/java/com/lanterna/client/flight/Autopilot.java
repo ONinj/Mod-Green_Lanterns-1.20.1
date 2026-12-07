@@ -159,6 +159,8 @@ public final class Autopilot {
 
     private static Phase nextPhase(LocalPlayer player) {
         var dim = player.level().dimension();
+        // 1.8.0: o Setor Proibido: depois do portão é só descer
+        if (com.lanterna.proibido.SetorProibido.ID.equals(target.id()) && dim.equals(com.lanterna.proibido.SetorProibido.ENTIDADES)) return Phase.DESCEND;
         if (dim.equals(target.dimension())) {
             // Mundos de planetas gerados são compartilhados: confere se é a região do destino
             SpaceBodies.Body here = SpaceBodies.bodyAt(dim, player.getX(), player.getZ());

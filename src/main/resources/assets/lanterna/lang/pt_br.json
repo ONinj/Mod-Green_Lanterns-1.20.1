@@ -4732,5 +4732,18 @@
   "objective.lanterna.fonte.parallax.aurora": "Defender o centro de Aurora",
   "objective.lanterna.fonte.parallax.confronto": "Derrotar o Arauto do Parallax",
   "objective.lanterna.fonte.parallax.arrancado": "Arrancar o Parallax do Dario",
-  "objective.lanterna.fonte.parallax.renascimento": "Ir até a Bateria Central de Oa"
+  "objective.lanterna.fonte.parallax.renascimento": "Ir até a Bateria Central de Oa",
+  "proibido.lanterna.nome": "Setor Proibido",
+  "proibido.lanterna.barreira": "Uma força antiga te empurra para longe. Só um Arauto pode passar pelo Portão.",
+  "proibido.lanterna.entrou": "Você atravessou o Portão das Entidades",
+  "proibido.lanterna.saiu": "Você voltou para o Setor Proibido",
+  "proibido.lanterna.titulo": "O Centro do Universo",
+  "proibido.lanterna.subtitulo": "A Dimensão das Entidades",
+  "biome.lanterna.entidades_vermelho": "Campos da Fúria",
+  "biome.lanterna.entidades_laranja": "Desfiladeiro da Cobiça",
+  "biome.lanterna.entidades_amarelo": "Ermo do Medo",
+  "biome.lanterna.entidades_verde": "Selva da Vontade",
+  "biome.lanterna.entidades_azul": "Bosque da Esperança",
+  "biome.lanterna.entidades_indigo": "Vale da Compaixão",
+  "biome.lanterna.entidades_violeta": "Jardim do Amor"
 }

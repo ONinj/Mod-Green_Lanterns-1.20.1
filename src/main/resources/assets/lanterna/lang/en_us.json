@@ -4732,5 +4732,18 @@
   "objective.lanterna.fonte.parallax.aurora": "Defend the center of Aurora",
   "objective.lanterna.fonte.parallax.confronto": "Defeat the Herald of Parallax",
   "objective.lanterna.fonte.parallax.arrancado": "Tear Parallax out of Dario",
-  "objective.lanterna.fonte.parallax.renascimento": "Go to Oa's Central Battery"
+  "objective.lanterna.fonte.parallax.renascimento": "Go to Oa's Central Battery",
+  "proibido.lanterna.nome": "Forbidden Sector",
+  "proibido.lanterna.barreira": "An ancient force pushes you away. Only a Herald may pass through the Gate.",
+  "proibido.lanterna.entrou": "You went through the Gate of the Entities",
+  "proibido.lanterna.saiu": "You are back in the Forbidden Sector",
+  "proibido.lanterna.titulo": "The Center of the Universe",
+  "proibido.lanterna.subtitulo": "The Dimension of the Entities",
+  "biome.lanterna.entidades_vermelho": "Fields of Rage",
+  "biome.lanterna.entidades_laranja": "Canyon of Greed",
+  "biome.lanterna.entidades_amarelo": "Wastes of Fear",
+  "biome.lanterna.entidades_verde": "Jungle of Will",
+  "biome.lanterna.entidades_azul": "Grove of Hope",
+  "biome.lanterna.entidades_indigo": "Vale of Compassion",
+  "biome.lanterna.entidades_violeta": "Garden of Love"
 }

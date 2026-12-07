@@ -388,6 +388,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Seguir.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.space.Hiperespaco.Seguir::encode).decoder(com.lanterna.space.Hiperespaco.Seguir::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Seguir::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.proibido.SetorProibido.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.proibido.SetorProibido.Estado::encode).decoder(com.lanterna.proibido.SetorProibido.Estado::decode)
+                .consumerMainThread(com.lanterna.proibido.SetorProibido.Estado::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

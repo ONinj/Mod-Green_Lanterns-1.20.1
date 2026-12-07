@@ -226,7 +226,7 @@ public final class SpaceTravel {
                 back.contains("z") ? back.getDouble("z") : spawn.getZ());
     }
 
-    private static void travel(ServerPlayer player, net.minecraft.resources.ResourceKey<Level> dimension, Vec3 pos,
+    public static void travel(ServerPlayer player, net.minecraft.resources.ResourceKey<Level> dimension, Vec3 pos,
                                float yaw, float pitch, String messageKey) {
         ServerLevel level = player.server.getLevel(dimension);
         if (level == null) return;
