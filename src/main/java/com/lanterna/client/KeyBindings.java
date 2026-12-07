@@ -104,6 +104,14 @@ public final class KeyBindings {
     public static final KeyMapping FRENESI = new KeyMapping("key.lanterna.frenesi", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 
+    /** 1.6.1: os poderes do Arauto (Alt+X, Alt+C) e a transformação na entidade (Alt+V). */
+    public static final KeyMapping ARAUTO_1 = new KeyMapping("key.lanterna.arauto_1", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY);
+    public static final KeyMapping ARAUTO_2 = new KeyMapping("key.lanterna.arauto_2", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY);
+    public static final KeyMapping ARAUTO_FORMA = new KeyMapping("key.lanterna.arauto_forma", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+
     private static KeyMapping preset(int n, int key) {
         return new KeyMapping("key.lanterna.preset_" + n, KeyConflictContext.IN_GAME,
                 net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, key, CATEGORY);

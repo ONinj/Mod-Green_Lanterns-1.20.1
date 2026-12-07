@@ -69,6 +69,11 @@ public final class LanternaCommand {
                 // 1.6.0: quem é o Arauto de cada entidade (qualquer jogador); prender de volta (operador)
                 .then(Commands.literal("arauto")
                         .executes(c -> { arautos(c.getSource()); return 1; })
+                        // 1.6.1: qualquer jogador, dentro da Fonte: escolher o caminho (o texto clicável da prisão usa isto)
+                        .then(Commands.literal("caminho").then(Commands.argument("qual", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "libertar"}, b))
+                                .executes(c -> com.lanterna.arauto.ArautoMissoes.caminho(c.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "qual")))))
                         .then(Commands.literal("prender").requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
@@ -539,7 +544,12 @@ public final class LanternaCommand {
         var d = com.lanterna.arauto.ArautoDados.get(src.getServer());
         src.sendSuccess(() -> Component.translatable("arauto.lanterna.lista").withStyle(net.minecraft.ChatFormatting.GOLD), false);
         for (var t : com.lanterna.baterias.Tropa.values()) {
-            Component linha = d.livre(t.nome)
+            var ag = src.getServer().overworld().getGameTime();
+            Component linha = d.errante(t.nome)
+                    ? (ag < d.volta(t.nome) ? Component.translatable("arauto.lanterna.lista_volta", com.lanterna.arauto.Arautos.entidade(t.nome), (d.volta(t.nome) - ag) / 1200 + 1)
+                        : Component.translatable("arauto.lanterna.lista_errante", com.lanterna.arauto.Arautos.entidade(t.nome),
+                            (int) com.lanterna.arauto.PoderesArauto.ondeVaga(t, ag).x, (int) com.lanterna.arauto.PoderesArauto.ondeVaga(t, ag).z))
+                    : d.livre(t.nome)
                     ? Component.translatable("arauto.lanterna.lista_livre", com.lanterna.arauto.Arautos.entidade(t.nome), d.nome(t.nome),
                         Component.translatable("arauto.lanterna.modo." + d.modo(t.nome)), Math.round(d.forca(t.nome)))
                     : Component.translatable("arauto.lanterna.lista_presa", com.lanterna.arauto.Arautos.entidade(t.nome),

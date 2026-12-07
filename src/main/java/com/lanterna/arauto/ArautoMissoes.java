@@ -29,6 +29,9 @@ import java.util.List;
  *  arauto_&lt;tropa&gt;_3  O Carcereiro         vencer o Carcereiro do Selo, que surge em frente à prisão
  *  arauto_&lt;tropa&gt;_4  Romper o Selo        com a lâmina na mão, clique direito na prisão
  * </pre>
+ * 1.6.1: e o caminho da confiança também é uma missão (arauto_&lt;tropa&gt;_5): a vigília de 15 minutos, as tarefas da
+ * Fonte (só para quem é de outra cor) e o selo cedendo sozinho. Começa pelo texto clicável que aparece ao falar com a
+ * entidade (ou /lantern arauto caminho confianca, dentro da Fonte).
  */
 public final class ArautoMissoes {
     public static final String LINHA = "arauto";
@@ -55,6 +58,9 @@ public final class ArautoMissoes {
                     () -> List.of(new ItemStack(LoreItems.QUEBRA_SELO.get())));
             case 3 -> m(id, List.of(Objective.of(Type.FONTE, "arauto_carcereiro:" + t, 1, null, null)), base + 4, List::of);
             case 4 -> m(id, List.of(Objective.of(Type.FONTE, "arauto_rompido:" + t, 1, null, null)), null, List::of);
+            case 5 -> m(id, List.of(Objective.of(Type.FONTE, "arauto_vigilia:" + t, 1, null, null),
+                    Objective.of(Type.FONTE, "arauto_tarefas:" + t, 1, null, null),
+                    Objective.of(Type.FONTE, "arauto_livre:" + t, 1, null, null)), null, List::of);
             default -> null;
         };
     }
@@ -83,6 +89,60 @@ public final class ArautoMissoes {
     public static boolean forcando(ServerPlayer p, String tropa) {
         String a = ativa(p);
         return a != null && a.equals("arauto_" + tropa + "_1");
+    }
+
+    /** O jogador está no caminho da confiança desta entidade (a vigília só conta assim). */
+    public static boolean confiando(ServerPlayer p, String tropa) {
+        String a = ativa(p);
+        return a != null && a.equals("arauto_" + tropa + "_5");
+    }
+
+    /** As escolhas (texto clicável) depois de falar com a entidade presa. */
+    public static void opcoes(ServerPlayer p, String tropa) {
+        if (ativa(p) != null) return;
+        var linha = Component.translatable("arauto.lanterna.caminhos").withStyle(ChatFormatting.GRAY).append(" ")
+                .append(PoderesArauto.opcao("arauto.lanterna.caminho.confianca", "confianca", ChatFormatting.GREEN)).append("  ")
+                .append(PoderesArauto.opcao("arauto.lanterna.caminho.forca", "forca", ChatFormatting.DARK_RED));
+        if (Selo.forca(p.server, tropa) <= 0) linha.append("  ").append(PoderesArauto.opcao("arauto.lanterna.caminho.libertar", "libertar", ChatFormatting.AQUA));
+        p.sendSystemMessage(linha);
+    }
+
+    /** /lantern arauto caminho &lt;confianca|forca|libertar&gt;: dentro da Fonte da entidade presa. */
+    public static int caminho(ServerPlayer p, String qual) {
+        String tropa = com.lanterna.fonte.Fonte.fonteDe(p.level());
+        if (tropa == null || Arautos.dados(p).livre(tropa)) {
+            p.sendSystemMessage(Component.translatable("arauto.lanterna.caminho_fora").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        String a = ativa(p);
+        if (a != null) {
+            p.sendSystemMessage(Component.translatable(tropaDe(a).equals(tropa) ? "arauto.lanterna.caminho_ja" : "arauto.lanterna.forca_outra",
+                    Arautos.entidade(tropaDe(a))).withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        switch (qual) {
+            case "forca" -> iniciarForca(p, tropa);
+            case "confianca" -> {
+                LoreData d = MissionManager.data(p);
+                if (d == null) return 0;
+                d.completed().remove("arauto_" + tropa + "_5");
+                for (String k : new String[]{"arauto_vigilia:", "arauto_tarefas:", "arauto_livre:"}) FonteDados.chamado(p, k + tropa, 0);
+                Arautos.tag(p).putInt("vig_" + tropa, 0);
+                if (Arautos.mesmaTropa(p, tropa) || Arautos.tarefas(p, tropa) >= Arautos.TAREFAS_OUTRA) FonteDados.chamado(p, "arauto_tarefas:" + tropa, 1);
+                MissionManager.start(p, "arauto_" + tropa + "_5");
+                p.sendSystemMessage(Component.translatable("arauto.lanterna.confianca_inicio", Arautos.entidade(tropa)).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+                Arautos.fala(p, tropa, "arauto.lanterna.confianca_reacao");
+            }
+            case "libertar" -> {
+                if (Selo.forca(p.server, tropa) > 0) {
+                    p.sendSystemMessage(Component.translatable("arauto.lanterna.libertar_selo", Math.round(Selo.forca(p.server, tropa))).withStyle(ChatFormatting.GRAY));
+                    return 0;
+                }
+                PoderesArauto.soltar(p, tropa);
+            }
+            default -> { return 0; }
+        }
+        return 1;
     }
 
     /** A cada segundo dentro da Fonte. */
@@ -116,14 +176,18 @@ public final class ArautoMissoes {
                     Arautos.entidade(tropaDe(a))).withStyle(ChatFormatting.GRAY));
             return true;
         }
+        iniciarForca(p, tropa);
+        return true;
+    }
+
+    private static void iniciarForca(ServerPlayer p, String tropa) {
         LoreData d = MissionManager.data(p);
-        if (d == null) return true;
+        if (d == null) return;
         for (int i = 1; i <= 4; i++) d.completed().remove("arauto_" + tropa + "_" + i);
         for (String k : new String[]{"arauto_selo:", "arauto_carcereiro:", "arauto_rompido:"}) FonteDados.chamado(p, k + tropa, 0);
         MissionManager.start(p, "arauto_" + tropa + "_1");
         p.sendSystemMessage(Component.translatable("arauto.lanterna.forca_inicio", Arautos.entidade(tropa)).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
         Arautos.fala(p, tropa, "arauto.lanterna.forca_reacao");
-        return true;
     }
 
     private static void romper(ServerPlayer p, String tropa) {

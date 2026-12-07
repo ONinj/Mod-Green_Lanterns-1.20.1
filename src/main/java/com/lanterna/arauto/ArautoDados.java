@@ -13,7 +13,7 @@ import java.util.UUID;
  * que ele tem (0..100%) e quando ela foi libertada.
  */
 public final class ArautoDados extends SavedData {
-    public static final String CONFIANCA = "confianca", FORCA = "forca";
+    public static final String CONFIANCA = "confianca", FORCA = "forca", LIBERTA = "liberta";
     final CompoundTag t = new CompoundTag();
 
     public static ArautoDados get(MinecraftServer s) {
@@ -56,6 +56,43 @@ public final class ArautoDados extends SavedData {
     public void forca(String tropa, float pct) { de(tropa).putFloat("pct", pct); setDirty(); }
 
     public void nome(String tropa, String nome) { de(tropa).putString("nome", nome); setDirty(); }
+
+    /**
+     * 1.6.1: a entidade sem Arauto, vagando pelo espaço (libertada sem vínculo, ou que abandonou o Arauto que a forçou
+     * a se transformar). Ela aparece no espaço a partir de "volta" (tempo do jogo).
+     */
+    public boolean errante(String tropa) { return livre(tropa) && de(tropa).getBoolean("errante"); }
+
+    public long volta(String tropa) { return de(tropa).getLong("volta"); }
+
+    public boolean anunciada(String tropa) { return de(tropa).getBoolean("anunciada"); }
+
+    public void anunciar(String tropa) { de(tropa).putBoolean("anunciada", true); setDirty(); }
+
+    /** Libertada sem Arauto ("só libertar"): vai embora já. */
+    public void soltar(String tropa, String nome, long quando) {
+        CompoundTag c = de(tropa);
+        c.putBoolean("livre", true);
+        c.remove("arauto");
+        c.putString("nome", nome);
+        c.putString("modo", LIBERTA);
+        c.putFloat("pct", 0);
+        c.putLong("quando", quando);
+        c.putBoolean("errante", true);
+        c.putLong("volta", quando);
+        c.remove("anunciada");
+        setDirty();
+    }
+
+    /** O Arauto à força a obrigou a se transformar: ela o deixa e volta ao espaço em "volta". */
+    public void abandonar(String tropa, long volta) {
+        CompoundTag c = de(tropa);
+        c.remove("arauto");
+        c.putBoolean("errante", true);
+        c.putLong("volta", volta);
+        c.remove("anunciada");
+        setDirty();
+    }
 
     /** Teste/administração: a entidade volta para a prisão (e o selo, cheio). */
     public void prender(String tropa) { t.remove(tropa); setDirty(); }

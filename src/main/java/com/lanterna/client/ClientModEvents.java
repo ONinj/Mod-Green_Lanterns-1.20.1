@@ -50,6 +50,9 @@ public final class ClientModEvents {
         for (var k : KeyBindings.PRESETS) event.register(k);
         event.register(KeyBindings.OFICINA);
         event.register(KeyBindings.FRENESI);
+        event.register(KeyBindings.ARAUTO_1);
+        event.register(KeyBindings.ARAUTO_2);
+        event.register(KeyBindings.ARAUTO_FORMA);
         event.register(KeyBindings.JOURNAL);
         event.register(KeyBindings.ESCONDER_MISSOES);
         event.register(KeyBindings.GUIA);

@@ -376,6 +376,12 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.parallax.PortoCeleste.Sync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.parallax.PortoCeleste.Sync::encode).decoder(com.lanterna.parallax.PortoCeleste.Sync::decode)
                 .consumerMainThread(com.lanterna.parallax.PortoCeleste.Sync::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.PoderesArauto.Pedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.arauto.PoderesArauto.Pedido::encode).decoder(com.lanterna.arauto.PoderesArauto.Pedido::decode)
+                .consumerMainThread(com.lanterna.arauto.PoderesArauto.Pedido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.PoderesArauto.Forma.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.PoderesArauto.Forma::encode).decoder(com.lanterna.arauto.PoderesArauto.Forma::decode)
+                .consumerMainThread(com.lanterna.arauto.PoderesArauto.Forma::handle).add();
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Seguir.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.space.Hiperespaco.Seguir::encode).decoder(com.lanterna.space.Hiperespaco.Seguir::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Seguir::handle).add();

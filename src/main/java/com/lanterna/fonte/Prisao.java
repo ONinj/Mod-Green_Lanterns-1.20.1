@@ -57,6 +57,7 @@ public final class Prisao {
         p.level().playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.6f, 0.45f);
         p.level().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.4f, 0.6f);
         ModNetwork.sendTo(p, new Fala(tropa, alvo));
+        com.lanterna.arauto.ArautoMissoes.opcoes(p, tropa);
     }
 
     /** Cliente → servidor: o jogador clicou numa corrente (o cliente sabe onde elas estão). */

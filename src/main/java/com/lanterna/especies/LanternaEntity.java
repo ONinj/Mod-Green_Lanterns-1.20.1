@@ -82,6 +82,12 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
     private static final EntityDataAccessor<String> PAPEL = SynchedEntityData.defineId(LanternaEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> TROPA = SynchedEntityData.defineId(LanternaEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> VOANDO = SynchedEntityData.defineId(LanternaEntity.class, EntityDataSerializers.BOOLEAN);
+    /**
+     * 1.6.1: Lanterna ferido/morto, deitado no espaço (saga do Parallax). 0 = normal; FERIDO_ABERTO = deitado com braços e
+     * pernas abertos; FERIDO_RETO = deitado reto (dentro da cúpula, a caminho de Oa); + FERIDO_SEM_BRACO = sem o braço esquerdo.
+     */
+    private static final EntityDataAccessor<Integer> FERIDO = SynchedEntityData.defineId(LanternaEntity.class, EntityDataSerializers.INT);
+    public static final int FERIDO_ABERTO = 1, FERIDO_RETO = 2, FERIDO_SEM_BRACO = 4;
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("move.walk");
@@ -199,17 +205,19 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
         entityData.define(PAPEL, "lanterna");
         entityData.define(TROPA, "green");
         entityData.define(VOANDO, false);
+        entityData.define(FERIDO, 0);
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (ESPECIE.equals(key) || VOANDO.equals(key)) refreshDimensions();
+        if (ESPECIE.equals(key) || VOANDO.equals(key) || FERIDO.equals(key)) refreshDimensions();
     }
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         Especie.Corpo c = especie().corpo;
+        if (ferido() != 0) return EntityDimensions.scalable(Math.max(1f, c.height * 0.6f), 0.8f);
         // voando o corpo fica deitado na direção do voo: a caixa de acerto acompanha (mais larga)
         if (voando()) return EntityDimensions.scalable(Math.max(c.width * 1.9f, 1.15f), Math.max(c.height * 0.85f, 1.2f));
         return EntityDimensions.scalable(c.width, c.height);
@@ -236,6 +244,11 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
         if (c != null) return c.color();
         return papel() == Especie.Papel.CAPITAO ? 0xFF6A10 : 0xFF3020;
     }
+
+    /** Pose de ferido (0 = normal; ver FERIDO_*). */
+    public int ferido() { return entityData.get(FERIDO); }
+
+    public void setFerido(int v) { if (ferido() != v) entityData.set(FERIDO, v); }
 
     public boolean voando() {
         return entityData.get(VOANDO);
@@ -290,6 +303,7 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
         tag.putString("Papel", entityData.get(PAPEL));
         tag.putString("Tropa", entityData.get(TROPA));
         tag.putBoolean("Voando", voando());
+        tag.putInt("Ferido", ferido());
     }
 
     @Override
@@ -304,6 +318,7 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
             entityData.set(PAPEL, tag.getString("Papel"));
             entityData.set(TROPA, tag.getString("Tropa"));
             entityData.set(VOANDO, tag.getBoolean("Voando"));
+            entityData.set(FERIDO, tag.getInt("Ferido"));
             configured = true;
             refreshDimensions();
         }
@@ -726,6 +741,7 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (ferido() != 0) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
         if (!getPersistentData().getString(com.lanterna.lendarios.Lendarios.TAG).isEmpty())
@@ -785,7 +801,7 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movimento", 4, state -> {
-            if (isDeadOrDying()) return PlayState.STOP;
+            if (isDeadOrDying() || ferido() != 0) return PlayState.STOP;
             if (voando()) {
                 state.getController().setAnimationSpeed(1.0);
                 return state.setAndContinue(getDeltaMovement().horizontalDistanceSqr() > 0.004 ? FLY : HOVER);

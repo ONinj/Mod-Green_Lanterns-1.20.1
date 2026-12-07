@@ -4198,6 +4198,48 @@ public final class DevAutoTest {
     }
 
     /** 1.1: saga do Parallax, Capítulo 2 (A Cidade Perdida): Porto Celeste, a tempestade, a busca e a cidade de luz. */
+    /** 1.6.1: os feridos no espaço com o corpo da Tropa (deitados, abertos, um sem braço) e o envio a Oa na cúpula. */
+    private static void sceneFeridos() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); mc.options.hideGui = true; cmd("gamemode creative"); cmd("lantern ring green"); cmd("lantern full"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            for (int i = 1; i <= 7; i++) d.completed().add("parallax_" + i);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.parallax.RastroAneis.zerar(sp);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_8");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+        }));
+        java.util.function.Supplier<Boolean> emCena = () -> com.lanterna.client.necron.CenaMundo.ativa();
+        for (int i = 1; i <= 2; i++) {
+            final int n = i;
+            // de longe primeiro (fora do raio de socorro), para a foto do corpo
+            at(20, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
+                sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 0.5, b.getY() + 4.2, b.getZ() + 0.5, 0, 90); }));
+            at(40, () -> shot("feridos_corpo_" + n));
+            at(1, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
+                sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 3.5, b.getY() + 1.6, b.getZ() + 0.5, 90, 15); }));
+            at(15, () -> shot("feridos_lado_" + n));
+            at(5, () -> server(sp -> glog("feridos: " + n + " lanternas=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(40),
+                    e -> e.getTags().contains("lanterna_ferido")).stream().map(e -> e.getName().getString() + "/" + e.ferido()).toList())));
+            at(5, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
+                sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 4.5, 180, 10); }));
+            waitFor(emCena::get, 300);
+            at(20, () -> shot("feridos_cupula_" + n));
+            at(50, () -> shot("feridos_envio_" + n));
+            at(30, () -> shot("feridos_envio_b_" + n));
+            waitFor(() -> !emCena.get(), 300);
+            at(10, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
+                glog("feridos: depois do envio " + n + " sobrou=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(b).inflate(400),
+                    e -> e.getTags().contains("lanterna_ferido")).size()); }));
+        }
+        at(20, () -> mc.stop());
+    }
+
     /** 1.4: saga do Parallax, Capítulo 3 (O Rastro de Anéis): os feridos no espaço, as sentinelas, a memória e Oa. */
     private static void sceneParallax3() {
         Minecraft mc = Minecraft.getInstance();
@@ -4345,6 +4387,103 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM dario3d"); mc.stop(); });
     }
 
+    /** 1.6.1: caminhos da prisão, energia infinita, poderes, transformação (confiança e à força), só libertar e a entidade errante. */
+    private static void sceneArauto2() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        java.util.function.Function<String, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> fonte = t ->
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_" + t));
+        Runnable estado = () -> server(sp -> { var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            var md = com.lanterna.mission.MissionManager.data(sp);
+            StringBuilder b = new StringBuilder("arauto2:");
+            for (String t : new String[]{"verde", "vermelho", "azul"}) b.append(" ").append(t).append("[livre=").append(d.livre(t)).append(" arauto=").append(d.arauto(t) != null)
+                    .append(" modo=").append(d.modo(t)).append(" pct=").append(d.forca(t)).append(" errante=").append(d.errante(t)).append("]");
+            b.append(" missoes=").append(md.active().keySet().stream().filter(k -> k.startsWith("arauto_")).toList());
+            b.append(" feitas=").append(md.completed().stream().filter(k -> k.startsWith("arauto_")).toList());
+            b.append(" tag=").append(sp.getPersistentData().getCompound("lanterna_arauto"));
+            glog(b.toString()); });
+        at(40, () -> { cmd("gamemode creative"); mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            for (String t : new String[]{"verde", "vermelho", "azul"}) com.lanterna.arauto.Arautos.prender(sp.server, t);
+            sp.getPersistentData().remove("lanterna_arauto");
+            var md = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(md.active().keySet())) if (k.startsWith("arauto_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            md.completed().removeIf(k -> k.startsWith("arauto_"));
+            sp.teleportTo(sp.server.getLevel(fonte.apply("verde")), 0.5, 103, -40.5, 180, 0); sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        // as escolhas ao falar com a entidade (texto clicável) e o caminho da confiança
+        at(80, () -> server(sp -> com.lanterna.fonte.Prisao.falar(sp, "verde")));
+        at(20, () -> mc.setScreen(null));
+        at(10, () -> shot("arauto2_escolhas"));
+        at(5, () -> server(sp -> { try { glog("caminho confianca=" + sp.server.getCommands().getDispatcher().execute("lantern arauto caminho confianca", sp.createCommandSourceStack())); } catch (Exception ex) { glog("erro " + ex); } }));
+        at(10, estado);
+        at(5, () -> server(sp -> { sp.getPersistentData().getCompound("lanterna_arauto").putInt("vig_verde", com.lanterna.arauto.Arautos.VIGILIA - 3);
+            com.lanterna.fonte.Selo.somar(sp.server, "verde", -100); }));
+        at(100, estado);
+        // energia infinita
+        at(5, () -> server(sp -> com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { r.setCharge(0); glog("arauto2: carga zerada=" + r.charge()); })));
+        at(30, () -> server(sp -> com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> glog("arauto2: carga depois=" + r.charge() + "/" + r.maxCharge()))));
+        // poderes do Íon com zumbis em volta
+        at(5, () -> server(sp -> { sp.teleportTo(sp.server.overworld(), 0.5, 150, 0.5, 0, 20); }));
+        at(40, () -> server(sp -> { var l = sp.serverLevel(); for (int i = 0; i < 4; i++) { var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            z.moveTo(sp.getX() + 3 * Math.cos(i * 1.57), sp.getY(), sp.getZ() + 3 + 3 * Math.sin(i * 1.57), 0, 0); z.setNoAi(true); z.addTag("arauto2_teste"); l.addFreshEntity(z); }
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        at(20, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 1);
+            glog("arauto2: poder1 zumbis dist=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, sp.getBoundingBox().inflate(30), z -> z.getTags().contains("arauto2_teste")).stream().map(z -> (int) z.distanceTo(sp)).toList()
+                + " resist=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE)); }));
+        at(4, () -> shot("arauto2_poder1"));
+        at(10, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 2); glog("arauto2: poder2 absorcao=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION));
+            com.lanterna.arauto.PoderesArauto.pedir(sp, 1); }));
+        // a transformação (pela confiança), vista de fora
+        at(20, () -> server(sp -> { sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, sp.getBoundingBox().inflate(60), z -> z.getTags().contains("arauto2_teste")).forEach(z -> z.discard());
+            com.lanterna.arauto.PoderesArauto.pedir(sp, 3); }));
+        at(20, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; });
+        at(30, () -> shot("arauto2_forma_verde"));
+        at(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        at(20, () -> shot("arauto2_forma_verde_costas"));
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = false;
+            server(sp -> { glog("arauto2: forma=" + sp.getPersistentData().getCompound("lanterna_arauto").getString("forma")); com.lanterna.arauto.PoderesArauto.pedir(sp, 3); }); });
+        at(10, estado);
+        // à força: o Açougueiro (o verde volta para a prisão para o teste usar o vermelho)
+        at(5, () -> server(sp -> { com.lanterna.arauto.Arautos.prender(sp.server, "verde");
+            com.lanterna.arauto.Arautos.libertar(sp, "vermelho", com.lanterna.arauto.ArautoDados.FORCA, 50, 50);
+            sp.getPersistentData().getCompound("lanterna_arauto").remove("espera_forma"); }));
+        at(10, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 2); com.lanterna.arauto.PoderesArauto.pedir(sp, 1);
+            glog("arauto2: vermelho poder1 forca=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST)); }));
+        for (int i = 1; i <= 3; i++) { final int n = i;
+            at(10, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 3);
+                glog("arauto2: tentativa " + n + " forma=" + sp.getPersistentData().getCompound("lanterna_arauto").getString("forma")); }));
+            if (i == 2) at(10, () -> shot("arauto2_aviso"));
+        }
+        at(20, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; });
+        at(30, () -> shot("arauto2_forma_vermelho"));
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = false; server(sp -> com.lanterna.arauto.PoderesArauto.pedir(sp, 3)); });
+        at(10, estado);
+        at(5, () -> server(sp -> { try { sp.server.getCommands().getDispatcher().execute("lantern arauto", sp.createCommandSourceStack()); } catch (Exception ex) { glog("erro " + ex); } }));
+        at(10, () -> shot("arauto2_lista"));
+        // a entidade errante: volta já (no teste) e o jogador vai até ela no espaço
+        at(5, () -> server(sp -> { var d = com.lanterna.arauto.ArautoDados.get(sp.server); d.abandonar("vermelho", sp.server.overworld().getGameTime());
+            var v = com.lanterna.arauto.PoderesArauto.ondeVaga(com.lanterna.baterias.Tropa.VERMELHO, sp.server.overworld().getGameTime() + 100);
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), v.x + 420, v.y + 60, v.z, 90, 8); }));
+        at(100, () -> { mc.options.hideGui = true; var v = com.lanterna.arauto.PoderesArauto.ondeVaga(com.lanterna.baterias.Tropa.VERMELHO, mc.level.getGameTime());
+            var d = v.subtract(mc.player.getEyePosition()); look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)))); });
+        at(20, () -> shot("arauto2_errante"));
+        at(5, () -> mc.options.hideGui = false);
+        // só libertar: a Adara (azul)
+        at(5, () -> server(sp -> { sp.teleportTo(sp.server.getLevel(fonte.apply("azul")), 0.5, 103, -40.5, 180, 0); }));
+        at(80, () -> server(sp -> { com.lanterna.fonte.Selo.somar(sp.server, "azul", -100); com.lanterna.fonte.Prisao.falar(sp, "azul"); }));
+        at(20, () -> mc.setScreen(null));
+        at(5, () -> server(sp -> { try { glog("caminho libertar=" + sp.server.getCommands().getDispatcher().execute("lantern arauto caminho libertar", sp.createCommandSourceStack())); } catch (Exception ex) { glog("erro " + ex); } }));
+        at(20, () -> shot("arauto2_libertar"));
+        at(5, () -> server(sp -> { sp.getPersistentData().getCompound("lanterna_arauto").remove("espera1");
+            com.lanterna.arauto.PoderesArauto.pedir(sp, 1); com.lanterna.arauto.PoderesArauto.pedir(sp, 2); com.lanterna.arauto.PoderesArauto.pedir(sp, 3);
+            glog("arauto2: bencao regen=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)); }));
+        at(10, estado);
+        at(5, () -> server(sp -> { for (String t : new String[]{"verde", "vermelho", "azul"}) com.lanterna.arauto.Arautos.prender(sp.server, t);
+            sp.getPersistentData().remove("lanterna_arauto"); sp.getAbilities().invulnerable = false; sp.onUpdateAbilities(); sp.teleportTo(sp.server.overworld(), 0.5, 200, 0.5, 0, 0); }));
+        at(20, () -> { glog("FIM arauto2"); mc.stop(); });
+    }
+
     /** 1.6.0: os Arautos das entidades (confiança e força) e a prisão quebrada. */
     private static void sceneArauto() {
         Minecraft mc = Minecraft.getInstance();
@@ -4370,7 +4509,7 @@ public final class DevAutoTest {
         at(10, () -> shot("prisao_inteira"));
         at(2, () -> mc.options.hideGui = false);
         // confiança: a vigília quase completa e o selo cedendo
-        at(5, () -> server(sp -> { sp.getPersistentData().getCompound("lanterna_arauto").putInt("vig_verde", com.lanterna.arauto.Arautos.VIGILIA - 3);
+        at(5, () -> server(sp -> { com.lanterna.arauto.ArautoMissoes.caminho(sp, "confianca"); sp.getPersistentData().getCompound("lanterna_arauto").putInt("vig_verde", com.lanterna.arauto.Arautos.VIGILIA - 3);
             com.lanterna.fonte.Selo.somar(sp.server, "verde", -100); }));
         at(100, estado);
         at(60, () -> { mc.options.hideGui = true; var alvo = new net.minecraft.world.phys.Vec3(0.5, 108, -92); var d = alvo.subtract(mc.player.getEyePosition());
@@ -11035,6 +11174,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("ingles")) sceneIngles();
         else if (ENABLED && SCENE.equals("veskai")) sceneVesKai();
         else if (ENABLED && SCENE.equals("nokferidos")) sceneNokFeridos();
+        else if (ENABLED && SCENE.equals("feridos")) sceneFeridos();
+        else if (ENABLED && SCENE.equals("arauto2")) sceneArauto2();
         else if (ENABLED && SCENE.equals("construtos2")) sceneConstrutos2();
         else if (ENABLED && SCENE.equals("integra")) sceneIntegra();
         else if (ENABLED && SCENE.equals("aguaanel")) sceneAguaAnel();

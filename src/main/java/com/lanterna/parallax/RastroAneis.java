@@ -6,6 +6,8 @@ import com.lanterna.fonte.FonteDados;
 import com.lanterna.item.PowerRingItem;
 import com.lanterna.lore.LoreEntities;
 import com.lanterna.lore.PlanetLore;
+import com.lanterna.especies.Especie;
+import com.lanterna.especies.LanternaEntity;
 import com.lanterna.lore.entity.Race;
 import com.lanterna.lore.entity.RaceEntity;
 import com.lanterna.mission.LoreData;
@@ -59,7 +61,8 @@ import java.util.UUID;
 public final class RastroAneis {
     private static final int LEITURA = 80, RAIO_SOCORRO = 7;
     private static final String TAG = "lanterna_ferido";
-    private static final Race[] RACAS = {Race.VELTARI, Race.VES_KAI, Race.AELINOS};
+    /** 1.6.1: as poses de cada um (o Kell de braços e pernas abertos; a Sira sem o braço esquerdo; o Tavo, vivo, aberto). */
+    private static final int[] POSES = {0, LanternaEntity.FERIDO_ABERTO, LanternaEntity.FERIDO_ABERTO | LanternaEntity.FERIDO_SEM_BRACO, LanternaEntity.FERIDO_ABERTO};
     private static final String[] NOMES = {"Kell Arrun", "Sira Vo", "Tavo Lumen"};
     private static final Map<UUID, int[]> LEITURAS = new HashMap<>();
     private static final int[] SUMIDO = new int[4];
@@ -98,7 +101,7 @@ public final class RastroAneis {
     // ===================== O Rastro de Anéis =====================
 
     /** O que o jogador está vendo agora: o envio de um corpo/ferido (tipo 1) ou a memória do anel (tipo 2). */
-    private record Acao(int tipo, int i, long t0, Vec3 inicio, Vec3 rumo) {}
+    private record Acao(int tipo, int i, long t0, Vec3 inicio, Vec3 rumo, @org.jetbrains.annotations.Nullable UUID corpo) {}
     private static final Map<UUID, Acao> ACAO = new HashMap<>();
     /** Ferido sendo levado agora (para dois jogadores não levarem o mesmo ao mesmo tempo). */
     private static final boolean[] INDO = new boolean[4];
@@ -128,7 +131,7 @@ public final class RastroAneis {
                 }
                 continue;
             }
-            RaceEntity f = garantir(l, i);
+            LanternaEntity f = garantir(l, i);
             if (f == null) continue;
             if (p.tickCount % 10 == 0) l.sendParticles(p, ParticleTypes.SMOKE, true, f.getX(), f.getY() + 1, f.getZ(), 4, 1.5, 1.5, 1.5, 0.01);
             if (p.distanceTo(f) < RAIO_SOCORRO && !INDO[i]) {
@@ -140,7 +143,7 @@ public final class RastroAneis {
     }
 
     /** Começa a cena: o anel envolve o ferido numa esfera de luz verde e ela parte para Oa. */
-    private static void enviar(ServerPlayer p, RaceEntity f, int i, String cena) {
+    private static void enviar(ServerPlayer p, LanternaEntity f, int i, String cena) {
         INDO[i] = true;
         Vec3 ini = f.position();
         Vec3 rumo = SpaceBodies.byId("oa").center().subtract(ini).normalize();
@@ -148,7 +151,7 @@ public final class RastroAneis {
         Vec3 lado = new Vec3(-rumo.z, 0, rumo.x).normalize();
         Vec3 fora = ini.add(lado.scale(9)).subtract(rumo.scale(4)).add(0, 2, 0);
         p.teleportTo(p.serverLevel(), fora.x, fora.y, fora.z, p.getYRot(), p.getXRot());
-        ACAO.put(p.getUUID(), new Acao(1, i, p.serverLevel().getGameTime(), ini, rumo));
+        ACAO.put(p.getUUID(), new Acao(1, i, p.serverLevel().getGameTime(), ini, rumo, f.getUUID()));
         Cenas.mostrar(p, cena, ini, ini.add(rumo));
         p.serverLevel().playSound(null, f.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 1.2f);
     }
@@ -159,29 +162,40 @@ public final class RastroAneis {
         Acao a = ACAO.get(p.getUUID());
         long t = l.getGameTime() - a.t0();
         if (a.tipo() == 1) {
-            RaceEntity f = garantir(l, a.i());
+            // 1.6.1: o corpo é seguido pelo id (antes, longe do ponto dele o jogo o perdia e ele ficava parado no espaço)
+            LanternaEntity f = a.corpo() != null && l.getEntity(a.corpo()) instanceof LanternaEntity c && c.isAlive() ? c : null;
             if (f != null) {
                 Vec3 at = a.inicio().add(a.rumo().scale(desloc(t)));
-                if (t >= 60) f.teleportTo(at.x, at.y, at.z);
-                // a esfera: um globo de luz verde em volta do corpo
-                if (t >= 10 && t % 2 == 0) {
-                    float r = (float) Math.min(1.8, (t - 10) / 25.0 * 1.8);
+                // a cúpula se fecha em volta dele: o corpo fica reto, deitado, com a cabeça para Oa
+                if (t == 10) {
+                    f.setFerido((POSES[a.i()] & LanternaEntity.FERIDO_SEM_BRACO) | LanternaEntity.FERIDO_RETO);
+                    float yaw = (float) Math.toDegrees(Math.atan2(-a.rumo().x, a.rumo().z));
+                    f.setYRot(yaw); f.setYBodyRot(yaw); f.setYHeadRot(yaw);
+                }
+                if (t >= 60) {
+                    // longe demais (fora do pedaço carregado): o corpo some aqui, para nunca ficar guardado no espaço
+                    if (!l.hasChunkAt(BlockPos.containing(at))) { f.discard(); f = null; }
+                    else f.teleportTo(at.x, at.y, at.z);
+                }
+            }
+            if (f != null) {
+                // o brilho da cúpula se formando (a cúpula em si é desenhada pelo cliente)
+                if (t >= 4 && t < 14 && t % 2 == 0) {
+                    float r = (float) Math.min(1.8, (t - 4) / 10.0 * 1.8);
                     for (int k = 0; k < 26; k++) {
                         double u = l.random.nextDouble() * 2 - 1, th = l.random.nextDouble() * Math.PI * 2, q = Math.sqrt(1 - u * u);
-                        l.sendParticles(VERDE, f.getX() + q * Math.cos(th) * r, f.getY() + 1 + u * r, f.getZ() + q * Math.sin(th) * r, 1, 0, 0, 0, 0);
+                        l.sendParticles(VERDE, f.getX() + q * Math.cos(th) * r, f.getY() + 0.4 + u * r, f.getZ() + q * Math.sin(th) * r, 1, 0, 0, 0, 0);
                     }
-                    if (t >= 60) l.sendParticles(ParticleTypes.END_ROD, f.getX(), f.getY() + 1, f.getZ(), 3, 0.3, 0.3, 0.3, 0.01);
                 }
+                if (t >= 60 && t % 2 == 0) l.sendParticles(ParticleTypes.END_ROD, f.getX(), f.getY() + 0.4, f.getZ(), 3, 0.6, 0.6, 0.6, 0.01);
                 if (t == 58) l.playSound(null, f.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 2f, 0.6f);
             }
             String cena = a.i() == 3 ? "ferido_envio_vivo" : "ferido_envio";
             if (t >= Cenas.duracao(cena)) {
                 ACAO.remove(p.getUUID());
                 INDO[a.i()] = false;
-                if (f != null) {
-                    for (var anel : l.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(ferido(a.i())).inflate(40), e -> e.getTags().contains(TAG + "_" + a.i()))) anel.discard();
-                    f.discard();
-                }
+                for (var anel : l.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(ferido(a.i())).inflate(40), e -> e.getTags().contains(TAG + "_" + a.i()))) anel.discard();
+                if (f != null) f.discard();
                 com.lanterna.lore.LoreWorldData.get(l.getServer()).markSite("rastro:enviado_" + a.i());
                 if (a.i() < 3) {
                     FonteDados.chamado(p, "parallax:ferido_" + a.i(), 1);
@@ -218,7 +232,7 @@ public final class RastroAneis {
             PROJECAO.remove(p.getUUID());
             p.sendSystemMessage(Component.translatable("parallax.lanterna.depois_memoria").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             // depois da memória, o Tavo vai para Oa na esfera (se ainda estiver aqui)
-            RaceEntity f = enviado(l, 3) || INDO[3] ? null : garantir(l, 3);
+            LanternaEntity f = enviado(l, 3) || INDO[3] ? null : garantir(l, 3);
             if (f != null) enviar(p, f, 3, "ferido_envio_vivo");
             else { terminarMemoria(p); MissionManager.evaluate(p, MissionManager.data(p)); }
         }
@@ -259,13 +273,15 @@ public final class RastroAneis {
     }
 
     /** O Lanterna ferido i, flutuando parado no espaço, com o anel apagado girando ao lado (um para o mundo todo). */
-    static RaceEntity garantir(ServerLevel l, int i) {
+    static LanternaEntity garantir(ServerLevel l, int i) {
         BlockPos b = ferido(i);
         if (!l.hasChunkAt(b)) return null;
         String tag = TAG + "_" + i;
-        var lista = l.getEntitiesOfClass(RaceEntity.class, new AABB(b).inflate(40), e -> e.getTags().contains(tag));
+        // 1.6.1: os feridos antigos (com o corpo dos povos dos planetas) saem; agora são Lanternas da Tropa
+        for (RaceEntity velho : l.getEntitiesOfClass(RaceEntity.class, new AABB(b).inflate(40), e -> e.getTags().contains(tag))) velho.discard();
+        var lista = l.getEntitiesOfClass(LanternaEntity.class, new AABB(b).inflate(40), e -> e.getTags().contains(tag));
         if (!lista.isEmpty()) {
-            RaceEntity f = lista.get(0);
+            LanternaEntity f = lista.get(0);
             SUMIDO[i] = 0;
             // 1.4.1: nunca dois do mesmo ferido (nem dois anéis girando)
             for (int k = 1; k < lista.size(); k++) lista.get(k).discard();
@@ -274,23 +290,26 @@ public final class RastroAneis {
             for (int k = i < 3 ? 0 : 1; k < aneis.size(); k++) aneis.get(k).discard();
             if (i == 3 && l.getGameTime() % 30 == 0) l.sendParticles(VERDE, b.getX() + 1.8, b.getY() + 1.2, b.getZ() + 0.5, 3, 0.15, 0.15, 0.15, 0);
             if (!INDO[i] && f.distanceToSqr(Vec3.atBottomCenterOf(b)) > 9) f.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5);
+            if (!INDO[i]) f.setFerido(POSES[i]);
             return f;
         }
         // já foi criado: as criaturas do pedaço podem ainda estar carregando; só cria de novo se sumir de vez
         var wd = com.lanterna.lore.LoreWorldData.get(l.getServer());
-        if (wd.siteBuilt("rastro:" + tag) && ++SUMIDO[i] < 600) return null;
+        if (wd.siteBuilt("rastro:" + tag + ":tropa") && ++SUMIDO[i] < 600) return null;
         SUMIDO[i] = 0;
-        wd.markSite("rastro:" + tag);
-        RaceEntity f = LoreEntities.typeOf(RACAS[i - 1]).create(l);
-        if (f == null) return null;
-        f.moveTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 40 * i, 30);
-        f.finalizeSpawn(l, l.getCurrentDifficultyAt(b), MobSpawnType.STRUCTURE, null, null);
-        f.setRole("ferido", b);
+        wd.markSite("rastro:" + tag + ":tropa");
+        // um Lanterna Verde da Tropa (a mesma espécie sempre para o mesmo nome), deitado e sem anel
+        LanternaEntity f = new LanternaEntity(com.lanterna.especies.EspeciesEntities.LANTERNA_NPC.get(), l);
+        Especie esp = Especie.paraTropa(BuiltinCorps.GREEN, net.minecraft.util.RandomSource.create(7919L * i + 13));
+        f.setup(esp, 1 + i % 3, Especie.Papel.LANTERNA, BuiltinCorps.GREEN, "roupa_tropa_green", false, false);
+        f.moveTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 40 * i, 0);
+        f.setFerido(POSES[i]);
         f.setCustomName(Component.literal(NOMES[i - 1]).withStyle(s -> s.withColor(BuiltinCorps.GREEN.color())));
         f.setCustomNameVisible(true);
         f.setInvulnerable(true);
         f.setNoGravity(true);
         f.setNoAi(true);
+        f.setSilent(true);
         f.setPersistenceRequired();
         f.addTag(TAG);
         f.addTag(tag);
@@ -311,6 +330,20 @@ public final class RastroAneis {
         return f;
     }
 
+    /**
+     * 1.6.1: um ferido que ficou para trás no espaço (o defeito antigo: o corpo parava no caminho até Oa) some quando o
+     * pedaço dele carrega. Os feridos de verdade ficam perto do ponto deles.
+     */
+    @SubscribeEvent
+    public static void entrou(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (e.getLevel().isClientSide() || !e.getEntity().getTags().contains(TAG) || e.getEntity().getTags().contains(TAG + "_memoria")) return;
+        if (e.getEntity() instanceof Display.ItemDisplay) return;
+        for (int i = 1; i <= 3; i++) {
+            if (!e.getEntity().getTags().contains(TAG + "_" + i)) continue;
+            if (e.getEntity() instanceof RaceEntity || (!INDO[i] && e.getEntity().position().distanceTo(Vec3.atBottomCenterOf(ferido(i))) > 40)) e.setCanceled(true);
+        }
+    }
+
     // ===================== Sentinelas do Medo =====================
 
     private static String minhas(ServerPlayer p) { return Despertar.CRIA + ":" + p.getUUID(); }
@@ -322,7 +355,7 @@ public final class RastroAneis {
         if (FonteDados.chamado(p, "parallax:memoria") >= 1) return;
         double d = dist(p, b);
         if (d > 90) return;
-        RaceEntity f = enviado(l, 3) ? null : garantir(l, 3);
+        LanternaEntity f = enviado(l, 3) ? null : garantir(l, 3);
         int onda = FonteDados.chamado(p, "parallax:sentinela");
         // depois das ondas: salvar o Tavo (4 s perto dele), e a memória do anel dele
         if (onda >= 3) {
@@ -369,7 +402,7 @@ public final class RastroAneis {
         Vec3 lado = new Vec3(-rumo.z, 0, rumo.x).normalize();
         Vec3 fora = tavo.add(lado.scale(-16)).add(0, 9, 0);
         p.teleportTo(l, fora.x, fora.y, fora.z, p.getYRot(), p.getXRot());
-        ACAO.put(p.getUUID(), new Acao(2, 3, l.getGameTime(), tavo, rumo));
+        ACAO.put(p.getUUID(), new Acao(2, 3, l.getGameTime(), tavo, rumo, null));
         Cenas.mostrar(p, "rastro_memoria", tavo, tavo.add(rumo.scale(60)));
     }
 
@@ -435,7 +468,7 @@ public final class RastroAneis {
         ACAO.remove(p.getUUID());
         PROJECAO.remove(p.getUUID());
         var wd = com.lanterna.lore.LoreWorldData.get(p.server);
-        for (int i = 1; i <= 3; i++) { wd.resetSite("rastro:enviado_" + i); INDO[i] = false; }
+        for (int i = 1; i <= 3; i++) { wd.resetSite("rastro:enviado_" + i); wd.resetSite("rastro:" + TAG + "_" + i + ":tropa"); INDO[i] = false; SUMIDO[i] = 0; }
         LEITURAS.remove(p.getUUID());
         for (String k : new String[]{"parallax:ferido_1", "parallax:ferido_2", "parallax:ferido_3", "parallax:sentinela", "parallax:memoria", "parallax:oa"})
             FonteDados.chamado(p, k, 0);

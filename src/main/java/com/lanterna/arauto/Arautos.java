@@ -125,10 +125,13 @@ public final class Arautos {
         if (p.tickCount % 40 == 0) poderes(p);
         if (p.tickCount % 100 == 50) semSegundoAnel(p);
         if (p.tickCount % 12000 == 11999) crescer(p);
+        PoderesArauto.tick(p);
     }
 
     /** A vigília: o tempo que o jogador passa com a entidade sem reforçar as correntes. */
     private static void vigiar(ServerPlayer p, String tropa) {
+        // 1.6.1: a vigília só conta no caminho da confiança (a missão arauto_<tropa>_5)
+        if (!ArautoMissoes.confiando(p, tropa)) return;
         CompoundTag t = tag(p);
         int v = t.getInt("vig_" + tropa) + 1;
         t.putInt("vig_" + tropa, v);
@@ -136,7 +139,11 @@ public final class Arautos {
         if (v == 60) fala(p, tropa, "arauto.lanterna.vig_1");
         if (v == 300) fala(p, tropa, "arauto.lanterna.vig_2");
         if (v == 600) fala(p, tropa, "arauto.lanterna.vig_3");
-        if (v == VIGILIA) fala(p, tropa, propria ? "arauto.lanterna.vig_4" : "arauto.lanterna.vig_4_outra", tarefas(p, tropa), TAREFAS_OUTRA);
+        if (v == VIGILIA) {
+            fala(p, tropa, propria ? "arauto.lanterna.vig_4" : "arauto.lanterna.vig_4_outra", tarefas(p, tropa), TAREFAS_OUTRA);
+            FonteDados.chamado(p, "arauto_vigilia:" + tropa, 1);
+            MissionManager.evaluate(p, MissionManager.data(p));
+        }
         if (v < VIGILIA) return;
         if (Selo.forca(p.server, tropa) > 0) {
             if (v % 300 == 0) p.displayClientMessage(Component.translatable("arauto.lanterna.esperando", Math.round(Selo.forca(p.server, tropa))).withStyle(ChatFormatting.GRAY), true);
@@ -147,6 +154,8 @@ public final class Arautos {
             return;
         }
         // o selo cedeu e ela confia: sai e se une a quem ficou
+        FonteDados.chamado(p, "arauto_livre:" + tropa, 1);
+        MissionManager.evaluate(p, MissionManager.data(p));
         libertar(p, tropa, ArautoDados.CONFIANCA, propria ? 100 : 60, 100);
     }
 
@@ -164,6 +173,10 @@ public final class Arautos {
         int n = tarefas(p, tropa) + 1;
         tag(p).putInt("taref_" + tropa, n);
         if (n <= TAREFAS_OUTRA) fala(p, tropa, "arauto.lanterna.tarefa_conta", n, TAREFAS_OUTRA);
+        if (n >= TAREFAS_OUTRA && FonteDados.chamado(p, "arauto_tarefas:" + tropa) < 1) {
+            FonteDados.chamado(p, "arauto_tarefas:" + tropa, 1);
+            MissionManager.evaluate(p, MissionManager.data(p));
+        }
     }
 
     // ===================== a libertação =====================
@@ -209,6 +222,13 @@ public final class Arautos {
         ArautoDados d = dados(p);
         p.sendSystemMessage(Component.translatable("arauto.lanterna.prisao_vazia", entidade(tropa)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         Tropa t = tropa(tropa);
+        // 1.6.1: sem Arauto: libertada (e foi embora) ou abandonou quem a forçou
+        if (d.arauto(tropa) == null) {
+            p.sendSystemMessage(Component.translatable(ArautoDados.LIBERTA.equals(d.modo(tropa)) ? "arauto.lanterna.prisao_liberta" : "arauto.lanterna.prisao_abandonou", d.nome(tropa))
+                    .withStyle(s -> s.withColor(t == null ? 0xFFFFFF : t.cor)));
+            p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 1f, 0.6f);
+            return;
+        }
         p.sendSystemMessage(Component.translatable("arauto.lanterna.prisao_arauto", d.nome(tropa), Component.translatable("arauto.lanterna.modo." + d.modo(tropa)), Math.round(d.forca(tropa)))
                 .withStyle(s -> s.withColor(t == null ? 0xFFFFFF : t.cor)));
         if (p.getUUID().equals(d.arauto(tropa))) p.sendSystemMessage(Component.translatable("arauto.lanterna.prisao_sua").withStyle(ChatFormatting.GOLD));

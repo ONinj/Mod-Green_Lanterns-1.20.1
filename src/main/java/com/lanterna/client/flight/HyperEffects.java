@@ -38,7 +38,27 @@ public final class HyperEffects {
         return Mth.lerp(partialTick, flashOld, flash);
     }
 
+    /** 1.6.1: o caminho dos Lanternas feridos levados a Oa dentro da cúpula (id da entidade -> pontos, o mais novo primeiro). */
+    private static final java.util.Map<Integer, java.util.ArrayDeque<Vec3>> CAMINHO_FERIDO = new java.util.HashMap<>();
+
+    private static boolean naCupula(net.minecraft.world.entity.Entity e) {
+        return e instanceof com.lanterna.especies.LanternaEntity l && (l.ferido() & com.lanterna.especies.LanternaEntity.FERIDO_RETO) != 0;
+    }
+
     public static void tick() {
+        Minecraft mc0 = Minecraft.getInstance();
+        if (mc0.level != null) {
+            java.util.Set<Integer> vivos = new java.util.HashSet<>();
+            for (var e : mc0.level.entitiesForRendering()) {
+                if (!naCupula(e)) continue;
+                vivos.add(e.getId());
+                var d = CAMINHO_FERIDO.computeIfAbsent(e.getId(), k -> new java.util.ArrayDeque<>());
+                Vec3 c = e.position().add(0, 0.4, 0);
+                if (d.isEmpty() || d.peekFirst().distanceToSqr(c) > 0.04) d.addFirst(c);
+                while (d.size() > 40) d.removeLast();
+            }
+            CAMINHO_FERIDO.keySet().retainAll(vivos);
+        } else CAMINHO_FERIDO.clear();
         flashOld = flash;
         flash = flash * 0.82f;
         if (flash < 0.01f) flash = 0f;
@@ -71,7 +91,7 @@ public final class HyperEffects {
             if (auto) {
                 // De dentro da cúpula (câmera em primeira pessoa) ela fica bem sutil, para não tingir a tela
                 boolean inside = cam.distanceTo(center) < 1.7;
-                dome(vc, m, cam, center, dir, color, time, inside ? 0.12f : 1f);
+                dome(vc, m, cam, center, dir, color, time, inside ? 0.12f : 1f, 1.55f);
                 if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.55, 0.3f, true);
             } else if (hyper) {
                 cone(vc, m, cam, center, dir, color, time, cam.distanceTo(center) < 2.5 ? 0.3f : 1f);
@@ -87,6 +107,18 @@ public final class HyperEffects {
                 glowPass.add(() -> warpStreaks(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, d3, c3, time, sp));
             }
         }
+        // 1.6.1: o Lanterna ferido levado a Oa: a mesma cúpula do piloto automático (maior, ele vai deitado) e o túnel de luz
+        for (var e : mc.level.entitiesForRendering()) {
+            if (!naCupula(e) || e.isInvisible()) continue;
+            any = true;
+            int color = ((com.lanterna.especies.LanternaEntity) e).corEnergia();
+            Vec3 center = e.getPosition(pt).add(0, 0.4, 0);
+            Vec3 move = e.position().subtract(e.xo, e.yo, e.zo);
+            Vec3 dir = move.lengthSqr() > 1.0E-4 ? move.normalize() : Vec3.directionFromRotation(0, e.getYRot());
+            dome(vc, m, cam, center, dir, color, time, cam.distanceTo(center) < 2.2 ? 0.2f : 1f, 1.75f);
+            Deque<Vec3> path = CAMINHO_FERIDO.get(e.getId());
+            if (path != null && path.size() > 1) tube(vc, m, cam, center, dir, path, color, time, 0.9, 0.4f, true);
+        }
         if (any) buffers.endBatch(LanternaRenderTypes.ENERGY);
         if (!glowPass.isEmpty()) {
             glowPass.forEach(Runnable::run);
@@ -96,9 +128,9 @@ public final class HyperEffects {
 
     // ===================== Cúpula do piloto automático =====================
 
-    private static void dome(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, Vec3 dir, int color, float time, float base) {
+    private static void dome(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, Vec3 dir, int color, float time, float base, float raio) {
         final int LAT = 18, LON = 36;
-        float radius = 1.55f + 0.04f * Mth.sin(time * 0.3f);
+        float radius = raio + 0.04f * Mth.sin(time * 0.3f);
         Vec3[] basis = basis(dir);
         int line = ClientFlight.lighten(color, 0.35f);
         for (int i = 0; i < LAT; i++) {

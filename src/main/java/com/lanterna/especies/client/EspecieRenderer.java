@@ -33,6 +33,18 @@ public class EspecieRenderer<T extends Entity & GeoAnimatable & TemEspecie> exte
         addRenderLayer(new CamadaRoupa());
     }
 
+    /** 1.6.1: o Lanterna ferido fica deitado de costas, flutuando a 0,4 bloco do chão da caixa. */
+    @Override
+    protected void applyRotations(T e, PoseStack pose, float age, float yaw, float pt) {
+        super.applyRotations(e, pose, age, yaw, pt);
+        if (!(e instanceof com.lanterna.especies.LanternaEntity l) || l.ferido() == 0) return;
+        float meio = e.getType().getDimensions().height * 0.5f;
+        if (l.especie() != null) meio = l.especie().corpo.height * 0.5f;
+        pose.translate(0, 0.4, 0);
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90));
+        pose.translate(0, -meio, 0);
+    }
+
     private class CamadaRoupa extends GeoRenderLayer<T> {
         CamadaRoupa() { super(EspecieRenderer.this); }
 
