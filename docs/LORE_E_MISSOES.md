@@ -2290,3 +2290,9 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Piloto automático de um Arauto indo para lá: o salto no hiperespaço chega em ~35 s (testado: 36,2 s, ~20 mil blocos/s).
 - Galáxia de poeira cósmica redonda (~20 mil blocos) com estrelas, 14 mini sóis e o Portão das Entidades modelado em blocos no meio.
 - Dimensão `lanterna:entidades`: morros e vales, céu estrelado e sete biomas (um por entidade): Campos da Fúria, Desfiladeiro da Cobiça, Ermo do Medo, Selva da Vontade, Bosque da Esperança, Vale da Compaixão, Jardim do Amor. Voando bem alto volta para o espaço, ao lado do portão.
+
+## 1.8.1 — Várias entidades, barra das entidades e tamanho da forma
+- Comando (operador): `/lantern arauto definir <jogador> <entidade> [confianca|forca]` e `/lantern arauto remover <jogador> <entidade>`.
+- Barra das entidades à direita da barra de itens (a do anel continua à esquerda): [Alt+B entidade] [Alt+X poder 1] [Alt+C poder 2] [Alt+V transformação], com a espera enchendo e cadeado no que a entidade não dá.
+- Alt+B abre "Suas Entidades": clicar escolhe a entidade dos poderes e da transformação; o controle deslizante muda o tamanho da forma (0,25x a 8x), que todos veem igual. Também: `/lantern arauto tamanho <vezes>`.
+- A câmera do F5 gira em volta do meio da forma e se afasta conforme o tamanho.

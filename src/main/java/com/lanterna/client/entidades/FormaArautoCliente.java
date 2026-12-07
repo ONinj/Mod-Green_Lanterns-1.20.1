@@ -72,7 +72,8 @@ public final class FormaArautoCliente {
         float tam = SUAVE.getOrDefault(e.getId(), tamanho(e.getId()));
         var meio = new net.minecraft.world.phys.Vec3(net.minecraft.util.Mth.lerp(pt, e.xo, e.getX()),
                 net.minecraft.util.Mth.lerp(pt, e.yo, e.getY()) + 1.5 * tam, net.minecraft.util.Mth.lerp(pt, e.zo, e.getZ()));
-        double dist = Math.max(1.4, 4.6 * tam) * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
+        // a câmera se afasta um pouco menos do que a forma cresce: dá para sentir que ela ficou grande (ou pequena)
+        double dist = Math.max(1.4, 4.6 * Math.pow(tam, 0.8)) * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
         var tras = new net.minecraft.world.phys.Vec3(-frente.x(), -frente.y(), -frente.z());
         return com.lanterna.client.camera.CameraLanterna.colisao(level, e, meio, meio.add(tras.scale(dist)));
     }

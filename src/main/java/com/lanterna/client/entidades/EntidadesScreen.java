@@ -71,7 +71,8 @@ public class EntidadesScreen extends Screen {
             Component m = Component.translatable("arauto.lanterna.modo_curto." + modo);
             g.pose().pushPose();
             g.pose().translate(cx + CW / 2f, y + 60, 0);
-            g.pose().scale(0.75f, 0.75f, 1f);
+            float sm = Math.min(0.75f, (CW - 6f) / Math.max(1, font.width(m)));
+            g.pose().scale(sm, sm, 1f);
             g.drawCenteredString(font, m, 0, 0, 0xFFC0C0C0);
             g.pose().popPose();
             if (ArautoHud.forma == tr) {
