@@ -38,6 +38,8 @@ public final class Whisper {
             copiar("/lanterna_tradutor/modelos/" + MODELO, f);
             ctx = jni.init(f);
             if (ctx == null) erro = "o modelo não abriu";
+            // ao fechar o jogo, espera a frase que está sendo ouvida terminar (senão o jogo fecha com erro)
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> { synchronized (Whisper.class) { ctx = null; } }, "Tradutor - fechar Whisper"));
             TradutorMod.LOGGER.info("Tradutor do Anel: Whisper pronto em {} ms ({})", System.currentTimeMillis() - t0, jni.getSystemInfo());
         } catch (Throwable t) {
             erro = String.valueOf(t);
