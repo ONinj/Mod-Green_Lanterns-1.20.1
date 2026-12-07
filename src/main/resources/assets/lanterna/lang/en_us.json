@@ -4266,5 +4266,5 @@
   "setor.lanterna.morto": "dead sector: no sign of life",
   "setor.lanterna.morto_tropa": "dead sector: the %s fell here",
   "setor.lanterna.proibido": "FORBIDDEN SECTOR",
-  "setor.lanterna.proibido_sub": "Sector %s · the ring trembles. Something very old waits at the center of the universe."
+  "setor.lanterna.proibido_sub": "Sector %s · the ring trembles. Something old waits here."
 }
