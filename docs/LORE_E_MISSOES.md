@@ -2275,3 +2275,11 @@ O que aparece hoje (a prisão, o `/lantern entity`) é só a forma de energia de
 
 ## 1.0.3 — Saga do Necron compartilhada (multiplayer)
 Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ainda está com o Anel da Vida, ao dominá-lo, divide sem cena e ganha o segundo anel. As missões da saga e o progresso do mundo são os mesmos para todos do mesmo lado (heróis com heróis, corrompidos com corrompidos); ir até um lugar, os dois anéis, a cratera e a sombra continuam de cada um.
+
+## 1.7.0 — Saga do Parallax, linha do herói: Capítulos 5 a 9 (fim da linha)
+
+- **Capítulo 5, A Tropa Sem Luz.** Com a Bateria Central drenada, todo anel verde só carrega até 20%. Primeiro ache outra luz (entre numa Fonte ou use o segundo anel). Depois faça alianças: vá à base de **Odym** (Sábio Aurenn), **Nok** (Irmã Velyn) e **Korugar** (Comandante Skarr) e defenda cada uma de duas ondas do medo. Cada aliança deixa o anel verde carregar mais 15%.
+- **Capítulo 6, O Último Anel.** Em Oa, a **Guardiã Orvela**, a última que restou, forja o último anel verde das cinzas da Bateria: o anel volta a carregar inteiro. Depois, o treino: derrote 12 Ilusões do Medo.
+- **Capítulo 7, Hora Zero.** O Dario tenta refazer o tempo para trazer Porto Celeste de volta. Três **fendas do tempo** abrem em volta da Vila Aurora: vença os Ecos do Tempo e fique 5 segundos dentro de cada fenda para selá-la. Depois Aurora começa a sumir: defenda o centro da vila de três ondas.
+- **Capítulo 8, O Confronto.** Sobre Porto Celeste, a luta contra **Dario Vale, o Arauto do Parallax**, em três fases: construtos verdes, o medo e, por fim, o **Parallax** aparecendo gigante para fora do corpo dele, com ondas de choque. O Dario não morre: cai de joelhos.
+- **Capítulo 9, Renascimento.** Fique perto do Dario e **agache** para arrancar o Parallax com a força de vontade (levantar perde força aos poucos). O Parallax foge para Oa e é preso na Bateria Central, que se reacende. O Dario se redime e volta para a Tropa. Prêmio: 30 níveis de experiência.

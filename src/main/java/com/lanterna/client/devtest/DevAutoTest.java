@@ -4308,6 +4308,103 @@ public final class DevAutoTest {
         at(10, () -> { glog("FIM parallax3"); mc.stop(); });
     }
 
+    /** 1.7.0: Capítulos 5 a 9 da saga do Parallax (linha do herói), do começo ao fim. */
+    private static void sceneParallax5() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        java.util.function.Function<String, net.minecraft.server.level.ServerLevel> planeta = id -> mc.getSingleplayerServer().getLevel(com.lanterna.space.SpaceBodies.byId(id).dimension());
+        Runnable matar = () -> server(sp -> { String mk = com.lanterna.parallax.Despertar.CRIA + ":" + sp.getUUID() + ":";
+            for (var e : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(200, 200, 200), m -> m.getTags().stream().anyMatch(t -> t.startsWith(mk)))) {
+                e.invulnerableTime = 0; e.hurt(sp.damageSources().playerAttack(sp), 100000); } });
+        Runnable estado = () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            glog("p5: ativas=" + d.active().keySet().stream().filter(k -> k.startsWith("parallax_")).toList()
+                + " carga=" + com.lanterna.capability.ModCapabilities.get(sp).map(r -> r.charge() + "/" + r.maxCharge()).orElse("?")
+                + " mobs=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(200), m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).size()); });
+        java.util.function.BiConsumer<String, net.minecraft.core.BlockPos> ir = (id, h) -> server(sp -> { var l = planeta.apply(id);
+            l.getChunk(h.getX() >> 4, h.getZ() >> 4);
+            var v = com.lanterna.util.LugarSeguro.superficie(l, h.getX() + 6, h.getZ() + 6);
+            sp.teleportTo(l, h.getX() + 6.5, v.y + 0.5, h.getZ() + 6.5, 135, 15); });
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL); cmd("gamemode creative"); cmd("lantern ring green"); cmd("lantern full"); cmd("time set 6000"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            for (int i = 1; i <= 12; i++) d.completed().add("parallax_" + i);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("parallax_cap1", true);
+            com.lanterna.parallax.TropaSemLuz.zerar(sp); com.lanterna.parallax.HoraZero.zerar(sp); com.lanterna.parallax.Confronto.zerar(sp);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_13");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> r.setCharge(r.maxCharge()));
+        }));
+        at(40, estado);   // a carga cai para 20%
+        // Cap. 5: a Fonte, depois as três alianças
+        at(5, () -> server(sp -> sp.teleportTo(sp.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_verde"))), 0.5, 103, -40.5, 180, 0)));
+        at(60, estado);
+        String[][] al = {{"odym", "parallax_14"}, {"nok", "parallax_15"}, {"korugar", "parallax_16"}};
+        for (String[] a : al) {
+            at(10, () -> ir.accept(a[0], com.lanterna.parallax.MissoesParallax.mission(a[1]).objectives().get(0).pos()));
+            at(80, estado);
+            if (a[0].equals("odym")) at(5, () -> shot("p5_odym_onda"));
+            at(5, matar);
+            at(60, estado);
+            at(5, matar);
+            at(60, () -> server(sp -> glog("p5: alianca " + a[0] + "=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:alianca_" + a[0]) + " teto=" + com.lanterna.parallax.TropaSemLuz.teto(sp))));
+        }
+        at(10, estado);
+        // Cap. 6: a Guardiã e o treino
+        at(10, () -> server(sp -> { var h = com.lanterna.parallax.MissoesParallax.mission("parallax_17").objectives().get(0).pos(); var l = planeta.apply("oa");
+            l.getChunk(h.getX() >> 4, h.getZ() >> 4); var v = com.lanterna.util.LugarSeguro.superficie(l, h.getX() + 4, h.getZ() + 17);
+            sp.teleportTo(l, h.getX() + 4.5, v.y + 0.5, h.getZ() + 17.5, 180, 10); }));
+        at(160, () -> shot("p6_orvela"));
+        at(120, estado);
+        for (int w = 0; w < 3; w++) { at(40, matar); }
+        at(60, estado);
+        // Cap. 7: as fendas e Aurora
+        at(10, () -> server(sp -> glog("p7: aurora=" + com.lanterna.terra.TerraSite.centro + " porto=" + com.lanterna.parallax.PortoCeleste.centro)));
+        for (int i = 1; i <= 3; i++) { final int ii = i;
+            at(10, () -> server(sp -> { var b = com.lanterna.parallax.HoraZero.fenda(ii); if (b == null) return; var l = sp.server.overworld(); l.getChunk(b.getX() >> 4, b.getZ() >> 4);
+                var v = com.lanterna.util.LugarSeguro.superficie(l, b.getX(), b.getZ()); sp.teleportTo(l, b.getX() + 10.5, v.y + 4, b.getZ() + 0.5, 90, 0); }));
+            at(60, estado);
+            if (ii == 1) at(5, () -> shot("p7_fenda"));
+            at(5, matar);
+            at(20, () -> server(sp -> { var b = com.lanterna.parallax.HoraZero.fenda(ii); if (b == null) return; var v = com.lanterna.util.LugarSeguro.superficie(sp.serverLevel(), b.getX(), b.getZ());
+                sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, v.y + 3.5, b.getZ() + 0.5, 0, 0); }));
+            at(130, () -> server(sp -> glog("p7: fenda " + ii + "=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:fenda_" + ii))));
+        }
+        at(10, () -> server(sp -> { var b = com.lanterna.parallax.HoraZero.aurora(); if (b == null) return; var l = sp.server.overworld(); l.getChunk(b.getX() >> 4, b.getZ() >> 4);
+            var v = com.lanterna.util.LugarSeguro.superficie(l, b.getX(), b.getZ()); sp.teleportTo(l, b.getX() + 0.5, v.y + 1, b.getZ() + 0.5, 0, 10); }));
+        for (int w = 0; w < 3; w++) { at(60, estado); at(5, matar); }
+        at(60, estado);
+        // Cap. 8: o Confronto
+        at(10, () -> server(sp -> { com.lanterna.parallax.PortoCeleste.garantir(sp.server); var b = com.lanterna.parallax.CidadePerdida.praca(); if (b == null) return; var l = sp.server.overworld();
+            l.getChunk(b.getX() >> 4, b.getZ() >> 4); var v = com.lanterna.util.LugarSeguro.superficie(l, b.getX(), b.getZ() + 25); sp.teleportTo(l, b.getX() + 0.5, v.y + 8, b.getZ() + 25.5, 180, -10);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        Runnable bater = () -> server(sp -> { for (var r : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(80), e -> e.getTags().contains(com.lanterna.parallax.Confronto.CHEFE))) {
+            r.invulnerableTime = 0; r.hurt(sp.damageSources().playerAttack(sp), 160); glog("p8: chefe vida=" + (int) r.getHealth() + " fase=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:cf_fase")); } });
+        at(60, () -> shot("p8_dario"));
+        at(5, bater); at(60, bater); at(60, bater);
+        at(90, () -> shot("p8_parallax"));
+        at(5, bater); at(40, bater);
+        at(40, estado);
+        // Cap. 9: arrancar o Parallax (agachado) e Oa
+        at(40, () -> server(sp -> { var b = com.lanterna.parallax.CidadePerdida.praca(); var v = com.lanterna.util.LugarSeguro.superficie(sp.serverLevel(), b.getX(), b.getZ() + 5);
+            sp.getAbilities().flying = false; sp.onUpdateAbilities(); sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, v.y, b.getZ() + 5.5, 180, -25); }));
+        for (int k = 0; k < 9; k++) at(20, () -> server(sp -> sp.setShiftKeyDown(true)));
+        at(1, () -> shot("p9_puxar"));
+        for (int k = 0; k < 4; k++) at(20, () -> server(sp -> sp.setShiftKeyDown(true)));
+        at(30, () -> server(sp -> { sp.setShiftKeyDown(false); glog("p9: arrancado=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:arrancado") + " forca=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:puxa")); }));
+        at(20, estado);
+        at(10, () -> server(sp -> { var h = com.lanterna.parallax.MissoesParallax.mission("parallax_23").objectives().get(0).pos(); var l = planeta.apply("oa");
+            var v = com.lanterna.util.LugarSeguro.superficie(l, h.getX() + 2, h.getZ() + 20); sp.teleportTo(l, h.getX() + 2.5, v.y + 0.5, h.getZ() + 20.5, 180, -20); }));
+        at(70, () -> shot("p9_oa_parallax"));
+        at(260, () -> shot("p9_fim"));
+        at(40, () -> server(sp -> glog("p9: renascimento=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:renascimento") + " parallax_23 feita=" + com.lanterna.mission.MissionManager.data(sp).isDone("parallax_23")
+                + " marca=" + com.lanterna.lore.LoreWorldData.get(sp.server).siteBuilt("saga:parallax_heroi_fim"))));
+        at(10, estado);
+        at(10, () -> { glog("FIM parallax5"); mc.stop(); });
+    }
+
     /** 1.5.0: Capítulo 4, A Queda de Oa. */
     private static void sceneParallax4() {
         Minecraft mc = Minecraft.getInstance();
@@ -11318,6 +11415,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
         else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
+        else if (ENABLED && SCENE.equals("parallax5")) sceneParallax5();
         else if (ENABLED && SCENE.equals("dario3d")) sceneDario3d();
         else if (ENABLED && SCENE.equals("arauto")) sceneArauto();
         else if (ENABLED && SCENE.equals("pular")) scenePular();

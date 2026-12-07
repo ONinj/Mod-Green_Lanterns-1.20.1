@@ -21,6 +21,13 @@ import java.util.List;
  *
  * Capítulo 3: O Rastro de Anéis ({@link RastroAneis})
  *  parallax_8..10  os Lanternas feridos no espaço, as sentinelas do medo e a chegada a Oa
+ *
+ * 1.7.0: Capítulos 5 a 9 ({@link TropaSemLuz}, {@link HoraZero}, {@link Confronto})
+ *  parallax_13..16  A Tropa Sem Luz: outra fonte de luz e as alianças com Odym, Nok e Korugar
+ *  parallax_17..18  O Último Anel: a Guardiã Orvela e o treino da vontade
+ *  parallax_19..20  Hora Zero: as fendas do tempo e Aurora se apagando
+ *  parallax_21      O Confronto: a luta contra o Arauto do Parallax sobre Porto Celeste
+ *  parallax_22..23  Renascimento: arrancar o Parallax e reacender Oa
  */
 public final class MissoesParallax {
     public static final String LINHA = "parallax";
@@ -49,7 +56,23 @@ public final class MissoesParallax {
             case "parallax_10" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:oa", 1, "oa", PlanetLore.HUB)), "parallax_11");
             // Capítulo 4: A Queda de Oa
             case "parallax_11" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:defesa", 1, "oa", PlanetLore.HUB)), "parallax_12");
-            case "parallax_12" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:queda", 1, "oa", PlanetLore.HUB)), null);
+            case "parallax_12" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:queda", 1, "oa", PlanetLore.HUB)), "parallax_13");
+            // Capítulo 5: A Tropa Sem Luz
+            case "parallax_13" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:outra_luz", 1, null, null)), "parallax_14");
+            case "parallax_14" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:alianca_odym", 1, "odym", PlanetLore.HUB)), "parallax_15");
+            case "parallax_15" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:alianca_nok", 1, "nok", PlanetLore.HUB)), "parallax_16");
+            case "parallax_16" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:alianca_korugar", 1, k, PlanetLore.HUB)), "parallax_17");
+            // Capítulo 6: O Último Anel
+            case "parallax_17" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:ultimo_anel", 1, "oa", PlanetLore.HUB)), "parallax_18");
+            case "parallax_18" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:vontade", 1, "oa", PlanetLore.HUB)), "parallax_19");
+            // Capítulo 7: Hora Zero
+            case "parallax_19" -> m(id, List.of(terra("parallax:fenda_1", HoraZero.fenda(1)), terra("parallax:fenda_2", HoraZero.fenda(2)),
+                    terra("parallax:fenda_3", HoraZero.fenda(3))), "parallax_20");
+            case "parallax_20" -> m(id, List.of(terra("parallax:aurora", HoraZero.aurora())), "parallax_21");
+            // Capítulos 8 e 9: O Confronto e Renascimento
+            case "parallax_21" -> m(id, List.of(terra("parallax:confronto", CidadePerdida.praca())), "parallax_22");
+            case "parallax_22" -> m(id, List.of(terra("parallax:arrancado", CidadePerdida.praca())), "parallax_23");
+            case "parallax_23" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:renascimento", 1, "oa", PlanetLore.HUB)), null);
             default -> null;
         };
     }
