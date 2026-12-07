@@ -93,6 +93,8 @@ public final class Selo {
         d.putLong("lanterna_selo_ultimo", agora);
         ServerLevel l = p.serverLevel();
         Tropa t = Desafios.tropa(tropa);
+        // 1.6.4: a ruptura do selo: o laser quebra as correntes
+        if (com.lanterna.arauto.Ruptura.rompendo(p, tropa)) { com.lanterna.arauto.Ruptura.laser(p, tropa, ponto); return; }
         // 1.6.0: tomando o poder à força (missão 1): o laser de qualquer anel enfraquece o selo, sem castigo
         if (com.lanterna.arauto.ArautoMissoes.forcando(p, tropa)) {
             somar(p.server, tropa, -1);

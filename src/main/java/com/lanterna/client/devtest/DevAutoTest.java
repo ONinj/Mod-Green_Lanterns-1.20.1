@@ -4388,6 +4388,63 @@ public final class DevAutoTest {
     }
 
     /** 1.6.1: caminhos da prisão, energia infinita, poderes, transformação (confiança e à força), só libertar e a entidade errante. */
+    /** 1.6.4: a Ruptura do Selo (romper sem esperar): falha devolve o selo; rompendo, aparece o libertar; na confiança vale 2x. */
+    private static void sceneRuptura() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        var fonte = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, com.lanterna.LanternaMod.id("fonte_verde"));
+        java.util.function.Consumer<String> estado = r -> server(sp -> glog("ruptura " + r + ": selo=" + Math.round(com.lanterna.fonte.Selo.forca(sp.server, "verde"))
+                + " rompendo=" + com.lanterna.arauto.Ruptura.rompendo(sp, "verde")
+                + " guardioes=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(120), m -> m.getTags().contains("lanterna_guardiao_selo")).size()
+                + " livre=" + com.lanterna.arauto.ArautoDados.get(sp.server).livre("verde")
+                + " arauto=" + (com.lanterna.arauto.ArautoDados.get(sp.server).arauto("verde") != null)
+                + " missoes=" + com.lanterna.mission.MissionManager.data(sp).active().keySet().stream().filter(k -> k.startsWith("arauto_")).toList()));
+        Runnable laser = () -> server(sp -> { var c = com.lanterna.fonte.Prisao.correntes().get(0)[2];
+            sp.getPersistentData().putLong("lanterna_selo_ultimo", 0);
+            com.lanterna.fonte.Selo.laser(sp, c.add(0, 6, 0), c.add(0, -6, 0)); });
+        Runnable limpar = () -> server(sp -> { com.lanterna.arauto.Arautos.prender(sp.server, "verde");
+            sp.getPersistentData().remove("lanterna_arauto");
+            var md = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(md.active().keySet())) if (k.startsWith("arauto_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            md.completed().removeIf(k -> k.startsWith("arauto_")); });
+        at(40, () -> { cmd("gamemode creative"); mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL); server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.teleportTo(sp.server.getLevel(fonte), 0.5, 103, -40.5, 180, 0); sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        at(60, limpar);
+        at(10, () -> server(sp -> com.lanterna.fonte.Prisao.falar(sp, "verde")));
+        at(20, () -> mc.setScreen(null));
+        at(10, () -> shot("ruptura_escolhas"));
+        // 1) começa e quebra um pouco; o tempo acaba: as correntes se refazem
+        at(5, () -> server(sp -> { try { glog("ruptura romper=" + sp.server.getCommands().getDispatcher().execute("lantern arauto caminho romper", sp.createCommandSourceStack())); } catch (Exception ex) { glog("erro " + ex); } }));
+        for (int i = 0; i < 10; i++) at(2, laser);
+        at(70, () -> estado.accept("depois de 10 lasers (esperado 90, guardioes>0)"));
+        at(5, () -> { mc.options.hideGui = false; server(sp -> { var c = com.lanterna.fonte.Prisao.CELA; sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, c.getY() + 16, c.getZ() + 40, 180, 10); }); });
+        at(30, () -> shot("ruptura_guardioes"));
+        at(5, () -> server(sp -> sp.getPersistentData().getCompound("lanterna_arauto").putLong("rup_fim", sp.serverLevel().getGameTime())));
+        at(30, () -> estado.accept("tempo acabou (esperado 100, rompendo=false, guardioes=0)"));
+        // 2) rompe até 0: aparece o [Só libertar]
+        at(5, () -> server(sp -> com.lanterna.arauto.ArautoMissoes.caminho(sp, "romper")));
+        at(5, () -> server(sp -> com.lanterna.fonte.Selo.somar(sp.server, "verde", -97)));
+        for (int i = 0; i < 3; i++) at(2, laser);
+        at(10, () -> estado.accept("rompido (esperado 0, rompendo=false)"));
+        at(10, () -> shot("ruptura_rompido"));
+        at(5, () -> server(sp -> com.lanterna.arauto.ArautoMissoes.caminho(sp, "libertar")));
+        at(10, () -> estado.accept("libertou (esperado livre=true arauto=false)"));
+        // 3) na confiança: 2% por golpe; com a vigília feita ela sai e vira Arauto
+        at(5, limpar);
+        at(5, () -> server(sp -> { com.lanterna.arauto.ArautoMissoes.caminho(sp, "confianca"); com.lanterna.arauto.ArautoMissoes.caminho(sp, "romper"); }));
+        for (int i = 0; i < 5; i++) at(2, laser);
+        at(5, () -> estado.accept("confianca 5 lasers (esperado 90)"));
+        at(5, () -> server(sp -> { sp.getPersistentData().getCompound("lanterna_arauto").putInt("vig_verde", com.lanterna.arauto.Arautos.VIGILIA + 1);
+            com.lanterna.fonte.Selo.somar(sp.server, "verde", -88); }));
+        at(2, laser);
+        at(50, () -> estado.accept("confianca rompida (esperado livre=true arauto=true)"));
+        at(5, () -> shot("ruptura_confianca"));
+        at(5, limpar);
+        at(10, () -> { glog("FIM ruptura"); mc.stop(); });
+    }
+
     private static void sceneArauto2() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -11221,6 +11278,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("luzaura")) sceneLuzAura();
         else if (ENABLED && SCENE.equals("carne")) sceneCarne();
         else if (ENABLED && SCENE.equals("acoes")) sceneAcoes();
+        else if (ENABLED && SCENE.equals("ruptura")) sceneRuptura();
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
@@ -11232,6 +11290,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("feridos")) sceneFeridos();
         else if (ENABLED && SCENE.equals("carne")) sceneCarne();
         else if (ENABLED && SCENE.equals("acoes")) sceneAcoes();
+        else if (ENABLED && SCENE.equals("ruptura")) sceneRuptura();
         else if (ENABLED && SCENE.equals("arauto2")) sceneArauto2();
         else if (ENABLED && SCENE.equals("construtos2")) sceneConstrutos2();
         else if (ENABLED && SCENE.equals("integra")) sceneIntegra();

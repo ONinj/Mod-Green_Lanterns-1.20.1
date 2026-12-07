@@ -71,7 +71,7 @@ public final class LanternaCommand {
                         .executes(c -> { arautos(c.getSource()); return 1; })
                         // 1.6.1: qualquer jogador, dentro da Fonte: escolher o caminho (o texto clicável da prisão usa isto)
                         .then(Commands.literal("caminho").then(Commands.argument("qual", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "libertar"}, b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "libertar", "romper"}, b))
                                 .executes(c -> com.lanterna.arauto.ArautoMissoes.caminho(c.getSource().getPlayerOrException(),
                                         com.mojang.brigadier.arguments.StringArgumentType.getString(c, "qual")))))
                         .then(Commands.literal("prender").requires(src -> src.hasPermission(2))

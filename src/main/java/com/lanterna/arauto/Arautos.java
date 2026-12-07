@@ -121,6 +121,7 @@ public final class Arautos {
             ArautoDados d = dados(p);
             if (tropa != null && !d.livre(tropa) && !p.isSpectator()) vigiar(p, tropa);
             if (tropa != null) ArautoMissoes.tick(p, tropa);
+            Ruptura.tick(p);
         }
         if (p.tickCount % 40 == 0) poderes(p);
         if (p.tickCount % 100 == 50) semSegundoAnel(p);

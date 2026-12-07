@@ -99,11 +99,20 @@ public final class ArautoMissoes {
 
     /** As escolhas (texto clicável) depois de falar com a entidade presa. */
     public static void opcoes(ServerPlayer p, String tropa) {
-        if (ativa(p) != null) return;
+        String a = ativa(p);
+        boolean selado = Selo.forca(p.server, tropa) > 0;
+        // 1.6.4: no caminho da confiança dá para romper o selo sem esperar
+        if (a != null) {
+            if (a.equals("arauto_" + tropa + "_5") && selado && !Ruptura.rompendo(p, tropa))
+                p.sendSystemMessage(Component.translatable("arauto.lanterna.caminhos").withStyle(ChatFormatting.GRAY).append(" ")
+                        .append(PoderesArauto.opcao("arauto.lanterna.caminho.romper", "romper", ChatFormatting.AQUA)));
+            return;
+        }
         var linha = Component.translatable("arauto.lanterna.caminhos").withStyle(ChatFormatting.GRAY).append(" ")
                 .append(PoderesArauto.opcao("arauto.lanterna.caminho.confianca", "confianca", ChatFormatting.GREEN)).append("  ")
                 .append(PoderesArauto.opcao("arauto.lanterna.caminho.forca", "forca", ChatFormatting.DARK_RED));
-        if (Selo.forca(p.server, tropa) <= 0) linha.append("  ").append(PoderesArauto.opcao("arauto.lanterna.caminho.libertar", "libertar", ChatFormatting.AQUA));
+        if (!selado) linha.append("  ").append(PoderesArauto.opcao("arauto.lanterna.caminho.libertar", "libertar", ChatFormatting.AQUA));
+        else if (!Ruptura.rompendo(p, tropa)) linha.append("  ").append(PoderesArauto.opcao("arauto.lanterna.caminho.romper", "romper", ChatFormatting.AQUA));
         p.sendSystemMessage(linha);
     }
 
@@ -114,6 +123,7 @@ public final class ArautoMissoes {
             p.sendSystemMessage(Component.translatable("arauto.lanterna.caminho_fora").withStyle(ChatFormatting.GRAY));
             return 0;
         }
+        if (qual.equals("romper")) return Ruptura.comecar(p, tropa);
         String a = ativa(p);
         if (a != null) {
             p.sendSystemMessage(Component.translatable(tropaDe(a).equals(tropa) ? "arauto.lanterna.caminho_ja" : "arauto.lanterna.forca_outra",
