@@ -17,6 +17,8 @@ public class Luz3D {
     float alfa = 1, tempo;
     /** 1.6.2: a próxima forma é osso (chifre, garra, dente): a versão de pele (Pele3D) usa a textura de osso. */
     boolean osso;
+    /** 1.6.3: as ações (Animador): rugido 0..1, bote -0,35..1 (recuo e investida) e nado 0..1. */
+    float rugido, bote, nado;
 
     Luz3D(PoseStack ps, VertexConsumer vc, int cor, float tempo) {
         this.ps = ps; this.vc = vc; this.tempo = tempo;

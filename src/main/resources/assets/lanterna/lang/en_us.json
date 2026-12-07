@@ -4184,6 +4184,7 @@
   "oficina.lanterna.tamanho": "Size: %s",
   "oficina.lanterna.camada_ar": "Building in the air: height %s",
   "cmd.lanterna.entity.ok": "Entity %s appearing in front of you. To remove: /lantern entity clear",
+  "cmd.lanterna.entity.acao": "The entities shown here react.",
   "cmd.lanterna.entity.todas": "All seven entities appearing in front of you. To remove: /lantern entity clear",
   "cmd.lanterna.entity.limpo": "Entities removed.",
   "cmd.lanterna.entity.nao": "Unknown entity. Use: %s, all or clear",

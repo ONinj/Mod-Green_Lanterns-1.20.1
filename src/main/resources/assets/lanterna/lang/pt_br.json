@@ -4184,6 +4184,7 @@
   "oficina.lanterna.tamanho": "Tamanho: %s",
   "oficina.lanterna.camada_ar": "Construindo no ar: altura %s",
   "cmd.lanterna.entity.ok": "Entidade %s aparecendo na sua frente. Para tirar: /lantern entity clear",
+  "cmd.lanterna.entity.acao": "As entidades mostradas aqui reagem.",
   "cmd.lanterna.entity.todas": "As sete entidades aparecendo na sua frente. Para tirar: /lantern entity clear",
   "cmd.lanterna.entity.limpo": "Entidades removidas.",
   "cmd.lanterna.entity.nao": "Não conheço essa entidade. Use: %s, all ou clear",

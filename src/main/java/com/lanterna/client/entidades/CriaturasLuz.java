@@ -1,6 +1,8 @@
 package com.lanterna.client.entidades;
 
 import com.lanterna.baterias.Tropa;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 
 import static com.lanterna.client.entidades.Luz3D.p;
@@ -18,6 +20,22 @@ public final class CriaturasLuz {
 
     static void desenhar(Tropa t, Luz3D l, float tempo) {
         double f = tempo / 20.0;
+        // 1.6.3: as ações mexem no corpo todo: no rugido ela ergue a frente, cresce um pouco e treme; no bote recua e
+        // avança de cabeça baixa; nadando rápido ela se inclina para a frente
+        var ps = l.ps;
+        ps.pushPose();
+        double r = l.rugido, b = l.bote;
+        if (r > 0) {
+            ps.translate(Math.sin(tempo * 2.7) * 0.18 * r, Math.sin(tempo * 3.3) * 0.12 * r, 0);
+            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (16 * r)));
+            float e = (float) (1 + 0.05 * r);
+            ps.scale(e, e, e);
+        }
+        if (b != 0) {
+            ps.translate(0, -0.7 * b, -4.5 * b);
+            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) (-9 * b)));
+        }
+        if (l.nado > 0) ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-6 * l.nado));
         switch (t) {
             case VERDE -> ion(l, f);
             case AMARELO -> parallax(l, f);
@@ -27,7 +45,19 @@ public final class CriaturasLuz {
             case INDIGO -> proselito(l, f);
             case VIOLETA -> predador(l, f);
         }
+        ps.popPose();
     }
+
+    /** 1.6.3: a versão em energia com o Animador. */
+    static void desenharLuz(Tropa t, PoseStack ps, MultiBufferSource buf, Animador an, float agora) {
+        float tempo = an.tempo(agora);
+        Luz3D l = new Luz3D(ps, buf.getBuffer(com.lanterna.client.render.LanternaRenderTypes.BRILHO), t.cor, tempo);
+        an.aplicar(l, agora);
+        desenhar(t, l, tempo);
+    }
+
+    /** Quanto a boca abre além do normal (rugido e bote). */
+    static double boca(Luz3D l) { return l.rugido + Math.max(0, l.bote) * 0.8; }
 
     /** Uma linha de pontos de a até z, ondulando de lado (x) e para cima (y). */
     static Vec3[] linha(Vec3 a, Vec3 z, int n, double ondaX, double ondaY, double fase, double vel, double f) {
@@ -76,7 +106,9 @@ public final class CriaturasLuz {
         Vec3[] focinho = {h, h.add(0, -0.1, -1.6), h.add(0, -0.25, -3.0), h.add(0, -0.35, -4.1), h.add(0, -0.4, -4.7)};
         l.cadeia(focinho, new double[]{2.3, 2.0, 1.4, 0.7, 0.2});
         // a boca em meia-lua por baixo, abrindo e fechando devagar, com as fileiras de dentes
-        double abre = 0.25 + 0.2 * Math.sin(f * 1.6);
+        double ex = boca(l) * 0.8;
+        double abre = 0.25 + 0.2 * Math.sin(f * 1.6) + ex;
+        if (ex > 0.02) l.bola(h.add(0, -1.45 - ex * 0.5, -1.3), 1.25, 0.35 + ex * 0.5, 1.2);   // a garganta: o queixo fica preso à cabeça
         l.bola(h.add(0, -1.75 - abre, -2.2), 1.35, 0.3, 0.9);               // o queixo
         for (int k = -4; k <= 4; k++) {
             double ang = k * 0.32;
@@ -171,19 +203,23 @@ public final class CriaturasLuz {
         l.cadeia(corpo, raios(18, 0.15, 0.6, 1.1, 1.5, 1.6, 1.3, 1.6, 2.2, 2.4, 1.9, 1.2));
         Vec3 pesc = corpo[17], cab = pesc.add(0, 1.6, -0.8);
         l.bola(cab, 1.6, 1.8, 1.7);
-        l.bola(cab.add(0, -1.1, -0.9), 1.2, 0.7, 1.0);                                   // a mandíbula
+        double bc = boca(l);
+        l.bola(cab.add(0, -1.1 - bc * 0.9, -0.9 - bc * 0.3), 1.2, 0.7, 1.0);             // a mandíbula
         for (int s = -1; s <= 1; s += 2) {
             l.olho(cab.add(s * 0.7, 0.4, -1.4), 0.34);
-            garra(l, cab.add(s * 0.6, -1.3, -1.6), cab.add(s * 0.8, -2.0, -1.9), cab.add(s * 0.5, -2.6, -1.6), 0.28);   // presas
+            garra(l, cab.add(s * 0.6, -1.3 - bc * 0.9, -1.6), cab.add(s * 0.8, -2.0 - bc * 0.9, -1.9), cab.add(s * 0.5, -2.6 - bc * 0.9, -1.6), 0.28);   // presas
             garra(l, cab.add(s * 1.1, 1.1, 0), cab.add(s * 2.2, 2.6, 0.8), cab.add(s * 2.6, 4.0, 2.2), 0.42);          // chifres
             // braço: ombro dentro do peito, cotovelo, mão com três garras
             double ab = Math.sin(f * 1.3 + s) * 0.6;
-            Vec3 omb = corpo[14].add(s * 1.8, 0.3, 0), cot = omb.add(s * 2.0, -1.8, -0.8 + ab), mao = cot.add(s * 0.8, -1.2, -2.0 - ab);
+            // no rugido os braços se abrem para cima; no bote as garras vão para a frente
+            double ru = l.rugido, bo = Math.max(0, l.bote);
+            Vec3 omb = corpo[14].add(s * 1.8, 0.3, 0), cot = omb.add(s * (2.0 + ru), -1.8 + ru * 3.2, -0.8 + ab - bo * 1.2),
+                    mao = cot.add(s * (0.8 + ru * 0.8), -1.2 + ru * 2.6, -2.0 - ab - bo * 2.6);
             l.cadeia(new Vec3[]{omb, cot, mao}, new double[]{0.85, 0.6, 0.5});
             for (int k = -1; k <= 1; k++) garra(l, mao, mao.add(s * 0.3 + k * 0.4, -0.5, -0.8), mao.add(s * 0.2 + k * 0.6, -1.3, -1.0), 0.22);
             // asas de inseto: dois pares, batendo rápido
             for (int par = 0; par < 2; par++) {
-                double bat = Math.sin(f * 7 + par * 1.5) * 0.35;
+                double bat = Math.sin(f * 7 + par * 1.5) * 0.35 * (1 - l.rugido * 0.5) + l.rugido * 0.5;
                 Vec3 raiz = corpo[13 - par * 2].add(s * 0.7, 0.4, 1.0);
                 Vec3 u = p(s * Math.cos(bat), Math.sin(bat) * 0.6 + 0.35 - par * 0.5, 0.45).normalize().scale(par == 0 ? 7.5 : 5.8);
                 Vec3 v = p(0, 0.2, 1).normalize().scale(par == 0 ? 2.2 : 1.7);
@@ -195,12 +231,17 @@ public final class CriaturasLuz {
     // ===================== Açougueiro =====================
     /** Touro-demônio de quatro patas: corcova enorme, cabeça baixa e pesada, chifres grossos para a frente, patas fortes. */
     static void acougueiro(Luz3D l, double f) {
-        double resp = Math.sin(f * 1.2) * 0.15;
+        double resp = Math.sin(f * 1.2) * 0.15 + l.rugido * 0.6;
         Vec3[] corpo = liso(14, p(0, 4.6, 5.2), p(0, 5.6, 3.0), p(0, 7.2 + resp, 0.6), p(0, 6.4, -1.8), p(0, 4.6, -3.6), p(0, 3.6, -4.8));
         l.cadeia(corpo, raios(14, 2.3, 2.9, 3.4, 3.3, 2.7, 1.9));
         Vec3 cab = corpo[13].add(0, -0.3, -1.4);
         l.bola(cab, 1.9, 1.7, 2.0);
         l.bola(cab.add(0, -0.7, -1.7), 1.3, 1.0, 1.1);                                   // o focinho
+        double bc = boca(l);
+        if (bc > 0.02) {
+            l.bola(cab.add(0, -1.3 - bc * 0.8, -1.6 - bc * 0.3), 1.05, 0.42, 1.0);   // o queixo abrindo
+            l.bola(cab.add(0, -1.2 - bc * 0.45, -1.0), 1.0, 0.45 + bc * 0.45, 0.95);  // a garganta (o queixo fica preso)
+        }
         for (int s = -1; s <= 1; s += 2) {
             l.olho(cab.add(s * 1.0, 0.5, -1.3), 0.3);
             garra(l, cab.add(s * 1.4, 0.9, -0.2), cab.add(s * 3.4, 1.4, -0.4), cab.add(s * 3.6, 3.2, -2.4), 0.6);   // chifres
@@ -235,7 +276,7 @@ public final class CriaturasLuz {
         Vec3 pesc = corpo[n - 1], cab = pesc.add(0, 0.6, -1.2);
         Vec3[] cabeca = {pesc, cab, cab.add(0, -0.2, -1.6), cab.add(0, -0.45, -2.8)};
         l.cadeia(cabeca, new double[]{1.1, 1.35, 0.95, 0.45});                           // focinho de dragão
-        double boca = 0.3 + 0.25 * Math.sin(f * 2.2);
+        double boca = 0.3 + 0.25 * Math.sin(f * 2.2) + boca(l) * 1.3;
         l.cadeia(new Vec3[]{cab.add(0, -0.7, 0), cab.add(0, -0.9 - boca, -1.6), cab.add(0, -1.0 - boca, -2.5)}, new double[]{0.8, 0.55, 0.3});
         for (int s = -1; s <= 1; s += 2) {
             l.olho(cab.add(s * 0.85, 0.35, -0.8), 0.28);
@@ -243,7 +284,8 @@ public final class CriaturasLuz {
             l.cadeia(liso(7, cab.add(s * 0.4, -0.3, -2.4), cab.add(s * 2.2, -1.2, -2.0 + Math.sin(f * 1.5 + s) * 0.6), cab.add(s * 3.8, -2.4, -0.6)), raios(7, 0.14, 0.04));
             // o capuz em leque dos dois lados do pescoço
             Vec3 raiz = corpo[n - 4];
-            leque(l, raiz, arco(raiz.add(s * 1.6, 0.4, 0.1), p(s * 2.2, 0, 0), p(0, 2.4, 0.4), -Math.PI * 0.5, Math.PI * 0.5, 9));
+            double cp = 1 + l.rugido * 0.6;   // o capuz se abre no rugido
+            leque(l, raiz, arco(raiz.add(s * 1.6 * cp, 0.4, 0.1), p(s * 2.2 * cp, 0, 0), p(0, 2.4 * cp, 0.4), -Math.PI * 0.5, Math.PI * 0.5, 9));
         }
         // a coroa: cinco cristas
         for (int k = -2; k <= 2; k++)
@@ -257,12 +299,14 @@ public final class CriaturasLuz {
     // ===================== Adara =====================
     /** Ave grande: corpo cheio, pescoço longo, bico, crista, asas largas que batem devagar e cauda de fitas. */
     static void adara(Luz3D l, double f) {
-        double bat = Math.sin(f * 1.6);
+        double bat = Math.sin(f * 1.6) * (1 - l.rugido) + l.rugido * 1.1;   // no rugido as asas se erguem abertas
         Vec3[] corpo = liso(12, p(0, -0.3, 4.2), p(0, 0, 1.8), p(0, 0.2, -0.6), p(0, 1.4, -2.6), p(0, 2.6, -3.6));
         l.cadeia(corpo, raios(12, 0.5, 1.5, 1.9, 1.7, 1.0, 0.75));
         Vec3 cab = corpo[11].add(0, 0.4, -0.5);
         l.bola(cab, 1.0, 0.95, 1.1);
         l.cadeia(new Vec3[]{cab.add(0, -0.1, -0.8), cab.add(0, -0.35, -2.0), cab.add(0, -0.75, -2.8)}, new double[]{0.45, 0.25, 0.04});   // bico
+        double bc = boca(l);
+        if (bc > 0.02) l.cadeia(new Vec3[]{cab.add(0, -0.4, -0.8), cab.add(0, -0.6 - bc * 0.7, -1.9), cab.add(0, -0.8 - bc * 1.1, -2.5)}, new double[]{0.35, 0.2, 0.04});
         for (int k = 0; k < 3; k++) {                                                    // crista
             Vec3 r0 = cab.add(0, 0.6, 0.2 + k * 0.3);
             leque(l, r0, arco(r0.add(0, 1.2, 1.2 + k * 0.4), p(0, 1.0, 0), p(0, 0, 1.2), -Math.PI * 0.3, Math.PI * 0.6, 6));
@@ -306,9 +350,10 @@ public final class CriaturasLuz {
         for (int k = 0; k < 10; k++) {
             double a = k * S / 10;
             boolean longo = k == 2 || k == 7;
-            double comp = longo ? 12 : 7.5;
+            double comp = (longo ? 12 : 7.5) * (1 + (longo ? 0.6 : 0.15) * Math.max(0, l.bote));   // no bote os dois longos disparam
             Vec3 base = cab.add(Math.cos(a) * 1.1, Math.sin(a) * 1.0, -1.0);
-            Vec3 dir = p(Math.cos(a) * 0.35, Math.sin(a) * 0.35, -1).normalize();
+            double ab = 0.35 + l.rugido * 0.9;   // no rugido os tentáculos se abrem em flor
+            Vec3 dir = p(Math.cos(a) * ab, Math.sin(a) * ab, -1).normalize();
             int n = longo ? 12 : 9;
             Vec3[] t = new Vec3[n];
             for (int i = 0; i < n; i++) {
@@ -331,7 +376,7 @@ public final class CriaturasLuz {
         Vec3 cab = corpo[19].add(0, 0.2, -0.6);
         Vec3[] cranio = {corpo[19], cab, cab.add(0, -0.3, -1.6), cab.add(0, -0.55, -3.0)};
         l.cadeia(cranio, new double[]{1.0, 1.25, 0.85, 0.45});
-        double boca = 0.25 + 0.25 * Math.sin(f * 2.6);
+        double boca = 0.25 + 0.25 * Math.sin(f * 2.6) + boca(l) * 1.3;
         l.cadeia(new Vec3[]{cab.add(0, -0.8, 0), cab.add(0, -1.0 - boca, -1.6), cab.add(0, -1.05 - boca, -2.7)}, new double[]{0.75, 0.5, 0.3});
         for (int k = 0; k < 4; k++) {
             Vec3 d = cab.add(0.45 - k * 0.3, -0.8, -1.2 - k * 0.45);
@@ -341,7 +386,8 @@ public final class CriaturasLuz {
             l.olho(cab.add(s * 0.8, 0.35, -0.9), 0.26);
             garra(l, cab.add(s * 0.7, 0.8, 0.3), cab.add(s * 1.2, 1.4, 1.6), cab.add(s * 1.5, 1.6, 3.4), 0.32);       // chifres
             // franja atrás da cabeça
-            leque(l, corpo[18], arco(corpo[18].add(s * 1.0, 0.8, 0.6), p(s * 1.8, 0, 0), p(0, 2.0, 0.8), -Math.PI * 0.4, Math.PI * 0.55, 8));
+            double fr2 = 1 + l.rugido * 0.7;   // a franja se abre no rugido
+            leque(l, corpo[18], arco(corpo[18].add(s * 1.0 * fr2, 0.8, 0.6), p(s * 1.8 * fr2, 0, 0), p(0, 2.0 * fr2, 0.8), -Math.PI * 0.4, Math.PI * 0.55, 8));
             // patas abertas para os lados, como lagarto
             for (int fr = 0; fr < 2; fr++) {
                 double ph = f * 2.2 + (fr == 0 ? 0 : Math.PI) + (s > 0 ? Math.PI : 0);

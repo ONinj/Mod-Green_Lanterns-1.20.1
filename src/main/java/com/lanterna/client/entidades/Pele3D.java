@@ -44,6 +44,14 @@ public final class Pele3D extends Luz3D {
         CriaturasLuz.desenhar(t, new Pele3D(ps, buf, t, tempo, luz), tempo);
     }
 
+    /** 1.6.3: com o Animador (nado, rugido, bote); agora = o tempo do jogo. */
+    public static void desenhar(Tropa t, PoseStack ps, MultiBufferSource buf, Animador an, float agora, int luz) {
+        float tempo = an.tempo(agora);
+        Pele3D l = new Pele3D(ps, buf, t, tempo, luz);
+        an.aplicar(l, agora);
+        CriaturasLuz.desenhar(t, l, tempo);
+    }
+
     private void vt(VertexConsumer vc, Matrix4f m, Matrix3f n, double x, double y, double z, double u, double v,
                     double nx, double ny, double nz, float r, float g, float b, int l) {
         double len = Math.sqrt(nx * nx + ny * ny + nz * nz);

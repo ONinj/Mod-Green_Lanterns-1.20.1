@@ -5822,6 +5822,39 @@ public final class DevAutoTest {
         at(20, () -> { mc.options.hideGui = false; glog("FIM selo"); mc.stop(); });
     }
 
+    /** 1.6.3: as ações das entidades: parada, rugindo e dando o bote; e a reação de quem chega perto. */
+    private static void sceneAcoes() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> { cmd("time set 6000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 203, 11.5, 180, 8); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(20, () -> { mc.options.hideGui = true; com.lanterna.client.entidades.EntidadesBateria.vitrinePele = true; });
+        for (var t : com.lanterna.baterias.Tropa.values()) {
+            at(10, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = t; com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = 140;
+                com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 201.5, 0.5);
+                server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 201.2, 6.5, 180, 8)); });
+            at(20, () -> shot("acao_parada_" + t.nome));
+            at(1, () -> com.lanterna.client.entidades.EntidadesBateria.vitrineAnim.agir(com.lanterna.client.entidades.Animador.RUGIR, mc.level.getGameTime()));
+            at(22, () -> shot("acao_rugido_" + t.nome));
+            at(45, () -> com.lanterna.client.entidades.EntidadesBateria.vitrineAnim.agir(com.lanterna.client.entidades.Animador.ATACAR, mc.level.getGameTime()));
+            at(9, () -> shot("acao_bote_" + t.nome));
+            at(20, () -> {});
+        }
+        at(5, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = null; com.lanterna.client.entidades.EntidadesBateria.vitrinePele = false; });
+        // /lantern entity: chega perto e ela vira, ruge; mais perto, dá o bote
+        at(10, () -> server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 201.2, 30.5, 180, 5);
+            sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "lantern entity predator 1"); }));
+        at(30, () -> shot("acao_longe"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 6.5, 201.2, 25.5, 135, 5)));
+        at(20, () -> shot("acao_reage"));
+        at(70, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 201.6, 25.3, 180, 12)));
+        at(8, () -> shot("acao_bote_perto"));
+        // a errante: quanto anda por segundo
+        at(5, () -> { var t = com.lanterna.baterias.Tropa.VERDE; var a = com.lanterna.arauto.PoderesArauto.ondeVaga(t, 100000); var b = com.lanterna.arauto.PoderesArauto.ondeVaga(t, 100020);
+            glog("errante anda " + (int) a.distanceTo(b) + " blocos/s"); });
+        at(5, () -> { cmd("lantern entity clear"); mc.options.hideGui = false; glog("FIM acoes"); mc.stop(); });
+    }
+
     /** 1.6.2: as sete entidades em carne (Pele3D): de lado (3/4), de dia, e o rosto de perto. */
     private static void sceneCarne() {
         Minecraft mc = Minecraft.getInstance();
@@ -11187,6 +11220,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("trajes3")) sceneTrajes3();
         else if (ENABLED && SCENE.equals("luzaura")) sceneLuzAura();
         else if (ENABLED && SCENE.equals("carne")) sceneCarne();
+        else if (ENABLED && SCENE.equals("acoes")) sceneAcoes();
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
@@ -11197,6 +11231,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("nokferidos")) sceneNokFeridos();
         else if (ENABLED && SCENE.equals("feridos")) sceneFeridos();
         else if (ENABLED && SCENE.equals("carne")) sceneCarne();
+        else if (ENABLED && SCENE.equals("acoes")) sceneAcoes();
         else if (ENABLED && SCENE.equals("arauto2")) sceneArauto2();
         else if (ENABLED && SCENE.equals("construtos2")) sceneConstrutos2();
         else if (ENABLED && SCENE.equals("integra")) sceneIntegra();

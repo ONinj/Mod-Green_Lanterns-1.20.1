@@ -145,6 +145,9 @@ public final class PoderesArauto {
         t.putLong(chave, agora + espera);
         usar(p, e, acao);
         Tropa tr = Arautos.tropa(e);
+        // 1.6.3: transformado, a forma ruge ao usar um poder (todos veem)
+        if (tr != null && !Arautos.tag(p).getString("forma").isEmpty() && ModNetwork.CHANNEL != null)
+            ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Acao(p.getId(), 1));
         p.displayClientMessage(Component.translatable("arauto.lanterna.poder." + e + "." + acao).withStyle(s -> s.withColor(tr == null ? 0xFFFFFF : tr.cor).withBold(true)), true);
     }
 
@@ -439,12 +442,15 @@ public final class PoderesArauto {
 
     // ===================== a entidade vagando pelo espaço =====================
 
-    /** Onde a entidade errante está agora: muito longe do sistema, num giro lento (uma volta a cada 40 minutos). */
+    /** Onde a entidade errante está agora: muito longe do sistema, nadando sem parar numa região de uns 5000 blocos
+     *  (1.6.3: um caminho que serpenteia, sobe e desce, a uns 20 blocos por segundo; antes era um giro quase parado). */
     public static Vec3 ondeVaga(Tropa t, long tempo) {
         double base = Math.PI * 2 * t.ordinal() / 7 + 0.4;
         Vec3 centro = new Vec3(Math.cos(base) * 14000, 600, Math.sin(base) * 14000);
-        double a = tempo / (40.0 * 60 * 20) * Math.PI * 2 + t.ordinal();
-        return centro.add(Math.cos(a) * 1500, Math.sin(a * 0.5) * 80, Math.sin(a) * 1500);
+        double a = tempo / (14.0 * 60 * 20) * Math.PI * 2 + t.ordinal();
+        return centro.add(Math.cos(a) * 2200 + Math.cos(a * 3.1 + 1) * 500,
+                Math.sin(a * 1.7) * 220,
+                Math.sin(a) * 2200 + Math.sin(a * 2.3) * 500);
     }
 
     @SubscribeEvent
@@ -466,9 +472,9 @@ public final class PoderesArauto {
                         .withStyle(st -> st.withColor(t.cor)), false);
             }
             Vec3 v = ondeVaga(t, agora);
-            Vec3 frente = ondeVaga(t, agora + 200).subtract(v);
+            Vec3 frente = ondeVaga(t, agora + 40).subtract(v);
             float giro = (float) Math.toDegrees(Math.atan2(frente.x, -frente.z));
-            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, 70f, true);
+            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, 70f, true, 0);
             for (ServerPlayer q : espaco.players()) ModNetwork.sendTo(q, msg);
         }
     }
@@ -481,6 +487,16 @@ public final class PoderesArauto {
         public static Forma decode(FriendlyByteBuf b) { return new Forma(b.readVarInt(), b.readVarInt() - 1); }
         public static void handle(Forma m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.receber(m.id, m.tropa));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** 1.6.3: Servidor → clientes: a forma do jogador (id) faz uma ação (1 = rugir). */
+    public record Acao(int id, int tipo) {
+        public static void encode(Acao m, FriendlyByteBuf b) { b.writeVarInt(m.id); b.writeVarInt(m.tipo); }
+        public static Acao decode(FriendlyByteBuf b) { return new Acao(b.readVarInt(), b.readVarInt()); }
+        public static void handle(Acao m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.acao(m.id, m.tipo));
             ctx.get().setPacketHandled(true);
         }
     }
