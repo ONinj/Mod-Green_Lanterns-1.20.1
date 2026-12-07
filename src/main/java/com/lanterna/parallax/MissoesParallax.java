@@ -15,6 +15,9 @@ import java.util.List;
  *  parallax_1  O Chamado de Korugar   ir até a Bateria Central de Korugar (lá, a cena da prisão vazia)
  *  parallax_2  Rastros de Medo        ler as três marcas de medo amarelo que o Parallax deixou pelo planeta
  *  parallax_3  As Crias do Medo       limpar o ninho onde o rastro termina (duas ondas de criaturas do medo)
+ *
+ * Capítulo 2: A Cidade Perdida ({@link CidadePerdida})
+ *  parallax_4..7  Porto Celeste, a tempestade, a busca e a cidade de luz
  */
 public final class MissoesParallax {
     public static final String LINHA = "parallax";
@@ -30,9 +33,19 @@ public final class MissoesParallax {
             case "parallax_2" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:rastro_1", 1, k, Despertar.marca(1)),
                     Objective.of(Type.FONTE, "parallax:rastro_2", 1, k, Despertar.marca(2)),
                     Objective.of(Type.FONTE, "parallax:rastro_3", 1, k, Despertar.marca(3))), "parallax_3");
-            case "parallax_3" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:ninho", 1, k, Despertar.ninho())), null);
+            case "parallax_3" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:ninho", 1, k, Despertar.ninho())), "parallax_4");
+            // Capítulo 2: A Cidade Perdida
+            case "parallax_4" -> m(id, List.of(terra("parallax:porto", CidadePerdida.praca())), "parallax_5");
+            case "parallax_5" -> m(id, List.of(terra("parallax:ataque", CidadePerdida.praca())), "parallax_6");
+            case "parallax_6" -> m(id, List.of(terra("parallax:busca_1", CidadePerdida.busca(1)), terra("parallax:busca_2", CidadePerdida.busca(2)),
+                    terra("parallax:busca_3", CidadePerdida.busca(3)), terra("parallax:busca_4", CidadePerdida.busca(4))), "parallax_7");
+            case "parallax_7" -> m(id, List.of(terra("parallax:luz", CidadePerdida.praca())), null);
             default -> null;
         };
+    }
+
+    private static Objective terra(String alvo, @Nullable net.minecraft.core.BlockPos pos) {
+        return Objective.of(Type.FONTE, alvo, 1, "earth", pos);
     }
 
     private static Mission m(String id, List<Objective> o, @Nullable String next) {

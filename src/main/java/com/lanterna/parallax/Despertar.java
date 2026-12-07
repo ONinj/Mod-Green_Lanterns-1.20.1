@@ -107,7 +107,7 @@ public final class Despertar {
 
     /** Cada missão nova do capítulo passa a ser a acompanhada na tela (uma vez; depois o jogador escolhe). */
     private static void acompanhar(ServerPlayer p, LoreData d) {
-        for (String id : new String[]{"parallax_1", "parallax_2", "parallax_3"}) {
+        for (String id : new String[]{"parallax_1", "parallax_2", "parallax_3", "parallax_4", "parallax_5", "parallax_6", "parallax_7"}) {
             if (!d.isActive(id)) continue;
             if (id.equals(ACOMPANHADA.get(p.getUUID()))) return;
             ACOMPANHADA.put(p.getUUID(), id);

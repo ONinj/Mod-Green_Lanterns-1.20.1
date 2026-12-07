@@ -4159,6 +4159,68 @@ public final class DevAutoTest {
         at(40, () -> mc.stop());
     }
 
+    /** 1.1: saga do Parallax, Capítulo 2 (A Cidade Perdida): Porto Celeste, a tempestade, a busca e a cidade de luz. */
+    private static void sceneParallax2() {
+        Minecraft mc = Minecraft.getInstance();
+        java.util.function.Function<String, Boolean> site = k -> mc.getSingleplayerServer() != null
+                && com.lanterna.lore.LoreWorldData.get(mc.getSingleplayerServer()).siteBuilt(k);
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); cmd("time set day"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            for (String k : new String[]{"parallax_1", "parallax_2", "parallax_3"}) d.completed().add(k);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("parallax_cap1", true);
+            com.lanterna.lore.LoreWorldData.get(sp.server).markSite(com.lanterna.necron.ProximaSaga.PARALLAX);
+            com.lanterna.parallax.CidadePerdida.zerar(sp);
+            com.lanterna.parallax.PortoCeleste.zerar(sp.server);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_4");
+        }));
+        waitFor(() -> site.apply("porto:construida"), 6000);
+        at(20, () -> server(sp -> glog("cap2: Porto Celeste em " + com.lanterna.parallax.PortoCeleste.centro + " parallax_4=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_4"))));
+        // a cidade vista de cima (de longe: o capítulo só começa a 45 blocos)
+        at(10, () -> server(sp -> { var c = com.lanterna.parallax.PortoCeleste.centro;
+            sp.teleportTo(sp.server.overworld(), c.getX() - 52.5, c.getY() + 30, c.getZ() - 52.5, -45, 25);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        at(120, () -> shot("porto_cidade"));
+        // a praça: o Dario fala
+        at(10, () -> server(sp -> { var c = com.lanterna.parallax.PortoCeleste.centro;
+            sp.teleportTo(sp.server.overworld(), c.getX() + 0.5, c.getY(), c.getZ() + 9.5, 180, 5); }));
+        at(120, () -> shot("porto_dario"));
+        waitFor(() -> com.lanterna.client.necron.CenaMundo.ativa(), 600);
+        at(60, () -> shot("porto_ataque_1"));
+        at(110, () -> shot("porto_ataque_2"));
+        at(110, () -> shot("porto_ataque_3"));
+        waitFor(() -> !com.lanterna.client.necron.CenaMundo.ativa(), 600);
+        at(20, () -> server(sp -> glog("cap2: destruida=" + com.lanterna.lore.LoreWorldData.get(sp.server).siteBuilt("porto:destruida")
+                + " parallax_6=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_6"))));
+        for (int i = 1; i <= 4; i++) {
+            int n = i;
+            at(10, () -> server(sp -> { var b = com.lanterna.parallax.CidadePerdida.busca(n); var l = sp.serverLevel();
+                int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ());
+                sp.teleportTo(l, b.getX() + 0.5, y + 1, b.getZ() + 2.5, 180, 20); }));
+            at(110, () -> { if (n == 1) shot("porto_ruinas"); });
+            at(5, () -> server(sp -> glog("cap2: busca " + n + "=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:busca_" + n))));
+        }
+        at(10, () -> server(sp -> { var c = com.lanterna.parallax.PortoCeleste.centro; var l = sp.serverLevel();
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX() + 2, c.getZ() + 10);
+            sp.teleportTo(l, c.getX() + 2.5, y, c.getZ() + 10.5, 180, 5); }));
+        waitFor(() -> com.lanterna.client.necron.CenaMundo.ativa(), 600);
+        at(50, () -> shot("porto_luz_1"));
+        at(140, () -> shot("porto_luz_2"));
+        at(90, () -> shot("porto_luz_3"));
+        waitFor(() -> !com.lanterna.client.necron.CenaMundo.ativa(), 600);
+        at(10, () -> server(sp -> { var c = com.lanterna.parallax.PortoCeleste.centro;
+            sp.teleportTo(sp.server.overworld(), c.getX() - 52.5, c.getY() + 30, c.getZ() - 52.5, -45, 25); }));
+        at(80, () -> shot("porto_luz_cidade"));
+        at(10, () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            glog("cap2: luz=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:luz") + " parallax_7 feita=" + d.isDone("parallax_7")
+                    + " dario_partiu=" + com.lanterna.lore.LoreWorldData.get(sp.server).siteBuilt("porto:dario_partiu")); }));
+        at(40, () -> mc.stop());
+    }
+
     private static void sceneSantuario() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
@@ -10630,6 +10692,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("santuario")) sceneSantuario();
         else if (ENABLED && SCENE.equals("setores")) sceneSetores();
         else if (ENABLED && SCENE.equals("parallax1")) sceneParallax1();
+        else if (ENABLED && SCENE.equals("parallax2")) sceneParallax2();
         else if (ENABLED && SCENE.equals("rebuild")) sceneRebuild();
         else if (ENABLED && SCENE.equals("prisao")) scenePrisao();
         else if (ENABLED && SCENE.equals("fontedesafio")) sceneFonteDesafio();

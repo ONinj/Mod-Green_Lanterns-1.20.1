@@ -35,6 +35,8 @@ public final class Cenas {
             case "espectro" -> 110;
             case "parallax_fuga" -> 280;
             case "prisao_vazia" -> 220;
+            case "porto_ataque" -> 330;
+            case "porto_luz" -> 320;
             default -> 100;
         };
     }

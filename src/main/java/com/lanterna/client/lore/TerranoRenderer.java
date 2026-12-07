@@ -29,6 +29,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
         String r = e.role();
         if (r.equals("cientista") || r.equals("assistente")) return LanternaMod.id("textures/entity/terrano/terrano_cientista.png");
         if (r.equals("seguranca")) return LanternaMod.id("textures/entity/terrano/terrano_seguranca.png");
+        if (r.equals("dario")) return LanternaMod.id("textures/entity/terrano/terrano_dario.png");
         return MORADORES[Math.floorMod(e.getUUID().hashCode(), 4)];
     }
 }

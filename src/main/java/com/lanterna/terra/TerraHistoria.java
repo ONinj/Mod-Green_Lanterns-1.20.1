@@ -130,6 +130,15 @@ public final class TerraHistoria {
     public static void dialogo(ServerPlayer p, RaceEntity npc, @Nullable LoreData d, List<String> lines, List<String> options) {
         if (d == null) return;
         String papel = npc.role();
+        if (papel.equals(com.lanterna.parallax.PortoCeleste.DARIO)) {
+            {
+                var s = p.server;
+                String k = com.lanterna.lore.LoreWorldData.get(s).siteBuilt("porto:luz") ? "luz"
+                        : com.lanterna.lore.LoreWorldData.get(s).siteBuilt("porto:destruida") ? "ruinas" : "cidade";
+                lines.add("dialog.lanterna.terrano.dario." + k);
+            }
+            return;
+        }
         boolean comecou = d.active().keySet().stream().anyMatch(TerraHistoria::eDaTerra) || d.completed().stream().anyMatch(TerraHistoria::eDaTerra);
         if (!comecou && !temAnel(p)) options.add("accept:terra_1");
         // falas que acompanham a história

@@ -139,6 +139,31 @@ public final class CenaMundo {
                     l.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.82f, 0.12f), 1.8f),
                             b.x + (l.random.nextDouble() - 0.5) * 3, b.y + 1 + l.random.nextDouble() * 9, b.z + (l.random.nextDouble() - 0.5) * 3, 0, 0.05, 0);
             }
+            case "porto_ataque" -> {
+                // a tempestade de medo caindo sobre a cidade
+                Vec3 c = anc(0);
+                if (t > 80 && t < 250) for (int k = 0; k < 14; k++)
+                    l.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.78f, 0.1f), 3f),
+                            c.x + (l.random.nextDouble() - 0.5) * 80, c.y + 30 + l.random.nextDouble() * 20, c.z + (l.random.nextDouble() - 0.5) * 80, 0, -0.6, 0);
+                if (t > 80 && t < 250 && t % 2 == 0) l.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                        c.x + (l.random.nextDouble() - 0.5) * 60, c.y + 2 + l.random.nextDouble() * 10, c.z + (l.random.nextDouble() - 0.5) * 60, 0, 0.08, 0);
+                if (t == 86) som(SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 0.5f);
+                if (t == 100) som(SoundEvents.ELDER_GUARDIAN_CURSE, 0.5f, 0.5f);
+                if (t == 240) som(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.6f);
+            }
+            case "porto_luz" -> {
+                Vec3 d = anc(0);
+                // a luz verde girando em volta do Dario; o amarelo no anel quando a cidade termina de subir
+                if (t < 240) for (int k = 0; k < 3; k++) {
+                    double ang = t * 0.25 + k * 2.1;
+                    l.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, d.x + Math.cos(ang) * 1.2, d.y + 0.3 + (t % 40) / 20.0, d.z + Math.sin(ang) * 1.2, 0, 0.02, 0);
+                }
+                if ((t > 175 && t < 235) || t > 250) l.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.82f, 0.12f), 1.2f),
+                        d.x + (l.random.nextDouble() - 0.5) * 0.6, d.y + 1.1, d.z + (l.random.nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
+                if (t == 80) som(SoundEvents.BEACON_ACTIVATE, 1f, 1f);
+                if (t == 180) som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.5f);
+                if (t == 250) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.5f);
+            }
             case "parallax_fuga" -> {
                 if (t > 20 && t < 200 && t % 18 == 0) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.6f);
                 if (t == 110 || t == 140) som(SoundEvents.GLASS_BREAK, 0.9f, 0.5f);
@@ -172,6 +197,8 @@ public final class CenaMundo {
             case "noite" -> camNoite(tt);
             case "espectro" -> camEspectro(tt);
             case "prisao_vazia" -> camPrisao(tt);
+            case "porto_ataque" -> camAtaque(tt);
+            case "porto_luz" -> camLuz(tt);
             default -> null; // parallax: a tela fica escura (a câmera não importa)
         };
     }
@@ -194,6 +221,44 @@ public final class CenaMundo {
         float k = suave(faixa(tt, 150, 230));
         Vec3 cam = n.add(frente.scale(6 + 24 * k)).add(lado.scale(3 * k)).add(0, 3 + 24 * k, 0);
         return olhar(cam, n.add(0, 1, 0).lerp(anc(1), k * 0.5));
+    }
+
+    /** Porto Celeste: a cidade de longe, a tempestade vista do alto, e o Dario chegando tarde demais. */
+    private static double[] camAtaque(float tt) {
+        Vec3 c = anc(0);
+        if (tt < 90) {
+            float k = suave(tt / 90f);
+            return olhar(c.add(-48 + 8 * k, 20, -40 + 6 * k), c.add(0, 6, 0));
+        }
+        if (tt < 235) {
+            double ang = -2.3 + faixa(tt, 90, 235) * 1.4;
+            double tremor = tt < 230 ? Math.sin(tt * 1.7) * 0.25 : 0;
+            return olhar(c.add(Math.cos(ang) * 52, 34 + tremor, Math.sin(ang) * 52), c.add(0, 4, 0));
+        }
+        // de perto, na praça: a fonte destruída e o Dario
+        Vec3 d = c.add(0.5, 0, 4.5);
+        float k = suave(faixa(tt, 235, 330));
+        return olhar(d.add(2.5 - 0.8 * k, 2.4 - 0.6 * k, 3.5 - 1.2 * k), d.add(0, 1.4, 0));
+    }
+
+    /** A cidade de luz: o rosto do Dario, a cidade subindo vista do alto, e de novo ele (com o anel piscando amarelo). */
+    private static double[] camLuz(float tt) {
+        Vec3 d = anc(0), c = anc(1);
+        Vec3 frente = dir(d, c).scale(-1), lado = lado(frente);
+        if (tt < 80) {
+            float k = suave(tt / 80f);
+            return olhar(d.add(frente.scale(3.2 - 0.6 * k)).add(lado.scale(0.8)).add(0, 1.7, 0), d.add(0, 1.6, 0));
+        }
+        if (tt < 240) {
+            float k = suave(faixa(tt, 80, 200));
+            // sobe primeiro (acima dos prédios) e só então se afasta, pelo lado oposto ao farol
+            Vec3 perto = d.add(frente.scale(3)).add(0, 2, 0), longe = c.add(-30, 30, -34);
+            double kh = Math.min(1, k * 3), ky = Math.sqrt(k);
+            Vec3 cam = new Vec3(perto.x + (longe.x - perto.x) * k * k, perto.y + (longe.y - perto.y) * ky, perto.z + (longe.z - perto.z) * k * k);
+            return olhar(cam, d.add(0, 1.6, 0).lerp(c.add(0, 6, 0), kh));
+        }
+        float k = suave(faixa(tt, 240, 320));
+        return olhar(d.add(lado.scale(2.6)).add(frente.scale(1.4 - 0.4 * k)).add(0, 1.4, 0), d.add(0, 1.3, 0));
     }
 
     /** A prisão vazia: a câmera chega pela praça e gira devagar em volta da Bateria rachada, depois sobe. */
@@ -332,6 +397,10 @@ public final class CenaMundo {
             case "parallax_anel" -> new Legenda[]{new Legenda(40, 116, "necron.lanterna.c4_epilogo_3")};
             case "parallax_fuga" -> new Legenda[]{new Legenda(20, 95, "parallax.lanterna.fuga_1"), new Legenda(105, 185, "parallax.lanterna.fuga_2"),
                     new Legenda(198, 268, "parallax.lanterna.fuga_3")};
+            case "porto_ataque" -> new Legenda[]{new Legenda(10, 82, "parallax.lanterna.ataque_1"), new Legenda(95, 172, "parallax.lanterna.ataque_2"),
+                    new Legenda(180, 250, "parallax.lanterna.ataque_3"), new Legenda(258, 324, "parallax.lanterna.ataque_4")};
+            case "porto_luz" -> new Legenda[]{new Legenda(8, 76, "parallax.lanterna.luz_1"), new Legenda(92, 170, "parallax.lanterna.luz_2"),
+                    new Legenda(176, 236, "parallax.lanterna.luz_3"), new Legenda(246, 316, "parallax.lanterna.luz_4")};
             case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),
                     new Legenda(156, 214, "parallax.lanterna.prisao_3")};
             default -> new Legenda[0];
@@ -358,6 +427,11 @@ public final class CenaMundo {
             case "queda" -> { fade = faixa(tt, 200, 212) * 0.85f * (1 - faixa(tt, 214, 230)); fadeCor = 0xFFFFFF; }
             case "juramento" -> { fade = faixa(tt, 196, 202) * 0.7f * (1 - faixa(tt, 204, 220)); fadeCor = 0x3A0A55; }
             case "noite" -> { fade = faixa(tt, 148, 158) * (1 - faixa(tt, 162, 185)); fadeCor = 0x1A0026; }
+            case "porto_ataque" -> {
+                // o relâmpago e depois o céu amarelo-escuro da tempestade
+                if (tt > 84 && tt < 94) { fade = 0.8f * (1 - faixa(tt, 86, 94)); fadeCor = 0xFFF6D0; }
+                else { fade = 0.32f * faixa(tt, 90, 110) * (1 - faixa(tt, 235, 260)); fadeCor = 0x3A2A00; }
+            }
             default -> {}
         }
         // começo e fim suaves
