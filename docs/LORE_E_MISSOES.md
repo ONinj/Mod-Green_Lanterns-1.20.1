@@ -2296,3 +2296,7 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Barra das entidades à direita da barra de itens (a do anel continua à esquerda): [Alt+B entidade] [Alt+X poder 1] [Alt+C poder 2] [Alt+V transformação], com a espera enchendo e cadeado no que a entidade não dá.
 - Alt+B abre "Suas Entidades": clicar escolhe a entidade dos poderes e da transformação; o controle deslizante muda o tamanho da forma (0,25x a 8x), que todos veem igual. Também: `/lantern arauto tamanho <vezes>`.
 - A câmera do F5 gira em volta do meio da forma e se afasta conforme o tamanho.
+
+## 1.8.2 — Sentir (Alt+F)
+- Só Arautos: por 1 minuto, o mapa estelar (J) mostra as sete entidades (presa na Fonte, com o Arauto dela, ou vagando pelo espaço) e os outros Arautos, andando ao vivo. Espera de 3 minutos depois.
+- Novo slot na barra das entidades (olho do Ender), com o tempo que falta. A barra encolhe para caber em telas com a interface grande.

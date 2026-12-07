@@ -21,7 +21,8 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
  * a espera enchendo; os que a entidade não dá (bênção, Arauto à força) ficam com um cadeado.
  */
 public final class ArautoHud {
-    private static final int SLOT = 20;
+    /** O tamanho do slot e o espaço depois do primeiro (encolhem quando a tela é estreita, com a interface grande). */
+    private static int SLOT = 20, GAP = 10;
 
     // ---- o estado (o servidor manda a cada meio segundo) ----
     static int[] ids = new int[0], modos = new int[0];
@@ -77,9 +78,12 @@ public final class ArautoHud {
     public static final IGuiOverlay HUD = (ForgeGui gui, GuiGraphics g, float pt, int width, int height) -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator() || ids.length == 0 || escolhida < 0) return;
-        int x = width / 2 + 91 + 12, y = height - SLOT - 2;
-        int largura = SLOT * 5 + 18;
-        if (x + largura > width - 2) return;
+        SLOT = 20; GAP = 10;
+        int x = width / 2 + 91 + 12;
+        if (x + SLOT * 5 + GAP + 8 > width - 2) { SLOT = 18; GAP = 4; x = width / 2 + 91 + 7; }
+        int y = height - SLOT - 2;
+        int largura = SLOT * 5 + GAP + 8;
+        if (x + largura - 4 > width) return;
         Tropa t = Tropa.values()[escolhida];
         int cor = t.cor, modo = modo(escolhida);
         Hud.panel(g, x - 4, y - 4, largura, SLOT + 8, cor, 0.85f);
@@ -89,7 +93,7 @@ public final class ArautoHud {
         g.drawString(font, nome, x, y - 14, Hud.argb(cor, 255), true);
         if (ids.length > 1) g.drawString(font, Component.literal("+" + (ids.length - 1)), x + font.width(nome) + 4, y - 14, 0xFFB0B0B0, true);
         slot(g, x, y, icone(escolhida), KeyBindings.ARAUTO_ESCOLHER, cor, 0, false, true, false);
-        int x2 = x + SLOT + 10;
+        int x2 = x + SLOT + GAP;
         slot(g, x2, y, poder(escolhida, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), modo == EscolhaArauto.BENCAO ? 90 * 20 : 30 * 20), false, false, false);
         slot(g, x2 + SLOT, y, poder(escolhida, 2), KeyBindings.ARAUTO_2, cor, frac(falta(espera2), 60 * 20), modo != EscolhaArauto.CONFIANCA, false, false);
         boolean transformado = forma >= 0;
@@ -116,7 +120,7 @@ public final class ArautoHud {
     private static void slot(GuiGraphics g, int x, int y, ItemStack icone, net.minecraft.client.KeyMapping tecla, int cor, float espera,
                              boolean travado, boolean principal, boolean ativo) {
         g.fill(x, y, x + SLOT - 2, y + SLOT - 2, principal || ativo ? Hud.argb(cor, ativo ? 140 : 80) : 0x80000000);
-        g.renderItem(icone, x + 1, y + 1);
+        g.renderItem(icone, x + (SLOT - 18) / 2, y + (SLOT - 18) / 2);
         if (espera > 0) {
             int h = (int) ((SLOT - 2) * espera);
             g.pose().pushPose();
