@@ -69,7 +69,7 @@ public final class TesteTradutor {
         if (t == 88) Baloes.receber(new Rede.Balao(mc.player.getId(), "E a terceira, que é a mais nova e fica embaixo.", 0x2BFF4A, "pt", false));
         if (t == 90) Rede.CANAL.sendToServer(new Rede.Fala("vem cá a gente precisa recarregar o anel", "pt"));
         if (t == 120) Screenshot.grab(mc.gameDirectory, "tradutor_baloes.png", mc.getMainRenderTarget(), m -> {});
-        if (t == 70) mc.stop();
+        if (t == 200) mc.stop();
     }
 
     private TesteTradutor() {}
