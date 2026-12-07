@@ -101,3 +101,27 @@ Escolhas do Claude que o dono pode mudar:
   dessa Tropa.
 - A purificação é feita pelos Lanternas da Resistência (os que se esconderam no final corrompido), numa cutscene
   quando a saga começa.
+
+## Missões globais e Arautos das entidades (decisões do dono, 7/12)
+
+**Missões globais** (compartilhadas por todos os jogadores do servidor) começam no momento em que surge o primeiro
+Arauto do Parallax: um jogador que vira o Parallax, ou, na linha do herói, o Dario se tornando o Parallax.
+
+**Arautos das entidades.** A partir daí, qualquer jogador pode recorrer a outra entidade e se tornar Arauto dela.
+- **Dimensão das Entidades:** uma dimensão nova, com **portal próprio**. Lá cada entidade passa **tarefas**
+  diferentes, e cumprir as tarefas melhora as habilidades que ela dá.
+- **Progressão:** domínio da emoção no mesmo estilo do Anel da Vida (árvore de emoções).
+- **Qualquer entidade:** o jogador escolhe. Se for uma entidade de outra Tropa, ela resiste mais a ceder, e ele
+  **não consegue usar todo o poder** dela.
+- **Uma entidade, um Arauto por servidor.** Um jogador pode ser Arauto de **mais de uma** entidade, e as cores
+  vão se misturando nele. Se alguém é Arauto do Íon e do Parallax, ninguém mais pode ter essas duas.
+- **Poderes sem anel:** o Arauto usa as habilidades da entidade mesmo com o anel desativado.
+- **Sem segundo anel:** enquanto for Arauto, o jogador **não pode usar dois anéis** (para não desbalancear). Ele
+  pode deixar a entidade ir embora e recuperar o espaço do segundo anel.
+
+Escolhas do Claude que o dono pode mudar:
+- Entidade da própria Tropa: até 100% do poder. De outra Tropa: até 60%, e ela pede mais tarefas antes de
+  aceitar.
+- Tropas Negra e Branca não têm entidade própria entre as 7. Para elas, toda entidade conta como "de outra
+  Tropa".
+- Em aberto: **onde fica o portal** da Dimensão das Entidades.
