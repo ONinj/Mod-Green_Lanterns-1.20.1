@@ -1,0 +1,81 @@
+# Saga do Parallax: roteiro proposto (para o dono aprovar)
+
+Inspirada nos quadrinhos *Crepúsculo Esmeralda*, *Hora Zero*, *Noite Final* e *Renascimento*. A sequência dos
+acontecimentos segue os quadrinhos, mas os personagens, os lugares e as falas são do mod. Como na saga do Necron,
+a meta é umas **5 horas de jogo por linha**, com muita jogabilidade (missões, lutas, exploração) e cutscenes nos
+momentos grandes. A entrega é capítulo por capítulo, testado.
+
+O mod já deixou o terreno pronto no fim da saga do Necron:
+- o Parallax acordou dentro da Bateria de Korugar (nos dois finais);
+- quem foi **herói** ficou com a marca "heroi";
+- quem foi **corrompido** ficou com a marca "corrompido", e os últimos Lanternas juraram purificá-lo.
+
+---
+
+## Linha 1: O Arauto do Parallax (o herói luta contra um Lanterna Verde possuído)
+
+Baseada em *Crepúsculo Esmeralda* (um Lanterna Verde enlouquece de dor, destrói a Tropa e drena a Bateria
+Central) e *Renascimento* (descobre-se que era o Parallax que o controlava).
+
+1. **O Despertar.** Cutscene: a Bateria de Korugar racha e o Parallax escapa. O jogador é chamado a Korugar e
+   encontra a prisão vazia. Há rastros de medo amarelo por todo o planeta. Missão: investigar e expulsar as
+   criaturas do medo que ficaram.
+2. **A Cidade Perdida.** Conhecemos o **Arauto**, um veterano da Tropa Verde (proposta: um humano da Terra
+   chamado **Dario Vale**). A cidade dele, **Porto Celeste**, foi apagada pela escuridão do Necron. O jogador
+   ajuda a procurar sobreviventes nas ruínas, mas não há nenhum. Dario fica cada vez mais estranho, e o jogador
+   vê um brilho amarelo no anel dele. Ao fim do capítulo, Dario some.
+3. **O Rastro de Anéis.** Dario voa para Oa para exigir que os Guardiões lhe deem poder para refazer a cidade. No
+   caminho, derrota todo Lanterna Verde que tenta pará-lo e tira os anéis deles. O jogador segue o rastro pelo
+   espaço, resgata Lanternas feridos e recolhe os anéis caídos.
+4. **A Queda de Oa.** Batalha em Oa: o jogador defende a cidade ao lado do Mestre Toran. Toran cai lutando, como
+   o veterano que cai nos quadrinhos. Os Guardiões são derrotados, e o Arauto drena a Bateria Central e se
+   transforma (armadura verde e dourada, olhos amarelos).
+5. **A Tropa Sem Luz.** Todos os anéis verdes do universo enfraquecem. Na jogabilidade, o anel verde passa a ter
+   pouca carga. O jogador precisa de outras fontes: o segundo anel, a Fonte, e alianças com outras Tropas, até
+   com a Amarela. Uma missão por aliado.
+6. **O Último Anel.** Um Guardião sobrevivente (nome original, a definir) entrega ao jogador o último anel verde,
+   forjado das cinzas da Bateria. Treino: usar a força de vontade sem bateria nenhuma.
+7. **Hora Zero.** O Arauto tenta refazer a realidade para trazer Porto Celeste de volta. Pedaços da cidade
+   antiga e de outros tempos aparecem pelo mundo (fendas do tempo). O jogador fecha as fendas e protege a Vila
+   Aurora, que começa a "sumir".
+8. **O Confronto.** Luta de chefe em várias fases contra o Arauto: construtos verdes, depois construtos do medo,
+   e por fim o Parallax aparecendo para fora do corpo dele.
+9. **Renascimento.** A revelação: o Parallax possuía o Arauto desde o começo. Com a força de vontade, o jogador
+   arranca o Parallax de dentro de Dario e o prende de novo, agora na Bateria de Oa reacesa. Dario se redime e
+   volta para a Tropa. Oa é reconstruída. Epílogo com o gancho para a saga seguinte.
+
+## Linha 2: Eu Sou o Medo (o jogador se torna o Parallax)
+
+Para quem terminou a saga do Necron no lado corrompido. Segue a mesma história, só que o jogador é quem cai,
+como o Lanterna dos quadrinhos, e termina como em *Noite Final*.
+
+1. **A Purificação.** Os últimos Lanternas capturam o jogador e o purificam à força, sem escolha (decisão já
+   tomada pelo dono). O anel negro se parte, e o jogador acorda vazio e sem anel na Vila Aurora.
+2. **O Vazio.** Sem poderes, o jogador ouve uma voz que oferece força. Missões de sobrevivência: juntar medo para
+   a voz, achar o caminho até Korugar.
+3. **A Libertação.** O jogador quebra a prisão do Parallax em Korugar. Cutscene da fusão: o jogador vira o
+   Parallax. Ganha a **Forma do Parallax**, uma transformação como a Forma do Necron, com construtos gigantes
+   do medo, voo e o poder de drenar baterias.
+4. **Crepúsculo.** Como Parallax, o jogador caça as Tropas. Uma missão por planeta: drenar a Bateria de cada Tropa
+   enquanto os Lanternas NPC lutam contra ele.
+5. **A Queda de Oa.** É o mesmo capítulo da outra linha, do lado de lá: o jogador derrota os Guardiões e drena a
+   Bateria Central.
+6. **Hora Zero.** Com todo esse poder, o jogador tenta refazer o universo do seu jeito. Os últimos Lanternas
+   (os "purificadores") fazem a resistência final, numa grande batalha contra eles.
+7. **A Noite Final.** Algo apaga o Sol da Terra e o mundo congela. Só o Parallax tem poder para acender o Sol de
+   novo. No final dos quadrinhos, o Lanterna gasta todo o poder e se sacrifica para salvar a Terra. Aqui o
+   jogador faz o mesmo: o Parallax sai dele, e ele ganha de volta um anel limpo (redenção). Esse é o final da
+   proposta. O dono decide se quer outro final.
+
+---
+
+## Decisões do dono (7/12)
+
+- **O Arauto é o Lanterna Verde Dario Vale.** A cidade dele, Porto Celeste, é construída de verdade no mundo.
+- **Linha do herói:** cutscene completa da cidade sendo destruída. Depois Dario reconstrói a cidade com
+  construtos, como nos quadrinhos, e em seguida parte em busca da Bateria de Oa.
+- **Linha do Parallax:** a cidade derrubada é a **Vila Aurora**. Porto Celeste passa a ser a **cidade principal
+  das próximas sagas**.
+- **Final da linha do Parallax:** o jogador escolhe entre a **redenção** (Noite Final) e **dominar tudo**.
+- **Começar pela linha do herói**, capítulo por capítulo.
+- **Em aberto:** como cada jogador cai em uma linha. O dono quer fazer algumas perguntas antes.
