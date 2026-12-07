@@ -391,6 +391,12 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.proibido.SetorProibido.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.proibido.SetorProibido.Estado::encode).decoder(com.lanterna.proibido.SetorProibido.Estado::decode)
                 .consumerMainThread(com.lanterna.proibido.SetorProibido.Estado::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.EscolhaArauto.Pedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.arauto.EscolhaArauto.Pedido::encode).decoder(com.lanterna.arauto.EscolhaArauto.Pedido::decode)
+                .consumerMainThread(com.lanterna.arauto.EscolhaArauto.Pedido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.EscolhaArauto.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.EscolhaArauto.Estado::encode).decoder(com.lanterna.arauto.EscolhaArauto.Estado::decode)
+                .consumerMainThread(com.lanterna.arauto.EscolhaArauto.Estado::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

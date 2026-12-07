@@ -84,7 +84,29 @@ public final class LanternaCommand {
                                             com.lanterna.arauto.Arautos.prender(c.getSource().getServer(), t);
                                             c.getSource().sendSuccess(() -> Component.translatable("arauto.lanterna.preso", com.lanterna.arauto.Arautos.entidade(t)), true);
                                             return 1;
-                                        }))))
+                                        })))
+                        // 1.8.1: operador: fazer um jogador Arauto de uma entidade (ou tirar)
+                        .then(Commands.literal("definir").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
+                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
+                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"), "confianca"))
+                                                .then(Commands.argument("modo", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca"}, b))
+                                                        .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
+                                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"),
+                                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "modo")))))))
+                        .then(Commands.literal("remover").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
+                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.remover(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
+                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"))))))
+                        // 1.8.1: qualquer jogador: escolher a entidade e o tamanho da forma (a tela do Alt+B usa isto também)
+                        .then(Commands.literal("tamanho").then(Commands.argument("vezes", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.25f, 8f))
+                                .executes(c -> { com.lanterna.arauto.EscolhaArauto.escolher(c.getSource().getPlayerOrException(), "",
+                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "vezes")); return 1; }))))
                 // 1.3.1: qualquer jogador: seguir outro no hiperespaço (sem nome = parar)
                 .then(Commands.literal("seguir")
                         .executes(c -> { com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(), ""); return 1; })

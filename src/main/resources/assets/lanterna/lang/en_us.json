@@ -4745,5 +4745,18 @@
   "biome.lanterna.entidades_verde": "Jungle of Will",
   "biome.lanterna.entidades_azul": "Grove of Hope",
   "biome.lanterna.entidades_indigo": "Vale of Compassion",
-  "biome.lanterna.entidades_violeta": "Garden of Love"
+  "biome.lanterna.entidades_violeta": "Garden of Love",
+  "key.lanterna.arauto_escolher": "Herald: choose the entity and the form size",
+  "arauto.lanterna.escolha_bencao": "While you have an entity of your own, another one's blessing can't be chosen.",
+  "arauto.lanterna.escolhida": "Now with %s",
+  "arauto.lanterna.definido": "You are now the Herald of %s (%s).",
+  "arauto.lanterna.removido": "You are no longer the Herald of %s (it went back to its prison).",
+  "arauto.lanterna.escolha_titulo": "Your Entities",
+  "arauto.lanterna.modo_curto.0": "Blessing",
+  "arauto.lanterna.modo_curto.1": "Herald by force",
+  "arauto.lanterna.modo_curto.2": "Herald (trust)",
+  "arauto.lanterna.transformado": "transformed",
+  "arauto.lanterna.escolha_dica": "Click an entity: Alt+X and Alt+C are its powers, Alt+V the transformation.",
+  "arauto.lanterna.tamanho_dica": "Everyone sees the same size (and the F5 camera follows it).",
+  "arauto.lanterna.tamanho": "Form size: %sx"
 }

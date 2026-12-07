@@ -112,6 +112,10 @@ public final class KeyBindings {
     public static final KeyMapping ARAUTO_FORMA = new KeyMapping("key.lanterna.arauto_forma", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
 
+    /** 1.8.1: escolher a entidade (para quem tem mais de uma) e o tamanho da forma: Alt+B. */
+    public static final KeyMapping ARAUTO_ESCOLHER = new KeyMapping("key.lanterna.arauto_escolher", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
     private static KeyMapping preset(int n, int key) {
         return new KeyMapping("key.lanterna.preset_" + n, KeyConflictContext.IN_GAME,
                 net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, key, CATEGORY);

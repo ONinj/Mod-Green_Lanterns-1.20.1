@@ -4745,5 +4745,18 @@
   "biome.lanterna.entidades_verde": "Selva da Vontade",
   "biome.lanterna.entidades_azul": "Bosque da Esperança",
   "biome.lanterna.entidades_indigo": "Vale da Compaixão",
-  "biome.lanterna.entidades_violeta": "Jardim do Amor"
+  "biome.lanterna.entidades_violeta": "Jardim do Amor",
+  "key.lanterna.arauto_escolher": "Arauto: escolher a entidade e o tamanho da forma",
+  "arauto.lanterna.escolha_bencao": "Com uma entidade sua, a bênção de outra não pode ser escolhida.",
+  "arauto.lanterna.escolhida": "Agora com %s",
+  "arauto.lanterna.definido": "Você agora é Arauto de %s (%s).",
+  "arauto.lanterna.removido": "Você não é mais Arauto de %s (ela voltou para a prisão).",
+  "arauto.lanterna.escolha_titulo": "Suas Entidades",
+  "arauto.lanterna.modo_curto.0": "Bênção",
+  "arauto.lanterna.modo_curto.1": "Arauto à força",
+  "arauto.lanterna.modo_curto.2": "Arauto (confiança)",
+  "arauto.lanterna.transformado": "transformado",
+  "arauto.lanterna.escolha_dica": "Clique numa entidade: Alt+X e Alt+C são os poderes dela, Alt+V a transformação.",
+  "arauto.lanterna.tamanho_dica": "O tamanho vale para todos verem (e a câmera do F5 acompanha).",
+  "arauto.lanterna.tamanho": "Tamanho da forma: %sx"
 }

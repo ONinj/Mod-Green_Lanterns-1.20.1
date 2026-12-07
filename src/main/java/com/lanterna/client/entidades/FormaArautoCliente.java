@@ -23,12 +23,17 @@ public final class FormaArautoCliente {
     /** Tamanho da forma (a vitrine usa 0,32; a forma do Arauto fica um pouco menor, uns 3 blocos). */
     public static float escala = 0.2f;
     private static final Map<Integer, Tropa> FORMAS = new HashMap<>();
+    /** 1.8.1: o tamanho de cada forma (1 = normal, de 0,25x a 8x). */
+    private static final Map<Integer, Float> TAMANHO = new HashMap<>();
     /** 1.6.3: a animação de cada forma (nadar/voar mais rápido quando o jogador anda, rugir, atacar). */
     private static final Map<Integer, Animador> ANIM = new HashMap<>();
 
-    public static void receber(int id, int tropa) {
-        if (tropa < 0) { FORMAS.remove(id); ANIM.remove(id); return; }
+    public static void receber(int id, int tropa, float tamanho) {
+        if (tropa < 0) { FORMAS.remove(id); ANIM.remove(id); TAMANHO.remove(id); return; }
+        TAMANHO.put(id, tamanho);
+        boolean ja = FORMAS.get(id) == Tropa.values()[tropa];
         FORMAS.put(id, Tropa.values()[tropa]);
+        if (ja) return;   // só mudou o tamanho
         // ao se transformar, a forma nasce rugindo
         var mc = Minecraft.getInstance();
         if (mc.level != null) ANIM.computeIfAbsent(id, k -> new Animador()).agir(Animador.RUGIR, mc.level.getGameTime());
@@ -42,6 +47,35 @@ public final class FormaArautoCliente {
     }
 
     public static boolean transformado(int id) { return FORMAS.containsKey(id); }
+
+    public static float tamanho(int id) { return TAMANHO.getOrDefault(id, 1f); }
+
+    /** O tamanho mostrado (cresce e encolhe aos poucos quando muda). */
+    private static final Map<Integer, Float> SUAVE = new HashMap<>();
+    private static float suave(int id) {
+        float alvo = tamanho(id), atual = SUAVE.getOrDefault(id, alvo);
+        atual += (alvo - atual) * 0.08f;
+        if (Math.abs(alvo - atual) < 0.002f) atual = alvo;
+        SUAVE.put(id, atual);
+        return atual;
+    }
+
+    /**
+     * 1.8.1: a câmera em terceira pessoa (F5) acompanha o tamanho da forma: gira em volta do meio do corpo dela e fica
+     * mais longe quanto maior ela for (e mais perto quando ela é pequenininha). Null = câmera normal.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.world.phys.Vec3 camera(net.minecraft.world.level.BlockGetter level, net.minecraft.world.entity.Entity e, boolean detached,
+                                                      float pt, org.joml.Vector3f frente) {
+        var mc = Minecraft.getInstance();
+        if (!detached || e != mc.player || !FORMAS.containsKey(e.getId())) return null;
+        float tam = SUAVE.getOrDefault(e.getId(), tamanho(e.getId()));
+        var meio = new net.minecraft.world.phys.Vec3(net.minecraft.util.Mth.lerp(pt, e.xo, e.getX()),
+                net.minecraft.util.Mth.lerp(pt, e.yo, e.getY()) + 1.5 * tam, net.minecraft.util.Mth.lerp(pt, e.zo, e.getZ()));
+        double dist = Math.max(1.4, 4.6 * tam) * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
+        var tras = new net.minecraft.world.phys.Vec3(-frente.x(), -frente.y(), -frente.z());
+        return com.lanterna.client.camera.CameraLanterna.colisao(level, e, meio, meio.add(tras.scale(dist)));
+    }
 
     @SubscribeEvent
     public static void corpo(RenderPlayerEvent.Pre e) {
@@ -62,16 +96,17 @@ public final class FormaArautoCliente {
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         float yaw = net.minecraft.util.Mth.rotLerp(e.getPartialTick(), e.getEntity().yBodyRotO, e.getEntity().yBodyRot);
-        ps.translate(0, 1.4 + Math.sin(tempo * 0.08) * 0.1, 0);
+        float tam = suave(ent.getId());
+        ps.translate(0, (1.4 + Math.sin(tempo * 0.08) * 0.1) * tam, 0);
         // a frente da forma é -z; o jogador olha para (-sen yaw, cos yaw)
         ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-        ps.scale(escala, escala, escala);
+        ps.scale(escala * tam, escala * tam, escala * tam);
         CriaturasLuz.desenharLuz(t, ps, e.getMultiBufferSource(), an, agora);
         ps.popPose();
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); }
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); ArautoHud.limpar(); }
 
     private FormaArautoCliente() {}
 }

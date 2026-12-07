@@ -53,6 +53,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.ARAUTO_1);
         event.register(KeyBindings.ARAUTO_2);
         event.register(KeyBindings.ARAUTO_FORMA);
+        event.register(KeyBindings.ARAUTO_ESCOLHER);
         event.register(KeyBindings.JOURNAL);
         event.register(KeyBindings.ESCONDER_MISSOES);
         event.register(KeyBindings.GUIA);
@@ -174,6 +175,7 @@ public final class ClientModEvents {
         event.registerAboveAll("flight_hud", com.lanterna.client.flight.FlightHud.HUD);
         event.registerAboveAll("mission_hud", com.lanterna.client.mission.MissionHud.HUD);
         event.registerAboveAll("construct_bar", com.lanterna.client.construct.ConstructBarHud.HUD);
+        event.registerAboveAll("arauto_bar", com.lanterna.client.entidades.ArautoHud.HUD);
         event.registerAboveAll("xp_ganho", com.lanterna.client.tropa.TropaHud.HUD);
         event.registerAboveAll("ligacao", com.lanterna.client.voz.LigacaoHud.HUD);
         event.registerAboveAll("mira_camera", com.lanterna.client.camera.CameraLanterna.MIRA);

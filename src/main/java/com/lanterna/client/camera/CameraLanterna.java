@@ -100,7 +100,7 @@ public final class CameraLanterna {
         return colisao(level, e, ombroPos, ombroPos.add(tras.scale(dist)));
     }
 
-    private static Vec3 colisao(BlockGetter level, Entity e, Vec3 de, Vec3 ate) {
+    public static Vec3 colisao(BlockGetter level, Entity e, Vec3 de, Vec3 ate) {
         Vec3 d = ate.subtract(de);
         double len = d.length();
         if (len < 1e-4) return ate;

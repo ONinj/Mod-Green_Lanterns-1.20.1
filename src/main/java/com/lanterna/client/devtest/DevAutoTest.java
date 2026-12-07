@@ -4394,6 +4394,52 @@ public final class DevAutoTest {
         at(20, () -> { glog("AUTOTEST done"); mc.stop(); });
     }
 
+    /** 1.8.1: o comando de Arauto, a barra das entidades, a escolha (Alt+B) e o tamanho da forma com a câmera F5. */
+    private static void sceneEscolha() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        java.util.function.Consumer<String> comando = c -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4);
+            int r = sp.server.getCommands().performPrefixedCommand(src, c);
+            glog("escolha: /" + c + " -> " + r); });
+        Runnable estado = () -> server(sp -> glog("escolha: disponiveis=" + com.lanterna.arauto.EscolhaArauto.disponiveis(sp)
+                + " escolhida=" + com.lanterna.arauto.EscolhaArauto.escolhida(sp) + " tamanho=" + com.lanterna.arauto.EscolhaArauto.tamanho(sp)
+                + " forma=" + sp.getPersistentData().getCompound("lanterna_arauto").getString("forma")));
+        at(40, () -> { cmd("gamemode survival"); mc.options.hideGui = false; server(sp -> {
+            sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring green");
+            for (String t : new String[]{"verde", "vermelho", "azul"}) com.lanterna.arauto.Arautos.prender(sp.server, t);
+            sp.getPersistentData().remove("lanterna_arauto");
+            sp.teleportTo(sp.server.overworld(), 0.5, sp.server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 0.2, 0.5, 30, 10);
+            sp.getAbilities().invulnerable = true; sp.onUpdateAbilities(); }); });
+        at(10, () -> server(sp -> { String n = sp.getGameProfile().getName();
+            for (String c : new String[]{"lantern arauto definir " + n + " verde", "lantern arauto definir " + n + " vermelho forca", "lantern arauto definir " + n + " azul confianca"}) {
+                int r = sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), c);
+                glog("escolha: /" + c + " -> " + r); } }));
+        at(30, estado);
+        at(5, () -> shot("escolha_hud"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.entidades.EntidadesScreen()));
+        at(15, () -> shot("escolha_tela"));
+        at(5, () -> { mc.setScreen(null); com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.EscolhaArauto.Pedido("vermelho", 0)); });
+        at(25, () -> shot("escolha_hud_vermelho"));
+        at(1, estado);
+        // a forma do azul em três tamanhos, com a câmera em terceira pessoa
+        at(5, () -> { com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.EscolhaArauto.Pedido("azul", 1f));
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); });
+        at(10, () -> server(sp -> com.lanterna.arauto.PoderesArauto.pedir(sp, 3)));
+        at(60, () -> { estado.run(); shot("escolha_forma_1x"); });
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.EscolhaArauto.Pedido("", 0.3f)));
+        at(80, () -> shot("escolha_forma_pequena"));
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.EscolhaArauto.Pedido("", 6f)));
+        at(100, () -> { estado.run(); glog("escolha: camera a " + String.format("%.1f", mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.position())) + " blocos do jogador"); shot("escolha_forma_gigante"); });
+        at(5, () -> { mc.setScreen(new com.lanterna.client.entidades.EntidadesScreen()); });
+        at(15, () -> shot("escolha_tela_gigante"));
+        at(5, () -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+        at(5, () -> server(sp -> { String n = sp.getGameProfile().getName();
+            glog("escolha: remover -> " + sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "lantern arauto remover " + n + " vermelho")); }));
+        at(10, estado);
+        at(20, () -> { glog("AUTOTEST done"); mc.stop(); });
+    }
+
     private static void sceneCarga5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("gamemode survival"); cmd("lantern ring green"); });
@@ -11517,6 +11563,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("parallax4")) sceneParallax4();
         else if (ENABLED && SCENE.equals("parallax5")) sceneParallax5();
         else if (ENABLED && SCENE.equals("proibido")) sceneProibido();
+        else if (ENABLED && SCENE.equals("escolha")) sceneEscolha();
         else if (ENABLED && SCENE.equals("carga5")) sceneCarga5();
         else if (ENABLED && SCENE.equals("dario3d")) sceneDario3d();
         else if (ENABLED && SCENE.equals("arauto")) sceneArauto();

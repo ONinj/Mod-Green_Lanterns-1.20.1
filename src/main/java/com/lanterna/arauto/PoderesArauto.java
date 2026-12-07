@@ -68,9 +68,11 @@ public final class PoderesArauto {
 
     // ===================== quem pode o quê =====================
 
-    /** A entidade que o jogador usa (a primeira de que é Arauto; senão, a da primeira bênção). */
+    /** A entidade que o jogador usa (1.8.1: a escolhida no Alt+B; senão a primeira de que é Arauto; senão, a da primeira bênção). */
     @Nullable
     static String entidadeDe(ServerPlayer p) {
+        String esc = EscolhaArauto.escolhida(p);
+        if (esc != null) return esc;
         List<String> l = Arautos.de(p);
         if (!l.isEmpty()) return l.get(0);
         for (Tropa t : Tropa.values()) if (abencoado(p, t.nome)) return t.nome;
@@ -482,11 +484,11 @@ public final class PoderesArauto {
     // ===================== a forma no cliente =====================
 
     /** Servidor → clientes: o jogador (id) está na forma de energia da entidade (tropa; -1 = forma normal). */
-    public record Forma(int id, int tropa) {
-        public static void encode(Forma m, FriendlyByteBuf b) { b.writeVarInt(m.id); b.writeVarInt(m.tropa + 1); }
-        public static Forma decode(FriendlyByteBuf b) { return new Forma(b.readVarInt(), b.readVarInt() - 1); }
+    public record Forma(int id, int tropa, float tamanho) {
+        public static void encode(Forma m, FriendlyByteBuf b) { b.writeVarInt(m.id); b.writeVarInt(m.tropa + 1); b.writeFloat(m.tamanho); }
+        public static Forma decode(FriendlyByteBuf b) { return new Forma(b.readVarInt(), b.readVarInt() - 1, b.readFloat()); }
         public static void handle(Forma m, Supplier<NetworkEvent.Context> ctx) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.receber(m.id, m.tropa));
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.receber(m.id, m.tropa, m.tamanho));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -501,8 +503,8 @@ public final class PoderesArauto {
         }
     }
 
-    private static void enviarForma(ServerPlayer p, int tropa) {
-        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa));
+    static void enviarForma(ServerPlayer p, int tropa) {
+        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa, EscolhaArauto.tamanho(p)));
     }
 
     @SubscribeEvent
@@ -514,7 +516,7 @@ public final class PoderesArauto {
         for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {
             String fq = Arautos.tag(q).getString("forma");
             Tropa t = Arautos.tropa(fq);
-            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal()));
+            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanho(q)));
         }
     }
 

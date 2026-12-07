@@ -61,6 +61,13 @@ public abstract class CameraMixin {
             com.lanterna.client.camera.CameraLanterna.aplicada = false;
             return;
         }
+        // 1.8.1: transformado na entidade, a câmera acompanha o tamanho da forma
+        Vec3 forma = com.lanterna.client.entidades.FormaArautoCliente.camera(level, entity, detached, partialTick, forwards);
+        if (forma != null) {
+            setPosition(forma);
+            com.lanterna.client.camera.CameraLanterna.aplicada = false;
+            return;
+        }
         boolean ativa = com.lanterna.client.camera.CameraLanterna.ativa(entity, detached, mirror);
         com.lanterna.client.camera.CameraLanterna.aplicada = ativa;
         if (!ativa) return;
