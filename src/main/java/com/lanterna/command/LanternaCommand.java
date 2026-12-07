@@ -339,7 +339,9 @@ public final class LanternaCommand {
     }
 
     private static int choose(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
-        ResourceLocation corpsId = ResourceLocationArgument.getId(ctx, "corps");
+        ResourceLocation corpsLido = ResourceLocationArgument.getId(ctx, "corps");
+        ResourceLocation corpsId = CorpsManager.exists(corpsLido) || !CorpsManager.exists(com.lanterna.LanternaMod.id(corpsLido.getPath())) ? corpsLido : com.lanterna.LanternaMod.id(corpsLido.getPath());
+        // 1.4.3: aceita também "green" e "ring:green" (vira lanterna:green)
         if (!CorpsManager.exists(corpsId)) {
             ctx.getSource().sendFailure(Component.translatable("command.lanterna.unknown_corps", corpsId.toString()));
             return 0;

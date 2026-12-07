@@ -4279,6 +4279,11 @@ public final class DevAutoTest {
                     + " necron feitas=" + d.completed().stream().filter(k -> k.startsWith("necron_")).count()
                     + " parallax feitas=" + d.completed().stream().filter(k -> k.startsWith("parallax_")).sorted().toList()
                     + " caminho=" + com.lanterna.necron.ProximaSaga.caminho(sp)); });
+        at(20, () -> server(sp -> { var src = sp.createCommandSourceStack().withPermission(4);
+            try { int r1 = sp.server.getCommands().getDispatcher().execute("lantern hiper sair Dev", src);
+            glog("comando em outro jogador: hiper sair Dev=" + r1); } catch (Exception ex) { glog("hiper erro: " + ex.getMessage()); } }));
+        at(5, () -> server(sp -> { try { int r = sp.server.getCommands().getDispatcher().execute("lantern choose ring:green Dev", sp.createCommandSourceStack().withPermission(4));
+            glog("choose ring:green Dev=" + r); } catch (Exception ex) { glog("choose erro: " + ex.getMessage()); } }));
         at(20, zera);
         at(10, () -> server(sp -> sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "lantern saga pular parallax_cap2")));
         at(10, mostra);
