@@ -18,6 +18,9 @@ import java.util.List;
  *
  * Capítulo 2: A Cidade Perdida ({@link CidadePerdida})
  *  parallax_4..7  Porto Celeste, a tempestade, a busca e a cidade de luz
+ *
+ * Capítulo 3: O Rastro de Anéis ({@link RastroAneis})
+ *  parallax_8..10  os Lanternas feridos no espaço, as sentinelas do medo e a chegada a Oa
  */
 public final class MissoesParallax {
     public static final String LINHA = "parallax";
@@ -39,13 +42,22 @@ public final class MissoesParallax {
             case "parallax_5" -> m(id, List.of(terra("parallax:ataque", CidadePerdida.praca())), "parallax_6");
             case "parallax_6" -> m(id, List.of(terra("parallax:busca_1", CidadePerdida.busca(1)), terra("parallax:busca_2", CidadePerdida.busca(2)),
                     terra("parallax:busca_3", CidadePerdida.busca(3)), terra("parallax:busca_4", CidadePerdida.busca(4))), "parallax_7");
-            case "parallax_7" -> m(id, List.of(terra("parallax:luz", CidadePerdida.praca())), null);
+            case "parallax_7" -> m(id, List.of(terra("parallax:luz", CidadePerdida.praca())), "parallax_8");
+            // Capítulo 3: O Rastro de Anéis
+            case "parallax_8" -> m(id, List.of(espaco("parallax:ferido_1", RastroAneis.ferido(1)), espaco("parallax:ferido_2", RastroAneis.ferido(2)),
+                    espaco("parallax:ferido_3", RastroAneis.ferido(3))), "parallax_9");
+            case "parallax_9" -> m(id, List.of(espaco("parallax:memoria", RastroAneis.ferido(3))), "parallax_10");
+            case "parallax_10" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:oa", 1, "oa", PlanetLore.HUB)), null);
             default -> null;
         };
     }
 
     private static Objective terra(String alvo, @Nullable net.minecraft.core.BlockPos pos) {
         return Objective.of(Type.FONTE, alvo, 1, "earth", pos);
+    }
+
+    private static Objective espaco(String alvo, net.minecraft.core.BlockPos pos) {
+        return Objective.of(Type.FONTE, alvo, 1, "space", pos);
     }
 
     private static Mission m(String id, List<Objective> o, @Nullable String next) {

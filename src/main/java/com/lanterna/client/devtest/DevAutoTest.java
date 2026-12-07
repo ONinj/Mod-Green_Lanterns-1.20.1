@@ -4198,6 +4198,61 @@ public final class DevAutoTest {
     }
 
     /** 1.1: saga do Parallax, Capítulo 2 (A Cidade Perdida): Porto Celeste, a tempestade, a busca e a cidade de luz. */
+    /** 1.4: saga do Parallax, Capítulo 3 (O Rastro de Anéis): os feridos no espaço, as sentinelas, a memória e Oa. */
+    private static void sceneParallax3() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(20, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); cmd("gamemode creative"); cmd("lantern ring green"); cmd("lantern full"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("parallax_"));
+            for (int i = 1; i <= 7; i++) d.completed().add("parallax_" + i);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("proxima_saga", "heroi");
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("parallax_cap1", true);
+            com.lanterna.parallax.RastroAneis.zerar(sp);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_8");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+        }));
+        for (int i = 1; i <= 3; i++) {
+            final int n = i;
+            at(20, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
+                sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 4.5, 180, 10); }));
+            at(60, () -> { if (n == 1) shot("rastro_ferido"); });
+            waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                    .allMatch(sp -> com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ferido_" + n) >= 1), 400);
+            at(5, () -> server(sp -> glog("cap3: ferido " + n + "=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ferido_" + n))));
+        }
+        at(20, () -> server(sp -> glog("cap3: parallax_9=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_9"))));
+        // as sentinelas: duas ondas (o teste derrota cada uma depois da foto)
+        for (int w = 1; w <= 2; w++) {
+            final int onda = w;
+            at(40, () -> server(sp -> glog("cap3: onda " + onda + " sentinelas=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60),
+                    m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).size())));
+            at(10, () -> { if (onda == 1) shot("rastro_sentinelas"); });
+            at(5, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(120),
+                    m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).forEach(m -> m.kill())));
+        }
+        at(80, () -> shot("rastro_memoria_1"));
+        at(80, () -> shot("rastro_memoria_2"));
+        at(90, () -> shot("rastro_memoria_3"));
+        waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                .allMatch(sp -> com.lanterna.mission.MissionManager.data(sp).isActive("parallax_10")), 400);
+        at(5, () -> server(sp -> glog("cap3: memoria=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:memoria") + " parallax_10=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_10"))));
+        // Oa: o Mestre Toran
+        at(10, () -> server(sp -> { var oa = sp.server.getLevel(com.lanterna.space.SpaceBodies.byId("oa").dimension());
+            oa.getChunk(0, 0);
+            int y = oa.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 6, 6);
+            var h = com.lanterna.parallax.MissoesParallax.mission("parallax_10").objectives().get(0).pos(); oa.getChunk(h.getX() >> 4, h.getZ() >> 4); y = oa.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, h.getX() + 8, h.getZ() + 8); glog("cap3: bateria de oa em " + h.toShortString());
+            sp.teleportTo(oa, h.getX() + 8.5, y + 1, h.getZ() + 8.5, 135, 0); }));
+        waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
+                .allMatch(sp -> com.lanterna.fonte.FonteDados.chamado(sp, "parallax:oa") >= 1), 600);
+        at(20, () -> shot("rastro_oa_fim"));
+        at(5, () -> server(sp -> glog("cap3: oa=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:oa") + " parallax_10 feita=" + com.lanterna.mission.MissionManager.data(sp).isDone("parallax_10"))));
+        at(10, () -> { glog("FIM parallax3"); mc.stop(); });
+    }
+
     private static void sceneParallax2() {
         Minecraft mc = Minecraft.getInstance();
         java.util.function.Function<String, Boolean> site = k -> mc.getSingleplayerServer() != null
@@ -10803,6 +10858,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hiper")) sceneHiper();
         else if (ENABLED && SCENE.equals("hiper2")) sceneHiper2();
         else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
+        else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();
         else if (ENABLED && SCENE.equals("necron")) sceneNecron();

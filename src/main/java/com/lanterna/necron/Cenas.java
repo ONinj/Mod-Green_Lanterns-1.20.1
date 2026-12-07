@@ -37,6 +37,7 @@ public final class Cenas {
             case "prisao_vazia" -> 220;
             case "porto_ataque" -> 330;
             case "porto_luz" -> 320;
+            case "rastro_memoria" -> 300;
             default -> 100;
         };
     }

@@ -164,6 +164,22 @@ public final class CenaMundo {
                 if (t == 180) som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.5f);
                 if (t == 250) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.5f);
             }
+            case "rastro_memoria" -> {
+                // a memória do anel: luz verde que vira amarela em volta do ferido, e o anel sendo arrancado
+                Vec3 f = anc(0);
+                for (int k = 0; k < 2; k++) {
+                    double ang = t * 0.18 + k * Math.PI;
+                    boolean amarelo = t > 120;
+                    l.addParticle(new net.minecraft.core.particles.DustParticleOptions(amarelo ? new org.joml.Vector3f(1f, 0.8f, 0.12f) : new org.joml.Vector3f(0.17f, 0.85f, 0.29f), 1.8f),
+                            f.x + Math.cos(ang) * 3, f.y + 1 + Math.sin(t * 0.07) * 1.5, f.z + Math.sin(ang) * 3, 0, 0, 0);
+                }
+                if (t > 150 && t < 175) for (int k = 0; k < 6; k++) l.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        f.x, f.y + 1.2, f.z, (l.random.nextDouble() - 0.5) * 0.6, (l.random.nextDouble() - 0.5) * 0.6, (l.random.nextDouble() - 0.5) * 0.6);
+                if (t == 20) som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.7f);
+                if (t == 120) som(SoundEvents.WARDEN_HEARTBEAT, 1f, 1.4f);
+                if (t == 155) som(SoundEvents.GLASS_BREAK, 1f, 0.6f);
+                if (t == 230) som(SoundEvents.BEACON_DEACTIVATE, 1f, 0.5f);
+            }
             case "parallax_fuga" -> {
                 if (t > 20 && t < 200 && t % 18 == 0) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.6f);
                 if (t == 110 || t == 140) som(SoundEvents.GLASS_BREAK, 0.9f, 0.5f);
@@ -199,6 +215,7 @@ public final class CenaMundo {
             case "prisao_vazia" -> camPrisao(tt);
             case "porto_ataque" -> camAtaque(tt);
             case "porto_luz" -> camLuz(tt);
+            case "rastro_memoria" -> camMemoria(tt);
             default -> null; // parallax: a tela fica escura (a câmera não importa)
         };
     }
@@ -242,6 +259,20 @@ public final class CenaMundo {
     }
 
     /** A cidade de luz: o rosto do Dario, a cidade subindo vista do alto, e de novo ele (com o anel piscando amarelo). */
+    /** A memória do anel: a câmera gira devagar em volta do ferido e, no fim, olha para longe, na direção de Oa. */
+    private static double[] camMemoria(float tt) {
+        Vec3 f = anc(0), oa = anc(1);
+        Vec3 frente = dir(f, oa), lado = lado(frente);
+        if (tt < 230) {
+            double ang = tt * 0.012;
+            Vec3 d = frente.scale(Math.cos(ang + 2.4)).add(lado.scale(Math.sin(ang + 2.4)));
+            double r = 7 - 2.5 * suave(faixa(tt, 100, 160));
+            return olhar(f.add(d.scale(r)).add(0, 1.6, 0), f.add(0, 1.2, 0));
+        }
+        float k = suave(faixa(tt, 230, 290));
+        return olhar(f.subtract(frente.scale(4)).add(lado.scale(1.5)).add(0, 2, 0), f.add(0, 1.2, 0).lerp(oa, k));
+    }
+
     private static double[] camLuz(float tt) {
         Vec3 d = anc(0), c = anc(1);
         Vec3 frente = dir(d, c).scale(-1), lado = lado(frente);
@@ -401,6 +432,8 @@ public final class CenaMundo {
                     new Legenda(180, 250, "parallax.lanterna.ataque_3"), new Legenda(258, 324, "parallax.lanterna.ataque_4")};
             case "porto_luz" -> new Legenda[]{new Legenda(8, 76, "parallax.lanterna.luz_1"), new Legenda(92, 170, "parallax.lanterna.luz_2"),
                     new Legenda(176, 236, "parallax.lanterna.luz_3"), new Legenda(246, 316, "parallax.lanterna.luz_4")};
+            case "rastro_memoria" -> new Legenda[]{new Legenda(12, 80, "parallax.lanterna.memoria_1"), new Legenda(88, 148, "parallax.lanterna.memoria_2"),
+                    new Legenda(156, 222, "parallax.lanterna.memoria_3"), new Legenda(232, 294, "parallax.lanterna.memoria_4")};
             case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),
                     new Legenda(156, 214, "parallax.lanterna.prisao_3")};
             default -> new Legenda[0];
@@ -431,6 +464,12 @@ public final class CenaMundo {
                 // o relâmpago e depois o céu amarelo-escuro da tempestade
                 if (tt > 84 && tt < 94) { fade = 0.8f * (1 - faixa(tt, 86, 94)); fadeCor = 0xFFF6D0; }
                 else { fade = 0.32f * faixa(tt, 90, 110) * (1 - faixa(tt, 235, 260)); fadeCor = 0x3A2A00; }
+            }
+            case "rastro_memoria" -> {
+                // a memória: um véu verde, que fica amarelo quando o Dario arranca o anel
+                if (tt < 150) { fade = 0.22f * faixa(tt, 0, 20); fadeCor = 0x0E4A1C; }
+                else if (tt < 175) { fade = 0.6f * (1 - faixa(tt, 150, 175)) + 0.2f; fadeCor = 0xFFE070; }
+                else { fade = 0.22f * (1 - faixa(tt, 260, 290)); fadeCor = 0x4A3A00; }
             }
             default -> {}
         }
