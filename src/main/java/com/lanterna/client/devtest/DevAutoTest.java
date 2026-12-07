@@ -4215,16 +4215,22 @@ public final class DevAutoTest {
             com.lanterna.mission.MissionManager.start(sp, "parallax_8");
             com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
         }));
-        for (int i = 1; i <= 3; i++) {
+        java.util.function.Supplier<Boolean> emCena = () -> com.lanterna.client.necron.CenaMundo.ativa();
+        for (int i = 1; i <= 2; i++) {
             final int n = i;
             at(20, () -> server(sp -> { var b = com.lanterna.parallax.RastroAneis.ferido(n);
                 sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 4.5, 180, 10); }));
-            at(60, () -> { if (n == 1) shot("rastro_ferido"); });
+            at(60, () -> { if (n == 1) shot("rastro_corpo"); });
+            waitFor(emCena::get, 300);
+            at(30, () -> { if (n == 1) shot("rastro_envio_1"); });
+            at(70, () -> { if (n == 1) shot("rastro_envio_2"); });
             waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
                     .allMatch(sp -> com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ferido_" + n) >= 1), 400);
-            at(5, () -> server(sp -> glog("cap3: ferido " + n + "=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ferido_" + n))));
+            at(5, () -> server(sp -> glog("cap3: corpo " + n + " enviado=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:ferido_" + n))));
         }
-        at(20, () -> server(sp -> glog("cap3: parallax_9=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_9"))));
+        at(20, () -> server(sp -> { glog("cap3: parallax_9=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_9"));
+            var b = com.lanterna.parallax.RastroAneis.ferido(3);
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 4.5, 180, 10); }));
         // as sentinelas: duas ondas (o teste derrota cada uma depois da foto)
         for (int w = 1; w <= 2; w++) {
             final int onda = w;
@@ -4234,12 +4240,19 @@ public final class DevAutoTest {
             at(5, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(120),
                     m -> m.getTags().contains(com.lanterna.parallax.Despertar.CRIA)).forEach(m -> m.kill())));
         }
-        at(80, () -> shot("rastro_memoria_1"));
+        at(40, () -> shot("rastro_tavo"));
+        waitFor(emCena::get, 400);
+        at(60, () -> shot("rastro_memoria_1"));
         at(80, () -> shot("rastro_memoria_2"));
-        at(90, () -> shot("rastro_memoria_3"));
+        at(40, () -> shot("rastro_memoria_3"));
+        at(70, () -> shot("rastro_memoria_4"));
+        waitFor(() -> !emCena.get(), 200);
+        waitFor(emCena::get, 100);
+        at(80, () -> shot("rastro_tavo_envio"));
         waitFor(() -> mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getPlayerList().getPlayers().stream()
                 .allMatch(sp -> com.lanterna.mission.MissionManager.data(sp).isActive("parallax_10")), 400);
-        at(5, () -> server(sp -> glog("cap3: memoria=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:memoria") + " parallax_10=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_10"))));
+        at(5, () -> server(sp -> glog("cap3: memoria=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:memoria") + " parallax_10=" + com.lanterna.mission.MissionManager.data(sp).isActive("parallax_10")
+                + " projeções=" + sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(300), e -> e.role().startsWith("dario")).size())));
         // Oa: o Mestre Toran
         at(10, () -> server(sp -> { var oa = sp.server.getLevel(com.lanterna.space.SpaceBodies.byId("oa").dimension());
             oa.getChunk(0, 0);
@@ -4251,6 +4264,29 @@ public final class DevAutoTest {
         at(20, () -> shot("rastro_oa_fim"));
         at(5, () -> server(sp -> glog("cap3: oa=" + com.lanterna.fonte.FonteDados.chamado(sp, "parallax:oa") + " parallax_10 feita=" + com.lanterna.mission.MissionManager.data(sp).isDone("parallax_10"))));
         at(10, () -> { glog("FIM parallax3"); mc.stop(); });
+    }
+
+    /** 1.4.2: o comando /lantern saga pular. */
+    private static void scenePular() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        Runnable zera = () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) if (k.startsWith("necron_") || k.startsWith("parallax_")) com.lanterna.mission.MissionManager.abandon(sp, k);
+            d.completed().removeIf(k -> k.startsWith("necron_") || k.startsWith("parallax_"));
+            com.lanterna.necron.SagaNecron.tag(sp).remove("parallax_cap1"); com.lanterna.necron.SagaNecron.tag(sp).remove("proxima_saga"); });
+        Runnable mostra = () -> server(sp -> { var d = com.lanterna.mission.MissionManager.data(sp);
+            glog("pular: ativas=" + d.active().keySet().stream().filter(k -> k.startsWith("necron_") || k.startsWith("parallax_")).toList()
+                    + " necron feitas=" + d.completed().stream().filter(k -> k.startsWith("necron_")).count()
+                    + " parallax feitas=" + d.completed().stream().filter(k -> k.startsWith("parallax_")).sorted().toList()
+                    + " caminho=" + com.lanterna.necron.ProximaSaga.caminho(sp)); });
+        at(20, zera);
+        at(10, () -> server(sp -> sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "lantern saga pular parallax_cap2")));
+        at(10, mostra);
+        at(10, zera);
+        at(10, () -> server(sp -> sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "lantern saga pular necron")));
+        at(10, mostra);
+        at(200, mostra);
+        at(10, () -> { glog("FIM pular"); mc.stop(); });
     }
 
     private static void sceneParallax2() {
@@ -10865,6 +10901,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hiper2")) sceneHiper2();
         else if (ENABLED && SCENE.equals("hiper3")) sceneHiper3();
         else if (ENABLED && SCENE.equals("parallax3")) sceneParallax3();
+        else if (ENABLED && SCENE.equals("pular")) scenePular();
         else if (ENABLED && SCENE.equals("rota")) sceneRota();
         else if (ENABLED && SCENE.equals("emocoes")) sceneEmocoes();
         else if (ENABLED && SCENE.equals("necron")) sceneNecron();

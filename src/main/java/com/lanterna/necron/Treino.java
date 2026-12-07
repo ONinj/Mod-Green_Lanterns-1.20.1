@@ -50,7 +50,7 @@ public final class Treino {
     public static final int SERVOS_FENDA = 10;
     private static final Map<UUID, UUID> MESTRES = new HashMap<>();
 
-    private static String tropa(ServerPlayer p) {
+    public static String tropa(ServerPlayer p) {
         String t = SagaNecron.tag(p).getString("tropa");
         return Emocoes.aspecto(t) ? t : "green";
     }

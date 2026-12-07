@@ -164,6 +164,10 @@ public final class CenaMundo {
                 if (t == 180) som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.5f);
                 if (t == 250) som(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.5f);
             }
+            case "ferido_envio", "ferido_envio_vivo" -> {
+                if (t == 8) som(SoundEvents.BEACON_POWER_SELECT, 1f, 1.3f);
+                if (t == 40) som(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.5f);
+            }
             case "rastro_memoria" -> {
                 // a memória do anel: luz verde que vira amarela em volta do ferido, e o anel sendo arrancado
                 Vec3 f = anc(0);
@@ -216,6 +220,7 @@ public final class CenaMundo {
             case "porto_ataque" -> camAtaque(tt);
             case "porto_luz" -> camLuz(tt);
             case "rastro_memoria" -> camMemoria(tt);
+            case "ferido_envio", "ferido_envio_vivo" -> camEnvio(tt);
             default -> null; // parallax: a tela fica escura (a câmera não importa)
         };
     }
@@ -259,6 +264,18 @@ public final class CenaMundo {
     }
 
     /** A cidade de luz: o rosto do Dario, a cidade subindo vista do alto, e de novo ele (com o anel piscando amarelo). */
+    /** O ferido parte para Oa numa esfera verde: a câmera ao lado, depois acompanhando a esfera indo embora. */
+    private static double[] camEnvio(float tt) {
+        Vec3 ini = anc(0), frente = dir(ini, anc(1)), lado = lado(frente);
+        if (tt < 60) {
+            double ang = -0.6 + tt * 0.008;
+            Vec3 d = lado.scale(Math.cos(ang)).add(frente.scale(Math.sin(ang)));
+            return olhar(ini.add(d.scale(5.5 - tt * 0.02)).add(0, 1.6, 0), ini.add(0, 1, 0));
+        }
+        Vec3 alvo = ini.add(frente.scale(com.lanterna.parallax.RastroAneis.desloc(tt))).add(0, 1, 0);
+        return olhar(ini.add(lado.scale(4)).subtract(frente.scale(3)).add(0, 2, 0), alvo);
+    }
+
     /** A memória do anel: a câmera gira devagar em volta do ferido e, no fim, olha para longe, na direção de Oa. */
     private static double[] camMemoria(float tt) {
         Vec3 f = anc(0), oa = anc(1);
@@ -432,6 +449,8 @@ public final class CenaMundo {
                     new Legenda(180, 250, "parallax.lanterna.ataque_3"), new Legenda(258, 324, "parallax.lanterna.ataque_4")};
             case "porto_luz" -> new Legenda[]{new Legenda(8, 76, "parallax.lanterna.luz_1"), new Legenda(92, 170, "parallax.lanterna.luz_2"),
                     new Legenda(176, 236, "parallax.lanterna.luz_3"), new Legenda(246, 316, "parallax.lanterna.luz_4")};
+            case "ferido_envio" -> new Legenda[]{new Legenda(6, 56, "parallax.lanterna.envio_1"), new Legenda(66, 144, "parallax.lanterna.envio_2")};
+            case "ferido_envio_vivo" -> new Legenda[]{new Legenda(6, 56, "parallax.lanterna.vivo_1"), new Legenda(66, 144, "parallax.lanterna.vivo_2")};
             case "rastro_memoria" -> new Legenda[]{new Legenda(12, 80, "parallax.lanterna.memoria_1"), new Legenda(88, 148, "parallax.lanterna.memoria_2"),
                     new Legenda(156, 222, "parallax.lanterna.memoria_3"), new Legenda(232, 294, "parallax.lanterna.memoria_4")};
             case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),

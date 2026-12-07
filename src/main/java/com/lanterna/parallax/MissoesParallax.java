@@ -44,8 +44,7 @@ public final class MissoesParallax {
                     terra("parallax:busca_3", CidadePerdida.busca(3)), terra("parallax:busca_4", CidadePerdida.busca(4))), "parallax_7");
             case "parallax_7" -> m(id, List.of(terra("parallax:luz", CidadePerdida.praca())), "parallax_8");
             // Capítulo 3: O Rastro de Anéis
-            case "parallax_8" -> m(id, List.of(espaco("parallax:ferido_1", RastroAneis.ferido(1)), espaco("parallax:ferido_2", RastroAneis.ferido(2)),
-                    espaco("parallax:ferido_3", RastroAneis.ferido(3))), "parallax_9");
+            case "parallax_8" -> m(id, List.of(espaco("parallax:ferido_1", RastroAneis.ferido(1)), espaco("parallax:ferido_2", RastroAneis.ferido(2))), "parallax_9");
             case "parallax_9" -> m(id, List.of(espaco("parallax:memoria", RastroAneis.ferido(3))), "parallax_10");
             case "parallax_10" -> m(id, List.of(Objective.of(Type.FONTE, "parallax:oa", 1, "oa", PlanetLore.HUB)), null);
             default -> null;

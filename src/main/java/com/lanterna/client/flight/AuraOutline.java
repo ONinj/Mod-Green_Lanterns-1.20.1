@@ -17,6 +17,9 @@ public final class AuraOutline {
 
     /** Esse jogador deve aparecer com contorno agora? */
     public static boolean shouldOutline(Entity entity) {
+        // 1.4.2: o Dario Vale brilha como um Lanterna de anel ligado
+        if (entity instanceof com.lanterna.lore.entity.RaceEntity r && com.lanterna.client.lore.TerranoRenderer.brilho(r) >= 0)
+            return !r.isInvisible() && Minecraft.getInstance().player != null && Minecraft.getInstance().player.hasLineOfSight(r);
         if (!(entity instanceof Player player) || player.isInvisible()) return false;
         Minecraft mc = Minecraft.getInstance();
         if (!isActive(player) && !com.lanterna.client.fonte.ClientFonte.temAura(player.getId())) return false;
@@ -26,6 +29,7 @@ public final class AuraOutline {
 
     /** Cor do contorno (cor da Tropa), ou -1 se não for o caso. */
     public static int color(Entity entity) {
+        if (entity instanceof com.lanterna.lore.entity.RaceEntity r) return com.lanterna.client.lore.TerranoRenderer.brilho(r);
         if (!(entity instanceof Player player)) return -1;
         if (!isActive(player)) return com.lanterna.client.fonte.ClientFonte.corAura(player.getId());
         Minecraft mc = Minecraft.getInstance();

@@ -35,6 +35,12 @@ public final class LanternaCommand {
     private static final SuggestionProvider<CommandSourceStack> CORPS =
             (ctx, builder) -> SharedSuggestionProvider.suggestResource(CorpsManager.ids(), builder);
 
+    private static int pularSaga(CommandSourceStack src, net.minecraft.server.level.ServerPlayer p, String destino) {
+        var msg = com.lanterna.saga.PularSaga.pular(p, destino);
+        src.sendSuccess(() -> msg, true);
+        return 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("lantern")
 
@@ -45,6 +51,14 @@ public final class LanternaCommand {
                                 .executes(ctx -> acabar(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
                 .then(Commands.literal("rituals")
                         .executes(LanternaCommand::rituals))
+                // 1.4.2: operador: pula para uma saga/capítulo, contando o que vem antes como concluído
+                .then(Commands.literal("saga").requires(src -> src.hasPermission(2)).then(Commands.literal("pular")
+                        .then(Commands.argument("destino", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(com.lanterna.saga.PularSaga.DESTINOS, b))
+                                .executes(c -> pularSaga(c.getSource(), c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destino")))
+                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(c -> pularSaga(c.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
+                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destino")))))))
                 // 1.3.1: qualquer jogador: sai do hiperespaço na hora (socorro para o túnel preso)
                 .then(Commands.literal("hiper").then(Commands.literal("sair").executes(c -> {
                     net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
