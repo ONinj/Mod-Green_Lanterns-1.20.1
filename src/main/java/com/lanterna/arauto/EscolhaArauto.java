@@ -105,7 +105,8 @@ public final class EscolhaArauto {
         ModNetwork.sendTo(p, new Estado(ids, modos, te == null ? -1 : te.ordinal(),
                 (int) Math.max(0, t.getLong("espera1") - agora), (int) Math.max(0, t.getLong("espera2") - agora),
                 (int) Math.max(0, t.getLong("espera_forma") - agora), tf == null ? -1 : tf.ordinal(),
-                tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), tamanho(p)));
+                tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), tamanho(p),
+                (int) Math.max(0, t.getLong("espera_sentir") - agora), (int) Math.max(0, t.getLong("sentir_ate") - agora)));
     }
 
     /** Cliente → servidor: escolher a entidade (vazio = não muda) e o tamanho (<= 0 = não muda). */
@@ -120,15 +121,16 @@ public final class EscolhaArauto {
     }
 
     /** Servidor → cliente: as entidades (ordinal + modo), a escolhida, as esperas (ticks), a forma e o tamanho. */
-    public record Estado(int[] ids, int[] modos, int escolhida, int espera1, int espera2, int esperaForma, int forma, int formaFalta, float tamanho) {
+    public record Estado(int[] ids, int[] modos, int escolhida, int espera1, int espera2, int esperaForma, int forma, int formaFalta, float tamanho,
+                         int esperaSentir, int sentirFalta) {
         public static void encode(Estado m, FriendlyByteBuf b) {
             b.writeVarIntArray(m.ids); b.writeVarIntArray(m.modos); b.writeVarInt(m.escolhida + 1);
             b.writeVarInt(m.espera1); b.writeVarInt(m.espera2); b.writeVarInt(m.esperaForma); b.writeVarInt(m.forma + 1); b.writeVarInt(m.formaFalta);
-            b.writeFloat(m.tamanho);
+            b.writeFloat(m.tamanho); b.writeVarInt(m.esperaSentir); b.writeVarInt(m.sentirFalta);
         }
         public static Estado decode(FriendlyByteBuf b) {
             return new Estado(b.readVarIntArray(), b.readVarIntArray(), b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt() - 1, b.readVarInt(), b.readFloat());
+                    b.readVarInt() - 1, b.readVarInt(), b.readFloat(), b.readVarInt(), b.readVarInt());
         }
         public static void handle(Estado m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.ArautoHud.receber(m));

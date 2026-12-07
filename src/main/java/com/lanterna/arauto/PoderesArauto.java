@@ -126,6 +126,7 @@ public final class PoderesArauto {
     }
 
     public static void pedir(ServerPlayer p, int acao) {
+        if (acao == 4) { Sentir.pedir(p); EscolhaArauto.enviar(p); return; }   // 1.8.2: Sentir (Alt+F)
         String e = entidadeDe(p);
         if (e == null) { p.displayClientMessage(Component.translatable("arauto.lanterna.nao_arauto").withStyle(ChatFormatting.GRAY), true); return; }
         if (acao == 3) { transformar(p, e); return; }

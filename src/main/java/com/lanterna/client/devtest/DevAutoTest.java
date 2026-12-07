@@ -4440,6 +4440,35 @@ public final class DevAutoTest {
         at(20, () -> { glog("AUTOTEST done"); mc.stop(); });
     }
 
+    /** 1.8.2: Sentir (Alt+F): as entidades e os Arautos no mapa estelar por 1 minuto. */
+    private static void sceneSentir() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode creative"); mc.options.hideGui = false; server(sp -> {
+            sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring green");
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            for (var t : com.lanterna.baterias.Tropa.values()) com.lanterna.arauto.Arautos.prender(sp.server, t.nome);
+            sp.getPersistentData().remove("lanterna_arauto");
+            com.lanterna.arauto.EscolhaArauto.definir(sp, "verde", "confianca");
+            d.abandonar("vermelho", 0);   // vagando pelo espaço
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), 20000, 100, -60000, 0, 0);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(30, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(4)));
+        at(30, () -> server(sp -> glog("sentir: ate=" + sp.getPersistentData().getCompound("lanterna_arauto").getLong("sentir_ate") + " agora=" + sp.serverLevel().getGameTime()
+                + " ativo cliente=" + com.lanterna.client.entidades.SentirCliente.ativo())));
+        at(5, () -> shot("sentir_hud"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.screen.StarMapScreen()));
+        at(10, () -> { var s = mc.screen; if (s != null) for (int i = 0; i < 8; i++) s.mouseScrolled(s.width * 0.4, s.height / 2.0, -1); });
+        at(15, () -> shot("sentir_mapa"));
+        // de novo: ainda na espera
+        at(5, () -> { mc.setScreen(null); com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(4)); });
+        // acaba depois de 1 minuto
+        at(5, () -> server(sp -> sp.getPersistentData().getCompound("lanterna_arauto").putLong("sentir_ate", sp.serverLevel().getGameTime() + 20)));
+        at(80, () -> glog("sentir: depois de acabar, ativo cliente=" + com.lanterna.client.entidades.SentirCliente.ativo()));
+        at(5, () -> shot("sentir_hud_espera"));
+        at(20, () -> { glog("AUTOTEST done"); mc.stop(); });
+    }
+
     private static void sceneCarga5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("gamemode survival"); cmd("lantern ring green"); });
@@ -11504,6 +11533,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("oficina")) sceneOficina();
         else if (ENABLED && SCENE.equals("energia")) sceneEnergia();
         else if (ENABLED && SCENE.equals("arautobarra")) sceneArautoBarra();
+        else if (ENABLED && SCENE.equals("sentirarauto")) sceneSentir();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();
         else if (ENABLED && SCENE.equals("visao")) sceneVisao();

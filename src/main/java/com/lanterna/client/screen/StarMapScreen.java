@@ -517,6 +517,9 @@ public class StarMapScreen extends Screen {
         }
 
         renderPerigos(g, mouseX, mouseY, labels);
+        // 1.8.2: o Sentir do Arauto (as entidades e os outros Arautos, por 1 minuto)
+        com.lanterna.client.entidades.SentirCliente.desenhar(g, font, x -> mapX + mapW / 2.0 + (x - viewX) / zoom, z -> mapY + mapH / 2.0 + (z - viewZ) / zoom,
+                mapX, mapY, mapX + mapW, mapY + mapH, mouseX, mouseY);
 
         // 1.0.1: as suas naves, com um ícone
         for (int i = 0; i + 1 < naves.length; i += 2) {

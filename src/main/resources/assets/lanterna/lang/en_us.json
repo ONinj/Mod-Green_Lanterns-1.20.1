@@ -4758,5 +4758,13 @@
   "arauto.lanterna.transformado": "transformed",
   "arauto.lanterna.escolha_dica": "Click an entity: Alt+X and Alt+C are its powers, Alt+V the transformation.",
   "arauto.lanterna.tamanho_dica": "Everyone sees the same size (and the F5 camera follows it).",
-  "arauto.lanterna.tamanho": "Form size: %sx"
+  "arauto.lanterna.tamanho": "Form size: %sx",
+  "key.lanterna.arauto_sentir": "Herald: sense the entities and the Heralds",
+  "arauto.lanterna.sentir": "Sense",
+  "arauto.lanterna.sentir_so_arauto": "Only a Herald can sense the entities.",
+  "arauto.lanterna.sentir_inicio": "You sense the entities and the Heralds across the universe (see the map, J)",
+  "arauto.lanterna.sentir_marca.0": "%s (imprisoned in the Source)",
+  "arauto.lanterna.sentir_marca.1": "%s (with %s)",
+  "arauto.lanterna.sentir_marca.2": "%s (wandering)",
+  "arauto.lanterna.sentir_mapa": "Sensing: %ss"
 }

@@ -27,12 +27,13 @@ public final class ArautoHud {
     static int[] ids = new int[0], modos = new int[0];
     static int escolhida = -1, forma = -1;
     static float tamanho = 1f;
-    private static int espera1, espera2, esperaForma, formaFalta;
+    private static int espera1, espera2, esperaForma, formaFalta, esperaSentir, sentirFalta;
     private static long recebido;
 
     public static void receber(EscolhaArauto.Estado m) {
         ids = m.ids(); modos = m.modos(); escolhida = m.escolhida(); forma = m.forma(); tamanho = m.tamanho();
         espera1 = m.espera1(); espera2 = m.espera2(); esperaForma = m.esperaForma(); formaFalta = m.formaFalta();
+        esperaSentir = m.esperaSentir(); sentirFalta = m.sentirFalta();
         var mc = Minecraft.getInstance();
         recebido = mc.level == null ? 0 : mc.level.getGameTime();
     }
@@ -77,7 +78,7 @@ public final class ArautoHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator() || ids.length == 0 || escolhida < 0) return;
         int x = width / 2 + 91 + 12, y = height - SLOT - 2;
-        int largura = SLOT * 4 + 18;
+        int largura = SLOT * 5 + 18;
         if (x + largura > width - 2) return;
         Tropa t = Tropa.values()[escolhida];
         int cor = t.cor, modo = modo(escolhida);
@@ -94,6 +95,16 @@ public final class ArautoHud {
         boolean transformado = forma >= 0;
         float f = transformado ? 1f - Math.min(1f, falta(formaFalta) / (120f * 20)) : frac(falta(esperaForma), 180 * 20);
         slot(g, x2 + SLOT * 2, y, new ItemStack(Items.NETHER_STAR), KeyBindings.ARAUTO_FORMA, cor, f, modo == EscolhaArauto.BENCAO, false, transformado);
+        // 1.8.2: Sentir (só Arautos): enquanto dura, a barra mostra o tempo; depois, a espera
+        boolean arauto = false;
+        for (int md : modos) if (md != EscolhaArauto.BENCAO) arauto = true;
+        boolean sentindo = falta(sentirFalta) > 0;
+        float fs = sentindo ? 1f - falta(sentirFalta) / (60f * 20) : frac(falta(esperaSentir), 180 * 20);
+        slot(g, x2 + SLOT * 3, y, new ItemStack(Items.ENDER_EYE), KeyBindings.ARAUTO_SENTIR, cor, fs, !arauto, false, sentindo);
+        if (sentindo) {
+            String s2 = (falta(sentirFalta) + 19) / 20 + "s";
+            g.drawString(font, s2, x2 + SLOT * 4 - 2 - font.width(s2), y - 10, 0xFFE0B0FF, true);
+        }
         if (transformado) {
             String s = (falta(formaFalta) + 19) / 20 + "s";
             g.drawString(font, s, x2 + SLOT * 3 - 2 - font.width(s), y - 10, Hud.argb(cor, 255), true);
