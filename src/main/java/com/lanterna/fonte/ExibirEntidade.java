@@ -34,17 +34,20 @@ public final class ExibirEntidade {
         return Commands.literal("entity").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("nome", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(NOMES.stream(), java.util.stream.Stream.of("all", "clear")), b))
-                        .executes(c -> exec(c, 1f))
-                        .then(Commands.argument("tamanho", FloatArgumentType.floatArg(0.2f, 200f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho")))));
+                        .executes(c -> exec(c, 1f, true))
+                        .then(Commands.argument("tamanho", FloatArgumentType.floatArg(0.2f, 200f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), true))
+                                // 1.6.2: em carne (pele, o padrão) ou em energia
+                                .then(Commands.literal("pele").executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), true)))
+                                .then(Commands.literal("energia").executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), false)))));
     }
 
-    private static int exec(CommandContext<CommandSourceStack> c, float tam) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int exec(CommandContext<CommandSourceStack> c, float tam, boolean pele) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         String nome = StringArgumentType.getString(c, "nome").toLowerCase();
         String dim = p.level().dimension().location().toString();
         var para = PacketDistributor.DIMENSION.with(() -> p.level().dimension());
         if (nome.equals("clear")) {
-            ModNetwork.CHANNEL.send(para, new Mostrar(dim, -1, 0, 0, 0, 0, 0));
+            ModNetwork.CHANNEL.send(para, new Mostrar(dim, -1, 0, 0, 0, 0, 0, false));
             c.getSource().sendSuccess(() -> Component.translatable("cmd.lanterna.entity.limpo"), false);
             return 1;
         }
@@ -57,7 +60,7 @@ public final class ExibirEntidade {
                 double a = Math.toRadians(p.getYRot() + (i - 3) * 17);
                 Vec3 dir = new Vec3(-Math.sin(a), 0, Math.cos(a));
                 Vec3 at = p.position().add(dir.scale(24 * tam)).add(0, 2 * tam, 0);
-                ModNetwork.CHANNEL.send(para, new Mostrar(dim, i, at.x, at.y, at.z, 90 - (float) Math.toDegrees(a), tam));
+                ModNetwork.CHANNEL.send(para, new Mostrar(dim, i, at.x, at.y, at.z, 90 - (float) Math.toDegrees(a), tam, pele));
             }
             c.getSource().sendSuccess(() -> Component.translatable("cmd.lanterna.entity.todas"), false);
             return 7;
@@ -69,19 +72,20 @@ public final class ExibirEntidade {
         if (i < 0) { c.getSource().sendFailure(Component.translatable("cmd.lanterna.entity.nao", String.join(", ", NOMES))); return 0; }
         // longe o bastante para caber inteira na tela (no tamanho 50 ela fica do tamanho de um planeta)
         Vec3 at = p.position().add(olhar.scale(9 * tam)).add(0, 2 * Math.min(tam, 3), 0);
-        ModNetwork.CHANNEL.send(para, new Mostrar(dim, i, at.x, at.y, at.z, giro, tam));
+        ModNetwork.CHANNEL.send(para, new Mostrar(dim, i, at.x, at.y, at.z, giro, tam, pele));
         int ii = i;
         c.getSource().sendSuccess(() -> Component.translatable("cmd.lanterna.entity.ok", NOMES.get(ii)), false);
         return 1;
     }
 
     /** tropa = -1 limpa tudo nessa dimensão. */
-    public record Mostrar(String dim, int tropa, double x, double y, double z, float giro, float escala) {
+    public record Mostrar(String dim, int tropa, double x, double y, double z, float giro, float escala, boolean pele) {
         public static void encode(Mostrar m, FriendlyByteBuf b) {
             b.writeUtf(m.dim); b.writeVarInt(m.tropa + 1); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.giro); b.writeFloat(m.escala);
+            b.writeBoolean(m.pele);
         }
         public static Mostrar decode(FriendlyByteBuf b) {
-            return new Mostrar(b.readUtf(), b.readVarInt() - 1, b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat());
+            return new Mostrar(b.readUtf(), b.readVarInt() - 1, b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readBoolean());
         }
         public static void handle(Mostrar m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.EntidadesBateria.exibir(m));

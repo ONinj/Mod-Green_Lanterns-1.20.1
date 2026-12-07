@@ -468,7 +468,7 @@ public final class PoderesArauto {
             Vec3 v = ondeVaga(t, agora);
             Vec3 frente = ondeVaga(t, agora + 200).subtract(v);
             float giro = (float) Math.toDegrees(Math.atan2(frente.x, -frente.z));
-            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, 70f);
+            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, 70f, true);
             for (ServerPlayer q : espaco.players()) ModNetwork.sendTo(q, msg);
         }
     }

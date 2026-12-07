@@ -10,11 +10,13 @@ import org.joml.Matrix4f;
  * Cada forma é desenhada duas vezes: a casca (cor da Tropa, mais transparente) e o miolo (mais claro), o que dá o
  * aspecto de energia viva. As juntas usam esferas no mesmo ponto onde os tubos se encontram (nada fica desconectado).
  */
-public final class Luz3D {
+public class Luz3D {
     final PoseStack ps;
     final VertexConsumer vc;
     final float r, g, b, rc, gc, bc;
     float alfa = 1, tempo;
+    /** 1.6.2: a próxima forma é osso (chifre, garra, dente): a versão de pele (Pele3D) usa a textura de osso. */
+    boolean osso;
 
     Luz3D(PoseStack ps, VertexConsumer vc, int cor, float tempo) {
         this.ps = ps; this.vc = vc; this.tempo = tempo;

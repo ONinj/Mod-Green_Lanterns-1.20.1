@@ -5822,6 +5822,27 @@ public final class DevAutoTest {
         at(20, () -> { mc.options.hideGui = false; glog("FIM selo"); mc.stop(); });
     }
 
+    /** 1.6.2: as sete entidades em carne (Pele3D): de lado (3/4), de dia, e o rosto de perto. */
+    private static void sceneCarne() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        palco(mc);
+        at(20, () -> { cmd("time set 6000"); server(sp -> { sp.teleportTo(sp.serverLevel(), 0.5, 203, 11.5, 180, 8); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }); });
+        at(20, () -> { mc.options.hideGui = true; com.lanterna.client.entidades.EntidadesBateria.vitrinePele = true; });
+        for (var t : com.lanterna.baterias.Tropa.values()) {
+            at(10, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = t; com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = 140;
+                com.lanterna.client.entidades.EntidadesBateria.vitrinePos = new net.minecraft.world.phys.Vec3(0.5, 201.5, 0.5);
+                server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 201.2, 6.0, 180, 8)); });
+            at(25, () -> shot("pele_" + t.nome));
+            // o rosto: de frente (a frente é -z no desenho, girado 140 graus)
+            at(2, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrineGiro = 220;
+                server(sp -> sp.teleportTo(sp.serverLevel(), 0.5, 202.2, 4.8, 180, 14)); });
+            at(20, () -> shot("pele_rosto_" + t.nome));
+        }
+        at(5, () -> { com.lanterna.client.entidades.EntidadesBateria.vitrine = null; com.lanterna.client.entidades.EntidadesBateria.vitrinePele = false; mc.options.hideGui = false; });
+        at(10, () -> { glog("FIM pele"); mc.stop(); });
+    }
+
     /** 0.60.6: as sete criaturas de luz (vitrine), de lado (3/4). */
     private static void sceneCriaturas() {
         Minecraft mc = Minecraft.getInstance();
@@ -11165,7 +11186,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("fluxo")) sceneFluxo();
         else if (ENABLED && SCENE.equals("trajes3")) sceneTrajes3();
         else if (ENABLED && SCENE.equals("luzaura")) sceneLuzAura();
-        else if (ENABLED && SCENE.equals("pele")) scenePele();
+        else if (ENABLED && SCENE.equals("carne")) sceneCarne();
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
@@ -11175,6 +11196,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("veskai")) sceneVesKai();
         else if (ENABLED && SCENE.equals("nokferidos")) sceneNokFeridos();
         else if (ENABLED && SCENE.equals("feridos")) sceneFeridos();
+        else if (ENABLED && SCENE.equals("carne")) sceneCarne();
         else if (ENABLED && SCENE.equals("arauto2")) sceneArauto2();
         else if (ENABLED && SCENE.equals("construtos2")) sceneConstrutos2();
         else if (ENABLED && SCENE.equals("integra")) sceneIntegra();

@@ -81,9 +81,9 @@ public final class CriaturasLuz {
         for (int k = -4; k <= 4; k++) {
             double ang = k * 0.32;
             Vec3 d = h.add(Math.sin(ang) * 1.3, -1.2, -2.2 - Math.cos(ang) * 0.8);
-            l.tubo(d, d.add(0, -0.55, 0), 0.13, 0.01);                       // dentes de cima
+            dente(l, d, d.add(0, -0.55, 0), 0.13);                           // dentes de cima
             Vec3 e = h.add(Math.sin(ang) * 1.15, -1.6 - abre, -2.2 - Math.cos(ang) * 0.7);
-            l.tubo(e, e.add(0, 0.45, 0), 0.11, 0.01);                        // dentes de baixo
+            dente(l, e, e.add(0, 0.45, 0), 0.11);                            // dentes de baixo
         }
         for (int s = -1; s <= 1; s += 2) {
             l.olho(h.add(s * 1.25, 0.35, -2.7), 0.28);                       // olhos pequenos, dos lados
@@ -149,7 +149,16 @@ public final class CriaturasLuz {
 
     /** Garra/chifre/dente: um cone curvo e grosso na base. */
     static void garra(Luz3D l, Vec3 base, Vec3 meio, Vec3 ponta, double r) {
+        l.osso = true;
         l.cadeia(liso(5, base, meio, ponta), raios(5, r, r * 0.7, r * 0.4, r * 0.15));
+        l.osso = false;
+    }
+
+    /** Dente reto (cone de osso). */
+    static void dente(Luz3D l, Vec3 a, Vec3 z, double r) {
+        l.osso = true;
+        l.tubo(a, z, r, 0.01);
+        l.osso = false;
     }
 
     // ===================== Parallax =====================
@@ -326,7 +335,7 @@ public final class CriaturasLuz {
         l.cadeia(new Vec3[]{cab.add(0, -0.8, 0), cab.add(0, -1.0 - boca, -1.6), cab.add(0, -1.05 - boca, -2.7)}, new double[]{0.75, 0.5, 0.3});
         for (int k = 0; k < 4; k++) {
             Vec3 d = cab.add(0.45 - k * 0.3, -0.8, -1.2 - k * 0.45);
-            l.tubo(d, d.add(0, -0.5, 0), 0.12, 0.01);
+            dente(l, d, d.add(0, -0.5, 0), 0.12);
         }
         for (int s = -1; s <= 1; s += 2) {
             l.olho(cab.add(s * 0.8, 0.35, -0.9), 0.26);
