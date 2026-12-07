@@ -259,7 +259,7 @@ public class StarMapScreen extends Screen {
     public static double[] naves = new double[0];
 
     /** Marca na borda do mapa um planeta de Tropa que está fora da tela (com o nome e a distância). */
-    private void bordaPlaneta(GuiGraphics g, Destinations.Destination d, int x, int y) {
+    private void bordaPlaneta(GuiGraphics g, Destinations.Destination d, int x, int y, java.util.List<int[]> usados) {
         int cx = mapX + mapW / 2, cy = mapY + mapH / 2;
         double dx = x - cx, dy = y - cy;
         double k = Math.min((mapW / 2.0 - 8) / Math.max(1e-6, Math.abs(dx)), (mapH / 2.0 - 8) / Math.max(1e-6, Math.abs(dy)));
@@ -272,6 +272,15 @@ public class StarMapScreen extends Screen {
         int w = (int) (font.width(txt) * 0.75);
         int tx = Mth.clamp(ex - w / 2, mapX + 2, mapX + mapW - w - 2);
         int ty = ey > cy ? ey - 12 : ey + 6;
+        // sem encavalar com os nomes de outros planetas na borda: desce (ou sobe) até achar lugar
+        int passo = ey > cy ? -9 : 9;
+        for (int i = 0; i < 12; i++) {
+            boolean livre = true;
+            for (int[] o : usados) if (tx < o[2] && tx + w > o[0] && ty < o[3] && ty + 8 > o[1]) { livre = false; break; }
+            if (livre) break;
+            ty += passo;
+        }
+        usados.add(new int[]{tx, ty, tx + w, ty + 8});
         g.pose().pushPose();
         g.pose().translate(tx, ty, 0);
         g.pose().scale(0.75f, 0.75f, 1);
@@ -319,12 +328,13 @@ public class StarMapScreen extends Screen {
         String hoverId = null;
         java.util.List<Destinations.Destination> desenhar = new java.util.ArrayList<>(destinations);
         if (!query.isEmpty()) for (var d : shown) if (desenhar.stream().noneMatch(o -> o.id().equals(d.id()))) desenhar.add(d);
+        java.util.List<int[]> bordas = new java.util.ArrayList<>();
         for (var d : desenhar) {
             boolean match = bate(d);
             int x = sx(d.center().x), y = sy(d.center().z);
             if (x < mapX - 40 || x > mapX + mapW + 40 || y < mapY - 40 || y > mapY + mapH + 40) {
                 // os planetas das Tropas aparecem sempre: fora da tela, um ponto na borda do mapa aponta para eles
-                if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) bordaPlaneta(g, d, x, y);
+                if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) bordaPlaneta(g, d, x, y, bordas);
                 continue;
             }
             int r = Math.max(2, (int) (d.radius() / zoom));

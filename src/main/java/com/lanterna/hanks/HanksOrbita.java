@@ -68,6 +68,8 @@ public final class HanksOrbita {
             Dados d = new Dados();
             if (t.contains("x")) d.c = new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"));
             d.salvo = t.contains("x");
+            // mundos antigos: o Hanks estava no lugar de antes (o universo ficou maior); vai para o lugar novo
+            if (d.salvo && d.c.x == 42000 && d.c.z == -30000) d.c = PADRAO;
             return d;
         }
 

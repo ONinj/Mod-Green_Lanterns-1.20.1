@@ -154,14 +154,14 @@ public final class Setores {
             }
             case TROPA -> {
                 cor = com.lanterna.corps.BuiltinCorps.colorOf(LanternaMod.id(st.tropa));
-                Component nome = Component.translatable("corps.lanterna." + st.tropa + ".full");
+                Component nome = Component.translatable("corps.lanterna." + st.tropa);
                 sub = st.tropa.equals(minhaTropa) ? Component.translatable("setor.lanterna.sua_tropa", nome)
                         : Component.translatable("setor.lanterna.outra_tropa", nome);
             }
             case MORTO -> {
                 cor = 0x8A8A9A;
                 sub = st.tropa.isEmpty() || "black".equals(st.tropa) ? Component.translatable("setor.lanterna.morto")
-                        : Component.translatable("setor.lanterna.morto_tropa", Component.translatable("corps.lanterna." + st.tropa + ".full"));
+                        : Component.translatable("setor.lanterna.morto_tropa", Component.translatable("corps.lanterna." + st.tropa));
             }
             default -> {
                 cor = 0xCFCFCF;

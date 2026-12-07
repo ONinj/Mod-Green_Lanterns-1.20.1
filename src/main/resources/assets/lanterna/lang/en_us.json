@@ -4260,11 +4260,11 @@
   "hall.lanterna.placa_santuario": "Shadow Shrine",
   "hall.lanterna.placa_santuario2": "Orange Corps",
   "setor.lanterna.titulo": "Sector %s",
-  "setor.lanterna.sua_tropa": "your Corps' territory (%s)",
-  "setor.lanterna.outra_tropa": "territory of the %s",
+  "setor.lanterna.sua_tropa": "your Corps (%s)",
+  "setor.lanterna.outra_tropa": "%s territory",
   "setor.lanterna.nao_conquistado": "unclaimed sector",
   "setor.lanterna.morto": "dead sector: no sign of life",
-  "setor.lanterna.morto_tropa": "dead sector: the %s fell here",
+  "setor.lanterna.morto_tropa": "dead sector (%s)",
   "setor.lanterna.proibido": "FORBIDDEN SECTOR",
   "setor.lanterna.proibido_sub": "Sector %s · the ring trembles. Something old waits here."
 }

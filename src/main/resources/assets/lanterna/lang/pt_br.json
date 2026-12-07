@@ -4260,11 +4260,11 @@
   "hall.lanterna.placa_santuario": "Salão da Sombra",
   "hall.lanterna.placa_santuario2": "Tropa Laranja",
   "setor.lanterna.titulo": "Setor %s",
-  "setor.lanterna.sua_tropa": "território da sua Tropa (%s)",
-  "setor.lanterna.outra_tropa": "território da %s",
+  "setor.lanterna.sua_tropa": "sua Tropa (%s)",
+  "setor.lanterna.outra_tropa": "território %s",
   "setor.lanterna.nao_conquistado": "setor não conquistado",
   "setor.lanterna.morto": "setor morto: nenhum sinal de vida",
-  "setor.lanterna.morto_tropa": "setor morto: a %s caiu aqui",
+  "setor.lanterna.morto_tropa": "setor morto (%s)",
   "setor.lanterna.proibido": "SETOR PROIBIDO",
   "setor.lanterna.proibido_sub": "Setor %s · o anel treme. Algo antigo espera aqui."
 }
