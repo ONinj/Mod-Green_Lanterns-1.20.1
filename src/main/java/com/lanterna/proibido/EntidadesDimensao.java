@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class EntidadesDimensao {
-    public static final float ESCALA = 16f;
+    public static final float ESCALA = 4f;
     private static final String DIM = SetorProibido.ENTIDADES.location().toString();
     /** O centro do passeio de cada entidade (null = ainda não achado; NaN = o bioma não existe perto). */
     private static Vec3[] centros;
@@ -55,11 +55,11 @@ public final class EntidadesDimensao {
     /** Onde a entidade está agora: uma volta larga e torta em torno do centro (uns 3 minutos por volta), rente ao chão. */
     static Vec3 onde(ServerLevel l, Tropa t, Vec3 c, long tempo) {
         double a = tempo / (180.0 * 20) * Math.PI * 2 * (t.ordinal() % 2 == 0 ? 1 : -1) + t.ordinal() * 0.9;
-        double x = c.x + Math.cos(a) * 46 + Math.cos(a * 2.3 + 1) * 12;
-        double z = c.z + Math.sin(a) * 46 + Math.sin(a * 1.7) * 12;
+        double x = c.x + Math.cos(a) * 22 + Math.cos(a * 2.3 + 1) * 6;
+        double z = c.z + Math.sin(a) * 22 + Math.sin(a * 1.7) * 6;
         int chao = l.getChunkSource().getGenerator().getBaseHeight((int) x, (int) z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
         // as que voam ou nadam (Íon, Adara, Prosélito) ficam um pouco acima do chão
-        double sobe = switch (t) { case VERDE, AZUL, INDIGO -> 8 + Math.sin(a * 3) * 3; default -> 0.5; };
+        double sobe = switch (t) { case VERDE, AZUL, INDIGO -> 5 + Math.sin(a * 3) * 2; default -> 0.5; };
         return new Vec3(x, Math.max(chao, l.getSeaLevel()) + sobe, z);
     }
 
@@ -71,12 +71,17 @@ public final class EntidadesDimensao {
             var achou = l.findClosestBiome3d(h -> h.is(chave), BlockPos.ZERO.atY(100), 2400, 32, 64);
             if (achou != null) {
                 BlockPos b = achou.getFirst();
-                // longe do portão para não nascer em cima de quem chega
-                if (b.getX() * (double) b.getX() + b.getZ() * (double) b.getZ() < 70 * 70) {
-                    double ang = Math.atan2(b.getZ(), b.getX());
-                    b = new BlockPos((int) (Math.cos(ang) * 90), b.getY(), (int) (Math.sin(ang) * 90));
+                // o ponto mais perto fica na beira do bioma: entra nele (o mais fundo que ainda é o bioma, com folga para a volta)
+                double ang = Math.atan2(b.getZ(), b.getX());
+                if (b.getX() == 0 && b.getZ() == 0) ang = Math.PI * 2 * t.ordinal() / 7;
+                BlockPos melhor = b;
+                for (int passo = 200; passo >= 40; passo -= 20) {
+                    int x = b.getX() + (int) (Math.cos(ang) * passo), z = b.getZ() + (int) (Math.sin(ang) * passo);
+                    if (bioma(l, x, z, chave) && bioma(l, x + 32, z, chave) && bioma(l, x - 32, z, chave) && bioma(l, x, z + 32, chave) && bioma(l, x, z - 32, chave)) {
+                        melhor = new BlockPos(x, 0, z); break;
+                    }
                 }
-                r[t.ordinal()] = new Vec3(b.getX(), 0, b.getZ());
+                r[t.ordinal()] = new Vec3(melhor.getX(), 0, melhor.getZ());
             } else {
                 double ang = Math.PI * 2 * t.ordinal() / 7;
                 r[t.ordinal()] = new Vec3(Math.cos(ang) * 260, 0, Math.sin(ang) * 260);
@@ -84,6 +89,13 @@ public final class EntidadesDimensao {
             LanternaMod.LOGGER.info("Lanterna: {} passeia em volta de {}, {}", t.nome, (int) r[t.ordinal()].x, (int) r[t.ordinal()].z);
         }
         return r;
+    }
+
+    /** O bioma num ponto, pelo gerador (sem carregar o chunk). */
+    private static boolean bioma(ServerLevel l, int x, int z, ResourceKey<net.minecraft.world.level.biome.Biome> chave) {
+        var gen = l.getChunkSource().getGenerator();
+        int y = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
+        return gen.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, l.getChunkSource().randomState().sampler()).is(chave);
     }
 
     /** As posições (para o teste e para quem quiser mostrar no mapa). */

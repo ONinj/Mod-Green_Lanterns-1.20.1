@@ -6327,10 +6327,10 @@ public final class DevAutoTest {
                 var e = com.lanterna.proibido.EntidadesDimensao.centro(sp.server, t);
                 var l = sp.serverLevel();
                 double ang = t.ordinal() * 1.3;
-                var de = e.add(Math.cos(ang) * 34, 0, Math.sin(ang) * 34);
+                var de = e.add(Math.cos(ang) * 30, 0, Math.sin(ang) * 30);
                 int chao = l.getChunkSource().getGenerator().getBaseHeight((int) de.x, (int) de.z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
-                de = new net.minecraft.world.phys.Vec3(de.x, Math.max(chao, e.y) + 14, de.z);
-                cam[0] = de; cam[1] = e.add(0, 6, 0);
+                de = new net.minecraft.world.phys.Vec3(de.x, Math.max(chao, e.y) + 9, de.z);
+                cam[0] = de; cam[1] = e.add(0, 3, 0);
                 var bioma = l.getBiome(net.minecraft.core.BlockPos.containing(e)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
                 glog("dim: " + t.nome + " em " + (int) e.x + "," + (int) e.y + "," + (int) e.z + " bioma=" + bioma);
                 sp.teleportTo(l, de.x, de.y, de.z, 0, 0); sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
