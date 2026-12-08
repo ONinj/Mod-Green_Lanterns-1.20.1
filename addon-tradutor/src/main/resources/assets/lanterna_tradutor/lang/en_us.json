@@ -12,5 +12,16 @@
   "tradutor.lanterna_tradutor.falha.outro": "(no translation: DeepL error, see the server log)",
   "key.lanterna_tradutor.ligar": "Turn translator on/off",
   "tradutor.lanterna_tradutor.ligado": "Ring Translator on",
-  "tradutor.lanterna_tradutor.desligado": "Ring Translator off"
+  "tradutor.lanterna_tradutor.desligado": "Ring Translator off",
+  "tradutor.lanterna_tradutor.sem_servidor": "(the server doesn't have the Ring Translator: no bubble)",
+  "tradutor.lanterna_tradutor.pronto": "Ring Translator: speech recognition ready. Go ahead and talk!",
+  "tradutor.lanterna_tradutor.estado": "Ring Translator: ",
+  "tradutor.lanterna_tradutor.estado.ligado": "on",
+  "tradutor.lanterna_tradutor.estado.desligado": "OFF",
+  "tradutor.lanterna_tradutor.estado.servidor_ok": "server has the translator",
+  "tradutor.lanterna_tradutor.estado.servidor_nao": "server WITHOUT the translator",
+  "tradutor.lanterna_tradutor.estado.voz_ok": "voice chat ok",
+  "tradutor.lanterna_tradutor.estado.voz_nao": "voice chat NOT found",
+  "tradutor.lanterna_tradutor.estado.fala": "you speak: %s",
+  "tradutor.lanterna_tradutor.estado.dica_ligar": "Press ' (next to Enter) to turn the translator on."
 }

@@ -50,18 +50,41 @@ public final class Teclas {
         private static int contador;
 
         @SubscribeEvent
-        public static void entrou(ClientPlayerNetworkEvent.LoggingIn e) { leituraEnviada = null; }
+        public static void entrou(ClientPlayerNetworkEvent.LoggingIn e) { leituraEnviada = null; aviso = 100; }
+
+        /** 1.3.1: uns 5 s depois de entrar, uma linha no chat com o estado do tradutor (ligado, servidor, voice chat). */
+        private static int aviso = -1;
+
+        private static void avisar(Minecraft mc) {
+            boolean servidor = Rede.CANAL.isRemotePresent(mc.getConnection().getConnection());
+            boolean ligado = Config.ATIVO.get();
+            Component c = Component.translatable("tradutor.lanterna_tradutor.estado").withStyle(ChatFormatting.AQUA)
+                    .append(Component.translatable(ligado ? "tradutor.lanterna_tradutor.estado.ligado" : "tradutor.lanterna_tradutor.estado.desligado")
+                            .withStyle(ligado ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable(servidor ? "tradutor.lanterna_tradutor.estado.servidor_ok" : "tradutor.lanterna_tradutor.estado.servidor_nao")
+                            .withStyle(servidor ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable(Ouvido.vozAchada ? "tradutor.lanterna_tradutor.estado.voz_ok" : "tradutor.lanterna_tradutor.estado.voz_nao")
+                            .withStyle(Ouvido.vozAchada ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable("tradutor.lanterna_tradutor.estado.fala", idiomaFala().toUpperCase()).withStyle(ChatFormatting.GRAY));
+            mc.player.displayClientMessage(c, false);
+            if (!ligado) mc.player.displayClientMessage(Component.translatable("tradutor.lanterna_tradutor.estado.dica_ligar").withStyle(ChatFormatting.YELLOW), false);
+        }
 
         @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent e) {
             if (e.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.getConnection() == null) return;
+            if (aviso > 0 && --aviso == 0) avisar(mc);
             while (LIGAR.consumeClick()) {
                 boolean ligado = !Config.ATIVO.get();
                 Config.ATIVO.set(ligado);
                 mc.gui.setOverlayMessage(Component.translatable(ligado ? "tradutor.lanterna_tradutor.ligado" : "tradutor.lanterna_tradutor.desligado")
                         .withStyle(ligado ? ChatFormatting.GREEN : ChatFormatting.RED), false);
+                avisar(mc);
             }
             while (TROCAR.consumeClick()) {
                 String novo = Idiomas.PT.equals(idiomaFala()) ? Idiomas.EN : Idiomas.PT;

@@ -25,8 +25,14 @@ public final class Ouvido {
     private static final Reamostrador REAMOSTRA = new Reamostrador();
 
     /** Chamado pelo Simple Voice Chat com 20 ms de áudio do seu microfone (48 000 amostras por segundo). */
+    /** 1.3.1: quantos pedaços de áudio do microfone chegaram (para o aviso). */
+    public static volatile long recebidos;
+    /** 1.3.1: o Simple Voice Chat achou o tradutor (fica aqui, e não no plugin, para não carregar as classes do voice chat sem ele). */
+    public static volatile boolean vozAchada;
+
     public static void audio(short[] a) {
         if (a == null || !Config.ATIVO.get()) return;
+        recebidos++;
         if (linha == null) iniciar();
         FILA.offer(a.clone());
     }
@@ -99,7 +105,13 @@ public final class Ouvido {
     private static void enviar(String t, String idioma) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
-            if (mc.getConnection() == null || !Rede.CANAL.isRemotePresent(mc.getConnection().getConnection())) return;
+            if (mc.getConnection() == null) return;
+            if (!Rede.CANAL.isRemotePresent(mc.getConnection().getConnection())) {
+                // 1.3.1: o servidor não tem o tradutor: mostra o que entendeu e avisa por que não vai balão
+                mc.gui.setOverlayMessage(Component.literal("[" + idioma.toUpperCase() + "] " + t + "  ").withStyle(ChatFormatting.GRAY)
+                        .append(Component.translatable("tradutor.lanterna_tradutor.sem_servidor").withStyle(ChatFormatting.RED)), false);
+                return;
+            }
             Rede.CANAL.sendToServer(new Rede.Fala(t, idioma));
             // você vê na hora o que o anel entendeu (a tradução chega logo depois, no chat)
             mc.gui.setOverlayMessage(Component.literal("[" + idioma.toUpperCase() + "] " + t).withStyle(ChatFormatting.GRAY), false);

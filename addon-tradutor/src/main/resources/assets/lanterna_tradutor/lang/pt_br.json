@@ -12,5 +12,16 @@
   "tradutor.lanterna_tradutor.falha.outro": "(sem tradução: erro do DeepL, veja o log do servidor)",
   "key.lanterna_tradutor.ligar": "Ligar/desligar o tradutor",
   "tradutor.lanterna_tradutor.ligado": "Tradutor do Anel ligado",
-  "tradutor.lanterna_tradutor.desligado": "Tradutor do Anel desligado"
+  "tradutor.lanterna_tradutor.desligado": "Tradutor do Anel desligado",
+  "tradutor.lanterna_tradutor.sem_servidor": "(o servidor não tem o Tradutor do Anel: sem balão)",
+  "tradutor.lanterna_tradutor.pronto": "Tradutor do Anel: reconhecimento de voz pronto. Pode falar!",
+  "tradutor.lanterna_tradutor.estado": "Tradutor do Anel: ",
+  "tradutor.lanterna_tradutor.estado.ligado": "ligado",
+  "tradutor.lanterna_tradutor.estado.desligado": "DESLIGADO",
+  "tradutor.lanterna_tradutor.estado.servidor_ok": "servidor com tradutor",
+  "tradutor.lanterna_tradutor.estado.servidor_nao": "servidor SEM o tradutor",
+  "tradutor.lanterna_tradutor.estado.voz_ok": "voice chat ok",
+  "tradutor.lanterna_tradutor.estado.voz_nao": "voice chat NÃO achado",
+  "tradutor.lanterna_tradutor.estado.fala": "você fala: %s",
+  "tradutor.lanterna_tradutor.estado.dica_ligar": "Aperte ~ (ao lado do Ç) para ligar o tradutor."
 }

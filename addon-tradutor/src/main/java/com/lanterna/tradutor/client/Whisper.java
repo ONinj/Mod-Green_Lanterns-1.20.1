@@ -40,6 +40,11 @@ public final class Whisper {
             if (ctx == null) erro = "o modelo não abriu";
             // ao fechar o jogo, espera a frase que está sendo ouvida terminar (senão o jogo fecha com erro)
             Runtime.getRuntime().addShutdownHook(new Thread(() -> { synchronized (Whisper.class) { ctx = null; } }, "Tradutor - fechar Whisper"));
+            if (ctx != null) net.minecraft.client.Minecraft.getInstance().execute(() -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("tradutor.lanterna_tradutor.pronto")
+                        .withStyle(net.minecraft.ChatFormatting.GREEN), false);
+            });
             TradutorMod.LOGGER.info("Tradutor do Anel: Whisper pronto em {} ms ({})", System.currentTimeMillis() - t0, jni.getSystemInfo());
         } catch (Throwable t) {
             erro = String.valueOf(t);

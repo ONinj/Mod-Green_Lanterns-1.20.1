@@ -95,3 +95,15 @@ desse jogador.
 
 **Erros de tradução são normais.** O reconhecimento de voz às vezes entende uma palavra errada, principalmente
 com barulho ou microfone ruim.
+
+## Se o balão não aparecer
+
+Uns 5 segundos depois de entrar no servidor aparece no chat uma linha assim:
+
+`Tradutor do Anel: ligado · servidor com tradutor · voice chat ok · você fala: PT`
+
+- **DESLIGADO**: aperte ~ (ao lado do Ç).
+- **servidor SEM o tradutor**: coloque o mesmo .jar do tradutor na pasta `mods` do servidor.
+- **voice chat NÃO achado**: instale o Simple Voice Chat no seu jogo.
+- Na primeira vez que você fala, aparece "reconhecimento de voz pronto". Se nunca aparecer, o Voice Chat não está
+  mandando a sua voz (confira o microfone nas opções do Voice Chat, tecla V).

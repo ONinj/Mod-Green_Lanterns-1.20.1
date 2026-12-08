@@ -13,11 +13,13 @@ import de.maxhenkel.voicechat.api.events.EventRegistration;
  */
 @ForgeVoicechatPlugin
 public class TradutorPlugin implements VoicechatPlugin {
+
     @Override
     public String getPluginId() { return TradutorMod.MODID; }
 
     @Override
     public void initialize(VoicechatApi api) {
+        Ouvido.vozAchada = true;
         TradutorMod.LOGGER.info("Tradutor do Anel: Simple Voice Chat encontrado");
     }
 
