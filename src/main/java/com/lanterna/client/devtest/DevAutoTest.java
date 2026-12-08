@@ -6310,6 +6310,41 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM ajuda102"); mc.stop(); });
     }
 
+    /** 1.8.3: as sete entidades com pele, cada uma no seu bioma da Dimensão das Entidades, e o capítulo novo do guia. */
+    private static void sceneDimEntidades() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("gamemode creative"); mc.options.hideGui = true; server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            d.libertar("verde", sp.getUUID(), sp.getGameProfile().getName(), "confianca", 100, 100, sp.serverLevel().getGameTime());
+            sp.getAbilities().invulnerable = true; sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            sp.teleportTo(sp.server.getLevel(com.lanterna.proibido.SetorProibido.ENTIDADES), 0.5, 200, 0.5, 0, 20);
+        }); });
+        at(80, () -> glog("dim: em " + mc.player.level().dimension().location()));
+        for (com.lanterna.baterias.Tropa t : com.lanterna.baterias.Tropa.values()) {
+            net.minecraft.world.phys.Vec3[] cam = new net.minecraft.world.phys.Vec3[2];
+            at(10, () -> server(sp -> {
+                var e = com.lanterna.proibido.EntidadesDimensao.centro(sp.server, t);
+                var l = sp.serverLevel();
+                double ang = t.ordinal() * 1.3;
+                var de = e.add(Math.cos(ang) * 34, 0, Math.sin(ang) * 34);
+                int chao = l.getChunkSource().getGenerator().getBaseHeight((int) de.x, (int) de.z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
+                de = new net.minecraft.world.phys.Vec3(de.x, Math.max(chao, e.y) + 14, de.z);
+                cam[0] = de; cam[1] = e.add(0, 6, 0);
+                var bioma = l.getBiome(net.minecraft.core.BlockPos.containing(e)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+                glog("dim: " + t.nome + " em " + (int) e.x + "," + (int) e.y + "," + (int) e.z + " bioma=" + bioma);
+                sp.teleportTo(l, de.x, de.y, de.z, 0, 0); sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            }));
+            at(90, () -> { var d = cam[1].subtract(mc.player.getEyePosition()).normalize();
+                look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(d.y))); });
+            at(5, () -> shot("dim_entidade_" + t.nome));
+        }
+        for (int i = 0; i < 6; i++) { int ii = i;
+            at(15, () -> { var s = com.lanterna.client.guia.GuiaScreen.em("arautos"); mc.setScreen(s); for (int k = 0; k < ii; k++) s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT, 0, 0); });
+            at(20, () -> shot("dim_guia_" + ii)); }
+        at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
+    }
+
     /** 1.0.2: o presente dos Zaëlith (a pista da missão de Zamaron). */
     private static void sceneZaelith() {
         Minecraft mc = Minecraft.getInstance();
@@ -11534,6 +11569,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("energia")) sceneEnergia();
         else if (ENABLED && SCENE.equals("arautobarra")) sceneArautoBarra();
         else if (ENABLED && SCENE.equals("sentirarauto")) sceneSentir();
+        else if (ENABLED && SCENE.equals("dimentidades")) sceneDimEntidades();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();
         else if (ENABLED && SCENE.equals("visao")) sceneVisao();
