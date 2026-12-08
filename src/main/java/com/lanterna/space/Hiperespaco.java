@@ -286,6 +286,33 @@ public final class Hiperespaco {
         }
     }
 
+    /**
+     * 1.8.4: quem voa no mesmo hiperespaço se vê: cada um recebe a lista dos outros do grupo (o líder e quem entrou
+     * junto) e o lugar de cada um na fila; o cliente desenha os outros ao lado, dentro do túnel.
+     */
+    private static void avisarJuntos(net.minecraft.server.MinecraftServer server) {
+        Map<UUID, java.util.List<UUID>> grupos = new HashMap<>();
+        for (var e : SALTOS.entrySet()) if (e.getValue().lider != null && SALTOS.containsKey(e.getValue().lider))
+            grupos.computeIfAbsent(e.getValue().lider, k -> new java.util.ArrayList<>(java.util.List.of(k))).add(e.getKey());
+        for (var g : grupos.values()) {
+            int n = g.size();
+            UUID[] ids = g.toArray(new UUID[0]);
+            String[] nomes = new String[n];
+            int[] filas = new int[n], cores = new int[n];
+            for (int i = 0; i < n; i++) {
+                ServerPlayer q = server.getPlayerList().getPlayer(ids[i]);
+                Salto s = SALTOS.get(ids[i]);
+                nomes[i] = q == null ? "" : q.getGameProfile().getName();
+                filas[i] = s == null || s.lider == null ? 0 : s.fila;
+                cores[i] = s == null ? 0xFFFFFF : s.cor;
+            }
+            for (UUID u : g) {
+                ServerPlayer q = server.getPlayerList().getPlayer(u);
+                if (q != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Juntos(ids, nomes, filas, cores));
+            }
+        }
+    }
+
     /** Onde quem voa junto sai: atrás do líder, em fila, um pouco para os lados. */
     private static Vec3 atras(Vec3 fimLider, Vec3 dir, int fila) {
         Vec3 lado = dir.cross(new Vec3(0, 1, 0));
@@ -367,6 +394,7 @@ public final class Hiperespaco {
         tickNaves(e.getServer());
         if (SALTOS.isEmpty()) return;
         if (e.getServer().getTickCount() % 2 == 0) tocarRastros(e.getServer());
+        if (e.getServer().getTickCount() % 20 == 7) avisarJuntos(e.getServer());
         for (UUID id : new java.util.ArrayList<>(SALTOS.keySet())) {
             Salto s = SALTOS.get(id);
             ServerPlayer p = e.getServer().getPlayerList().getPlayer(id);
@@ -438,6 +466,25 @@ public final class Hiperespaco {
     }
 
     // ===================== pacotes =====================
+
+    /** 1.8.4: servidor → quem voa junto: todos do grupo (uuid, nome, lugar na fila, cor do anel). */
+    public record Juntos(UUID[] ids, String[] nomes, int[] filas, int[] cores) {
+        public static void encode(Juntos m, FriendlyByteBuf b) {
+            b.writeVarInt(m.ids.length);
+            for (int i = 0; i < m.ids.length; i++) { b.writeUUID(m.ids[i]); b.writeUtf(m.nomes[i], 32); b.writeVarInt(m.filas[i]); b.writeInt(m.cores[i]); }
+        }
+        public static Juntos decode(FriendlyByteBuf b) {
+            int n = Math.min(32, b.readVarInt());
+            UUID[] ids = new UUID[n]; String[] nm = new String[n]; int[] f = new int[n], c = new int[n];
+            for (int i = 0; i < n; i++) { ids[i] = b.readUUID(); nm[i] = b.readUtf(32); f[i] = b.readVarInt(); c[i] = b.readInt(); }
+            return new Juntos(ids, nm, f, c);
+        }
+        public static void handle(Juntos m, Supplier<NetworkEvent.Context> ctx) {
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.lanterna.client.flight.JuntosNoTunel.receber(m));
+            ctx.get().setPacketHandled(true);
+        }
+    }
 
     /** Cliente pede para entrar (com a direção e a velocidade do anel) ou sair. */
     public record Pedido(boolean entrar, double dx, double dy, double dz, double vel, double limite) {

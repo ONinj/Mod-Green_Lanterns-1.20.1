@@ -6345,6 +6345,35 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
     }
 
+    /** 1.8.4: os companheiros do mesmo hiperespaço aparecem ao lado, dentro do túnel. */
+    private static void sceneHiperJuntos() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            var b = com.lanterna.space.SpaceBodies.byId("oa");
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.center().x + 300, b.center().y, b.center().z - b.radius() - 450000, 0, 0);
+        }));
+        at(30, () -> { if (!com.lanterna.client.ClientRingData.flight) com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.network.ToggleFlightPacket()); });
+        at(40, () -> glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa"))));
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        java.util.UUID a = java.util.UUID.nameUUIDFromBytes("Lider".getBytes()), c = java.util.UUID.nameUUIDFromBytes("Amigo".getBytes());
+        Runnable grupo = () -> com.lanterna.client.flight.JuntosNoTunel.receber(new com.lanterna.space.Hiperespaco.Juntos(
+                new java.util.UUID[]{a, mc.player.getUUID(), c}, new String[]{"Lider", "Dev", "Amigo"}, new int[]{0, 1, 2}, new int[]{0x40FF60, 0x40FF60, 0xFFD040}));
+        for (int i = 0; i < 12; i++) at(20, grupo);
+        at(1, () -> { glog("juntos: no tunel=" + com.lanterna.client.flight.JuntosNoTunel.quantos()); mc.options.hideGui = true; });
+        at(5, () -> shot("hiperjuntos_1pessoa"));
+        at(5, () -> look(mc.player.getYRot() + 60, 10));
+        at(5, () -> shot("hiperjuntos_lado"));
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(com.lanterna.client.flight.HiperespacoCliente.yawEixo(), 15); });
+        at(10, () -> shot("hiperjuntos_f5"));
+        at(10, () -> { glog("FIM hiperjuntos"); mc.stop(); });
+    }
+
     /** 1.0.2: o presente dos Zaëlith (a pista da missão de Zamaron). */
     private static void sceneZaelith() {
         Minecraft mc = Minecraft.getInstance();
@@ -11570,6 +11599,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("arautobarra")) sceneArautoBarra();
         else if (ENABLED && SCENE.equals("sentirarauto")) sceneSentir();
         else if (ENABLED && SCENE.equals("dimentidades")) sceneDimEntidades();
+        else if (ENABLED && SCENE.equals("hiperjuntos")) sceneHiperJuntos();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();
         else if (ENABLED && SCENE.equals("visao")) sceneVisao();

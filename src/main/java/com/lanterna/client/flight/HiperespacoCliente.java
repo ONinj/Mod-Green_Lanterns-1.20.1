@@ -155,6 +155,7 @@ public final class HiperespacoCliente {
     /** 1.3.1: fecha o túnel na hora e desliga o piloto automático (o servidor encerrou o salto, ou trocou de mundo). */
     public static void resetar() {
         boolean estava = ativo;
+        JuntosNoTunel.limpar();
         ativo = false;
         carona = false;
         naveId = -1;
@@ -175,6 +176,7 @@ public final class HiperespacoCliente {
             return;
         }
         if (ativo) {
+            JuntosNoTunel.limpar();
             ativo = false;
             carona = false;
             // 1.0.3: na nave, o túnel fica aberto até a nave aparecer no destino (sem ver o ponto de partida no meio)

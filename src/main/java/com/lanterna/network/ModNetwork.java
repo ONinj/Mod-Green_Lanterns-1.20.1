@@ -385,6 +385,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.arauto.PoderesArauto.Acao.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.PoderesArauto.Acao::encode).decoder(com.lanterna.arauto.PoderesArauto.Acao::decode)
                 .consumerMainThread(com.lanterna.arauto.PoderesArauto.Acao::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Juntos.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.space.Hiperespaco.Juntos::encode).decoder(com.lanterna.space.Hiperespaco.Juntos::decode)
+                .consumerMainThread(com.lanterna.space.Hiperespaco.Juntos::handle).add();
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Seguir.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.space.Hiperespaco.Seguir::encode).decoder(com.lanterna.space.Hiperespaco.Seguir::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Seguir::handle).add();

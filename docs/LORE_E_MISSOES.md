@@ -2304,3 +2304,6 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 ## 1.8.3 — As entidades na Dimensão e o guia
 - As sete entidades, com pele, passeiam gigantes pela Dimensão das Entidades, cada uma no seu bioma (o ponto do bioma mais perto do portão). Andam devagar em volta (uns 3 minutos por volta), rente ao chão; Íon, Adara e o Prosélito flutuam um pouco acima. Chegando perto, elas olham, rugem e dão o bote (só o susto).
 - Guia do Portador (F9): capítulo novo **Entidades e Arautos** (as sete entidades e os caminhos, o que o Arauto ganha, a barra das entidades e o tamanho da forma, o Sentir, o Setor Proibido e a Dimensão, os comandos). Gerado por `ferramentas/guia_arautos.py`.
+
+## 1.8.4 — Juntos no hiperespaço
+- Quem entra no hiperespaço de outro jogador (seguindo pelo mapa ou encostando no rastro) agora vê os companheiros ao lado, dentro do mesmo túnel, com a pele de cada um, deitados como quem voa: o líder no meio, os outros alternando à esquerda e à direita. O servidor manda a lista do grupo a cada segundo.
