@@ -221,6 +221,7 @@ public final class HiperespacoCliente {
             float some = r.fimEm < 0 ? 1f : 1f - Mth.clamp((agora + pt - r.fimEm) / 160f, 0, 1);
             // 1.9.8: quem saltou transformado deixa um rastro do tamanho da criatura, saindo do peito dela
             float fs = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(en.getKey());
+            if (fs > 0) continue;   // 2.1.1: transformado, sem rastro no hiperespaço
             float kr = fs > 0 ? Math.min(40f, Math.max(1f, com.lanterna.arauto.CorpoDaForma.LARGURA * fs * 0.75f)) : 1f;
             double alt = fs > 0 ? com.lanterna.arauto.CorpoDaForma.centro(fs) : 0.9;
             Vec3 a = r.inicio.add(0, alt, 0).subtract(cam), b = r.inicio.add(0, alt, 0).add(r.dir.scale(comp)).subtract(cam);

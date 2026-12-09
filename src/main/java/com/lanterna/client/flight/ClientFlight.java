@@ -526,7 +526,7 @@ public final class ClientFlight {
             Vec3 c = player.position().add(0, 0.9, 0).subtract(dir.scale(2.5));
             var rnd = player.getRandom();
             for (int i = 0; i < 2; i++)
-                player.level().addParticle(GlowOrbOptions.of(lighten(ClientRingData.color, 0.3f), 0.12f), c.x + (rnd.nextDouble() - 0.5) * 0.5,
+                if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(player.getId())) player.level().addParticle(GlowOrbOptions.of(lighten(ClientRingData.color, 0.3f), 0.12f), c.x + (rnd.nextDouble() - 0.5) * 0.5,
                         c.y + (rnd.nextDouble() - 0.5) * 0.5, c.z + (rnd.nextDouble() - 0.5) * 0.5, 0, 0, 0);
         }
         if (hyperSpeed < MAX_BOOST * 0.9) {
@@ -609,7 +609,7 @@ public final class ClientFlight {
             Vec3 off = new Vec3(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5).normalize().scale(1.2);
             Vec3 p = front.add(off);
             Vec3 vel = off.scale(-0.12).add(player.getDeltaMovement());
-            player.level().addParticle(GlowOrbOptions.of(color, 0.08f + charge * 0.1f), p.x, p.y, p.z, vel.x, vel.y, vel.z);
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(player.getId())) player.level().addParticle(GlowOrbOptions.of(color, 0.08f + charge * 0.1f), p.x, p.y, p.z, vel.x, vel.y, vel.z);
         }
         if (player.tickCount % 6 == 0) {
             player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_AMBIENT,
@@ -763,7 +763,7 @@ public final class ClientFlight {
             Vec3 dir = a.scale(Math.cos(ang)).add(b.scale(Math.sin(ang)));
             Vec3 p = center.add(dir.scale(0.6));
             Vec3 vel = dir.scale(speed).add(drift);
-            player.level().addParticle(GlowOrbOptions.of(lighten(color, 0.35f), 0.3f), p.x, p.y, p.z, vel.x, vel.y, vel.z);
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(player.getId())) player.level().addParticle(GlowOrbOptions.of(lighten(color, 0.35f), 0.3f), p.x, p.y, p.z, vel.x, vel.y, vel.z);
         }
     }
 
@@ -772,7 +772,7 @@ public final class ClientFlight {
         var rnd = player.getRandom();
         for (int i = 0; i < 24; i++) {
             double a = i * (Math.PI * 2 / 24);
-            player.level().addParticle(GlowOrbOptions.of(color, 0.18f + rnd.nextFloat() * 0.12f),
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(player.getId())) player.level().addParticle(GlowOrbOptions.of(color, 0.18f + rnd.nextFloat() * 0.12f),
                     player.getX() + Math.cos(a) * 0.4, player.getY() + 0.1, player.getZ() + Math.sin(a) * 0.4,
                     Math.cos(a) * 0.18, 0.02, Math.sin(a) * 0.18);
         }
@@ -1023,7 +1023,7 @@ public final class ClientFlight {
             int c = rnd.nextInt(6) == 0 ? lighten(color, 0.45f) : color;
             float size = 0.10f + rnd.nextFloat() * 0.16f;
             Vec3 drift = look.scale(-0.015).add(0, 0.003, 0);
-            player.level().addParticle(GlowOrbOptions.of(c, size), p.x, p.y, p.z, drift.x, drift.y, drift.z);
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(player.getId())) player.level().addParticle(GlowOrbOptions.of(c, size), p.x, p.y, p.z, drift.x, drift.y, drift.z);
         }
     }
 

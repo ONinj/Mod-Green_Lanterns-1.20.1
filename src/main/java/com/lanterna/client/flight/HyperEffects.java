@@ -81,6 +81,9 @@ public final class HyperEffects {
             boolean auto = ClientFlight.isAutopilot(p);
             boolean hyper = ClientFlight.isHyper(p);
             Deque<Vec3> path = ClientFlight.path(p);
+            // 2.1.1: transformado, a criatura não deixa rastro (nem tubo atrás, nem linhas de vento)
+            boolean semRastro = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(p.getId()) > 0;
+            if (semRastro) path = null;
             if (!auto && !hyper && path == null) continue;
             any = true;
 
@@ -103,7 +106,7 @@ public final class HyperEffects {
             } else if (hyper) {
                 cone(vc, m, cam, center, dir, color, time, cam.distanceTo(center) < 2.5 * K ? 0.3f : 1f);
                 final int c2 = color; final Vec3 cc = center, dd = dir; final int id = p.getId(); final float kk = K;
-                if (!firstPerson) glowPass.add(() -> { K = kk; windLines(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, cc, dd, c2, time, id); K = 1f; });
+                if (!firstPerson && !semRastro) glowPass.add(() -> { K = kk; windLines(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, cc, dd, c2, time, id); K = 1f; });
                 if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.2 * K, 0.38f, false);
             } else if (path != null) {
                 tube(vc, m, cam, center, dir, path, color, time, 0.14 * K, 0.25f, false);
