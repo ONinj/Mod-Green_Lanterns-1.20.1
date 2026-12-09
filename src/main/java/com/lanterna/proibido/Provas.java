@@ -55,7 +55,7 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Provas {
-    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja", "azul");
+    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja", "azul", "indigo", "violeta");
     public static final String SOMBRA = "lanterna_sombra";
     private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
 
@@ -181,6 +181,8 @@ public final class Provas {
             if (t == Tropa.VERMELHO) { if (n == 1) arena(l, c); else fonteVinganca(l, c); }
             else if (t == Tropa.LARANJA) { if (n == 1) cofre(l, c); else ninho(l, c); }
             else if (t == Tropa.AZUL) { if (n == 1) santuario(l, c); else ninhoAdara(l, c); }
+            else if (t == Tropa.INDIGO) { if (n == 1) templo(l, c); else torreCajado(l, c); }
+            else if (t == Tropa.VIOLETA) { if (n == 1) coracao(l, c); else trono(l, c); }
             else if (n == 1) altar(l, c); else poco(l, c);
             d.numerar(k, c.getY());
             d.marcar(k);
@@ -240,6 +242,8 @@ public final class Provas {
 
     /** Chegou ao lugar n da prova? (h2 = distância na horizontal ao quadrado, dy = altura em relação ao chão do lugar) */
     static boolean chegou(Tropa t, int n, double h2, double dy) {
+        if (t == Tropa.INDIGO) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 6 && dy > 16 && dy < 24;
+        if (t == Tropa.VIOLETA) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 5 : h2 < 9 && dy > 13 && dy < 21;
         if (t == Tropa.AZUL) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 12 && dy > 17 && dy < 26;
         if (t == Tropa.LARANJA) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 5 : h2 < 9 && dy > 13 && dy < 22;
         if (t == Tropa.VERMELHO) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 6 : h2 < 9 && dy > 15 && dy < 24;
@@ -305,6 +309,115 @@ public final class Provas {
         s(l, c.offset(0, alto + 1, 2), Blocks.TURTLE_EGG.defaultBlockState());
         s(l, c.offset(1, alto + 1, -1), Blocks.SEA_LANTERN.defaultBlockState());
         s(l, c.offset(-1, alto + 1, 1), Blocks.SEA_LANTERN.defaultBlockState());
+    }
+
+    /**
+     * O Templo Índigo (Prosélito): um zigurate de três degraus de pedra e vidro anil, com uma porta em cada lado e o
+     * altar com o cajado no meio da sala. É preciso entrar e pisar no altar.
+     */
+    private static void templo(ServerLevel l, BlockPos c) {
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
+            BlockPos b = c.offset(dx, 0, dz);
+            int m = Math.max(Math.abs(dx), Math.abs(dz));
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            for (int y = 1; y <= 12; y++) {
+                int degrau = y <= 4 ? 9 : y <= 8 ? 7 : 5;           // os três degraus do zigurate
+                boolean parede = m == degrau || (y == 4 && m > 7) || (y == 8 && m > 5) || (y == 12 && m <= 5);
+                boolean dentro = m < degrau && y < 12;
+                boolean porta = y <= 3 && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) && m == 9;
+                BlockState bs;
+                if (m > degrau) bs = Blocks.AIR.defaultBlockState();
+                else if (porta) bs = Blocks.AIR.defaultBlockState();
+                else if (parede) bs = (y % 4 == 2 && (dx + dz) % 3 == 0) ? Blocks.BLUE_STAINED_GLASS.defaultBlockState() : Blocks.DEEPSLATE_TILES.defaultBlockState();
+                else bs = dentro && y >= 4 && m > 5 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                s(l, b.above(y), bs);
+            }
+            if (m < 9) s(l, b, (dx * dx + dz * dz) % 5 == 0 ? Blocks.LAPIS_BLOCK.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        }
+        // o altar e o cajado
+        s(l, c, Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        s(l, c.offset(0, 1, -2), Blocks.END_ROD.defaultBlockState());
+        s(l, c.offset(0, 2, -2), Blocks.END_ROD.defaultBlockState());
+        s(l, c.offset(0, 3, -2), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+        for (int[] q : new int[][]{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) { s(l, c.offset(q[0], 1, q[1]), Blocks.SOUL_LANTERN.defaultBlockState()); }
+    }
+
+    /** A Torre do Cajado (Prosélito): um cajado de pedra de 18 blocos, com a ponta curva de cristal, e a escada em volta até o alto. */
+    private static void torreCajado(ServerLevel l, BlockPos c) {
+        int alto = 18;
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 5.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (int y = 1; y <= alto + 8; y++) s(l, b.above(y), r <= 1.2 && y <= alto ? Blocks.DEEPSLATE_BRICKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        for (int k = 0; k <= alto * 4; k++) {
+            double a = k * Math.PI * 2 / 14;
+            int y = 1 + k / 4;
+            if (y > alto) break;
+            for (double rr = 1.8; rr <= 3.0; rr += 0.6)
+                s(l, c.offset((int) Math.round(Math.cos(a) * rr), y, (int) Math.round(Math.sin(a) * rr)), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        }
+        // a plataforma no alto e a ponta curva do cajado (um gancho de cristal)
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (dx * dx + dz * dz <= 10) s(l, c.offset(dx, alto, dz), Blocks.LAPIS_BLOCK.defaultBlockState());
+        int[][] gancho = {{0, 1, -2}, {0, 2, -2}, {0, 3, -2}, {0, 4, -2}, {0, 5, -1}, {0, 5, 0}, {0, 5, 1}, {0, 4, 2}, {0, 3, 2}};
+        for (int[] g : gancho) s(l, c.offset(g[0], alto + g[1], g[2]), Blocks.AMETHYST_BLOCK.defaultBlockState());
+        s(l, c.offset(0, alto + 2, 2), Blocks.SEA_LANTERN.defaultBlockState());
+    }
+
+    /**
+     * O Coração de Cristal (Predador): uma câmara em forma de coração, de ametista e vidro rosa, com a entrada na ponta
+     * de baixo e o cristal do amor no meio. É preciso entrar até o cristal.
+     */
+    private static void coracao(ServerLevel l, BlockPos c) {
+        for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+            // a forma de coração no chão: dois círculos em cima e a ponta para o sul (+z)
+            double x = dx / 9.0, z = -dz / 9.0;
+            double f = Math.pow(x * x + z * z - 1, 3) - x * x * z * z * z;
+            boolean dentro = f <= 0, borda = dentro && (Math.pow((x * 1.15) * (x * 1.15) + (z * 1.15) * (z * 1.15) - 1, 3) - (x * 1.15) * (x * 1.15) * Math.pow(z * 1.15, 3) > 0);
+            BlockPos b = c.offset(dx, 0, dz);
+            if (!dentro) continue;
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.PURPUR_BLOCK.defaultBlockState());
+            s(l, b, borda ? Blocks.AMETHYST_BLOCK.defaultBlockState() : (dx + dz) % 2 == 0 ? Blocks.PINK_GLAZED_TERRACOTTA.defaultBlockState() : Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState());
+            boolean porta = dz >= 6 && Math.abs(dx) <= 1;
+            for (int y = 1; y <= 8; y++) s(l, b.above(y), borda && !(porta && y <= 3) ? (y >= 6 ? Blocks.PINK_STAINED_GLASS.defaultBlockState() : Blocks.AMETHYST_BLOCK.defaultBlockState())
+                    : y == 8 ? Blocks.PINK_STAINED_GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        s(l, c, Blocks.BUDDING_AMETHYST.defaultBlockState());
+        s(l, c.offset(0, 1, -2), Blocks.AMETHYST_BLOCK.defaultBlockState());
+        s(l, c.offset(0, 2, -2), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+        for (int[] q : new int[][]{{-4, -3}, {4, -3}, {-2, 3}, {2, 3}}) s(l, c.offset(q[0], 1, q[1]), Blocks.PINK_CANDLE.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 3).setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+    }
+
+    /** O Trono de Zamaron (Predador): um trono de ametista no alto de uma coluna de 15 blocos, com escadaria em volta. */
+    private static void trono(ServerLevel l, BlockPos c) {
+        int alto = 15;
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 6.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.PURPUR_BLOCK.defaultBlockState());
+            for (int y = 1; y <= alto + 6; y++) s(l, b.above(y), r <= 2.2 && y <= alto ? Blocks.PURPUR_PILLAR.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        for (int k = 0; k <= alto * 4; k++) {
+            double a = k * Math.PI * 2 / 18;
+            int y = 1 + k / 4;
+            if (y > alto) break;
+            for (double rr = 2.8; rr <= 4.2; rr += 0.7)
+                s(l, c.offset((int) Math.round(Math.cos(a) * rr), y, (int) Math.round(Math.sin(a) * rr)), Blocks.PURPUR_SLAB.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        }
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (dx * dx + dz * dz <= 11) s(l, c.offset(dx, alto, dz), Blocks.AMETHYST_BLOCK.defaultBlockState());
+        // o trono: assento, encosto alto e braços
+        for (int dx = -1; dx <= 1; dx++) { s(l, c.offset(dx, alto + 1, -2), Blocks.PURPUR_BLOCK.defaultBlockState()); for (int y = 2; y <= 4; y++) s(l, c.offset(dx, alto + y, -2), Blocks.AMETHYST_BLOCK.defaultBlockState()); }
+        s(l, c.offset(0, alto + 5, -2), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+        s(l, c.offset(-2, alto + 1, -1), Blocks.PURPUR_STAIRS.defaultBlockState());
+        s(l, c.offset(2, alto + 1, -1), Blocks.PURPUR_STAIRS.defaultBlockState());
+        s(l, c.offset(-3, alto + 1, 2), Blocks.PINK_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+        s(l, c.offset(3, alto + 1, 2), Blocks.PINK_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
     }
 
     /**
@@ -460,7 +573,7 @@ public final class Provas {
             if (t == null) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 0);
             ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
-                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : t == Tropa.AZUL ? BossEvent.BossBarColor.BLUE : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : t == Tropa.AZUL ? BossEvent.BossBarColor.BLUE : t == Tropa.INDIGO ? BossEvent.BossBarColor.BLUE : t == Tropa.VIOLETA ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
             barra.setProgress(m.getHealth() / m.getMaxHealth());
             for (ServerPlayer q : l.players()) {
                 if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
@@ -471,7 +584,17 @@ public final class Provas {
             if (m.tickCount % 120 >= 40) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 1);
             m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
-            if (t == Tropa.AZUL) switch (vez) {
+            if (t == Tropa.INDIGO) switch (vez) {
+                case 0 -> FormaVerdadeira.salto(m, l, t.cor, 14);
+                case 1 -> FormaVerdadeira.compaixao(m, l, t.cor, 12, 60);
+                default -> FormaVerdadeira.luzEmprestada(m, l, t.cor);
+            }
+            else if (t == Tropa.VIOLETA) switch (vez) {
+                case 0 -> FormaVerdadeira.cristal(m, l, t.cor, 16, 1, 50);
+                case 1 -> FormaVerdadeira.abraco(m, l, t.cor, 10, 60);
+                default -> { FormaVerdadeira.grito(m, l, t.cor, 12, 7); m.heal(15); }
+            }
+            else if (t == Tropa.AZUL) switch (vez) {
                 case 0 -> FormaVerdadeira.luz(m, l, t.cor, 12, 5);
                 case 1 -> FormaVerdadeira.escudo(m, l, t.cor, 6, 100);
                 default -> { FormaVerdadeira.sobrecarga(m, l, t.cor, 14, 160); FormaVerdadeira.grito(m, l, t.cor, 12, 6); }

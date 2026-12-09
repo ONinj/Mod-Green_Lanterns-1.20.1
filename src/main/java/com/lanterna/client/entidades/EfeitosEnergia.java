@@ -296,6 +296,51 @@ public final class EfeitosEnergia {
                 anel(vc, m, R, 0, 0.5f, r, g, b, alfa * some, rolar, gom);
                 disco(vc, m, R * 0.85f, R, 0.06f, r, g, b, alfa * some * 0.4f, rolar, gom);
             }
+            case Efeito.PORTAL -> {
+                // o portal índigo: um anel em pé, virado para a direção do salto, que se abre girando com runas (espinhos)
+                // apontando para o meio, um véu escuro no centro e um anel de fora que pulsa; no fim ele se fecha num ponto
+                Vec3 d = new Vec3(e.dx(), e.dy(), e.dz());
+                if (d.lengthSqr() < 1e-6) d = new Vec3(0, 0, 1);
+                d = d.normalize();
+                Vec3 ref = Math.abs(d.y) < 0.95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+                Vec3 sd = d.cross(ref).normalize(), up = sd.cross(d).normalize();
+                float abre = t < 0.25f ? 1f - (1f - t / 0.25f) * (1f - t / 0.25f) : t > 0.75f ? (1f - t) / 0.25f : 1f;
+                float R = e.tam() * abre;
+                if (R > 0.02f) {
+                    float gira = agora * 0.15f;
+                    anelEm(vc, m, Vec3.ZERO, d, sd, up, R * (1 + infla), 0.28f * e.tam(), r, g, b, alfa, rolar * 3, 40);
+                    anelEm(vc, m, Vec3.ZERO, d, sd, up, R * 1.25f * (1 + 0.05f * Mth.sin(agora * 0.4f)), 0.08f * e.tam(), r, g, b, alfa * 0.6f, -rolar * 2, 40);
+                    // o véu: anéis cada vez menores, mais escuros no meio
+                    for (int k = 1; k <= 4; k++) anelEm(vc, m, d.scale(-0.02 * k), d, sd, up, R * (1 - k * 0.2f), 0.2f * R, r * 0.4f, g * 0.3f, b * 0.8f, alfa * 0.5f, rolar * (k + 1), 32);
+                    for (int k = 0; k < 8; k++) {
+                        float ang = gira + k * Mth.TWO_PI / 8;
+                        Vec3 radial = sd.scale(Mth.cos(ang)).add(up.scale(Mth.sin(ang)));
+                        espinho(vc, m, radial.scale(R * 1.05), radial.scale(R * 0.62).add(d.scale(0.15)), 0.16f * e.tam(), r, g, b, alfa, rolar + k);
+                    }
+                }
+            }
+            case Efeito.CRISTAL -> {
+                // a prisão de cristal: um prisma violeta de várias faces que cresce do chão em volta do preso, com pontas
+                // em cima e embaixo e brilho correndo pelas arestas; no fim racha (as faces se abrem) e some
+                Entity de = e.de() >= 0 ? mc.level.getEntity(e.de()) : null;
+                if (de != null) { Vec3 pe = de.getPosition(mc.getFrameTime()).subtract(o); ps.translate(pe.x, pe.y, pe.z); m = ps.last().pose(); }
+                float sobe = Math.min(1, t * 8), racha = t > 0.85f ? (t - 0.85f) / 0.15f : 0f;
+                float R = e.tam() * 0.9f + 0.3f, H = (de != null ? de.getBbHeight() : e.tam() * 2) * 1.15f * sobe;
+                int faces = 7;
+                for (int k = 0; k < faces; k++) {
+                    float a0 = k * Mth.TWO_PI / faces + 0.3f, a1 = (k + 1) * Mth.TWO_PI / faces + 0.3f;
+                    Vec3 fora = new Vec3(Mth.cos((a0 + a1) / 2), 0, Mth.sin((a0 + a1) / 2)).scale(racha * 1.5);
+                    Vec3 b0 = new Vec3(Mth.cos(a0) * R, 0, Mth.sin(a0) * R).add(fora), b1 = new Vec3(Mth.cos(a1) * R, 0, Mth.sin(a1) * R).add(fora);
+                    float al = alfa * (1 - racha) * (0.35f + 0.15f * Mth.sin(agora * 0.2f + k));
+                    quad(vc, m, b0, b1, b1.add(0, H, 0), b0.add(0, H, 0), r, g, b, al, k * 0.5f + rolar, k * 0.5f + 0.5f + rolar, 0, 1);
+                    // a ponta de cima e a de baixo (pirâmides)
+                    Vec3 topo = new Vec3(0, H + R * 0.9f, 0).add(fora), base = new Vec3(0, -R * 0.35f, 0).add(fora);
+                    quad(vc, m, b0.add(0, H, 0), b1.add(0, H, 0), topo, topo, r, g, b, al * 1.2f, 0, 1, 0, 1);
+                    quad(vc, m, b1, b0, base, base, r, g, b, al, 0, 1, 0, 1);
+                    // as arestas brilhando
+                    espinho(vc, m, b0, b0.add(0, H, 0), 0.06f + 0.04f * R, Math.min(1, r + 0.3f), Math.min(1, g + 0.3f), Math.min(1, b + 0.3f), alfa * (1 - racha), rolar + k);
+                }
+            }
             case Efeito.FURIA -> {
                 Entity ate = e.ate() >= 0 ? mc.level.getEntity(e.ate()) : null;
                 if (ate != null && ate.isAlive()) {

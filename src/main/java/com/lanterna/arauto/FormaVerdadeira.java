@@ -151,7 +151,19 @@ public final class FormaVerdadeira {
         ServerLevel l = p.serverLevel();
         p.displayClientMessage(Component.translatable("verdadeira.lanterna.poder." + e + "." + n).withStyle(s -> s.withColor(cor).withBold(true)), true);
         PoderesArauto.acaoForma(p, n == 2 ? 2 : 1);
-        if (e.equals("azul")) {
+        if (e.equals("indigo")) {
+            switch (n) {
+                case 1 -> salto(p, l, cor, 32);
+                case 2 -> compaixao(p, l, cor, 14, 100);
+                default -> luzEmprestada(p, l, cor);
+            }
+        } else if (e.equals("violeta")) {
+            switch (n) {
+                case 1 -> cristal(p, l, cor, 20, 3, 80);
+                case 2 -> abraco(p, l, cor, 12, 80);
+                default -> conversao(p, l, cor, 16, 300);
+            }
+        } else if (e.equals("azul")) {
             switch (n) {
                 case 1 -> luz(p, l, cor, 12, 8);
                 case 2 -> escudo(p, l, cor, 7, 200);
@@ -181,8 +193,180 @@ public final class FormaVerdadeira {
     public static int espera(String e, int n) {
         if ("vermelho".equals(e)) return new int[]{0, 8 * 20, 12 * 20, 35 * 20}[n];
         if ("laranja".equals(e)) return new int[]{0, 10 * 20, 16 * 20, 60 * 20}[n];
+        if ("indigo".equals(e)) return new int[]{0, 6 * 20, 18 * 20, 40 * 20}[n];
+        if ("violeta".equals(e)) return new int[]{0, 12 * 20, 16 * 20, 60 * 20}[n];
         if ("azul".equals(e)) return new int[]{0, 10 * 20, 25 * 20, 60 * 20}[n];
         return ESPERA_PODER[n];
+    }
+
+    // ===================== o Prosélito (a Compaixão) =====================
+
+    /**
+     * Salto Índigo: a Tribo Índigo se teletransporta com os cajados. Um portal se abre aqui e outro até 32 blocos à frente
+     * (para antes de paredes); quem estava perto do primeiro portal leva o choque da luz.
+     */
+    public static void salto(LivingEntity quem, ServerLevel l, int cor, double alcance) {
+        Vec3 de = quem.position(), olhar = quem.getLookAngle();
+        var hit = l.clip(new net.minecraft.world.level.ClipContext(quem.getEyePosition(), quem.getEyePosition().add(olhar.scale(alcance)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, quem));
+        Vec3 ate = hit.getLocation().subtract(olhar.scale(Math.max(1.5, quem.getBbWidth()))).subtract(0, quem.getEyeHeight(), 0);
+        if (ate.distanceTo(de) < 2) return;
+        float tam = Math.max(1.5f, quem.getBbHeight() * 0.7f);
+        Efeito.mandar(l, Efeito.PORTAL, de.add(0, quem.getBbHeight() / 2, 0), olhar, cor, tam, 24, -1, -1);
+        Efeito.mandar(l, Efeito.PORTAL, ate.add(0, quem.getBbHeight() / 2, 0), olhar, cor, tam, 24, -1, -1);
+        l.playSound(null, BlockPos.containing(de), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.4f, 0.6f);
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(3), x -> inimigo(quem, x)))
+            m.hurt(l.damageSources().indirectMagic(quem, quem), 5f);
+        if (quem instanceof ServerPlayer sp) sp.teleportTo(l, ate.x, ate.y, ate.z, sp.getYRot(), sp.getXRot());
+        else quem.teleportTo(ate.x, ate.y, ate.z);
+        quem.fallDistance = 0;
+        l.playSound(null, BlockPos.containing(ate), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.4f, 0.8f);
+    }
+
+    /**
+     * Compaixão Forçada: a luz índigo obriga quem está na frente a sentir a dor que causou. Os inimigos (até 14 blocos,
+     * num cone) ficam paralisados de remorso por 5 s, esquecem o alvo, e levam de volta o dano que eles mesmos causam.
+     */
+    public static void compaixao(LivingEntity quem, ServerLevel l, int cor, double alcance, int ticks) {
+        Vec3 olho = quem.getEyePosition(), olhar = quem.getLookAngle();
+        Efeito.mandar(l, Efeito.GRITO, olho, olhar, cor, (float) alcance, 30, quem.getId(), -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.6f, 0.5f);
+        l.playSound(null, quem.blockPosition(), SoundEvents.ALLAY_HURT, SoundSource.PLAYERS, 1.2f, 0.5f);
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(alcance), x -> inimigo(quem, x))) {
+            Vec3 d = m.position().add(0, m.getBbHeight() / 2, 0).subtract(olho);
+            if (d.length() > alcance || d.normalize().dot(olhar) < 0.35) continue;
+            double forca = m.getAttribute(Attributes.ATTACK_DAMAGE) != null ? m.getAttributeValue(Attributes.ATTACK_DAMAGE) : 4;
+            m.hurt(l.damageSources().indirectMagic(quem, quem), (float) Math.max(4, forca * 2));
+            if (m instanceof Mob mm) mm.setTarget(null);
+            m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 5));
+            m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 3));
+            if (m instanceof ServerPlayer) m.addEffect(new MobEffectInstance(MobEffects.CONFUSION, ticks, 0));
+            Efeito.mandar(l, Efeito.CORRENTES, m.position(), Vec3.ZERO, cor, 0.5f, ticks, m.getId(), m.getId());
+        }
+    }
+
+    /**
+     * Luz Emprestada: a Tribo Índigo usa a luz das outras Tropas. Sai um poder de outra entidade, ao acaso: a Luz da
+     * Esperança, o Grito do Pavor, o Vômito de Sangue ou o Roubo da Cobiça, na cor de quem emprestou.
+     */
+    public static void luzEmprestada(LivingEntity quem, ServerLevel l, int cor) {
+        Efeito.mandar(l, Efeito.PORTAL, quem.position().add(0, quem.getBbHeight() / 2, 0), new Vec3(0, 1, 0), cor, Math.max(2, quem.getBbWidth()), 20, -1, -1);
+        int vez = l.random.nextInt(4);
+        if (quem instanceof ServerPlayer sp)
+            sp.displayClientMessage(Component.translatable("verdadeira.lanterna.emprestada", Arautos.entidade(new String[]{"azul", "amarelo", "vermelho", "laranja"}[vez])).withStyle(ChatFormatting.BLUE), true);
+        switch (vez) {
+            case 0 -> luz(quem, l, Tropa.AZUL.cor, 12, 8);
+            case 1 -> grito(quem, l, Tropa.AMARELO.cor, 16, 14);
+            case 2 -> vomito(quem, l, Tropa.VERMELHO.cor, 14, 6);
+            default -> roubo(quem, l, Tropa.LARANJA.cor, 14, 6);
+        }
+    }
+
+    // ===================== o Predador (o Amor) =====================
+
+    /**
+     * Prisão de Cristal: como as Safiras Estelares, o Predador prende quem ama num cristal violeta. Até 3 inimigos na
+     * frente (20 blocos) ficam presos 4 s, sem andar nem atacar, e levam dano quando o cristal se parte.
+     */
+    public static void cristal(LivingEntity quem, ServerLevel l, int cor, double alcance, int quantos, int ticks) {
+        Vec3 olho = quem.getEyePosition(), olhar = quem.getLookAngle();
+        l.playSound(null, quem.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f, 0.6f);
+        List<LivingEntity> alvos = new ArrayList<>(l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(alcance), x -> inimigo(quem, x)));
+        alvos.removeIf(m -> { Vec3 d = m.position().add(0, m.getBbHeight() / 2, 0).subtract(olho); return d.length() > alcance || d.normalize().dot(olhar) < 0.6; });
+        alvos.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(quem)));
+        for (int i = 0; i < Math.min(quantos, alvos.size()); i++) {
+            LivingEntity m = alvos.get(i);
+            Efeito.mandar(l, Efeito.CRISTAL, m.position(), Vec3.ZERO, cor, Math.max(m.getBbWidth(), m.getBbHeight() * 0.5f), ticks, m.getId(), -1);
+            Vec3 preso = m.position();
+            for (int k = 0; k < ticks; k += 2) depois(k, () -> {
+                if (!m.isAlive()) return;
+                m.teleportTo(preso.x, preso.y, preso.z);
+                m.setDeltaMovement(Vec3.ZERO);
+                if (m instanceof Mob mm) mm.setTarget(null);
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 5, 9, false, false));
+            });
+            depois(ticks, () -> {
+                if (!m.isAlive()) return;
+                m.hurt(l.damageSources().indirectMagic(quem, quem), 8f);
+                Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 2.2f, 14);
+                l.playSound(null, m.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2f, 0.8f);
+            });
+        }
+    }
+
+    /**
+     * Abraço do Predador: o amor que devora. Laços violeta puxam todos os inimigos em volta (12 blocos) para perto, e
+     * enquanto estão presos ao Predador (4 s) cada golpe neles cura quem os prende.
+     */
+    public static void abraco(LivingEntity quem, ServerLevel l, int cor, double raio, int ticks) {
+        l.playSound(null, quem.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 2f, 0.8f);
+        Efeito.mandar(l, Efeito.ONDA, chao(l, quem.position()), cor, (float) raio, 20);
+        int n = 0;
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(raio), x -> inimigo(quem, x))) {
+            if (m.distanceTo(quem) > raio || ++n > 8) continue;
+            Efeito.mandar(l, Efeito.CORRENTES, m.position(), Vec3.ZERO, cor, 0.7f, ticks, m.getId(), quem.getId());
+            m.addTag(LACO + quem.getUUID());
+            for (int k = 0; k <= ticks; k += 4) { int kk = k; depois(k, () -> {
+                if (!m.isAlive() || !quem.isAlive()) return;
+                Vec3 d = quem.position().subtract(m.position());
+                double perto = quem.getBbWidth() / 2 + 1.5;
+                if (d.length() > perto) { Vec3 v = d.normalize().scale(Math.min(0.9, d.length() * 0.15)); m.setDeltaMovement(v.x, v.y * 0.5 + 0.05, v.z); m.hurtMarked = true; }
+                if (kk == ticks) m.removeTag(LACO + quem.getUUID());
+            }); }
+            m.hurt(l.damageSources().indirectMagic(quem, quem), 4f);
+        }
+    }
+
+    public static final String LACO = "lanterna_laco:";
+
+    /** Bater em quem está no Abraço cura quem o prende. */
+    @SubscribeEvent
+    public static void laco(LivingHurtEvent e) {
+        if (!(e.getSource().getEntity() instanceof LivingEntity quem) || !e.getEntity().getTags().contains(LACO + quem.getUUID())) return;
+        quem.heal(e.getAmount() * 0.5f);
+    }
+
+    /**
+     * Conversão: as Safiras Estelares convertem quem tocam. Os mobs hostis em volta (16 blocos) viram, por 15 s, servos
+     * do amor: brilham violeta e atacam os outros monstros. Jogadores inimigos ficam com o coração disparado (lentos e
+     * sem força) e os aliados ganham absorção e regeneração.
+     */
+    public static void conversao(LivingEntity quem, ServerLevel l, int cor, double raio, int ticks) {
+        l.playSound(null, quem.blockPosition(), SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.PLAYERS, 2f, 0.5f);
+        l.playSound(null, quem.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1f, 1.6f);
+        Efeito.mandar(l, Efeito.ONDA, chao(l, quem.position()), cor, (float) raio, 30);
+        List<Mob> convertidos = new ArrayList<>();
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(raio), LivingEntity::isAlive)) {
+            if (m.distanceTo(quem) > raio || m == quem) continue;
+            if (quem instanceof ServerPlayer && m instanceof Mob mm && m instanceof net.minecraft.world.entity.monster.Enemy) {
+                convertidos.add(mm);
+                Efeito.mandar(l, Efeito.CRISTAL, m.position(), Vec3.ZERO, cor, Math.max(m.getBbWidth(), m.getBbHeight() * 0.5f) * 0.6f, 16, m.getId(), -1);
+                Efeito.mandar(l, Efeito.FURIA, m.position(), Vec3.ZERO, cor, 1f, ticks, -1, m.getId());
+                m.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0));
+                mm.setTarget(null);
+            } else if (inimigo(quem, m)) {
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks / 2, 2));
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks / 2, 2));
+                Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 1.4f, 14);
+            } else if (aliado(quem, m)) {
+                m.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ticks, 3));
+                m.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks / 3, 1));
+            }
+        }
+        // os convertidos caçam os outros monstros enquanto dura
+        for (int k = 0; k < ticks; k += 20) depois(k, () -> {
+            for (Mob mm : convertidos) {
+                if (!mm.isAlive()) continue;
+                if (mm.getTarget() == quem || mm.getTarget() == null || !mm.getTarget().isAlive() || convertidos.contains(mm.getTarget())) {
+                    LivingEntity melhor = null; double md = 20 * 20;
+                    for (Mob o : l.getEntitiesOfClass(Mob.class, mm.getBoundingBox().inflate(20), x -> x.isAlive() && x != mm && x instanceof net.minecraft.world.entity.monster.Enemy && !convertidos.contains(x))) {
+                        double dd = o.distanceToSqr(mm); if (dd < md) { md = dd; melhor = o; }
+                    }
+                    mm.setTarget(melhor);
+                }
+            }
+        });
+        depois(ticks, () -> convertidos.forEach(mm -> { if (mm.isAlive() && mm.getTarget() != null && convertidos.contains(mm.getTarget())) mm.setTarget(null); }));
     }
 
     // ===================== Adara (a Esperança) =====================

@@ -23,7 +23,7 @@ import java.util.function.Supplier;
  * </ul>
  */
 public record Efeito(int tipo, double x, double y, double z, float dx, float dy, float dz, int cor, float tam, int dur, int de, int ate) {
-    public static final int ONDA = 0, GRITO = 1, ESPINHOS = 2, CORRENTES = 3, IMPACTO = 4, CHAMAS = 5, RASTRO = 6, FURIA = 7, ESPIRAL = 8, LUZ = 9, DOMO = 10;
+    public static final int ONDA = 0, GRITO = 1, ESPINHOS = 2, CORRENTES = 3, IMPACTO = 4, CHAMAS = 5, RASTRO = 6, FURIA = 7, ESPIRAL = 8, LUZ = 9, DOMO = 10, PORTAL = 11, CRISTAL = 12;
 
     public static void encode(Efeito m, FriendlyByteBuf b) {
         b.writeVarInt(m.tipo); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z);
