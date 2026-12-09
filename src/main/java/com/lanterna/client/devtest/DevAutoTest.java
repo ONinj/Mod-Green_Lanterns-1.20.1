@@ -6473,6 +6473,30 @@ public final class DevAutoTest {
     }
 
     /** 1.9.8: o corpo da forma: hitbox do tamanho da criatura, flechas acertando nela e o voo/hiperpropulsão saindo dela. */
+    private static void scenePerfForma() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            var tg = com.lanterna.arauto.Arautos.tag(sp); tg.remove("espera_verdadeira");
+            if (com.lanterna.arauto.FormaVerdadeira.ativa(sp) != null) com.lanterna.arauto.FormaVerdadeira.terminar(sp);
+            tg.remove("espera_verdadeira");
+            com.lanterna.arauto.EscolhaArauto.escolher(sp, "amarelo", 1f);
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp);
+        }));
+        at(60, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90, 15); });
+        for (int k = 0; k < 3; k++) {
+            at(20, () -> { com.lanterna.client.entidades.FormaArautoCliente.MEDIDA_NS = 0; com.lanterna.client.entidades.FormaArautoCliente.MEDIDA_N = 0;
+                com.lanterna.client.entidades.Luz3D.VERT_LUZ = 0; com.lanterna.client.entidades.Luz3D.VERT_PELE = 0; });
+            at(100, () -> { long n = Math.max(1, com.lanterna.client.entidades.FormaArautoCliente.MEDIDA_N);
+                glog("perfforma: " + n + " quadros, " + (com.lanterna.client.entidades.FormaArautoCliente.MEDIDA_NS / n / 1000) + " us/quadro, vertices pele/quadro="
+                    + com.lanterna.client.entidades.Luz3D.VERT_PELE / n + " luz/quadro=" + com.lanterna.client.entidades.Luz3D.VERT_LUZ / n + " fps=" + mc.getFps()); });
+        }
+        at(5, () -> shot("perfforma"));
+        at(10, () -> { glog("AUTOTEST G perfforma fim"); mc.stop(); });
+    }
+
     private static void sceneFusao() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -12028,6 +12052,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
         else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
+        else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("cosmico")) sceneCosmico();
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));

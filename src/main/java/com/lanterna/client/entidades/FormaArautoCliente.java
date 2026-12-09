@@ -136,6 +136,16 @@ public final class FormaArautoCliente {
     private static void desenhar(net.minecraft.world.entity.player.Player ent, Tropa t, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, float pt, boolean brilhoTodo) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        long t0 = MEDIR ? System.nanoTime() : 0;
+        desenhar0(ent, t, ps, buf, pt, brilhoTodo, mc);
+        if (MEDIR) { MEDIDA_NS += System.nanoTime() - t0; MEDIDA_N++; }
+    }
+
+    /** Só no teste automático: quanto tempo leva desenhar as formas. */
+    public static final boolean MEDIR = Boolean.getBoolean("lanterna.autotest");
+    public static long MEDIDA_NS, MEDIDA_N;
+
+    private static void desenhar0(net.minecraft.world.entity.player.Player ent, Tropa t, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, float pt, boolean brilhoTodo, Minecraft mc) {
         float agora = mc.level.getGameTime() + pt;
         Animador an = ANIM.computeIfAbsent(ent.getId(), k -> new Animador());
         // o golpe do jogador vira o bote da criatura
@@ -152,14 +162,33 @@ public final class FormaArautoCliente {
         // a frente da forma é -z; o jogador olha para (-sen yaw, cos yaw)
         ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
         ps.scale(escala * tam, escala * tam, escala * tam);
-        if (VERDADEIRA.contains(ent.getId())) {
+        // 2.1.2: o detalhe acompanha o tamanho da criatura na tela (de longe, menos faixas; de perto, tudo)
+        float det = 1f;
+        var cam = mc.gameRenderer.getMainCamera();
+        if (cam != null && mc.getWindow() != null) {
+            double dist = Math.max(1, cam.getPosition().distanceTo(ent.getPosition(pt).add(0, centro, 0)));
+            double fov = Math.toRadians(mc.options.fov().get());
+            double px = com.lanterna.arauto.CorpoDaForma.ALTURA * tam / dist * mc.getWindow().getHeight() / (2 * Math.tan(fov / 2));
+            det = (float) net.minecraft.util.Mth.clamp(px / 520.0, 0.4, 1.0);
+        }
+        Pele3D.detalhe = det;
+        Luz3D.detalheLuz = det;
+        boolean verdadeira = VERDADEIRA.contains(ent.getId());
+        if (verdadeira) {
             // a forma verdadeira: a entidade de carne, com a energia em volta
             int luz = brilhoTodo ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
                     : net.minecraft.client.renderer.LightTexture.pack(Math.max(10, mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, ent.blockPosition())), 15);
             Pele3D.desenhar(t, ps, buf, an, agora, luz);
             ps.scale(1.06f, 1.06f, 1.06f);
         }
-        CriaturasLuz.desenharLuz(t, ps, buf, an, agora);
+        Luz3D.sobrePele = verdadeira;
+        try {
+            CriaturasLuz.desenharLuz(t, ps, buf, an, agora);
+        } finally {
+            Luz3D.sobrePele = false;
+            Luz3D.detalheLuz = 1f;
+            Pele3D.detalhe = 1f;
+        }
         ps.popPose();
     }
 

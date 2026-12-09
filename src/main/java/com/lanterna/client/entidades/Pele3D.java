@@ -79,6 +79,7 @@ public final class Pele3D extends Luz3D {
 
     private void vt(VertexConsumer vc, Matrix4f m, Matrix3f n, double x, double y, double z, double u, double v,
                     double nx, double ny, double nz, float r, float g, float b, int l) {
+        if (FormaArautoCliente.MEDIR) VERT_PELE++;
         double len = Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (len < 1e-9) { nx = 0; ny = 1; nz = 0; len = 1; }
         vc.vertex(m, (float) x, (float) y, (float) z).color(r, g, b, 1f).uv((float) u, (float) v)
@@ -99,23 +100,38 @@ public final class Pele3D extends Luz3D {
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
         int lat = Math.max(6, Math.round(12 * detalhe)), lon = Math.max(8, Math.round(20 * detalhe));
+        // as esferas pequenas (garras, dentes, juntas) não precisam de tantas faixas
+        double maior = Math.max(rx, Math.max(ry, rz));
+        if (maior < 0.25) { lat = Math.min(lat, 6); lon = Math.min(lon, 8); }
+        else if (maior < 0.6) { lat = Math.min(lat, 8); lon = Math.min(lon, 12); }
         int ku = rep(Math.PI * 2 * Math.max(rx, rz)), kv = rep(Math.PI * ry);
+        // 2.1.2: a grade da esfera é calculada uma vez (cada ponto servia a 4 quadrados e era recalculado 4 vezes)
+        double[] lc = lcos(lat), ls = lsin(lat), pc = cos(lon), pss = sin(lon);
+        int tamGrade = (lat + 1) * (lon + 1);
+        if (GX.length < tamGrade) { GX = new double[tamGrade]; GY = new double[tamGrade]; GZ = new double[tamGrade]; NX = new double[tamGrade]; NY = new double[tamGrade]; NZ = new double[tamGrade]; }
+        for (int i = 0; i <= lat; i++) for (int j = 0; j <= lon; j++) {
+            int k = i * (lon + 1) + j;
+            double ex = lc[i] * pc[j], ey = ls[i], ez = lc[i] * pss[j];
+            GX[k] = c.x + ex * rx; GY[k] = c.y + ey * ry; GZ[k] = c.z + ez * rz;
+            NX[k] = ex / rx; NY[k] = ey / ry; NZ[k] = ez / rz;
+        }
         for (int i = 0; i < lat; i++) {
-            double t0 = Math.PI * i / lat - Math.PI / 2, t1 = Math.PI * (i + 1) / lat - Math.PI / 2;
+            double v0 = kv * (double) i / lat, v1 = kv * (double) (i + 1) / lat;
             for (int j = 0; j < lon; j++) {
-                double p0 = Math.PI * 2 * j / lon, p1 = Math.PI * 2 * (j + 1) / lon;
-                pontoEsfera(vc, m, n, c, rx, ry, rz, t0, p0, ku * (double) j / lon, kv * (double) i / lat, r, g, b, l);
-                pontoEsfera(vc, m, n, c, rx, ry, rz, t1, p0, ku * (double) j / lon, kv * (double) (i + 1) / lat, r, g, b, l);
-                pontoEsfera(vc, m, n, c, rx, ry, rz, t1, p1, ku * (double) (j + 1) / lon, kv * (double) (i + 1) / lat, r, g, b, l);
-                pontoEsfera(vc, m, n, c, rx, ry, rz, t0, p1, ku * (double) (j + 1) / lon, kv * (double) i / lat, r, g, b, l);
+                double u0 = ku * (double) j / lon, u1 = ku * (double) (j + 1) / lon;
+                int a = i * (lon + 1) + j, bq = (i + 1) * (lon + 1) + j;
+                ponto(vc, m, n, a, u0, v0, r, g, b, l);
+                ponto(vc, m, n, bq, u0, v1, r, g, b, l);
+                ponto(vc, m, n, bq + 1, u1, v1, r, g, b, l);
+                ponto(vc, m, n, a + 1, u1, v0, r, g, b, l);
             }
         }
     }
 
-    private void pontoEsfera(VertexConsumer vc, Matrix4f m, Matrix3f n, Vec3 c, double rx, double ry, double rz, double t, double p,
-                             double u, double v, float r, float g, float b, int l) {
-        double ex = Math.cos(t) * Math.cos(p), ey = Math.sin(t), ez = Math.cos(t) * Math.sin(p);
-        vt(vc, m, n, c.x + ex * rx, c.y + ey * ry, c.z + ez * rz, u, v, ex / rx, ey / ry, ez / rz, r, g, b, l);
+    private static double[] GX = new double[0], GY = GX, GZ = GX, NX = GX, NY = GX, NZ = GX;
+
+    private void ponto(VertexConsumer vc, Matrix4f m, Matrix3f n, int k, double u, double v, float r, float g, float b, int l) {
+        vt(vc, m, n, GX[k], GY[k], GZ[k], u, v, NX[k], NY[k], NZ[k], r, g, b, l);
     }
 
     @Override
@@ -134,20 +150,23 @@ public final class Pele3D extends Luz3D {
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
         int lados = Math.max(6, Math.round(16 * detalhe));
+        if (Math.max(r0, r1) < 0.25) lados = Math.min(lados, 8);
+        else if (Math.max(r0, r1) < 0.6) lados = Math.min(lados, 12);
         int ku = rep(Math.PI * 2 * Math.max(r0, r1));
         double kv = len / T;
         // a inclinação do cone entra na normal (a luz fica certa no chifre que afina)
         double incl = (r0 - r1) / len;
+        double[] co = cos(lados), si = sin(lados);
         for (int i = 0; i < lados; i++) {
-            double a0 = Math.PI * 2 * i / lados, a1 = Math.PI * 2 * (i + 1) / lados;
-            Vec3 p0 = u.scale(Math.cos(a0)).add(w.scale(Math.sin(a0))), p1 = u.scale(Math.cos(a1)).add(w.scale(Math.sin(a1)));
-            Vec3 n0 = p0.add(dir.scale(incl)), n1 = p1.add(dir.scale(incl));
+            double px0 = u.x * co[i] + w.x * si[i], py0 = u.y * co[i] + w.y * si[i], pz0 = u.z * co[i] + w.z * si[i];
+            double px1 = u.x * co[i + 1] + w.x * si[i + 1], py1 = u.y * co[i + 1] + w.y * si[i + 1], pz1 = u.z * co[i + 1] + w.z * si[i + 1];
+            double nx0 = px0 + dir.x * incl, ny0 = py0 + dir.y * incl, nz0 = pz0 + dir.z * incl;
+            double nx1 = px1 + dir.x * incl, ny1 = py1 + dir.y * incl, nz1 = pz1 + dir.z * incl;
             double u0 = ku * (double) i / lados, u1 = ku * (double) (i + 1) / lados;
-            Vec3 q;
-            q = a.add(p0.scale(r0)); vt(vc, m, n, q.x, q.y, q.z, u0, 0, n0.x, n0.y, n0.z, 1, 1, 1, luz);
-            q = z.add(p0.scale(r1)); vt(vc, m, n, q.x, q.y, q.z, u0, kv, n0.x, n0.y, n0.z, 1, 1, 1, luz);
-            q = z.add(p1.scale(r1)); vt(vc, m, n, q.x, q.y, q.z, u1, kv, n1.x, n1.y, n1.z, 1, 1, 1, luz);
-            q = a.add(p1.scale(r0)); vt(vc, m, n, q.x, q.y, q.z, u1, 0, n1.x, n1.y, n1.z, 1, 1, 1, luz);
+            vt(vc, m, n, a.x + px0 * r0, a.y + py0 * r0, a.z + pz0 * r0, u0, 0, nx0, ny0, nz0, 1, 1, 1, luz);
+            vt(vc, m, n, z.x + px0 * r1, z.y + py0 * r1, z.z + pz0 * r1, u0, kv, nx0, ny0, nz0, 1, 1, 1, luz);
+            vt(vc, m, n, z.x + px1 * r1, z.y + py1 * r1, z.z + pz1 * r1, u1, kv, nx1, ny1, nz1, 1, 1, 1, luz);
+            vt(vc, m, n, a.x + px1 * r0, a.y + py1 * r0, a.z + pz1 * r0, u1, 0, nx1, ny1, nz1, 1, 1, 1, luz);
         }
     }
 

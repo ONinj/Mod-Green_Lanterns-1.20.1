@@ -2383,3 +2383,13 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 
 - F5 transformado (forma de energia, Verdadeira e Cósmica): a câmera fica na linha da cabeça da criatura (antes, na cintura).
 - Transformado, a criatura não deixa rastro: sem tubo/linhas de vento no super voo, sem partículas de voo e sem rastro no hiperespaço.
+
+## 2.1.2 — Otimização das formas com pele
+
+- Medido no teste: uma Forma Verdadeira desenhava ~209 mil vértices por quadro (pele 124 mil + luz 85 mil) e levava ~42 ms.
+  Agora ~46 mil vértices e ~8 ms (cerca de 5x mais leve), sem mudar o visual de perto.
+- Senos/cossenos em tabela; cada ponto da esfera calculado uma vez; tubos sem criar objetos por vértice.
+- Esferas e tubos pequenos (garras, dentes, juntas) com menos faixas.
+- A luz por cima da pele vira só o brilho de fora (o miolo ficava escondido dentro da pele) e com menos faixas.
+- Detalhe pelo tamanho na tela: criaturas longe/pequenas na tela usam menos faixas; de perto, detalhe total.
+- As texturas (512x512) não eram o problema.

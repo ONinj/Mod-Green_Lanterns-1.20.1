@@ -13,6 +13,33 @@ import org.joml.Matrix4f;
 public class Luz3D {
     final PoseStack ps;
     final VertexConsumer vc;
+    public static long VERT_LUZ, VERT_PELE;
+
+    /** 2.1.2: tabelas de seno/cosseno prontas (antes cada vértice recalculava 4 a 6 senos/cossenos). */
+    private static final double[][] COS = new double[64][], SIN = new double[64][];
+    static double[] cos(int n) { if (COS[n] == null) tab(n); return COS[n]; }
+    static double[] sin(int n) { if (SIN[n] == null) tab(n); return SIN[n]; }
+    private static synchronized void tab(int n) {
+        double[] c = new double[n + 1], s = new double[n + 1];
+        for (int i = 0; i <= n; i++) { c[i] = Math.cos(Math.PI * 2 * i / n); s[i] = Math.sin(Math.PI * 2 * i / n); }
+        COS[n] = c; SIN[n] = s;
+    }
+    /** Latitudes (de -90° a 90°) em n faixas. */
+    private static final double[][] LCOS = new double[64][], LSIN = new double[64][];
+    static double[] lcos(int n) { if (LCOS[n] == null) ltab(n); return LCOS[n]; }
+    static double[] lsin(int n) { if (LSIN[n] == null) ltab(n); return LSIN[n]; }
+    private static synchronized void ltab(int n) {
+        double[] c = new double[n + 1], s = new double[n + 1];
+        for (int i = 0; i <= n; i++) { double t = Math.PI * i / n - Math.PI / 2; c[i] = Math.cos(t); s[i] = Math.sin(t); }
+        LCOS[n] = c; LSIN[n] = s;
+    }
+
+    /**
+     * 2.1.2: a luz por cima da pele (Forma Verdadeira) é só um brilho: menos faixas e sem o miolo claro (que ficaria
+     * escondido dentro da pele). E o detalhe cai quando a criatura fica pequena na tela (longe).
+     */
+    public static boolean sobrePele;
+    public static float detalheLuz = 1f;
     final float r, g, b, rc, gc, bc;
     float alfa = 1, tempo;
     /** 1.6.2: a próxima forma é osso (chifre, garra, dente): a versão de pele (Pele3D) usa a textura de osso. */
@@ -28,28 +55,32 @@ public class Luz3D {
 
     private void v(Matrix4f m, double x, double y, double z, float cr, float cg, float cb, float a) {
         float u = (float) (x * 0.35 + z * 0.2 + tempo * 0.011), w = (float) (y * 0.35 - z * 0.17 - tempo * 0.017);
+        if (FormaArautoCliente.MEDIR) VERT_LUZ++;
         vc.vertex(m, (float) x, (float) y, (float) z).color(cr, cg, cb, a).uv(u, w).endVertex();
     }
 
     /** Esfera lisa (elipsoide com raios rx, ry, rz). */
     void bola(Vec3 c, double rx, double ry, double rz) {
         camada(c, rx, ry, rz, r, g, b, 0.32f * alfa);
-        camada(c, rx * 0.62, ry * 0.62, rz * 0.62, rc, gc, bc, 0.42f * alfa);
+        if (!sobrePele) camada(c, rx * 0.62, ry * 0.62, rz * 0.62, rc, gc, bc, 0.42f * alfa);
     }
 
     void bola(Vec3 c, double raio) { bola(c, raio, raio, raio); }
 
     private void camada(Vec3 c, double rx, double ry, double rz, float cr, float cg, float cb, float a) {
         Matrix4f m = ps.last().pose();
-        int lat = 9, lon = 14;
+        float k = sobrePele ? 0.65f * detalheLuz : detalheLuz;
+        int lat = Math.max(5, Math.round(9 * k)), lon = Math.max(8, Math.round(14 * k));
+        double[] lc = lcos(lat), ls = lsin(lat), pc = cos(lon), pss = sin(lon);
+        double cx = c.x, cy = c.y, cz = c.z;
         for (int i = 0; i < lat; i++) {
-            double t0 = Math.PI * i / lat - Math.PI / 2, t1 = Math.PI * (i + 1) / lat - Math.PI / 2;
+            double c0 = lc[i], s0 = ls[i], c1 = lc[i + 1], s1 = ls[i + 1];
             for (int j = 0; j < lon; j++) {
-                double p0 = Math.PI * 2 * j / lon, p1 = Math.PI * 2 * (j + 1) / lon;
-                v(m, c.x + Math.cos(t0) * Math.cos(p0) * rx, c.y + Math.sin(t0) * ry, c.z + Math.cos(t0) * Math.sin(p0) * rz, cr, cg, cb, a);
-                v(m, c.x + Math.cos(t1) * Math.cos(p0) * rx, c.y + Math.sin(t1) * ry, c.z + Math.cos(t1) * Math.sin(p0) * rz, cr, cg, cb, a);
-                v(m, c.x + Math.cos(t1) * Math.cos(p1) * rx, c.y + Math.sin(t1) * ry, c.z + Math.cos(t1) * Math.sin(p1) * rz, cr, cg, cb, a);
-                v(m, c.x + Math.cos(t0) * Math.cos(p1) * rx, c.y + Math.sin(t0) * ry, c.z + Math.cos(t0) * Math.sin(p1) * rz, cr, cg, cb, a);
+                double q0 = pc[j], w0 = pss[j], q1 = pc[j + 1], w1 = pss[j + 1];
+                v(m, cx + c0 * q0 * rx, cy + s0 * ry, cz + c0 * w0 * rz, cr, cg, cb, a);
+                v(m, cx + c1 * q0 * rx, cy + s1 * ry, cz + c1 * w0 * rz, cr, cg, cb, a);
+                v(m, cx + c1 * q1 * rx, cy + s1 * ry, cz + c1 * w1 * rz, cr, cg, cb, a);
+                v(m, cx + c0 * q1 * rx, cy + s0 * ry, cz + c0 * w1 * rz, cr, cg, cb, a);
             }
         }
     }
@@ -57,25 +88,29 @@ public class Luz3D {
     /** Tubo liso que afina de r0 para r1 (10 lados), com o miolo claro. */
     void tubo(Vec3 a, Vec3 z, double r0, double r1) {
         tuboCamada(a, z, r0, r1, r, g, b, 0.32f * alfa);
-        tuboCamada(a, z, r0 * 0.6, r1 * 0.6, rc, gc, bc, 0.42f * alfa);
+        if (!sobrePele) tuboCamada(a, z, r0 * 0.6, r1 * 0.6, rc, gc, bc, 0.42f * alfa);
     }
 
     private void tuboCamada(Vec3 a, Vec3 z, double r0, double r1, float cr, float cg, float cb, float al) {
-        Vec3 d = z.subtract(a);
-        if (d.lengthSqr() < 1e-8) return;
-        Vec3 dir = d.normalize();
-        Vec3 up = Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
-        Vec3 u = dir.cross(up).normalize(), w = dir.cross(u).normalize();
+        double dx = z.x - a.x, dy = z.y - a.y, dz = z.z - a.z;
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-4) return;
+        dx /= len; dy /= len; dz /= len;
+        // u = dir × up, w = dir × u (sem criar vetores)
+        double ux, uy, uz;
+        if (Math.abs(dy) > 0.95) { ux = 0; uy = dz; uz = -dy; } else { ux = -dz; uy = 0; uz = dx; }
+        double ul = Math.sqrt(ux * ux + uy * uy + uz * uz); ux /= ul; uy /= ul; uz /= ul;
+        double wx = dy * uz - dz * uy, wy = dz * ux - dx * uz, wz = dx * uy - dy * ux;
         Matrix4f m = ps.last().pose();
-        int n = 10;
+        int n = Math.max(6, Math.round((sobrePele ? 7 : 10) * detalheLuz));
+        double[] co = cos(n), si = sin(n);
         for (int i = 0; i < n; i++) {
-            double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
-            Vec3 p0 = u.scale(Math.cos(a0)).add(w.scale(Math.sin(a0))), p1 = u.scale(Math.cos(a1)).add(w.scale(Math.sin(a1)));
-            Vec3 q;
-            q = a.add(p0.scale(r0)); v(m, q.x, q.y, q.z, cr, cg, cb, al);
-            q = z.add(p0.scale(r1)); v(m, q.x, q.y, q.z, cr, cg, cb, al);
-            q = z.add(p1.scale(r1)); v(m, q.x, q.y, q.z, cr, cg, cb, al);
-            q = a.add(p1.scale(r0)); v(m, q.x, q.y, q.z, cr, cg, cb, al);
+            double px0 = ux * co[i] + wx * si[i], py0 = uy * co[i] + wy * si[i], pz0 = uz * co[i] + wz * si[i];
+            double px1 = ux * co[i + 1] + wx * si[i + 1], py1 = uy * co[i + 1] + wy * si[i + 1], pz1 = uz * co[i + 1] + wz * si[i + 1];
+            v(m, a.x + px0 * r0, a.y + py0 * r0, a.z + pz0 * r0, cr, cg, cb, al);
+            v(m, z.x + px0 * r1, z.y + py0 * r1, z.z + pz0 * r1, cr, cg, cb, al);
+            v(m, z.x + px1 * r1, z.y + py1 * r1, z.z + pz1 * r1, cr, cg, cb, al);
+            v(m, a.x + px1 * r0, a.y + py1 * r0, a.z + pz1 * r0, cr, cg, cb, al);
         }
     }
 
