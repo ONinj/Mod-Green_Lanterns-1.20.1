@@ -6538,6 +6538,40 @@ public final class DevAutoTest {
         at(5, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); glog("FIM hitbox"); mc.stop(); });
     }
 
+    /** 1.9.9: a Forma Cósmica no espaço, do tamanho de planetas, ao lado de Mogo. */
+    private static void sceneCosmico() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            var tg = com.lanterna.arauto.Arautos.tag(sp); for (String k : new String[]{"espera_verdadeira", "v_espera1", "v_espera2", "v_espera3", "cosmico"}) tg.remove(k);
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            com.lanterna.arauto.EscolhaArauto.escolher(sp, "amarelo", 1f);
+            var b = com.lanterna.space.SpaceBodies.byId("mogo");
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.center().x + 2600, b.center().y, b.center().z - 600, 90, 0);
+        }));
+        at(40, () -> server(sp -> { com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp); }));
+        at(60, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(90 + 18, 0); });
+        at(60, () -> { glog("cosmico: normal " + mc.player.getBbWidth() + "x" + mc.player.getBbHeight() + " escala " + com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(mc.player.getId())); shot("cosmico_1_normal"); });
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.arauto.EscolhaArauto.Pedido("!cosmico", 0)));
+        at(200, () -> { glog("cosmico: ligado " + mc.player.getBbWidth() + "x" + mc.player.getBbHeight() + " escala " + com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(mc.player.getId())
+                + " fps " + mc.getFps()); shot("cosmico_2_ligado"); });
+        at(5, () -> look(90 - 30, -10));
+        at(40, () -> shot("cosmico_3_outro_angulo"));
+        at(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        at(40, () -> { glog("cosmico: fps " + mc.getFps()); shot("cosmico_4_frente"); });
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(90 + 18, 0); mc.player.setYRot(90 + 18); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); });
+        at(100, () -> shot("cosmico_5_voando"));
+        at(5, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false);
+            server(sp -> sp.teleportTo(sp.server.overworld(), sp.server.overworld().getSharedSpawnPos().getX(), 200, sp.server.overworld().getSharedSpawnPos().getZ(), 0, 0)); });
+        at(80, () -> { glog("cosmico: fora do espaco " + mc.player.getBbWidth() + "x" + mc.player.getBbHeight() + " escala " + com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(mc.player.getId())); shot("cosmico_6_fora"); });
+        at(5, () -> { glog("FIM cosmico"); mc.stop(); });
+    }
+
     /** 1.9.1: a Possessão (Forma Verdadeira do Parallax, Alt+V) num mob: a câmera nos olhos dele e o controle. */
     private static void scenePossessao() {
         Minecraft mc = Minecraft.getInstance();
@@ -11902,6 +11936,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas_laranja")) sceneProvas(com.lanterna.baterias.Tropa.LARANJA);
         else if (ENABLED && SCENE.equals("provas_azul")) sceneProvas(com.lanterna.baterias.Tropa.AZUL);
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
+        else if (ENABLED && SCENE.equals("cosmico")) sceneCosmico();
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();

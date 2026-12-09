@@ -4877,5 +4877,10 @@
   "prova.lanterna.azul.lugar2.fala": "From up here everything seems possible. Keep this view: it is yours.",
   "prova.lanterna.azul.chefe": "Echo of Adara",
   "prova.lanterna.azul.chefe_fala": "If your hope is only a wish, it will break here.",
-  "prova.lanterna.azul.fim": "All will be well. Now you are wholly my light. Wear my form."
+  "prova.lanterna.azul.fim": "All will be well. Now you are wholly my light. Wear my form.",
+  "arauto.lanterna.cosmico_on": "✦ Cosmic Form in space: ON",
+  "arauto.lanterna.cosmico_off": "Cosmic Form in space: off",
+  "arauto.lanterna.cosmico_dica": "In space, while transformed, you become the size of 3 to 4 planets, depending on the entity. Outside space the size bar above applies.",
+  "arauto.lanterna.cosmico_liga": "Cosmic Form on: in space, your form grows larger than planets.",
+  "arauto.lanterna.cosmico_desliga": "Cosmic Form off."
 }

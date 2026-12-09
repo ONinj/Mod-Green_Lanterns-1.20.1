@@ -76,7 +76,7 @@ public final class FormaArautoCliente {
         float tam = SUAVE.getOrDefault(e.getId(), tamanho(e.getId()));
         var olhar = e.getViewVector(pt);
         var base = e.getPosition(pt);
-        return base.add(0, 2.0 * tam, 0).add(olhar.scale(1.2 * tam));
+        return base.add(0, com.lanterna.arauto.CorpoDaForma.centro(tam) + 0.6 * tam, 0).add(olhar.scale(1.2 * tam));
     }
 
     /** 1.9.2: a criatura dá o bote (ruge e avança a cabeça) quando dispara o laser. */
@@ -107,23 +107,35 @@ public final class FormaArautoCliente {
         var mc = Minecraft.getInstance();
         if (!detached || e != mc.player || !FORMAS.containsKey(e.getId())) return null;
         float tam = SUAVE.getOrDefault(e.getId(), tamanho(e.getId()));
+        boolean cosmica = cosmica(tam);
         var meio = new net.minecraft.world.phys.Vec3(net.minecraft.util.Mth.lerp(pt, e.xo, e.getX()),
-                net.minecraft.util.Mth.lerp(pt, e.yo, e.getY()) + 1.5 * tam, net.minecraft.util.Mth.lerp(pt, e.zo, e.getZ()));
+                net.minecraft.util.Mth.lerp(pt, e.yo, e.getY()) + (cosmica ? com.lanterna.arauto.CorpoDaForma.centro(tam) : 1.5 * tam), net.minecraft.util.Mth.lerp(pt, e.zo, e.getZ()));
         // a câmera se afasta um pouco menos do que a forma cresce: dá para sentir que ela ficou grande (ou pequena)
         double dist = Math.max(1.4, 4.6 * Math.pow(tam, 0.8)) * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
+        // 1.9.9: na Forma Cósmica a câmera vai longe o bastante para caber a criatura inteira (do tamanho de planetas)
+        if (cosmica) dist = 2.4 * tam * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
         var tras = new net.minecraft.world.phys.Vec3(-frente.x(), -frente.y(), -frente.z());
         return com.lanterna.client.camera.CameraLanterna.colisao(level, e, meio, meio.add(tras.scale(dist)));
     }
+
+    /** 1.9.9: a Forma Cósmica: a criatura passa do tamanho que cabe na caixa física (é maior que planetas). */
+    public static boolean cosmica(float tam) { return com.lanterna.arauto.CorpoDaForma.ALTURA * tam > 200; }
 
     @SubscribeEvent
     public static void corpo(RenderPlayerEvent.Pre e) {
         Tropa t = FORMAS.get(e.getEntity().getId());
         if (t == null) return;
         e.setCanceled(true);
+        // a criatura cósmica é desenhada à parte (cosmicas), sem o corte de distância das entidades
+        if (cosmica(SUAVE.getOrDefault(e.getEntity().getId(), tamanho(e.getEntity().getId())))) return;
+        desenhar(e.getEntity(), t, e.getPoseStack(), e.getMultiBufferSource(), e.getPartialTick(), false);
+    }
+
+    /** O corpo da criatura, com a pose já nos pés do jogador. */
+    private static void desenhar(net.minecraft.world.entity.player.Player ent, Tropa t, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, float pt, boolean brilhoTodo) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        float agora = mc.level.getGameTime() + e.getPartialTick();
-        var ent = e.getEntity();
+        float agora = mc.level.getGameTime() + pt;
         Animador an = ANIM.computeIfAbsent(ent.getId(), k -> new Animador());
         // o golpe do jogador vira o bote da criatura
         if (ent.swingTime == 1 && !an.agindo(agora)) an.agir(Animador.ATACAR, agora);
@@ -131,23 +143,56 @@ public final class FormaArautoCliente {
         double vel = ent.position().subtract(ent.xo, ent.yo, ent.zo).length() * 20;
         an.nado += ((float) Math.min(1, vel / 10) - an.nado) * 0.08f;
         float tempo = agora;
-        PoseStack ps = e.getPoseStack();
         ps.pushPose();
-        float yaw = net.minecraft.util.Mth.rotLerp(e.getPartialTick(), e.getEntity().yBodyRotO, e.getEntity().yBodyRot);
+        float yaw = net.minecraft.util.Mth.rotLerp(pt, ent.yBodyRotO, ent.yBodyRot);
         float tam = suave(ent.getId());
-        ps.translate(0, (1.4 + Math.sin(tempo * 0.08) * 0.1) * tam, 0);
+        double centro = cosmica(tam) ? com.lanterna.arauto.CorpoDaForma.centro(tam) : 1.4 * tam;
+        ps.translate(0, centro + Math.sin(tempo * 0.08) * 0.1 * tam, 0);
         // a frente da forma é -z; o jogador olha para (-sen yaw, cos yaw)
         ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
         ps.scale(escala * tam, escala * tam, escala * tam);
         if (VERDADEIRA.contains(ent.getId())) {
             // a forma verdadeira: a entidade de carne, com a energia em volta
-            var mc2 = Minecraft.getInstance();
-            int luz = net.minecraft.client.renderer.LightTexture.pack(Math.max(10, mc2.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, ent.blockPosition())), 15);
-            Pele3D.desenhar(t, ps, e.getMultiBufferSource(), an, agora, luz);
+            int luz = brilhoTodo ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
+                    : net.minecraft.client.renderer.LightTexture.pack(Math.max(10, mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, ent.blockPosition())), 15);
+            Pele3D.desenhar(t, ps, buf, an, agora, luz);
             ps.scale(1.06f, 1.06f, 1.06f);
         }
-        CriaturasLuz.desenharLuz(t, ps, e.getMultiBufferSource(), an, agora);
+        CriaturasLuz.desenharLuz(t, ps, buf, an, agora);
         ps.popPose();
+    }
+
+    /**
+     * 1.9.9: as criaturas cósmicas (maiores que planetas). O jogo corta o que fica longe da câmera, então elas são
+     * desenhadas como os planetas do céu: puxadas para perto da câmera e encolhidas na mesma proporção (o tamanho na
+     * tela fica igual ao de verdade).
+     */
+    @SubscribeEvent
+    public static void cosmicas(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || FORMAS.isEmpty()) return;
+        var cam = e.getCamera().getPosition();
+        float pt = e.getPartialTick();
+        var buf = mc.renderBuffers().bufferSource();
+        for (var p : mc.level.players()) {
+            Tropa t = FORMAS.get(p.getId());
+            if (t == null || !cosmica(SUAVE.getOrDefault(p.getId(), tamanho(p.getId())))) continue;
+            if (p == mc.player && !e.getCamera().isDetached()) continue;
+            if (PossessaoCliente.escondido(p.getId())) continue;
+            float tam = SUAVE.getOrDefault(p.getId(), tamanho(p.getId()));
+            var pe = p.getPosition(pt);
+            double raio = 1.6 * tam;
+            double dist = pe.add(0, com.lanterna.arauto.CorpoDaForma.centro(tam), 0).distanceTo(cam);
+            float k = (float) Math.min(1.0, 180.0 / (dist + raio));
+            PoseStack ps = e.getPoseStack();
+            ps.pushPose();
+            ps.scale(k, k, k);
+            ps.translate(pe.x - cam.x, pe.y - cam.y, pe.z - cam.z);
+            desenhar(p, t, ps, buf, pt, true);
+            ps.popPose();
+        }
+        buf.endBatch();
     }
 
     @SubscribeEvent

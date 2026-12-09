@@ -54,6 +54,23 @@ public final class EscolhaArauto {
         return t.contains("forma_tam") ? Mth.clamp(t.getFloat("forma_tam"), TAM_MIN, TAM_MAX) : 1f;
     }
 
+    /**
+     * 1.9.9: a Forma Cósmica. No espaço, quem ligou a opção (no Alt+B) fica do tamanho de 3 ou 4 planetas, conforme a
+     * entidade (Íon, Parallax e o Ofidiano, as mais antigas e maiores, chegam a 4). Fora do espaço vale o tamanho normal.
+     */
+    public static boolean cosmico(ServerPlayer p) {
+        return Arautos.tag(p).getBoolean("cosmico") && p.level().dimension().equals(com.lanterna.space.SpaceBodies.SPACE);
+    }
+
+    /** Quantos planetas (de uns 420 blocos de diâmetro) a criatura cósmica mede de altura. */
+    public static int planetas(String tropa) { return "verde".equals(tropa) || "amarelo".equals(tropa) || "laranja".equals(tropa) ? 4 : 3; }
+
+    /** O tamanho da forma de agora (verdadeira ou de energia), com a Forma Cósmica no espaço. */
+    public static float tamanhoForma(ServerPlayer p, String tropa, boolean verdadeira) {
+        if (cosmico(p)) return planetas(tropa) * 420f / CorpoDaForma.ALTURA;
+        return tamanho(p) * (verdadeira ? FormaVerdadeira.TAM : 1f);
+    }
+
     static int modo(ServerPlayer p, String e) {
         if (!PoderesArauto.arautoDe(p, e)) return BENCAO;
         return PoderesArauto.pelaConfianca(p, e) ? CONFIANCA : FORCA;
@@ -62,6 +79,14 @@ public final class EscolhaArauto {
     /** Escolhe a entidade (tropa vazia = não muda) e/ou o tamanho da forma (tamanho <= 0 = não muda). */
     public static void escolher(ServerPlayer p, String tropa, float tam) {
         CompoundTag t = Arautos.tag(p);
+        if ("!cosmico".equals(tropa)) {
+            boolean liga = !t.getBoolean("cosmico");
+            t.putBoolean("cosmico", liga);
+            p.displayClientMessage(Component.translatable(liga ? "arauto.lanterna.cosmico_liga" : "arauto.lanterna.cosmico_desliga").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            reenviarForma(p);
+            enviar(p);
+            return;
+        }
         if (!tropa.isEmpty() && disponiveis(p).contains(tropa)) {
             if (!PoderesArauto.arautoDe(p, tropa) && !Arautos.de(p).isEmpty()) {
                 p.displayClientMessage(Component.translatable("arauto.lanterna.escolha_bencao").withStyle(ChatFormatting.GRAY), true);
@@ -77,13 +102,24 @@ public final class EscolhaArauto {
             float novo = Mth.clamp(tam, TAM_MIN, TAM_MAX);
             if (Math.abs(novo - tamanho(p)) > 0.001f) {
                 t.putFloat("forma_tam", novo);
-                Tropa f = Arautos.tropa(t.getString("forma"));
-                if (f != null) PoderesArauto.enviarForma(p, f.ordinal());
-                Tropa fv = Arautos.tropa(t.getString("verdadeira"));
-                if (fv != null) PoderesArauto.enviarForma(p, fv.ordinal());
+                reenviarForma(p);
             }
         }
         enviar(p);
+    }
+
+    /** Transformado, manda de novo a forma (o tamanho mudou, ou entrou/saiu do espaço). */
+    static void reenviarForma(ServerPlayer p) {
+        CompoundTag t = Arautos.tag(p);
+        Tropa fv = Arautos.tropa(t.getString("verdadeira"));
+        Tropa f = Arautos.tropa(t.getString("forma"));
+        if (fv != null) PoderesArauto.enviarForma(p, fv.ordinal());
+        else if (f != null) PoderesArauto.enviarForma(p, f.ordinal());
+    }
+
+    @SubscribeEvent
+    public static void mundo(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && Arautos.tag(p).getBoolean("cosmico")) reenviarForma(p);
     }
 
     @SubscribeEvent
@@ -111,7 +147,7 @@ public final class EscolhaArauto {
         ModNetwork.sendTo(p, new Estado(ids, modos, pcts, te == null ? -1 : te.ordinal(),
                 (int) Math.max(0, t.getLong(v ? "v_espera1" : "espera1") - agora), (int) Math.max(0, t.getLong(v ? "v_espera2" : "espera2") - agora),
                 (int) Math.max(0, t.getLong(v ? "v_espera3" : "espera_forma") - agora), tf == null ? -1 : tf.ordinal(),
-                tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), tamanho(p),
+                tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), t.getBoolean("cosmico") ? -tamanho(p) : tamanho(p),
                 (int) Math.max(0, t.getLong("espera_sentir") - agora), (int) Math.max(0, t.getLong("sentir_ate") - agora),
                 tv == null ? -1 : tv.ordinal(), v ? (int) Math.max(0, t.getLong("verdadeira_ate") - agora) : 0,
                 (int) Math.max(0, t.getLong("espera_verdadeira") - agora), pleno));

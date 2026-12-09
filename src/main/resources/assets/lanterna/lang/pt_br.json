@@ -4877,5 +4877,10 @@
   "prova.lanterna.azul.lugar2.fala": "Daqui de cima tudo parece possível. Guarde essa vista: ela é sua.",
   "prova.lanterna.azul.chefe": "Eco de Adara",
   "prova.lanterna.azul.chefe_fala": "Se a sua esperança for só um desejo, ela vai se quebrar aqui.",
-  "prova.lanterna.azul.fim": "Tudo ficará bem. Agora você é a minha luz por inteiro. Vista a minha forma."
+  "prova.lanterna.azul.fim": "Tudo ficará bem. Agora você é a minha luz por inteiro. Vista a minha forma.",
+  "arauto.lanterna.cosmico_on": "✦ Forma Cósmica no espaço: LIGADA",
+  "arauto.lanterna.cosmico_off": "Forma Cósmica no espaço: desligada",
+  "arauto.lanterna.cosmico_dica": "No espaço, transformado, você fica do tamanho de 3 a 4 planetas, conforme a entidade. Fora do espaço vale o tamanho da barra acima.",
+  "arauto.lanterna.cosmico_liga": "Forma Cósmica ligada: no espaço, a sua forma fica maior que os planetas.",
+  "arauto.lanterna.cosmico_desliga": "Forma Cósmica desligada."
 }

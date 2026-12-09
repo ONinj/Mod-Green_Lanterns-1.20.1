@@ -32,6 +32,13 @@ public class EntidadesScreen extends Screen {
     protected void init() {
         slider = new Tamanho(width / 2 - 110, y0() + CH + 34, 220, 20, ArautoHud.tamanho);
         addRenderableWidget(slider);
+        // 1.9.9: a Forma Cósmica (só vale no espaço): a criatura do tamanho de 3 ou 4 planetas
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(textoCosmico(), b -> {
+            ArautoHud.cosmico = !ArautoHud.cosmico;
+            b.setMessage(textoCosmico());
+            ModNetwork.sendToServer(new EscolhaArauto.Pedido("!cosmico", 0));
+        }).bounds(width / 2 - 110, y0() + CH + 58, 220, 20).tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.translatable("arauto.lanterna.cosmico_dica"))).build());
     }
 
     @Override
@@ -102,6 +109,10 @@ public class EntidadesScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, b);
+    }
+
+    private static Component textoCosmico() {
+        return Component.translatable(ArautoHud.cosmico ? "arauto.lanterna.cosmico_on" : "arauto.lanterna.cosmico_off");
     }
 
     @Override

@@ -54,6 +54,8 @@ public final class PossessaoCliente {
         if (papel == 1) slot = -1;
     }
 
+    public static boolean escondido(int id) { return ESCONDIDOS.contains(id); }
+
     public static void escondido(int id, boolean sim) {
         if (sim) ESCONDIDOS.add(id); else ESCONDIDOS.remove(id);
         com.lanterna.arauto.CorpoDaForma.escondido(Minecraft.getInstance().level, id, sim);

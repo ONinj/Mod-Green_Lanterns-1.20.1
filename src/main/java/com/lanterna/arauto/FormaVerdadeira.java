@@ -400,10 +400,10 @@ public final class FormaVerdadeira {
     /** De onde sai o que a criatura cospe: a boca dela (na forma verdadeira do jogador ou no corpo da Sombra), ou os olhos. */
     static Vec3 boca(LivingEntity quem) {
         float tam = 0;
-        if (quem instanceof ServerPlayer sp && ativa(sp) != null) tam = EscolhaArauto.tamanho(sp) * TAM;
+        if (quem instanceof ServerPlayer sp && ativa(sp) != null) tam = EscolhaArauto.tamanhoForma(sp, ativa(sp), true);
         else if (quem.getTags().contains(com.lanterna.proibido.Provas.SOMBRA)) tam = 1.8f;
         if (tam <= 0) return quem.getEyePosition().subtract(0, 0.25, 0).add(quem.getLookAngle().scale(0.6));
-        return quem.position().add(0, 2.0 * tam, 0).add(quem.getLookAngle().scale(1.2 * tam));
+        return quem.position().add(0, CorpoDaForma.centro(tam) + 0.6 * tam, 0).add(quem.getLookAngle().scale(1.2 * tam));
     }
 
     public static void vomito(LivingEntity quem, ServerLevel l, int cor, double alcance, float dano) {

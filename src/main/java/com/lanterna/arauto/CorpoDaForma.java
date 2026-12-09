@@ -31,6 +31,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CorpoDaForma {
     /** O modelo das criaturas: mais ou menos 2,8 de altura e 2 de largura por unidade de tamanho (centro a 1,4). */
     public static final float ALTURA = 2.8f, LARGURA = 2.0f, OLHOS = 2.0f;
+    /**
+     * 1.9.9: o maior corpo físico. Acima disso (a Forma Cósmica, do tamanho de planetas) a caixa para de crescer: uma
+     * caixa de mil blocos faria o servidor conferir bilhões de blocos a cada passo. A criatura gigante fica com o peito
+     * no meio desta caixa.
+     */
+    public static final float ALTURA_MAX = 64f, LARGURA_MAX = 48f;
+
+    /** A altura do peito (o meio do corpo) acima dos pés, para o tamanho dado. */
+    public static double centro(float tam) { return ALTURA * tam > ALTURA_MAX ? ALTURA_MAX / 2 : 1.4 * tam; }
     /** Cliente: o tamanho da forma de cada jogador (id da entidade), e quem está com o corpo escondido (possuindo). */
     public static final Map<Integer, Float> CLIENTE = new ConcurrentHashMap<>();
     public static final Set<Integer> ESCONDIDO_CLIENTE = ConcurrentHashMap.newKeySet();
@@ -43,8 +52,8 @@ public final class CorpoDaForma {
         if (!(p instanceof ServerPlayer sp)) return 0;
         CompoundTag t = Arautos.tag(sp);
         if (t.getBoolean("possuindo")) return 0;
-        if (!t.getString("verdadeira").isEmpty()) return EscolhaArauto.tamanho(sp) * FormaVerdadeira.TAM;
-        if (!t.getString("forma").isEmpty()) return EscolhaArauto.tamanho(sp);
+        if (!t.getString("verdadeira").isEmpty()) return EscolhaArauto.tamanhoForma(sp, t.getString("verdadeira"), true);
+        if (!t.getString("forma").isEmpty()) return EscolhaArauto.tamanhoForma(sp, t.getString("forma"), false);
         return 0;
     }
 
@@ -54,7 +63,7 @@ public final class CorpoDaForma {
         float tam;
         try { tam = tamanho(p); } catch (Exception ex) { return; }
         if (tam <= 0) return;
-        float h = Math.max(0.7f, ALTURA * tam), w = Math.max(0.5f, LARGURA * tam);
+        float h = Math.min(ALTURA_MAX, Math.max(0.7f, ALTURA * tam)), w = Math.min(LARGURA_MAX, Math.max(0.5f, LARGURA * tam));
         e.setNewSize(EntityDimensions.scalable(w, h));
         e.setNewEyeHeight(Math.min(h * 0.92f, Math.max(0.55f, OLHOS * tam)));
     }
@@ -63,7 +72,7 @@ public final class CorpoDaForma {
     public static void atualizar(Player p) {
         p.refreshDimensions();
         float tam = tamanho(p);
-        double mais = tam > 1 ? (OLHOS * tam - 1.62) + LARGURA * tam * 0.5 : 0;
+        double mais = tam > 1 ? Math.min(ALTURA_MAX, OLHOS * tam) - 1.62 + Math.min(LARGURA_MAX, LARGURA * tam) * 0.5 : 0;
         alcance(p.getAttribute(ForgeMod.ENTITY_REACH.get()), ALCANCE, mais);
         alcance(p.getAttribute(ForgeMod.BLOCK_REACH.get()), ALCANCE_BLOCO, mais);
     }

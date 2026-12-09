@@ -87,9 +87,9 @@ public final class HyperEffects {
             int color = p == mc.player ? ClientRingData.color : ClientVisibleRings.of(p.getId()).color();
             // 1.9.8: transformado, os efeitos saem do corpo da criatura (no meio do peito, do tamanho dela e na cor dela)
             float fs = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(p.getId());
-            K = fs > 0 ? Math.max(1f, com.lanterna.arauto.CorpoDaForma.LARGURA * fs * 0.75f) : 1f;
+            K = fs > 0 ? Math.min(40f, Math.max(1f, com.lanterna.arauto.CorpoDaForma.LARGURA * fs * 0.75f)) : 1f;
             if (fs > 0) color = com.lanterna.client.entidades.FormaArautoCliente.corForma(p.getId());
-            Vec3 center = p.getPosition(pt).add(0, fs > 0 ? 1.4 * fs : 0.9, 0);
+            Vec3 center = p.getPosition(pt).add(0, fs > 0 ? com.lanterna.arauto.CorpoDaForma.centro(fs) : 0.9, 0);
             Vec3 move = p.position().subtract(p.xo, p.yo, p.zo);
             Vec3 dir = move.lengthSqr() > 1.0E-4 ? move.normalize() : p.getViewVector(pt);
             double speed = move.length();

@@ -28,6 +28,8 @@ public final class ArautoHud {
     static int[] ids = new int[0], modos = new int[0], pcts = new int[0];
     static int escolhida = -1, forma = -1;
     static float tamanho = 1f;
+    /** 1.9.9: a Forma Cósmica ligada (o servidor manda o tamanho negativo quando ela está ligada). */
+    static boolean cosmico = false;
     private static int espera1, espera2, esperaForma, formaFalta, esperaSentir, sentirFalta;
     /** 1.9.0: a forma verdadeira (tropa ou -1), quanto falta dela, a espera e se a escolhida está a 100%. */
     static int verdadeira = -1;
@@ -36,7 +38,7 @@ public final class ArautoHud {
     private static long recebido;
 
     public static void receber(EscolhaArauto.Estado m) {
-        ids = m.ids(); modos = m.modos(); pcts = m.pcts(); escolhida = m.escolhida(); forma = m.forma(); tamanho = m.tamanho();
+        ids = m.ids(); modos = m.modos(); pcts = m.pcts(); escolhida = m.escolhida(); forma = m.forma(); tamanho = Math.abs(m.tamanho()); cosmico = m.tamanho() < 0;
         espera1 = m.espera1(); espera2 = m.espera2(); esperaForma = m.esperaForma(); formaFalta = m.formaFalta();
         esperaSentir = m.esperaSentir(); sentirFalta = m.sentirFalta();
         verdadeira = m.verdadeira(); verdadeiraFalta = m.verdadeiraFalta(); esperaVerdadeira = m.esperaVerdadeira(); pleno = m.pleno();

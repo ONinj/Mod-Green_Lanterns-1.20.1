@@ -516,7 +516,8 @@ public final class PoderesArauto {
 
     static void enviarForma(ServerPlayer p, int tropa) {
         boolean v = FormaVerdadeira.ativa(p) != null;
-        float tam = EscolhaArauto.tamanho(p) * (v ? FormaVerdadeira.TAM : 1f);
+        String tr = v ? Arautos.tag(p).getString("verdadeira") : Arautos.tag(p).getString("forma");
+        float tam = EscolhaArauto.tamanhoForma(p, tr, v);
         if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa, tam, v));
         CorpoDaForma.atualizar(p);
     }
@@ -536,9 +537,9 @@ public final class PoderesArauto {
         for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {
             String fq = Arautos.tag(q).getString("forma");
             Tropa t = Arautos.tropa(fq);
-            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanho(q), false));
+            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanhoForma(q, fq, false), false));
             Tropa tv = Arautos.tropa(Arautos.tag(q).getString("verdadeira"));
-            if (tv != null) ModNetwork.sendTo(p, new Forma(q.getId(), tv.ordinal(), EscolhaArauto.tamanho(q) * FormaVerdadeira.TAM, true));
+            if (tv != null) ModNetwork.sendTo(p, new Forma(q.getId(), tv.ordinal(), EscolhaArauto.tamanhoForma(q, Arautos.tag(q).getString("verdadeira"), true), true));
         }
     }
 
