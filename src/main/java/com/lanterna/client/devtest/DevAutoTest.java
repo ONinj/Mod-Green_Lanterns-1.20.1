@@ -6635,6 +6635,8 @@ public final class DevAutoTest {
                     LanternaMod.LOGGER.info("AUTOTEST G medo3 guardiao {} golpe={} vida={}", gg, ok, e.getHealth());
                     e.invulnerableTime = 0;
                     e.hurt(sp.damageSources().playerAttack(sp), 200);
+                    LanternaMod.LOGGER.info("AUTOTEST G medo3 guardiao {} depois do 2o golpe vida={} vivo={}", gg, e.getHealth(), e.isAlive());
+                    if (e.isAlive()) e.kill();
                 }
                 for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(150), x -> x.getTags().contains("lanterna_queda_medo"))) e.discard();
             }));
