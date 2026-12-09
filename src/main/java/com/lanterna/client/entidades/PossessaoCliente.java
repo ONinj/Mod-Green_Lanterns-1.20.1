@@ -54,7 +54,10 @@ public final class PossessaoCliente {
         if (papel == 1) slot = -1;
     }
 
-    public static void escondido(int id, boolean sim) { if (sim) ESCONDIDOS.add(id); else ESCONDIDOS.remove(id); }
+    public static void escondido(int id, boolean sim) {
+        if (sim) ESCONDIDOS.add(id); else ESCONDIDOS.remove(id);
+        com.lanterna.arauto.CorpoDaForma.escondido(Minecraft.getInstance().level, id, sim);
+    }
 
     public static void comando(Possessao.Comando m) {
         Minecraft mc = Minecraft.getInstance();

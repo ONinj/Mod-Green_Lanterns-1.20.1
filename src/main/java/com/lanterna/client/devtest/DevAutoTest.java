@@ -6472,6 +6472,60 @@ public final class DevAutoTest {
         at(2, () -> { construct("laser", false); glog("FIM poderes"); mc.stop(); });
     }
 
+    /** 1.9.8: o corpo da forma: hitbox do tamanho da criatura, flechas acertando nela e o voo/hiperpropulsão saindo dela. */
+    private static void sceneHitbox() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " azul pleno");
+            var tg = com.lanterna.arauto.Arautos.tag(sp); for (String k : new String[]{"espera_verdadeira", "v_espera1", "v_espera2", "v_espera3"}) tg.remove(k);
+            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40)).forEach(m -> m.discard());
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            com.lanterna.arauto.EscolhaArauto.escolher(sp, "azul", 1f);
+            var l = sp.serverLevel(); int x = (int) sp.getX() + 500, z = (int) sp.getZ();
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, -90, 0);
+        }));
+        at(40, () -> server(sp -> { var l = sp.serverLevel(); sp.teleportTo(l, sp.getX(), l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) sp.getX(), (int) sp.getZ()) + 1, sp.getZ(), -90, 0);
+            glog("hitbox: antes servidor " + sp.getBbWidth() + "x" + sp.getBbHeight());
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp); }));
+        at(80, () -> {
+            server(sp -> glog("hitbox: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp) + " servidor " + sp.getBbWidth() + "x" + sp.getBbHeight() + " olhos " + sp.getEyeHeight()
+                + " alcance " + sp.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get())));
+            glog("hitbox: cliente " + mc.player.getBbWidth() + "x" + mc.player.getBbHeight() + " olhos " + mc.player.getEyeHeight() + " escala " + com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(mc.player.getId()));
+            mc.getEntityRenderDispatcher().setRenderHitBoxes(true);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); look(-90 + 30, 15);
+        });
+        at(30, () -> shot("hitbox_1_caixa"));
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90 - 40, 10); });
+        at(30, () -> shot("hitbox_2_caixa_lado"));
+        float[] vida = new float[1];
+        at(5, () -> server(sp -> { var l = sp.serverLevel(); vida[0] = sp.getHealth();
+            for (int i = 0; i < 4; i++) { var k = net.minecraft.world.entity.EntityType.SKELETON.create(l);
+                k.moveTo(sp.getX() + 14, sp.getY(), sp.getZ() - 6 + i * 4, 90, 0); k.setTarget(sp); l.addFreshEntity(k); } }));
+        at(160, () -> server(sp -> { glog("hitbox: vida " + vida[0] + " -> " + sp.getHealth() + " (flechas acertaram=" + (sp.getHealth() < vida[0] || sp.getArrowCount() > 0) + ")");
+            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60)).forEach(m -> m.discard()); }));
+        at(5, () -> shot("hitbox_3_flechas"));
+        // o voo no espaço, transformado
+        at(10, () -> server(sp -> {
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), 600000, 100, 600000, 0, 0);
+        }));
+        at(40, () -> server(sp -> { com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
+            glog("hitbox: no espaço servidor " + sp.getBbWidth() + "x" + sp.getBbHeight() + " forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp)); }));
+        at(20, () -> { glog("hitbox: no espaço cliente " + mc.player.getBbWidth() + "x" + mc.player.getBbHeight());
+            mc.getEntityRenderDispatcher().setRenderHitBoxes(false);
+            mc.player.setYRot(0); mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); });
+        at(120, () -> { glog("hitbox: hiper=" + com.lanterna.client.flight.ClientFlight.isHyper(mc.player) + " vel=" + Math.round(com.lanterna.client.flight.ClientFlight.hyperFraction() * com.lanterna.client.flight.ClientFlight.hyperMax() * 20)); shot("hitbox_4_voo_tras"); });
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); });
+        at(20, () -> shot("hitbox_5_voo_frente"));
+        at(5, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); glog("FIM hitbox"); mc.stop(); });
+    }
+
     /** 1.9.1: a Possessão (Forma Verdadeira do Parallax, Alt+V) num mob: a câmera nos olhos dele e o controle. */
     private static void scenePossessao() {
         Minecraft mc = Minecraft.getInstance();
@@ -11835,6 +11889,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas_vermelho")) sceneProvas(com.lanterna.baterias.Tropa.VERMELHO);
         else if (ENABLED && SCENE.equals("provas_laranja")) sceneProvas(com.lanterna.baterias.Tropa.LARANJA);
         else if (ENABLED && SCENE.equals("provas_azul")) sceneProvas(com.lanterna.baterias.Tropa.AZUL);
+        else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();

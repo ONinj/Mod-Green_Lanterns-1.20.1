@@ -518,6 +518,7 @@ public final class PoderesArauto {
         boolean v = FormaVerdadeira.ativa(p) != null;
         float tam = EscolhaArauto.tamanho(p) * (v ? FormaVerdadeira.TAM : 1f);
         if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa, tam, v));
+        CorpoDaForma.atualizar(p);
     }
 
     /** 1.9.0: a forma do jogador ruge (1) ou dá o bote (2), para todos. */

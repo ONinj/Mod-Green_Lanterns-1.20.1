@@ -64,6 +64,9 @@ public final class HyperEffects {
         if (flash < 0.01f) flash = 0f;
     }
 
+    /** 1.9.8: a escala dos efeitos de voo do jogador sendo desenhado (1 = normal; maior quando é uma criatura). */
+    private static float K = 1f;
+
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Vec3 cam, float pt) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -82,7 +85,11 @@ public final class HyperEffects {
             any = true;
 
             int color = p == mc.player ? ClientRingData.color : ClientVisibleRings.of(p.getId()).color();
-            Vec3 center = p.getPosition(pt).add(0, 0.9, 0);
+            // 1.9.8: transformado, os efeitos saem do corpo da criatura (no meio do peito, do tamanho dela e na cor dela)
+            float fs = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(p.getId());
+            K = fs > 0 ? Math.max(1f, com.lanterna.arauto.CorpoDaForma.LARGURA * fs * 0.75f) : 1f;
+            if (fs > 0) color = com.lanterna.client.entidades.FormaArautoCliente.corForma(p.getId());
+            Vec3 center = p.getPosition(pt).add(0, fs > 0 ? 1.4 * fs : 0.9, 0);
             Vec3 move = p.position().subtract(p.xo, p.yo, p.zo);
             Vec3 dir = move.lengthSqr() > 1.0E-4 ? move.normalize() : p.getViewVector(pt);
             double speed = move.length();
@@ -90,16 +97,16 @@ public final class HyperEffects {
 
             if (auto) {
                 // De dentro da cúpula (câmera em primeira pessoa) ela fica bem sutil, para não tingir a tela
-                boolean inside = cam.distanceTo(center) < 1.7;
-                dome(vc, m, cam, center, dir, color, time, inside ? 0.12f : 1f, 1.55f);
-                if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.55, 0.3f, true);
+                boolean inside = cam.distanceTo(center) < 1.7 * K;
+                dome(vc, m, cam, center, dir, color, time, inside ? 0.12f : 1f, 1.55f * K);
+                if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.55 * K, 0.3f, true);
             } else if (hyper) {
-                cone(vc, m, cam, center, dir, color, time, cam.distanceTo(center) < 2.5 ? 0.3f : 1f);
-                final int c2 = color; final Vec3 cc = center, dd = dir; final int id = p.getId();
-                if (!firstPerson) glowPass.add(() -> windLines(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, cc, dd, c2, time, id));
-                if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.2, 0.38f, false);
+                cone(vc, m, cam, center, dir, color, time, cam.distanceTo(center) < 2.5 * K ? 0.3f : 1f);
+                final int c2 = color; final Vec3 cc = center, dd = dir; final int id = p.getId(); final float kk = K;
+                if (!firstPerson) glowPass.add(() -> { K = kk; windLines(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, cc, dd, c2, time, id); K = 1f; });
+                if (path != null) tube(vc, m, cam, center, dir, path, color, time, 0.2 * K, 0.38f, false);
             } else if (path != null) {
-                tube(vc, m, cam, center, dir, path, color, time, 0.14, 0.25f, false);
+                tube(vc, m, cam, center, dir, path, color, time, 0.14 * K, 0.25f, false);
             }
 
             if (p == mc.player && firstPerson && p.level().dimension().equals(SpaceBodies.SPACE) && speed > 3) {
@@ -107,6 +114,7 @@ public final class HyperEffects {
                 glowPass.add(() -> warpStreaks(buffers.getBuffer(LanternaRenderTypes.GLOW), m, cam, d3, c3, time, sp));
             }
         }
+        K = 1f;
         // 1.6.1: o Lanterna ferido levado a Oa: a mesma cúpula do piloto automático (maior, ele vai deitado) e o túnel de luz
         for (var e : mc.level.entitiesForRendering()) {
             if (!naCupula(e) || e.isInvisible()) continue;
@@ -238,8 +246,8 @@ public final class HyperEffects {
     private static void cone(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, Vec3 dir, int color, float time, float base) {
         final int S = 12, SEG = 24;
         Vec3[] b = basis(dir);
-        Vec3 tip = c.add(dir.scale(1.5));
-        Vec3 back = c.subtract(dir.scale(0.7));
+        Vec3 tip = c.add(dir.scale(1.5 * K));
+        Vec3 back = c.subtract(dir.scale(0.7 * K));
         int col = ClientFlight.lighten(color, 0.55f);
         for (int s = 0; s < S; s++) {
             for (int j = 0; j < SEG; j++) {
@@ -256,7 +264,7 @@ public final class HyperEffects {
         double s = (double) si / slices;
         double phi = Math.PI * 2 * j / seg;
         Vec3 radial = b[1].scale(Math.cos(phi)).add(b[2].scale(Math.sin(phi)));
-        Vec3 pos = tip.add(back.subtract(tip).scale(s)).add(radial.scale(0.85 * Math.pow(s, 0.75)));
+        Vec3 pos = tip.add(back.subtract(tip).scale(s)).add(radial.scale(0.85 * K * Math.pow(s, 0.75)));
         // Corpo do cone: forte no meio, some na ponta e na boca
         double body = Math.sqrt(s) * Math.pow(1 - s, 0.8) * 1.6;
         double shimmer = 0.6 + 0.4 * Math.sin(phi * 6 + time * 1.7 + s * 12);
@@ -278,13 +286,13 @@ public final class HyperEffects {
         for (int i = 0; i < 26; i++) {
             double r1 = hash(seed * 31 + i * 7), r2 = hash(seed * 17 + i * 13), r3 = hash(seed * 5 + i * 29);
             double phi = r1 * Math.PI * 2;
-            double radius = 0.9 + r2 * 1.8;
-            double z = 0.5 - frac(r3 + time * 0.22) * 10;
-            double len = 2.5 + r2 * 4;
+            double radius = (0.9 + r2 * 1.8) * K;
+            double z = (0.5 - frac(r3 + time * 0.22) * 10) * K;
+            double len = (2.5 + r2 * 4) * K;
             Vec3 radial = b[1].scale(Math.cos(phi) * radius).add(b[2].scale(Math.sin(phi) * radius));
             Vec3 p0 = c.add(dir.scale(z)).add(radial);
             Vec3 p1 = p0.subtract(dir.scale(len));
-            line(vc, m, cam, p0, p1, 0.035, col, 0.45f, 0f);
+            line(vc, m, cam, p0, p1, 0.035 * K, col, 0.45f, 0f);
         }
     }
 

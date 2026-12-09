@@ -101,6 +101,7 @@ public final class Possessao {
         }
         p.setInvulnerable(true);
         Arautos.tag(p).putBoolean("possuindo", true);
+        CorpoDaForma.atualizar(p);
         p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, DURA + 40, 0, false, false));
         p.teleportTo(l, alvo.getX(), alvo.getY(), alvo.getZ(), p.getYRot(), p.getXRot());
         Efeito.mandar(l, Efeito.ONDA, alvo.position(), cor, 5, 20);
@@ -139,6 +140,7 @@ public final class Possessao {
             }
             CompoundTag t = Arautos.tag(p);
             t.remove("possuindo");
+            CorpoDaForma.atualizar(p);
             t.putLong("v_espera3", p.serverLevel().getGameTime() + ESPERA);
             estado(p, s, v, 0);
             esconder(p, false);

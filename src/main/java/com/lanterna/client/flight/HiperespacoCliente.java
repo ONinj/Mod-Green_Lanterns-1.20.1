@@ -219,12 +219,16 @@ public final class HiperespacoCliente {
             if (ativo && mc.player != null && (en.getKey() == mc.player.getId() || r.inicio.distanceToSqr(mc.player.position()) < 64 * 64)) continue;   // quem está no salto vê o túnel
             double comp = r.fim >= 0 ? r.fim : r.vel * (agora + pt - r.t0);
             float some = r.fimEm < 0 ? 1f : 1f - Mth.clamp((agora + pt - r.fimEm) / 160f, 0, 1);
-            Vec3 a = r.inicio.add(0, 0.9, 0).subtract(cam), b = r.inicio.add(0, 0.9, 0).add(r.dir.scale(comp)).subtract(cam);
+            // 1.9.8: quem saltou transformado deixa um rastro do tamanho da criatura, saindo do peito dela
+            float fs = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(en.getKey());
+            float kr = fs > 0 ? Math.max(1f, com.lanterna.arauto.CorpoDaForma.LARGURA * fs * 0.75f) : 1f;
+            double alt = fs > 0 ? 1.4 * fs : 0.9;
+            Vec3 a = r.inicio.add(0, alt, 0).subtract(cam), b = r.inicio.add(0, alt, 0).add(r.dir.scale(comp)).subtract(cam);
             float pulso = 0.85f + 0.15f * Mth.sin((agora + pt) * 0.5f);
             // núcleo claro, luz da Tropa em volta e um halo largo
-            EnergyShapes.tube(pose, vc, a, b, 0.5f, 0.5f, EnergyShapes.clarear(r.cor, 0.7f), 0.9f * some * pulso, 6);
-            EnergyShapes.tube(pose, vc, a, b, 1.6f, 1.6f, r.cor, 0.45f * some, 8);
-            EnergyShapes.tube(pose, vc, a, b, 4.5f, 4.5f, r.cor, 0.14f * some, 8);
+            EnergyShapes.tube(pose, vc, a, b, 0.5f * kr, 0.5f * kr, EnergyShapes.clarear(r.cor, 0.7f), 0.9f * some * pulso, 6);
+            EnergyShapes.tube(pose, vc, a, b, 1.6f * kr, 1.6f * kr, r.cor, 0.45f * some, 8);
+            EnergyShapes.tube(pose, vc, a, b, 4.5f * kr, 4.5f * kr, r.cor, 0.14f * some, 8);
         }
         buf.endBatch(LanternaRenderTypes.BRILHO);
     }
@@ -268,12 +272,17 @@ public final class HiperespacoCliente {
         float entrada = Mth.clamp(t / 14f, 0, 1);
         float raioBase = RAIO;
         if (mc.player != null && mc.player.getVehicle() instanceof com.lanterna.naves.NaveEntity nv) raioBase = Math.max(RAIO, (float) nv.alcance() + 16f);
+        // 1.9.8: transformado, o túnel abre largo o bastante para a criatura inteira caber dentro
+        float fsr = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(mc.player == null ? -1 : mc.player.getId());
+        if (fsr > 0) raioBase = Math.max(raioBase, com.lanterna.arauto.CorpoDaForma.ALTURA * fsr * 1.6f + 8f);
         float raio = Mth.lerp(entrada * entrada * (3 - 2 * entrada), Math.max(40f, raioBase * 2.5f), raioBase);
         int cor = ClientRingData.hasRing ? ClientRingData.color : 0x80C0FF;
+        if (fsr > 0) cor = com.lanterna.client.entidades.FormaArautoCliente.corForma(mc.player.getId());
         float cr = ((cor >> 16) & 255) / 255f, cg = ((cor >> 8) & 255) / 255f, cb = (cor & 255) / 255f;
         Vec3 cam = e.getCamera().getPosition();
         var p = mc.player;
-        Vec3 c = new Vec3(Mth.lerp(pt, p.xo, p.getX()), Mth.lerp(pt, p.yo, p.getY()) + 0.9, Mth.lerp(pt, p.zo, p.getZ())).subtract(cam);
+        float fsp = com.lanterna.client.entidades.FormaArautoCliente.escalaVisual(p.getId());
+        Vec3 c = new Vec3(Mth.lerp(pt, p.xo, p.getX()), Mth.lerp(pt, p.yo, p.getY()) + (fsp > 0 ? 1.4 * fsp : 0.9), Mth.lerp(pt, p.zo, p.getZ())).subtract(cam);
         Vec3 D = eixo;
         Vec3 ref = Math.abs(D.y) < 0.95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
         Vec3 S = D.cross(ref).normalize(), U = S.cross(D).normalize();

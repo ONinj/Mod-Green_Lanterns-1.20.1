@@ -34,6 +34,7 @@ public final class FormaArautoCliente {
     public static boolean verdadeira(int id) { return VERDADEIRA.contains(id); }
 
     public static void receber(int id, int tropa, float tamanho, boolean verdadeira) {
+        com.lanterna.arauto.CorpoDaForma.forma(Minecraft.getInstance().level, id, tropa < 0 ? 0 : tamanho);
         if (tropa < 0) { FORMAS.remove(id); ANIM.remove(id); TAMANHO.remove(id); VERDADEIRA.remove(id); return; }
         TAMANHO.put(id, tamanho);
         if (verdadeira != VERDADEIRA.contains(id)) {
@@ -58,6 +59,12 @@ public final class FormaArautoCliente {
     public static boolean transformado(int id) { return FORMAS.containsKey(id); }
 
     public static float tamanho(int id) { return TAMANHO.getOrDefault(id, 1f); }
+
+    /** 1.9.8: o tamanho mostrado da forma (0 = não está transformado), para os efeitos de voo saírem do corpo da criatura. */
+    public static float escalaVisual(int id) { return FORMAS.containsKey(id) ? SUAVE.getOrDefault(id, tamanho(id)) : 0f; }
+
+    /** A cor da criatura em que o jogador está transformado (ou -1). */
+    public static int corForma(int id) { Tropa t = FORMAS.get(id); return t == null ? -1 : t.cor; }
 
     /**
      * 1.9.2: de onde sai o laser do punho quando o jogador está transformado: da boca da criatura (na frente da cabeça,
@@ -144,7 +151,8 @@ public final class FormaArautoCliente {
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); }
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar();
+        com.lanterna.arauto.CorpoDaForma.CLIENTE.clear(); com.lanterna.arauto.CorpoDaForma.ESCONDIDO_CLIENTE.clear(); }
 
     private FormaArautoCliente() {}
 }
