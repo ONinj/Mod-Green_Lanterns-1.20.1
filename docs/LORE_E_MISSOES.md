@@ -2399,3 +2399,24 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Os poderes de fora da Forma Verdadeira (Alt+X e Alt+C das 7 entidades), a entrada/saída da forma de energia e o
   renascer da Adara deixaram as partículas do Minecraft e usam os efeitos de energia com textura (onda, cúpula,
   espinhos, correntes, fúria, chamas, espiral, coluna de luz, portal).
+
+## 2.2.0: a saga do servidor e a chegada de quem entra depois
+
+A história é do servidor. Quem entra depois recebe as missões do ponto em que o mundo está.
+
+**Os pontos (`saga/SagaServidor`)**, com o nível mínimo de cada um:
+
+| Ponto | Quando | Nível mínimo |
+|---|---|---|
+| Começo da saga inicial | mundo novo | 20 |
+| Fim da saga inicial | alguém (que não está só alcançando) chegou ao nível 70 | 70 |
+| Saga do Necron | o Anel da Vida foi dividido no mundo | 150 |
+| Saga do Parallax | o Parallax despertou | 180 |
+
+O servidor também guarda até que capítulo do Parallax já chegou (`saga:parallax_capN`).
+
+**A chegada (`saga/Chegada`)**, para um jogador novo num servidor que já passou do começo:
+1. **Um anel em Aurora** (`chegada_1`): chegar perto da Vila Aurora. O anel caído escolhe o jogador ali mesmo, sem a doutora, sem os fragmentos e sem o ritual. Num mundo sem a Vila, o anel chega onde ele estiver.
+2. A linha curta da Tropa: o juramento na Bateria e os construtos.
+3. **Treino** (`chegada_nivel_N`): chegar ao nível N, de 10 em 10, até o mínimo do servidor. Cada missão traz um tutorial de como ganhar XP naquela faixa. Acima do 150, também vencer 30 criaturas hostis. Enquanto estiver abaixo do mínimo, **toda XP vale o triplo**.
+4. **Entrada na saga**: no fim da saga inicial, segue a linha principal; na saga do Necron, entra com o anel já dividido (sem perder nível) e a saga compartilhada entrega as missões dos heróis; na saga do Parallax, tudo o que vem antes conta como feito (sem os itens) e ele começa no capítulo em que o servidor está.

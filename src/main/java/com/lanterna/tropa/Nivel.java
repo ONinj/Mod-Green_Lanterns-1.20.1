@@ -136,6 +136,7 @@ public final class Nivel {
         LoreData data = LoreCapability.get(player).orElse(null);
         if (data == null || amount <= 0) return;
         int before = nivel(data.xp());
+        amount = com.lanterna.saga.Chegada.xp(player, amount, before);
         data.setXp(data.xp() + amount);
         int after = nivel(data.xp());
         ModNetwork.sendTo(player, new TropaSyncPacket(amount, motivo == null ? "" : motivo.getString()));
@@ -147,6 +148,7 @@ public final class Nivel {
             aplicar(player);
             promover(player, data, after);
             if (after >= PROVA && before < PROVA) Prova.comecar(player);
+            com.lanterna.saga.SagaServidor.subiuNivel(player, after);
         }
         MissionManager.sync(player, data);
     }

@@ -6590,6 +6590,56 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+
+    /** 2.2.0: a chegada de um jogador novo num servidor adiantado. */
+    private static void sceneChegada() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern reset"); cmd("gamemode creative"); });
+        at(20, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            d.completed().clear();
+            d.setXp(0);
+            sp.getPersistentData().remove("lanterna_terra_oferecida");
+            sp.getPersistentData().remove(com.lanterna.saga.Chegada.TAG);
+            com.lanterna.fonte.FonteDados.chamado(sp, "chegada:aurora", 0);
+            var w = com.lanterna.lore.LoreWorldData.get(sp.server);
+            if (!w.siteBuilt("saga:inicial_fim")) w.markSite("saga:inicial_fim");
+            com.lanterna.terra.TerraHistoria.aoEntrar(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G chegada ponto={} min={} ativo={} missoes={}", com.lanterna.saga.SagaServidor.ponto(sp.server),
+                    com.lanterna.saga.SagaServidor.minimo(sp.server), com.lanterna.saga.Chegada.ativo(sp), d.active().keySet());
+            var c = com.lanterna.terra.TerraSite.centro;
+            if (c != null) sp.teleportTo(sp.server.overworld(), c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 0, 0);
+        }));
+        at(100, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G chegada anel: pendente={} temAnel={} missoes={} feitas={}", r.isSelectionPending(), r.hasRing(), d.active().keySet(), d.completed());
+        }));
+        at(400, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G chegada depois: temAnel={} tropa={} missoes={}", r.hasRing(), r.corps(), d.active().keySet());
+            int antes = d.xp();
+            com.lanterna.tropa.Nivel.addXp(sp, 100, null);
+            LanternaMod.LOGGER.info("AUTOTEST G chegada xp: +100 virou +{} proxima={}", d.xp() - antes, com.lanterna.saga.Chegada.proxima(sp));
+            // fim da linha da Tropa: o treino
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.mission.MissionManager.start(sp, com.lanterna.saga.Chegada.proxima(sp));
+            LanternaMod.LOGGER.info("AUTOTEST G chegada treino: missoes={}", d.active().keySet());
+        }));
+        at(20, () -> { mc.options.hideGui = false; shot("chegada_treino"); });
+        at(10, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            d.setXp(com.lanterna.tropa.Nivel.total(75));
+            com.lanterna.mission.MissionManager.evaluate(sp, d);
+        }));
+        at(60, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G chegada fim: ativo={} missoes={} nivel={}", com.lanterna.saga.Chegada.ativo(sp), d.active().keySet(), com.lanterna.tropa.Nivel.nivel(d.xp()));
+        }));
+    }
     private static void sceneAuraArauto() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -12088,6 +12138,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas_violeta")) sceneProvas(com.lanterna.baterias.Tropa.VIOLETA);
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
         else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
+        else if (ENABLED && SCENE.equals("chegada")) sceneChegada();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

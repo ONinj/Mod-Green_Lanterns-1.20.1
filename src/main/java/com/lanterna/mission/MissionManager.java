@@ -290,6 +290,8 @@ public final class MissionManager {
         com.lanterna.portal.PortalEstelar.aoConcluir(player, data, m);
         com.lanterna.fonte.FonteChamado.aoConcluir(player, data, m);
         com.lanterna.cidade.CidadeMissoes.aoConcluir(player, data, m);
+        com.lanterna.saga.Chegada.aoConcluir(player, m);
+        com.lanterna.saga.SagaServidor.aoConcluir(player, m.id());
         String next = routeNext(player, data, m);
         if (next != null) start(player, next);
         sync(player, data);
@@ -305,6 +307,10 @@ public final class MissionManager {
     private static String routeNext(ServerPlayer player, LoreData data, Mission m) {
         String id = m.id();
         ResourceLocation corps = ModCapabilities.get(player).map(r -> r.hasRing() ? r.corps() : null).orElse(null);
+        // 2.2.0: quem está chegando num servidor adiantado segue o treino até o nível do servidor
+        if (com.lanterna.saga.Chegada.ativo(player) && ((id.startsWith("inicio_") && id.endsWith("_4")) || id.startsWith("treino_") || com.lanterna.saga.Chegada.eDaChegada(id)))
+            return com.lanterna.saga.Chegada.proxima(player);
+        if (com.lanterna.saga.Chegada.eDaChegada(id)) return m.next();
         if (id.startsWith("inicio_") && id.endsWith("_4")) return nextPlanetLine(player, data, corps);
         if (id.startsWith("treino_")) return nextPlanetLine(player, data, corps);
         if (id.startsWith("main_") && !id.startsWith("main_genese")) {

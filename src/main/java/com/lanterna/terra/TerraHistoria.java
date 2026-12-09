@@ -122,6 +122,8 @@ public final class TerraHistoria {
             return;
         }
         p.getPersistentData().putBoolean(OFERECIDA, true);
+        // 2.2.0: o servidor já passou do começo da história: a chegada curta (anel direto em Aurora, treino, saga do servidor)
+        if (com.lanterna.saga.Chegada.comecar(p)) return;
         MissionManager.start(p, "terra_1");
         p.sendSystemMessage(Component.translatable("message.lanterna.terra.boas_vindas").withStyle(s -> s.withColor(COR)));
     }
