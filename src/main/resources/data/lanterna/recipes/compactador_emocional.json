@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "NPN",
+  "GEG",
+  "NPN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  },
+  "P": {
+   "item": "minecraft:piston"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "E": {
+   "item": "lanterna:essencia_poder"
+  }
+ },
+ "result": {
+  "item": "lanterna:compactador_emocional"
+ }
+}

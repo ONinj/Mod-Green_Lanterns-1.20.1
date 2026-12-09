@@ -6648,7 +6648,7 @@ public final class DevAutoTest {
             var g = com.lanterna.guilda.TropasNpc.guildaRemanescente(com.lanterna.guilda.Guildas.get(s), com.lanterna.corps.BuiltinCorps.BLUE);
             LanternaMod.LOGGER.info("AUTOTEST G dominio guilda {} tropa={} npc={}", g.nome, g.tropa, g.npc);
         }));
-        at(100, () -> shot("dominio_2_quebrada"));
+        at(320, () -> shot("dominio_2_quebrada"));
         at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 40.5, 212, -12, 0, 20)));
         at(60, () -> shot("dominio_3_quebrada_perto"));
         // olhos da aura: um pouco para cima
@@ -6695,6 +6695,78 @@ public final class DevAutoTest {
             if (i == 40) at(0, () -> shot("voo_1_rapido"));
             if (i == 110) at(0, () -> shot("voo_2_pairando"));
         }
+    }
+
+    /** 2.8.0: Compactador Emocional e reconstrução da Bateria Central. */
+    private static void sceneEssencias() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        final net.minecraft.core.BlockPos[] onde = new net.minecraft.core.BlockPos[2];
+        at(40, () -> { cmd("lantern ring green"); cmd("gamemode creative"); });
+        at(20, () -> server(sp -> {
+            var corpo = com.lanterna.space.SpaceBodies.byId("oa");
+            var l = sp.server.getLevel(corpo.dimension());
+            int x = 400, z = 400;
+            l.getChunk(x >> 4, z >> 4);
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+            var t = com.lanterna.baterias.Tropa.VERDE;
+            int[] o = com.lanterna.baterias.BateriaCentralItem.origem(t);
+            var nucleo = new net.minecraft.core.BlockPos(x, y, z);
+            var canto = nucleo.offset(-o[0], -o[1], -o[2]);
+            l.getStructureManager().get(new net.minecraft.resources.ResourceLocation("lanterna", "bateria_central_" + t.nome)).ifPresent(st ->
+                    st.placeInWorld(l, canto, canto, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), l.random, 2));
+            onde[0] = nucleo;
+            com.lanterna.parallax.Dominio.quebrar(sp.server, "green", true);
+            sp.teleportTo(l, x + 0.5, y + 6, z - 30.5, 0, -8);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            // o compactador do lado de quem vai ver
+            var cp = new net.minecraft.core.BlockPos(x + 2, y + 5, z - 27);
+            l.setBlockAndUpdate(cp, com.lanterna.essencia.Essencias.COMPACTADOR.get().defaultBlockState());
+            l.setBlockAndUpdate(cp.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            onde[1] = cp;
+            if (l.getBlockEntity(cp) instanceof com.lanterna.essencia.CompactadorBlock.BE be) {
+                // 9^5 de uma vez seria demais para o teste: 8 de nível 4 + 9 de nível 3 + 64 de Essência de Poder (vira Vontade? não: Medo, o padrão)
+                var u = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cp), net.minecraft.core.Direction.UP, cp, false);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.lanterna.essencia.Essencias.de(4, t, 8));
+                l.getBlockState(cp).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.lanterna.essencia.Essencias.de(3, t, 9));
+                l.getBlockState(cp).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.lanterna.guilda.GuildaItems.ESSENCIA.get(), 64));
+                l.getBlockState(cp).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            var inv = sp.getInventory();
+            for (int i = 0; i < 6; i++) inv.setItem(i, com.lanterna.essencia.Essencias.de(i, t, i == 5 ? 1 : 9));
+            inv.setItem(6, new net.minecraft.world.item.ItemStack(com.lanterna.essencia.Essencias.COMPACTADOR_ITEM.get()));
+            inv.selected = 5;
+        }));
+        at(80, () -> shot("ess_1_quebrada"));
+        at(5, () -> server(sp -> {
+            var l = sp.serverLevel();
+            if (l.getBlockEntity(onde[1]) instanceof com.lanterna.essencia.CompactadorBlock.BE be) {
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                var u = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(onde[1]), net.minecraft.core.Direction.UP, onde[1], false);
+                l.getBlockState(onde[1]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+                var mao = sp.getMainHandItem();
+                boolean achou = false;
+                for (var it : sp.getInventory().items) if (com.lanterna.essencia.Essencias.nivel(it) == 5) achou = true;
+                LanternaMod.LOGGER.info("AUTOTEST G ess compactou: bloco_final_no_inventario={}", achou);
+                // status (mostra o que sobrou)
+                l.getBlockState(onde[1]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+            }
+            sp.getInventory().selected = 5;
+            var s = sp.getInventory().getItem(5);
+            LanternaMod.LOGGER.info("AUTOTEST G ess nome={} quebrada_antes={}", s.getHoverName().getString(), com.lanterna.parallax.Dominio.quebrada(sp.server, "green"));
+            boolean ok = com.lanterna.essencia.Reconstrucao.usar(sp, s);
+            LanternaMod.LOGGER.info("AUTOTEST G ess reconstruir={}", ok);
+        }));
+        at(100, () -> shot("ess_2_reconstruindo"));
+        at(160, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G ess depois: quebrada={}", com.lanterna.parallax.Dominio.quebrada(sp.server, "green"))));
+        at(40, () -> shot("ess_3_inteira"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), onde[1].getX() + 0.5, onde[1].getY() + 1, onde[1].getZ() - 2.5, 0, 25)));
+        at(10, () -> { mc.options.hideGui = false; mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)); });
+        at(30, () -> { mc.setScreen(null); });
+        at(10, () -> shot("ess_4_compactador"));
     }
 
     /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
@@ -12469,6 +12541,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("medo4")) sceneMedo4();
         else if (ENABLED && SCENE.equals("dominio")) sceneDominio();
         else if (ENABLED && SCENE.equals("voo")) sceneVooDario();
+        else if (ENABLED && SCENE.equals("essencias")) sceneEssencias();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

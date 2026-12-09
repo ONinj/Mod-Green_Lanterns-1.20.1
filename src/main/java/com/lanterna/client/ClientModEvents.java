@@ -196,6 +196,12 @@ public final class ClientModEvents {
         for (var b : com.lanterna.naves.bloco.NaveBlocks.TINGIDOS) {
             event.register((stack, tint) -> tint == 0 ? 0x46E66E : -1, b.get().asItem());
         }
+        // 2.8.0: as essências de cada emoção na cor da emoção
+        for (var r : com.lanterna.essencia.Essencias.NIVEL)
+            event.register((stack, tint) -> {
+                var t = com.lanterna.essencia.Essencias.tropa(stack);
+                return tint == 0 && t != null ? t.cor : -1;
+            }, r.get());
         event.register((stack, tint) -> tint == 1 ? com.lanterna.tropa.TropaItems.corDaTropa(stack) : -1,
                 com.lanterna.tropa.TropaItems.CHAVE_NAVE.get(), com.lanterna.tropa.TropaItems.INSIGNIA_GUARDA_HONRA.get());
     }

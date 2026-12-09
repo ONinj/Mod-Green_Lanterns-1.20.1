@@ -168,6 +168,17 @@ public final class CenaMundo {
                 if (t == 172) som(SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
                 if (t == 226) som(SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 1.2f);
             }
+            case "bateria_reconstrucao" -> {
+                // a luz sobe em espiral até o vidro partido e o fecha
+                Vec3 c = anc(0);
+                for (int k = 0; k < 6; k++) {
+                    double a = t * 0.25 + k * Math.PI / 3, r = 7 - Math.min(6, t / 30.0), y = c.y - 14 + (t * 0.08 + k) % 16;
+                    l.addParticle(ParticleTypes.END_ROD, c.x + Math.cos(a) * r, y, c.z + Math.sin(a) * r, 0, 0.05, 0);
+                }
+                if (t > 150) for (int k = 0; k < 10; k++)
+                    l.addParticle(ParticleTypes.FIREWORK, c.x + (l.random.nextDouble() - 0.5) * 6, c.y + (l.random.nextDouble() - 0.5) * 6, c.z + (l.random.nextDouble() - 0.5) * 6, 0, 0, 0);
+                if (t == 150) som(SoundEvents.BEACON_ACTIVATE, 1f, 1.2f);
+            }
             case "medo_redencao" -> {
                 // o Parallax sai do corpo: fumaça amarela sobe e se desfaz; uma luz limpa fica no lugar
                 Vec3 c = anc(0);
@@ -554,6 +565,7 @@ public final class CenaMundo {
                     new Legenda(250, 330, "necron.lanterna.c4_epilogo_1")};
             case "espectro" -> new Legenda[]{new Legenda(52, 108, "necron.lanterna.espectro_fala")};
             case "parallax" -> new Legenda[]{new Legenda(70, 190, "necron.lanterna.parallax_1")};
+            case "bateria_reconstrucao" -> new Legenda[]{new Legenda(20, 100, "reconstrucao.lanterna.cena_1"), new Legenda(120, 190, "reconstrucao.lanterna.cena_2")};
             case "medo_redencao" -> new Legenda[]{new Legenda(20, 100, "medo.lanterna.redencao_1"), new Legenda(110, 190, "medo.lanterna.redencao_2"),
                     new Legenda(196, 250, "medo.lanterna.redencao_3")};
             case "parallax_dominio" -> new Legenda[]{new Legenda(20, 100, "medo.lanterna.dominio_1"), new Legenda(110, 210, "medo.lanterna.dominio_2")};
@@ -609,6 +621,7 @@ public final class CenaMundo {
             case "noite" -> { fade = faixa(tt, 148, 158) * (1 - faixa(tt, 162, 185)); fadeCor = 0x1A0026; }
             case "medo_partida" -> { fade = 0.3f * faixa(tt, 0, 30) + 0.6f * faixa(tt, 220, 255); fadeCor = 0x120818; }
             case "medo_purificacao" -> { fade = faixa(tt, 226, 236) * (1 - faixa(tt, 250, 295)); fadeCor = 0xFFFFFF; }
+            case "bateria_reconstrucao" -> { fade = faixa(tt, 186, 192) * (1 - faixa(tt, 192, 200)); fadeCor = 0xFFFFFF; }
             case "medo_redencao" -> { fade = faixa(tt, 140, 150) * (1 - faixa(tt, 152, 200)); fadeCor = 0xFFFFFF; }
             case "medo_guardiao" -> { if (tt > 224 && tt < 240) { fade = 0.8f * (1 - faixa(tt, 226, 240)); fadeCor = 0xFFFFFF; } }
             case "porto_ataque" -> {

@@ -44,6 +44,7 @@ public final class Cenas {
             case "medo_guardiao" -> 300;
             case "parallax_medo" -> 240;
             case "medo_redencao" -> 260;
+            case "bateria_reconstrucao" -> 200;
             case "parallax_dominio" -> 220;
             case "oa_queda" -> com.lanterna.parallax.QuedaDeOa.DURACAO;
             case "ferido_envio", "ferido_envio_vivo" -> 150;

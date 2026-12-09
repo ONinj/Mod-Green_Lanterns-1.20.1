@@ -30,6 +30,7 @@ public class LanternaMod {
         // Lore (raças, bosses, minérios, missões) e construtos: os registros ficam nos campos estáticos
         com.lanterna.lore.LoreBlocks.init();
         com.lanterna.lore.LoreItems.init();
+        com.lanterna.essencia.Essencias.init();
         com.lanterna.lore.LoreEntities.init();
         com.lanterna.construct.ConstructRegistry.init();
         com.lanterna.construct.oficina.OficinaRegistro.init();

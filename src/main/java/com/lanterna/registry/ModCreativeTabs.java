@@ -69,6 +69,8 @@ public final class ModCreativeTabs {
                         for (var i : com.lanterna.tropa.TropaItems.ALL) output.accept(i.get());
                         output.accept(com.lanterna.guilda.GuildaItems.BANDEIRA_ITEM.get());
                         output.accept(com.lanterna.guilda.GuildaItems.ESSENCIA.get());
+                        output.accept(com.lanterna.essencia.Essencias.COMPACTADOR_ITEM.get());
+                        output.acceptAll(com.lanterna.essencia.Essencias.todas());
                         output.accept(com.lanterna.energia.EnergiaRegistro.GERADOR_ITEM.get());
                         output.accept(com.lanterna.energia.EnergiaRegistro.REFINARIA_ITEM.get());
                         output.accept(com.lanterna.energia.EnergiaRegistro.CONVERSOR_ITEM.get());
