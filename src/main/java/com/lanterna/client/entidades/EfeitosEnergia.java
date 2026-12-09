@@ -236,6 +236,66 @@ public final class EfeitosEnergia {
                 }
                 disco(vc, m, raio * 0.2f, raio * 1.1f, 0.06f, r, g, b, alfa * some * 0.35f, rolar, 40);
             }
+            case Efeito.LUZ -> {
+                // a luz da esperança: uma coluna que desce do céu, asas de penas que se abrem e anéis subindo
+                Entity de = e.de() >= 0 && e.tam() < 2 ? mc.level.getEntity(e.de()) : null;
+                if (de != null) { Vec3 pe = de.getPosition(mc.getFrameTime()).subtract(o); ps.translate(pe.x, pe.y, pe.z); m = ps.last().pose(); }
+                float tam = e.tam();
+                float desce = Math.min(1, t * 5), abre = 1f - (1f - Math.min(1, t * 2.5f)) * (1f - Math.min(1, t * 2.5f));
+                float some = t > 0.7f ? (1 - t) / 0.3f : 1f;
+                float alto = 22 * Math.max(0.35f, Math.min(1, tam / 6));
+                float col = Math.max(0.45f, tam * 0.16f);
+                float base = alto * (1 - desce);
+                anel(vc, m, col * (1 + infla), base, alto - base, r, g, b, alfa * some, rolar * 3, 16);
+                anel(vc, m, col * 0.45f, base, alto - base, 0.85f + r * 0.15f, 0.9f + g * 0.1f, 1f, alfa * some, -rolar * 4, 10);
+                disco(vc, m, col, Math.max(col + 0.3f, tam * abre), 0.07f, r, g, b, alfa * some * 0.55f, rolar, 40);
+                if (desce >= 1) {
+                    // as asas: penas longas que se abrem dos dois lados e batem devagar
+                    float bate = Mth.sin(agora * 0.25f) * 0.35f;
+                    float asa = Math.max(1.2f, tam * 0.35f) * abre;
+                    for (int lado = -1; lado <= 1; lado += 2) for (int k = 0; k < 6; k++) {
+                        float ang = (0.15f + k * 0.17f) * lado;
+                        Vec3 raiz = new Vec3(0, 1.4 + k * 0.05, 0);
+                        Vec3 ponta = raiz.add(Mth.sin(ang + rolar) * asa * (1 - k * 0.08), asa * (0.25f + bate + k * 0.1f) * 0.6, Mth.cos(ang + rolar) * asa * (1 - k * 0.08) * 0.35);
+                        espinho(vc, m, raiz, ponta, 0.22f - k * 0.02f, r, g, b, alfa * some, rolar + k);
+                    }
+                    // anéis de luz subindo
+                    for (int k = 0; k < 3; k++) {
+                        float f = ((t * 3 + k / 3f) % 1f);
+                        anel(vc, m, col * 1.6f * (1 - f * 0.6f), f * 4, 0.12f, r, g, b, alfa * some * (1 - f), rolar, 24);
+                    }
+                }
+            }
+            case Efeito.DOMO -> {
+                // o escudo da esperança: uma cúpula de luz com faixas e costelas, que cresce, pulsa e se desfaz no fim
+                float entra = Math.min(1, t * 10), some = t > 0.92f ? (1 - t) / 0.08f : 1f;
+                float R = e.tam() * (1f - (1 - entra) * (1 - entra)) * (1 + 0.02f * Mth.sin(agora * 0.3f));
+                int fat = 9, gom = 24;
+                for (int i = 0; i < fat; i++) {
+                    float p0 = i * Mth.HALF_PI / fat, p1 = (i + 1) * Mth.HALF_PI / fat;
+                    float r0 = Mth.cos(p0) * R, r1 = Mth.cos(p1) * R, y0 = Mth.sin(p0) * R, y1 = Mth.sin(p1) * R;
+                    for (int k = 0; k < gom; k++) {
+                        float a0 = k * Mth.TWO_PI / gom, a1 = (k + 1) * Mth.TWO_PI / gom;
+                        float brilho = 0.18f + 0.12f * Mth.sin(agora * 0.15f + i * 0.7f + k * 0.5f);
+                        quad(vc, m, new Vec3(Mth.cos(a0) * r0, y0, Mth.sin(a0) * r0), new Vec3(Mth.cos(a1) * r0, y0, Mth.sin(a1) * r0),
+                                new Vec3(Mth.cos(a1) * r1, y1, Mth.sin(a1) * r1), new Vec3(Mth.cos(a0) * r1, y1, Mth.sin(a0) * r1),
+                                r, g, b, alfa * some * brilho, (float) k / gom * 4 + rolar, (float) (k + 1) / gom * 4 + rolar, (float) i / fat, (float) (i + 1) / fat);
+                    }
+                    if (i % 3 == 0) anel(vc, m, r0 * 1.005f, y0, 0.14f, r, g, b, alfa * some, rolar * 2, gom);
+                }
+                for (int k = 0; k < 8; k++) {
+                    float a0 = k * Mth.TWO_PI / 8 + agora * 0.004f;
+                    Vec3 ant = null;
+                    for (int i = 0; i <= 8; i++) {
+                        float ph = i * Mth.HALF_PI / 8;
+                        Vec3 q = new Vec3(Mth.cos(a0) * Mth.cos(ph) * R, Mth.sin(ph) * R, Mth.sin(a0) * Mth.cos(ph) * R);
+                        if (ant != null) espinho(vc, m, ant, q, 0.09f * (1 + infla * 2), r, g, b, alfa * some, rolar + k);
+                        ant = q;
+                    }
+                }
+                anel(vc, m, R, 0, 0.5f, r, g, b, alfa * some, rolar, gom);
+                disco(vc, m, R * 0.85f, R, 0.06f, r, g, b, alfa * some * 0.4f, rolar, gom);
+            }
             case Efeito.FURIA -> {
                 Entity ate = e.ate() >= 0 ? mc.level.getEntity(e.ate()) : null;
                 if (ate != null && ate.isAlive()) {

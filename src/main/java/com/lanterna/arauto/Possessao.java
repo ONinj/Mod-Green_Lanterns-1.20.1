@@ -79,6 +79,12 @@ public final class Possessao {
         long agora = l.getGameTime();
         if (!(alvo instanceof ServerPlayer) && !(alvo instanceof Mob)) return false;
         if (alvo instanceof ServerPlayer q && (q.isSpectator() || q.isCreative())) return false;
+        if (alvo instanceof ServerPlayer q) for (String e : Arautos.de(q))
+            if (PoderesArauto.arautoDe(q, e) && PoderesArauto.pelaConfianca(q, e)) {
+                p.displayClientMessage(Component.translatable("possessao.lanterna.protegido", q.getDisplayName(), Arautos.entidade(e)).withStyle(ChatFormatting.GRAY), true);
+                q.displayClientMessage(Component.translatable("possessao.lanterna.defendido", Arautos.entidade(e)).withStyle(ChatFormatting.GOLD), true);
+                return false;
+            }
         long imune = imuneAte(alvo) - agora;
         if (imune > 0) {
             p.displayClientMessage(Component.translatable("possessao.lanterna.imune", alvo.getDisplayName(), (imune / 20 + 59) / 60).withStyle(ChatFormatting.GRAY), true);

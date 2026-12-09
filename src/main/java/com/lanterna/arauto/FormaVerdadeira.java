@@ -151,7 +151,13 @@ public final class FormaVerdadeira {
         ServerLevel l = p.serverLevel();
         p.displayClientMessage(Component.translatable("verdadeira.lanterna.poder." + e + "." + n).withStyle(s -> s.withColor(cor).withBold(true)), true);
         PoderesArauto.acaoForma(p, n == 2 ? 2 : 1);
-        if (e.equals("laranja")) {
+        if (e.equals("azul")) {
+            switch (n) {
+                case 1 -> luz(p, l, cor, 12, 8);
+                case 2 -> escudo(p, l, cor, 7, 200);
+                default -> sobrecarga(p, l, cor, 24, 400);
+            }
+        } else if (e.equals("laranja")) {
             switch (n) {
                 case 1 -> roubo(p, l, cor, 14, 6);
                 case 2 -> constricao(p, l, cor, 9, 100);
@@ -175,7 +181,109 @@ public final class FormaVerdadeira {
     public static int espera(String e, int n) {
         if ("vermelho".equals(e)) return new int[]{0, 8 * 20, 12 * 20, 35 * 20}[n];
         if ("laranja".equals(e)) return new int[]{0, 10 * 20, 16 * 20, 60 * 20}[n];
+        if ("azul".equals(e)) return new int[]{0, 10 * 20, 25 * 20, 60 * 20}[n];
         return ESPERA_PODER[n];
+    }
+
+    // ===================== Adara (a Esperança) =====================
+
+    /** Quem é aliado de quem usa o poder: para um jogador, os outros jogadores e os bichos mansos; para o chefe, só ele mesmo. */
+    static boolean aliado(LivingEntity quem, LivingEntity x) {
+        if (x == quem) return true;
+        if (quem instanceof Mob) return false;
+        return x instanceof net.minecraft.world.entity.player.Player || !(x instanceof net.minecraft.world.entity.monster.Enemy) && !(x instanceof Mob mm && mm.getTarget() == quem);
+    }
+
+    static boolean inimigo(LivingEntity quem, LivingEntity x) {
+        if (x == quem || x.getTags().contains(AVATAR)) return false;
+        if (quem instanceof Mob) return x instanceof net.minecraft.world.entity.player.Player;
+        return x instanceof net.minecraft.world.entity.monster.Enemy || x instanceof Mob mm && mm.getTarget() == quem;
+    }
+
+    /**
+     * Luz da Esperança: como os Lanternas Azuis, Adara cura. Uma coluna de luz azul desce do céu sobre quem usa; os aliados
+     * em volta saram (8 de vida e regeneração) e perdem os efeitos ruins, e a mesma luz queima os inimigos.
+     */
+    public static void luz(LivingEntity quem, ServerLevel l, int cor, float raio, float dano) {
+        Vec3 c = chao(l, quem.position());
+        Efeito.mandar(l, Efeito.LUZ, c, Vec3.ZERO, cor, raio, 40, quem.getId(), -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.6f, 1.3f);
+        l.playSound(null, quem.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.6f, 0.8f);
+        depois(8, () -> {
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(raio, 6, raio), LivingEntity::isAlive)) {
+                if (m.position().distanceTo(c) > raio + 1) continue;
+                if (aliado(quem, m)) {
+                    m.heal(quem instanceof Mob ? 20 : 8);
+                    m.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+                    for (var ef : new ArrayList<>(m.getActiveEffects())) if (ef.getEffect().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) m.removeEffect(ef.getEffect());
+                    Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 1.2f, 16);
+                } else if (inimigo(quem, m)) {
+                    m.hurt(l.damageSources().indirectMagic(quem, quem), m.isInvertedHealAndHarm() ? dano * 1.5f : dano);
+                    m.setSecondsOnFire(2);
+                    Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 1.8f, 12);
+                }
+            }
+        });
+    }
+
+    /**
+     * Escudo da Esperança: uma cúpula de energia azul em volta de quem usa, por 10 s. Inimigos são empurrados para fora,
+     * flechas e bolas de fogo se desfazem na parede, e quem está dentro fica resistente.
+     */
+    public static void escudo(LivingEntity quem, ServerLevel l, int cor, float raio, int ticks) {
+        Vec3 c = chao(l, quem.position());
+        Efeito.mandar(l, Efeito.DOMO, c, Vec3.ZERO, cor, raio, ticks, -1, -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.6f, 1.2f);
+        for (int k = 0; k <= ticks; k += 2) { int kk = k; depois(k, () -> {
+            AABB caixa = new AABB(c, c).inflate(raio + 1.5, raio + 1.5, raio + 1.5);
+            for (Entity x : l.getEntities((Entity) null, caixa, x -> x instanceof net.minecraft.world.entity.projectile.Projectile)) {
+                if (x.position().distanceTo(c) < raio + 1.2 && ((net.minecraft.world.entity.projectile.Projectile) x).getOwner() != quem) {
+                    Efeito.mandar(l, Efeito.IMPACTO, x.position(), cor, 0.8f, 8);
+                    x.discard();
+                }
+            }
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, caixa, LivingEntity::isAlive)) {
+                Vec3 d = m.position().subtract(c);
+                if (d.length() > raio + 0.5) continue;
+                if (aliado(quem, m)) { if (kk % 20 == 0) m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 1)); }
+                else if (inimigo(quem, m)) {
+                    Vec3 v = d.multiply(1, 0, 1).lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : d.multiply(1, 0, 1).normalize();
+                    m.setDeltaMovement(v.x * 0.9, 0.35, v.z * 0.9); m.hurtMarked = true;
+                    if (kk % 20 == 0) m.hurt(l.damageSources().indirectMagic(quem, quem), 3f);
+                }
+            }
+            if (kk % 40 == 0) l.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 1.2f, 1.4f);
+        }); }
+    }
+
+    /**
+     * Tudo Ficará Bem: nos quadrinhos, a esperança azul sobrecarrega os anéis verdes e apaga a fúria vermelha. Uma onda de
+     * luz sai de quem usa: os aliados (até 24 blocos) ganham força, velocidade e resistência por 20 s e os anéis voltam
+     * cheios; os inimigos em volta perdem a vontade de lutar (esquecem o alvo, ficam fracos e lentos).
+     */
+    public static void sobrecarga(LivingEntity quem, ServerLevel l, int cor, float raio, int ticks) {
+        Vec3 c = chao(l, quem.position());
+        Efeito.mandar(l, Efeito.ONDA, c, cor, raio, 30);
+        Efeito.mandar(l, Efeito.LUZ, c, Vec3.ZERO, cor, 4, 30, quem.getId(), -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.2f, 1.3f);
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(raio), LivingEntity::isAlive)) {
+            if (m.distanceTo(quem) > raio) continue;
+            if (aliado(quem, m)) {
+                m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 1));
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1));
+                m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 0));
+                if (m instanceof ServerPlayer sp) com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> {
+                    if (r.hasRing()) com.lanterna.power.RingPowers.setCharge(sp, r, r.maxCharge());
+                });
+                Efeito.mandar(l, Efeito.LUZ, m.position(), Vec3.ZERO, cor, 1.2f, 30, m.getId(), -1);
+            } else if (inimigo(quem, m) && m.distanceTo(quem) < raio * 0.7) {
+                if (m instanceof Mob mm) mm.setTarget(null);
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks / 2, 2));
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks / 2, 1));
+                m.removeEffect(MobEffects.DAMAGE_BOOST);
+                Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 1.4f, 14);
+            }
+        }
     }
 
     // ===================== o Ofidiano (a Cobiça) =====================

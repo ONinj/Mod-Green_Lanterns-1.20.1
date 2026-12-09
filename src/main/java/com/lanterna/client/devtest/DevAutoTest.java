@@ -6536,7 +6536,7 @@ public final class DevAutoTest {
             at(120, () -> { olhar.run(); });
             at(20, () -> { olhar.run(); shot(T.nome + "_provas_" + (nn + 1) + "_lugar" + nn); });
             at(10, () -> server(sp -> { var c = com.lanterna.proibido.Provas.lugar(sp.serverLevel(), T, nn);
-                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : T == com.lanterna.baterias.Tropa.LARANJA ? c.getY() + 17.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
+                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : T == com.lanterna.baterias.Tropa.LARANJA ? c.getY() + 17.2 : T == com.lanterna.baterias.Tropa.AZUL ? c.getY() + 21.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
                 if (nn == 2) { sp.getAbilities().flying = false; sp.onUpdateAbilities(); } }));
             at(60, () -> { if (nn == 2) { look(mc.player.getYRot(), -70); shot(T.nome + "_provas_4_fundo_poco"); } });
             at(10, () -> server(sp -> glog("provas: lugar" + nn + " feito=" + com.lanterna.fonte.FonteDados.chamado(sp, "prova_lugar" + nn + ":" + T.nome))));
@@ -11834,6 +11834,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas")) sceneProvas(com.lanterna.baterias.Tropa.AMARELO);
         else if (ENABLED && SCENE.equals("provas_vermelho")) sceneProvas(com.lanterna.baterias.Tropa.VERMELHO);
         else if (ENABLED && SCENE.equals("provas_laranja")) sceneProvas(com.lanterna.baterias.Tropa.LARANJA);
+        else if (ENABLED && SCENE.equals("provas_azul")) sceneProvas(com.lanterna.baterias.Tropa.AZUL);
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();

@@ -55,7 +55,7 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Provas {
-    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja");
+    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja", "azul");
     public static final String SOMBRA = "lanterna_sombra";
     private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
 
@@ -180,6 +180,7 @@ public final class Provas {
             c = new BlockPos(c.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
             if (t == Tropa.VERMELHO) { if (n == 1) arena(l, c); else fonteVinganca(l, c); }
             else if (t == Tropa.LARANJA) { if (n == 1) cofre(l, c); else ninho(l, c); }
+            else if (t == Tropa.AZUL) { if (n == 1) santuario(l, c); else ninhoAdara(l, c); }
             else if (n == 1) altar(l, c); else poco(l, c);
             d.numerar(k, c.getY());
             d.marcar(k);
@@ -239,9 +240,71 @@ public final class Provas {
 
     /** Chegou ao lugar n da prova? (h2 = distância na horizontal ao quadrado, dy = altura em relação ao chão do lugar) */
     static boolean chegou(Tropa t, int n, double h2, double dy) {
+        if (t == Tropa.AZUL) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 12 && dy > 17 && dy < 26;
         if (t == Tropa.LARANJA) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 5 : h2 < 9 && dy > 13 && dy < 22;
         if (t == Tropa.VERMELHO) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 6 : h2 < 9 && dy > 15 && dy < 24;
         return n == 1 ? h2 < 16 && dy > 0 && dy < 8 : h2 < 16 && dy < -6;
+    }
+
+    /**
+     * O Santuário da Esperança (Adara): um círculo de quartzo e prismarinho aberto para o céu, com oito colunas de luz em
+     * volta e um farol azul no meio. É preciso pisar no centro, sob a luz.
+     */
+    private static void santuario(ServerLevel l, BlockPos c) {
+        for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 10.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y < 0; y++) s(l, b.above(y), Blocks.QUARTZ_BLOCK.defaultBlockState());
+            for (int y = 1; y <= 10; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            s(l, b, r < 1.5 ? Blocks.BEACON.defaultBlockState() : r < 3.5 ? Blocks.SEA_LANTERN.defaultBlockState()
+                    : r > 9.4 ? Blocks.PRISMARINE_BRICKS.defaultBlockState()
+                    : ((int) (Math.atan2(dz, dx) * 8 / Math.PI + 16)) % 2 == 0 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.defaultBlockState());
+        }
+        // o farol precisa de uma base para acender
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) s(l, c.offset(dx, -1, dz), Blocks.DIAMOND_BLOCK.defaultBlockState());
+        s(l, c.above(1), Blocks.BLUE_STAINED_GLASS.defaultBlockState());
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4;
+            BlockPos b = c.offset((int) Math.round(Math.cos(a) * 7.5), 0, (int) Math.round(Math.sin(a) * 7.5));
+            for (int y = 1; y <= 6; y++) s(l, b.above(y), y == 6 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.QUARTZ_PILLAR.defaultBlockState());
+            s(l, b.above(7), Blocks.BLUE_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+        }
+    }
+
+    /**
+     * O Ninho de Adara: uma árvore de luz de 20 blocos (tronco de prismarinho, folhas de vidro azul) com uma escada que
+     * sobe em volta do tronco até o ninho de penas no topo.
+     */
+    private static void ninhoAdara(ServerLevel l, BlockPos c) {
+        int alto = 20;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 7.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.MOSS_BLOCK.defaultBlockState());
+            for (int y = 1; y <= alto + 6; y++) s(l, b.above(y), r <= 1.6 && y <= alto ? Blocks.DARK_PRISMARINE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        // a escada em espiral colada ao tronco
+        for (int k = 0; k <= alto * 4; k++) {
+            double a = k * Math.PI * 2 / 16;
+            int y = 1 + k / 4;
+            if (y > alto) break;
+            for (double rr = 2; rr <= 3.2; rr += 0.6)
+                s(l, c.offset((int) Math.round(Math.cos(a) * rr), y, (int) Math.round(Math.sin(a) * rr)), Blocks.PRISMARINE_BRICK_SLAB.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        }
+        // a copa e o ninho
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 5.3) continue;
+            s(l, c.offset(dx, alto, dz), r < 2.6 ? Blocks.LIGHT_BLUE_WOOL.defaultBlockState() : r < 3.6 ? Blocks.WHITE_WOOL.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState());
+            if (r > 3.6 && r < 4.6) s(l, c.offset(dx, alto + 1, dz), Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.defaultBlockState());
+            if (r > 4.4) for (int y = alto + 1; y <= alto + 4; y++) if (((dx * 7 + dz * 3 + y) & 3) == 0) s(l, c.offset(dx, y, dz), Blocks.BLUE_STAINED_GLASS.defaultBlockState());
+        }
+        s(l, c.offset(0, alto + 1, 2), Blocks.TURTLE_EGG.defaultBlockState());
+        s(l, c.offset(1, alto + 1, -1), Blocks.SEA_LANTERN.defaultBlockState());
+        s(l, c.offset(-1, alto + 1, 1), Blocks.SEA_LANTERN.defaultBlockState());
     }
 
     /**
@@ -397,7 +460,7 @@ public final class Provas {
             if (t == null) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 0);
             ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
-                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : t == Tropa.AZUL ? BossEvent.BossBarColor.BLUE : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
             barra.setProgress(m.getHealth() / m.getMaxHealth());
             for (ServerPlayer q : l.players()) {
                 if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
@@ -408,7 +471,12 @@ public final class Provas {
             if (m.tickCount % 120 >= 40) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 1);
             m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
-            if (t == Tropa.LARANJA) switch (vez) {
+            if (t == Tropa.AZUL) switch (vez) {
+                case 0 -> FormaVerdadeira.luz(m, l, t.cor, 12, 5);
+                case 1 -> FormaVerdadeira.escudo(m, l, t.cor, 6, 100);
+                default -> { FormaVerdadeira.sobrecarga(m, l, t.cor, 14, 160); FormaVerdadeira.grito(m, l, t.cor, 12, 6); }
+            }
+            else if (t == Tropa.LARANJA) switch (vez) {
                 case 0 -> FormaVerdadeira.roubo(m, l, t.cor, 12, 4);
                 case 1 -> FormaVerdadeira.constricao(m, l, t.cor, 7, 80);
                 default -> { if (m.tickCount % 480 < 120) FormaVerdadeira.exercito(m, l, t.cor, 3, 300); else FormaVerdadeira.roubo(m, l, t.cor, 12, 4); }

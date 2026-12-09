@@ -2340,3 +2340,8 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 ## 1.9.6: Uma entidade de cada na Dimensão
 - Volta a existir só UMA entidade de cada Tropa na Dimensão inteira (a 1.9.3 tinha espalhado várias).
 - O lugar dela é sorteado pela semente do mundo entre os pedaços do bioma dela, de 300 a 1500 blocos do portão (não é mais sempre o bioma mais perto). Fica salvo no mundo. Mundos onde as provas daquela entidade já foram construídas mantêm o lugar antigo.
+
+## 1.9.7: Adara (Azul, a Esperança) e a mente protegida
+- Possessão do Parallax: quem é Arauto de alguma entidade **pela confiança** fica imune, porque a própria entidade defende a mente dele. Arauto **à força** não tem essa proteção (a entidade não quer defendê-lo).
+- Provas no Bosque da Esperança: pisar no farol do Santuário da Esperança, subir a escada da árvore de luz até o Ninho de Adara e vencer o Eco de Adara.
+- Forma Verdadeira (poderes da lore: os Lanternas Azuis curam, sobrecarregam os anéis verdes e apagam a fúria vermelha): Luz da Esperança (Alt+X, 10 s: coluna de luz que cura e limpa os aliados e queima os inimigos), Escudo da Esperança (Alt+C, 25 s: cúpula de 10 s que empurra inimigos e desfaz projéteis), Tudo Ficará Bem (Alt+V, 60 s: aliados ganham força, velocidade e resistência por 20 s e os anéis voltam cheios; os inimigos perdem a vontade de lutar).

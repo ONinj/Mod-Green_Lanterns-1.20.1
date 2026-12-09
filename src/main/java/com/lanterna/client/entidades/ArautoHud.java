@@ -48,6 +48,7 @@ public final class ArautoHud {
 
     /** 1.9.0: o ícone dos três poderes da forma verdadeira (por enquanto, os do Parallax; as outras usam estes até ganharem os seus). */
     static ItemStack poderVerdadeiro(int tropa, int n) {
+        if (tropa == Tropa.AZUL.ordinal()) return new ItemStack(switch (n) { case 1 -> Items.GLOWSTONE_DUST; case 2 -> Items.SHIELD; default -> Items.BEACON; });
         if (tropa == Tropa.LARANJA.ordinal()) return new ItemStack(switch (n) { case 1 -> Items.GOLD_INGOT; case 2 -> Items.CHAIN; default -> Items.TOTEM_OF_UNDYING; });
         if (tropa == Tropa.VERMELHO.ordinal()) return new ItemStack(switch (n) { case 1 -> Items.FIRE_CHARGE; case 2 -> Items.NETHERITE_AXE; default -> Items.REDSTONE; });
         return new ItemStack(switch (n) { case 1 -> Items.GOAT_HORN; case 2 -> Items.POINTED_DRIPSTONE; default -> Items.SCULK_VEIN; });
