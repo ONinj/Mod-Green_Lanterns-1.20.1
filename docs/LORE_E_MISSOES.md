@@ -2439,3 +2439,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - **O Caminho até Korugar** (`medo_7`): chegar à Bateria Central de Korugar.
 - **A Libertação** (`medo_8`): 40 s junto à Bateria quebrando a prisão, com a Tropa Amarela defendendo. Cena da fusão (o olho do Parallax): o jogador vira o **Arauto do Parallax a 100%** (Forma Verdadeira no Alt+T) e o anel fica amarelo. O servidor todo é avisado.
 - **Crepúsculo** (`medo_9`..`medo_14`): drenar a Bateria Central de cada Tropa (Vermelha, Laranja, Verde, Azul, Índigo, Violeta): 45 s junto a ela, como Parallax, com os Lanternas da Tropa defendendo. Cada bateria drenada fica marcada no mundo (`medo:bateria_drenada:<tropa>`); as consequências (bateria quebrada, sem Lanternas nascendo) vêm no "Dominar Tudo".
+
+## 2.5.0: linha 2, A Queda de Oa (`parallax/QuedaMedo`)
+
+- **A Queda de Oa** (`medo_15`): como Parallax, chegar à Bateria Central de Oa. Primeiro oito Lanternas Verdes (dois oficiais); depois os três Guardiões (Ilen, Saya, Oruk), um de cada vez, com barra de chefe (260 de vida): flutuam, disparam a luz verde (6 de dano e lentidão a cada 2 s) e, feridos, chamam dois Lanternas. Quem morre ou se afasta mais de 140 blocos recomeça a etapa.
+- **A Última Luz de Oa** (`medo_16`): 60 s junto à Bateria Central, com Lanternas chegando. Oa cai para o mundo todo (`medo:oa_caiu`; a Tropa Verde conta como drenada).
+- Os Guardiões desta batalha usam a marca `lanterna_guardiao_chefe` (levam dano e morrem; os outros Guardiões continuam invulneráveis).
