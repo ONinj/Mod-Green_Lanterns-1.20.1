@@ -151,7 +151,13 @@ public final class FormaVerdadeira {
         ServerLevel l = p.serverLevel();
         p.displayClientMessage(Component.translatable("verdadeira.lanterna.poder." + e + "." + n).withStyle(s -> s.withColor(cor).withBold(true)), true);
         PoderesArauto.acaoForma(p, n == 2 ? 2 : 1);
-        if (e.equals("indigo")) {
+        if (e.equals("verde")) {
+            switch (n) {
+                case 1 -> martelo(p, l, cor, 10, 14);
+                case 2 -> muralha(p, l, cor, 200);
+                default -> vontade(p, l, cor, 20, 300);
+            }
+        } else if (e.equals("indigo")) {
             switch (n) {
                 case 1 -> salto(p, l, cor, 32);
                 case 2 -> compaixao(p, l, cor, 14, 100);
@@ -193,10 +199,89 @@ public final class FormaVerdadeira {
     public static int espera(String e, int n) {
         if ("vermelho".equals(e)) return new int[]{0, 8 * 20, 12 * 20, 35 * 20}[n];
         if ("laranja".equals(e)) return new int[]{0, 10 * 20, 16 * 20, 60 * 20}[n];
+        if ("verde".equals(e)) return new int[]{0, 8 * 20, 20 * 20, 50 * 20}[n];
         if ("indigo".equals(e)) return new int[]{0, 6 * 20, 18 * 20, 40 * 20}[n];
         if ("violeta".equals(e)) return new int[]{0, 12 * 20, 16 * 20, 60 * 20}[n];
         if ("azul".equals(e)) return new int[]{0, 10 * 20, 25 * 20, 60 * 20}[n];
         return ESPERA_PODER[n];
+    }
+
+    // ===================== Íon (a Vontade) =====================
+
+    /**
+     * Martelo da Vontade: a luz verde vira o que a vontade imagina. Um martelo gigante de energia se forma no alto e
+     * desce num ponto à frente (10 blocos): quem estiver perto do golpe leva o dano e é jogado para cima.
+     */
+    public static void martelo(LivingEntity quem, ServerLevel l, int cor, double distancia, float dano) {
+        Vec3 frente = quem.getLookAngle().multiply(1, 0, 1);
+        if (frente.lengthSqr() < 1e-4) frente = new Vec3(0, 0, 1);
+        Vec3 c = chao(l, quem.position().add(frente.normalize().scale(distancia + quem.getBbWidth() / 2)));
+        float raio = 5;
+        Efeito.mandar(l, Efeito.MARTELO, c, frente.normalize(), cor, raio, 30, -1, -1);
+        l.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.6f, 0.6f);
+        depois(9, () -> {
+            l.playSound(null, BlockPos.containing(c), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 2f, 0.5f);
+            l.playSound(null, BlockPos.containing(c), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 0.8f);
+            Efeito.mandar(l, Efeito.ONDA, c, cor, raio + 3, 20);
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(raio, 4, raio), x -> inimigo(quem, x))) {
+                if (m.position().distanceTo(c) > raio + 1) continue;
+                m.hurt(l.damageSources().indirectMagic(quem, quem), dano);
+                Vec3 v = m.position().subtract(c).multiply(1, 0, 1);
+                v = v.lengthSqr() < 1e-3 ? Vec3.ZERO : v.normalize().scale(0.6);
+                m.setDeltaMovement(v.x, 0.9, v.z); m.hurtMarked = true;
+            }
+        });
+    }
+
+    /**
+     * Muralha da Vontade: uma parede de energia verde (9 de largura, 6 de altura) se levanta à frente por 10 s. Flechas e
+     * bolas de fogo se desfazem nela, e os inimigos que tentam passar são empurrados de volta.
+     */
+    public static void muralha(LivingEntity quem, ServerLevel l, int cor, int ticks) {
+        Vec3 frente = quem.getLookAngle().multiply(1, 0, 1);
+        if (frente.lengthSqr() < 1e-4) frente = new Vec3(0, 0, 1);
+        Vec3 f = frente.normalize();
+        Vec3 c = chao(l, quem.position().add(f.scale(3 + quem.getBbWidth() / 2)));
+        float larg = Math.max(9, quem.getBbWidth() * 2), alto = Math.max(6, quem.getBbHeight() * 1.1f);
+        Efeito.mandar(l, Efeito.MURALHA, c, f, cor, larg, ticks, (int) (alto * 10), -1);
+        l.playSound(null, BlockPos.containing(c), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.6f, 0.9f);
+        Vec3 lado = new Vec3(-f.z, 0, f.x);
+        for (int k = 0; k <= ticks; k += 2) { int kk = k; depois(k, () -> {
+            AABB caixa = new AABB(c, c).inflate(larg / 2 + 2, alto, larg / 2 + 2).move(0, alto / 2, 0);
+            for (Entity x : l.getEntities((Entity) null, caixa, x -> x instanceof net.minecraft.world.entity.projectile.Projectile pr && pr.getOwner() != quem)) {
+                Vec3 d = x.position().subtract(c);
+                if (Math.abs(d.dot(f)) < 1.2 && Math.abs(d.dot(lado)) < larg / 2 && d.y < alto) { Efeito.mandar(l, Efeito.IMPACTO, x.position(), cor, 0.8f, 8); x.discard(); }
+            }
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, caixa, x -> inimigo(quem, x))) {
+                Vec3 d = m.position().subtract(c);
+                double frenteD = d.dot(f);
+                if (Math.abs(d.dot(lado)) > larg / 2 + 0.5 || frenteD < -0.2 || frenteD > 1.5 || d.y > alto) continue;
+                m.setDeltaMovement(f.x * 0.8, 0.25, f.z * 0.8); m.hurtMarked = true;
+                if (kk % 20 == 0) m.hurt(l.damageSources().indirectMagic(quem, quem), 3f);
+            }
+        }); }
+    }
+
+    /**
+     * Vontade Inquebrável: Íon é a vontade que nada para. Por 15 s quem usa não pode ser derrubado (resistência alta,
+     * força e velocidade), e os aliados em volta (20 blocos) ganham força; uma aura verde envolve todos.
+     */
+    public static void vontade(LivingEntity quem, ServerLevel l, int cor, double raio, int ticks) {
+        Vec3 c = chao(l, quem.position());
+        Efeito.mandar(l, Efeito.ONDA, c, cor, (float) raio, 30);
+        Efeito.mandar(l, Efeito.LUZ, c, Vec3.ZERO, cor, Math.max(3, quem.getBbWidth()), 30, quem.getId(), -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.2f, 0.7f);
+        l.playSound(null, quem.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.6f, 0.8f);
+        quem.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 2));
+        quem.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 2));
+        quem.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1));
+        Efeito.mandar(l, Efeito.FURIA, quem.position(), Vec3.ZERO, cor, 1f, ticks, -1, quem.getId());
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(raio), x -> x != quem && aliado(quem, x) && x instanceof ServerPlayer)) {
+            if (m.distanceTo(quem) > raio) continue;
+            m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 1));
+            m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 0));
+            Efeito.mandar(l, Efeito.FURIA, m.position(), Vec3.ZERO, cor, 1f, ticks, -1, m.getId());
+        }
     }
 
     // ===================== o Prosélito (a Compaixão) =====================

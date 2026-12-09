@@ -341,6 +341,63 @@ public final class EfeitosEnergia {
                     espinho(vc, m, b0, b0.add(0, H, 0), 0.06f + 0.04f * R, Math.min(1, r + 0.3f), Math.min(1, g + 0.3f), Math.min(1, b + 0.3f), alfa * (1 - racha), rolar + k);
                 }
             }
+            case Efeito.MARTELO -> {
+                // o martelo da vontade: um martelo enorme de energia verde aparece no alto, cai girando para a frente e
+                // bate no chão (aos 30% do tempo); depois do golpe ele racha em anéis e some
+                Vec3 f = new Vec3(e.dx(), 0, e.dz());
+                if (f.lengthSqr() < 1e-6) f = new Vec3(0, 0, 1);
+                f = f.normalize();
+                Vec3 lado = new Vec3(-f.z, 0, f.x);
+                float R = e.tam();
+                float queda = Math.min(1, t / 0.3f), q2 = queda * queda;
+                float some = t > 0.3f ? 1f - (t - 0.3f) / 0.7f : 1f;
+                // o cabo gira de "em pé atrás" até deitado no golpe
+                float ang = (1 - q2) * 1.4f;
+                Vec3 cabeca = new Vec3(0, R * 0.55 + (1 - q2) * R * 2.2, 0).add(f.scale(-(1 - q2) * R * 0.8));
+                Vec3 dirCabo = f.scale(-Math.cos(ang)).add(0, Math.sin(ang), 0).normalize();
+                Vec3 ponta = cabeca.add(dirCabo.scale(R * 1.6)).add(0, R * 0.3, 0);
+                espinho(vc, m, cabeca, ponta, R * 0.12f, r, g, b, alfa * some, rolar);
+                // a cabeça do martelo: um bloco feito de quatro faces e as tampas
+                float hw = R * 0.45f, hh = R * 0.5f, hl = R * 0.9f;
+                Vec3 up = dirCabo.cross(lado).normalize();
+                if (up.y < 0) up = up.scale(-1);
+                Vec3[] cs = new Vec3[8];
+                for (int i = 0; i < 8; i++) cs[i] = cabeca.add(lado.scale(((i & 1) == 0 ? -1 : 1) * hl)).add(up.scale(((i & 2) == 0 ? -1 : 1) * hh)).add(dirCabo.scale(((i & 4) == 0 ? -1 : 1) * hw));
+                int[][] fc = {{0, 1, 3, 2}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 3, 7, 5}};
+                for (int[] q : fc) quad(vc, m, cs[q[0]], cs[q[1]], cs[q[2]], cs[q[3]], r, g, b, alfa * some * 0.75f, rolar, rolar + 1, 0, 1);
+                for (int[] q : fc) for (int i = 0; i < 4; i++) espinho(vc, m, cs[q[i]], cs[q[(i + 1) % 4]], 0.05f * R, Math.min(1, r + 0.4f), Math.min(1, g + 0.4f), Math.min(1, b + 0.4f), alfa * some, rolar);
+                if (t > 0.3f) {
+                    float tt = (t - 0.3f) / 0.7f;
+                    anel(vc, m, R * (0.6f + tt * 1.2f), 0.05f, R * 0.4f * (1 - tt), r, g, b, alfa * (1 - tt), rolar, 40);
+                    disco(vc, m, 0, R * (0.8f + tt), 0.07f, r, g, b, alfa * (1 - tt) * 0.5f, rolar, 40);
+                }
+            }
+            case Efeito.MURALHA -> {
+                // a muralha da vontade: uma parede de placas de energia (como tijolos) que sobe do chão, com as bordas
+                // brilhando e ondas correndo de um lado ao outro; no fim ela desce de volta
+                Vec3 f = new Vec3(e.dx(), 0, e.dz());
+                if (f.lengthSqr() < 1e-6) f = new Vec3(0, 0, 1);
+                f = f.normalize();
+                Vec3 lado = new Vec3(-f.z, 0, f.x);
+                float L = e.tam() / 2, H = e.de() / 10f;
+                float sobe = Math.min(1, t * 10), desce = t > 0.9f ? (1 - t) / 0.1f : 1f;
+                float h = H * sobe * desce;
+                int colunas = Math.max(3, (int) (e.tam() / 1.5f)), linhas = Math.max(2, (int) (H / 1.5f));
+                for (int i = 0; i < colunas; i++) for (int j = 0; j < linhas; j++) {
+                    float y0 = h * j / linhas, y1 = h * (j + 1) / linhas;
+                    float desloc = (j % 2) * 0.5f;
+                    float x0 = -L + 2 * L * Math.max(0, Math.min(1, (i + desloc - 0.5f) / colunas)), x1 = -L + 2 * L * Math.max(0, Math.min(1, (i + desloc + 0.5f) / colunas));
+                    if (x1 - x0 < 0.05f) continue;
+                    float brilho = 0.3f + 0.25f * Mth.sin(agora * 0.25f - i * 0.6f + j * 0.4f);
+                    Vec3 a0 = lado.scale(x0 + 0.04).add(0, y0 + 0.04, 0), a1 = lado.scale(x1 - 0.04).add(0, y0 + 0.04, 0);
+                    quad(vc, m, a0, a1, a1.add(0, y1 - y0 - 0.08, 0), a0.add(0, y1 - y0 - 0.08, 0), r, g, b, alfa * brilho, i * 0.3f + rolar, i * 0.3f + 0.3f + rolar, 0, 1);
+                }
+                Vec3 e0 = lado.scale(-L), e1 = lado.scale(L);
+                espinho(vc, m, e0, e1, 0.12f, r, g, b, alfa, rolar);
+                espinho(vc, m, e0.add(0, h, 0), e1.add(0, h, 0), 0.12f, r, g, b, alfa, rolar);
+                espinho(vc, m, e0, e0.add(0, h, 0), 0.12f, r, g, b, alfa, rolar);
+                espinho(vc, m, e1, e1.add(0, h, 0), 0.12f, r, g, b, alfa, rolar);
+            }
             case Efeito.FURIA -> {
                 Entity ate = e.ate() >= 0 ? mc.level.getEntity(e.ate()) : null;
                 if (ate != null && ate.isAlive()) {

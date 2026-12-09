@@ -6461,7 +6461,7 @@ public final class DevAutoTest {
             com.lanterna.arauto.FormaVerdadeira.pedir(sp); glog("poderes: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp)); }));
         String[] nomes = {"", "1", "2", "3"};
         for (int n = 1; n <= 3; n++) { int nn = n;
-            at(50, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); look(-90 + 25, -12);
+            at(50, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90 + 25, 22);
                 server(sp -> { sp.setYRot(-90); sp.setXRot(5); com.lanterna.arauto.FormaVerdadeira.poder(sp, E, nn);
                     glog("poderes: " + nomes[nn] + " espera=" + com.lanterna.arauto.Arautos.tag(sp).getLong("v_espera" + nn)); }); });
             at(nn == 3 ? 20 : 5, () -> { glog("poderes: efeitos na tela=" + com.lanterna.client.entidades.EfeitosEnergia.ativos()); shot(E + "_poder_" + nn + "_" + nomes[nn]); });
@@ -6636,7 +6636,7 @@ public final class DevAutoTest {
             at(120, () -> { olhar.run(); });
             at(20, () -> { olhar.run(); shot(T.nome + "_provas_" + (nn + 1) + "_lugar" + nn); });
             at(10, () -> server(sp -> { var c = com.lanterna.proibido.Provas.lugar(sp.serverLevel(), T, nn);
-                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : T == com.lanterna.baterias.Tropa.LARANJA ? c.getY() + 17.2 : T == com.lanterna.baterias.Tropa.AZUL ? c.getY() + 21.2 : T == com.lanterna.baterias.Tropa.INDIGO ? c.getY() + 19.2 : T == com.lanterna.baterias.Tropa.VIOLETA ? c.getY() + 16.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
+                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : T == com.lanterna.baterias.Tropa.LARANJA ? c.getY() + 17.2 : T == com.lanterna.baterias.Tropa.AZUL ? c.getY() + 21.2 : T == com.lanterna.baterias.Tropa.INDIGO ? c.getY() + 19.2 : T == com.lanterna.baterias.Tropa.VERDE ? c.getY() + 23.2 : T == com.lanterna.baterias.Tropa.VIOLETA ? c.getY() + 16.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
                 if (nn == 2) { sp.getAbilities().flying = false; sp.onUpdateAbilities(); } }));
             at(60, () -> { if (nn == 2) { look(mc.player.getYRot(), -70); shot(T.nome + "_provas_4_fundo_poco"); } });
             at(10, () -> server(sp -> glog("provas: lugar" + nn + " feito=" + com.lanterna.fonte.FonteDados.chamado(sp, "prova_lugar" + nn + ":" + T.nome))));
@@ -11935,6 +11935,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas_vermelho")) sceneProvas(com.lanterna.baterias.Tropa.VERMELHO);
         else if (ENABLED && SCENE.equals("provas_laranja")) sceneProvas(com.lanterna.baterias.Tropa.LARANJA);
         else if (ENABLED && SCENE.equals("provas_azul")) sceneProvas(com.lanterna.baterias.Tropa.AZUL);
+        else if (ENABLED && SCENE.equals("provas_verde")) sceneProvas(com.lanterna.baterias.Tropa.VERDE);
         else if (ENABLED && SCENE.equals("provas_indigo")) sceneProvas(com.lanterna.baterias.Tropa.INDIGO);
         else if (ENABLED && SCENE.equals("provas_violeta")) sceneProvas(com.lanterna.baterias.Tropa.VIOLETA);
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();

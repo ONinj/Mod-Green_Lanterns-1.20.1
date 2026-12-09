@@ -55,7 +55,7 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Provas {
-    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja", "azul", "indigo", "violeta");
+    public static final Set<String> COM_PROVAS = Set.of("verde", "amarelo", "vermelho", "laranja", "azul", "indigo", "violeta");
     public static final String SOMBRA = "lanterna_sombra";
     private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
 
@@ -182,6 +182,7 @@ public final class Provas {
             else if (t == Tropa.LARANJA) { if (n == 1) cofre(l, c); else ninho(l, c); }
             else if (t == Tropa.AZUL) { if (n == 1) santuario(l, c); else ninhoAdara(l, c); }
             else if (t == Tropa.INDIGO) { if (n == 1) templo(l, c); else torreCajado(l, c); }
+            else if (t == Tropa.VERDE) { if (n == 1) forja(l, c); else pico(l, c); }
             else if (t == Tropa.VIOLETA) { if (n == 1) coracao(l, c); else trono(l, c); }
             else if (n == 1) altar(l, c); else poco(l, c);
             d.numerar(k, c.getY());
@@ -242,6 +243,7 @@ public final class Provas {
 
     /** Chegou ao lugar n da prova? (h2 = distância na horizontal ao quadrado, dy = altura em relação ao chão do lugar) */
     static boolean chegou(Tropa t, int n, double h2, double dy) {
+        if (t == Tropa.VERDE) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 9 && dy > 18 && dy < 27;
         if (t == Tropa.INDIGO) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 6 && dy > 16 && dy < 24;
         if (t == Tropa.VIOLETA) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 5 : h2 < 9 && dy > 13 && dy < 21;
         if (t == Tropa.AZUL) return n == 1 ? h2 < 6 && dy > -0.5 && dy < 4 : h2 < 12 && dy > 17 && dy < 26;
@@ -309,6 +311,58 @@ public final class Provas {
         s(l, c.offset(0, alto + 1, 2), Blocks.TURTLE_EGG.defaultBlockState());
         s(l, c.offset(1, alto + 1, -1), Blocks.SEA_LANTERN.defaultBlockState());
         s(l, c.offset(-1, alto + 1, 1), Blocks.SEA_LANTERN.defaultBlockState());
+    }
+
+    /**
+     * A Forja da Vontade (Íon): um círculo de pedra com bigornas e pilares de esmeralda, e o núcleo de luz verde no
+     * meio, onde os construtos nascem. É preciso pisar no núcleo.
+     */
+    private static void forja(ServerLevel l, BlockPos c) {
+        for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 10.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y < 0; y++) s(l, b.above(y), Blocks.STONE_BRICKS.defaultBlockState());
+            for (int y = 1; y <= 10; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            s(l, b, r < 1.5 ? Blocks.EMERALD_BLOCK.defaultBlockState() : r < 3.5 ? Blocks.GREEN_STAINED_GLASS.defaultBlockState()
+                    : r > 9.4 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : ((dx * 7 + dz * 3) & 3) == 0 ? Blocks.GREEN_GLAZED_TERRACOTTA.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState());
+        }
+        s(l, c.below(), Blocks.GLOWSTONE.defaultBlockState());
+        for (int k = 0; k < 6; k++) {
+            double a = k * Math.PI / 3;
+            BlockPos b = c.offset((int) Math.round(Math.cos(a) * 7), 0, (int) Math.round(Math.sin(a) * 7));
+            s(l, b.above(1), Blocks.ANVIL.defaultBlockState());
+            BlockPos p = c.offset((int) Math.round(Math.cos(a + Math.PI / 6) * 8.5), 0, (int) Math.round(Math.sin(a + Math.PI / 6) * 8.5));
+            for (int y = 1; y <= 5; y++) s(l, p.above(y), y == 5 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.EMERALD_BLOCK.defaultBlockState());
+        }
+    }
+
+    /** O Pico de Íon: uma agulha de pedra verde de 22 blocos com a escada em espiral e o mirante no topo. */
+    private static void pico(ServerLevel l, BlockPos c) {
+        int alto = 22;
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 6.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+            for (int y = 1; y <= alto + 6; y++) s(l, b.above(y), r <= 1.6 && y <= alto ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        for (int k = 0; k <= alto * 4; k++) {
+            double a = k * Math.PI * 2 / 16;
+            int y = 1 + k / 4;
+            if (y > alto) break;
+            for (double rr = 2.2; rr <= 3.4; rr += 0.6)
+                s(l, c.offset((int) Math.round(Math.cos(a) * rr), y, (int) Math.round(Math.sin(a) * rr)), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        }
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 4.3) continue;
+            s(l, c.offset(dx, alto, dz), r < 1.5 ? Blocks.EMERALD_BLOCK.defaultBlockState() : Blocks.GREEN_TERRACOTTA.defaultBlockState());
+            if (r > 3.4) s(l, c.offset(dx, alto + 1, dz), Blocks.GREEN_STAINED_GLASS_PANE.defaultBlockState());
+        }
+        s(l, c.offset(2, alto + 1, 2), Blocks.SEA_LANTERN.defaultBlockState());
+        s(l, c.offset(-2, alto + 1, -2), Blocks.SEA_LANTERN.defaultBlockState());
     }
 
     /**
@@ -573,7 +627,7 @@ public final class Provas {
             if (t == null) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 0);
             ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
-                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : t == Tropa.AZUL ? BossEvent.BossBarColor.BLUE : t == Tropa.INDIGO ? BossEvent.BossBarColor.BLUE : t == Tropa.VIOLETA ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+                    t == Tropa.VERDE ? BossEvent.BossBarColor.GREEN : t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : t == Tropa.AZUL ? BossEvent.BossBarColor.BLUE : t == Tropa.INDIGO ? BossEvent.BossBarColor.BLUE : t == Tropa.VIOLETA ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
             barra.setProgress(m.getHealth() / m.getMaxHealth());
             for (ServerPlayer q : l.players()) {
                 if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
@@ -584,7 +638,12 @@ public final class Provas {
             if (m.tickCount % 120 >= 40) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 1);
             m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
-            if (t == Tropa.INDIGO) switch (vez) {
+            if (t == Tropa.VERDE) switch (vez) {
+                case 0 -> FormaVerdadeira.martelo(m, l, t.cor, 6, 10);
+                case 1 -> FormaVerdadeira.muralha(m, l, t.cor, 100);
+                default -> { FormaVerdadeira.vontade(m, l, t.cor, 10, 120); FormaVerdadeira.grito(m, l, t.cor, 12, 7); }
+            }
+            else if (t == Tropa.INDIGO) switch (vez) {
                 case 0 -> FormaVerdadeira.salto(m, l, t.cor, 14);
                 case 1 -> FormaVerdadeira.compaixao(m, l, t.cor, 12, 60);
                 default -> FormaVerdadeira.luzEmprestada(m, l, t.cor);
