@@ -209,6 +209,33 @@ public final class EfeitosEnergia {
                     espinho(vc, m, frente.add(sx.scale(-0.5)), frente.add(d.scale(1.6)).add(sx.scale(-1.1)).add(0, 0.8, 0), 0.28f, r, g, b, alfa, rolar);
                 }
             }
+            case Efeito.ESPIRAL -> {
+                // os anéis da serpente se fechando: uma hélice que gira e aperta, com escamas (espinhos curtos) pelo corpo
+                float raio = e.tam() * (1f - 0.55f * t);
+                float entra = Math.min(1, t * 8), some = t > 0.9f ? (1 - t) / 0.1f : 1f;
+                int voltas = 3, pts = 72;
+                Vec3 ant = null;
+                for (int k = 0; k <= pts; k++) {
+                    float f = (float) k / pts;
+                    if (f > entra) break;
+                    float ang = f * voltas * Mth.TWO_PI + agora * 0.12f;
+                    float rr = raio * (1.08f - 0.16f * f);
+                    Vec3 p = new Vec3(Mth.cos(ang) * rr, 0.25 + f * 2.6, Mth.sin(ang) * rr);
+                    if (ant != null) {
+                        float grosso = 0.42f * (1 - 0.5f * f);
+                        espinho(vc, m, ant, p, grosso * (1 + infla * 2), r, g, b, alfa * some, rolar + k);
+                        if (k % 3 == 0) espinho(vc, m, p, p.add(Mth.cos(ang) * 0.5, 0.25, Mth.sin(ang) * 0.5), 0.12f, r, g, b, alfa * some, rolar);
+                    }
+                    ant = p;
+                }
+                // a cabeça da serpente na ponta, de boca aberta para o meio
+                if (ant != null && entra >= 1) {
+                    Vec3 dentro = new Vec3(-ant.x, 0, -ant.z).normalize().scale(1.2);
+                    espinho(vc, m, ant, ant.add(dentro).add(0, 0.5, 0), 0.5f, r, g, b, alfa * some, rolar);
+                    espinho(vc, m, ant, ant.add(dentro).add(0, -0.3, 0), 0.4f, r, g, b, alfa * some, rolar);
+                }
+                disco(vc, m, raio * 0.2f, raio * 1.1f, 0.06f, r, g, b, alfa * some * 0.35f, rolar, 40);
+            }
             case Efeito.FURIA -> {
                 Entity ate = e.ate() >= 0 ? mc.level.getEntity(e.ate()) : null;
                 if (ate != null && ate.isAlive()) {

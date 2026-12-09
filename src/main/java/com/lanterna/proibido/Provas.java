@@ -55,7 +55,7 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Provas {
-    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho");
+    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho", "laranja");
     public static final String SOMBRA = "lanterna_sombra";
     private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
 
@@ -179,6 +179,7 @@ public final class Provas {
             // a altura certa, agora que o chão existe
             c = new BlockPos(c.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
             if (t == Tropa.VERMELHO) { if (n == 1) arena(l, c); else fonteVinganca(l, c); }
+            else if (t == Tropa.LARANJA) { if (n == 1) cofre(l, c); else ninho(l, c); }
             else if (n == 1) altar(l, c); else poco(l, c);
             d.numerar(k, c.getY());
             d.marcar(k);
@@ -238,8 +239,68 @@ public final class Provas {
 
     /** Chegou ao lugar n da prova? (h2 = distância na horizontal ao quadrado, dy = altura em relação ao chão do lugar) */
     static boolean chegou(Tropa t, int n, double h2, double dy) {
+        if (t == Tropa.LARANJA) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 5 : h2 < 9 && dy > 13 && dy < 22;
         if (t == Tropa.VERMELHO) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 6 : h2 < 9 && dy > 15 && dy < 24;
         return n == 1 ? h2 < 16 && dy > 0 && dy < 8 : h2 < 16 && dy < -6;
+    }
+
+    /**
+     * O Cofre da Cobiça (Ofidiano): uma câmara fechada de pedra laranja com uma única entrada; lá dentro, montes de ouro
+     * e o tesouro no meio. É preciso entrar até o centro.
+     */
+    private static void cofre(ServerLevel l, BlockPos c) {
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            BlockPos b = c.offset(dx, 0, dz);
+            boolean borda = Math.abs(dx) == 7 || Math.abs(dz) == 7;
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            s(l, b, borda ? Blocks.ORANGE_TERRACOTTA.defaultBlockState() : ((dx + dz) % 2 == 0 ? Blocks.GOLD_BLOCK.defaultBlockState() : Blocks.ORANGE_GLAZED_TERRACOTTA.defaultBlockState()));
+            for (int y = 1; y <= 6; y++) {
+                boolean porta = dz == 7 && Math.abs(dx) <= 1 && y <= 3;
+                s(l, b.above(y), borda && !porta ? (y == 6 ? Blocks.CUT_RED_SANDSTONE.defaultBlockState() : Blocks.ORANGE_TERRACOTTA.defaultBlockState())
+                        : (y == 6 ? Blocks.ORANGE_STAINED_GLASS.defaultBlockState() : Blocks.AIR.defaultBlockState()));
+            }
+            for (int y = 7; y <= 9; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+        }
+        // os montes de ouro pelos cantos e o tesouro no meio
+        for (int[] q : new int[][]{{-5, -5}, {5, -5}, {-5, 4}, {5, 4}}) {
+            s(l, c.offset(q[0], 1, q[1]), Blocks.GOLD_BLOCK.defaultBlockState());
+            s(l, c.offset(q[0], 2, q[1]), Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+            s(l, c.offset(q[0] + 1, 1, q[1]), Blocks.RAW_GOLD_BLOCK.defaultBlockState());
+            s(l, c.offset(q[0], 3, q[1]), Blocks.LANTERN.defaultBlockState());
+        }
+        s(l, c.offset(0, 0, 0), Blocks.SHROOMLIGHT.defaultBlockState());
+        s(l, c.offset(0, 1, -2), Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.SOUTH));
+    }
+
+    /** O Ninho da Serpente (Ofidiano): uma torre de 16 blocos enrolada por um corpo de serpente que sobe em espiral até o ninho no topo. */
+    private static void ninho(ServerLevel l, BlockPos c) {
+        int alto = 16;
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 6.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.RED_SANDSTONE.defaultBlockState());
+            for (int y = 1; y <= alto + 5; y++) s(l, b.above(y), r <= 2.2 && y <= alto ? Blocks.CUT_RED_SANDSTONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        // o corpo da serpente: uma rampa em espiral (dá para subir andando)
+        for (int k = 0; k <= alto * 6; k++) {
+            double a = k * Math.PI * 2 / 24;
+            int y = 1 + k / 6;
+            if (y > alto) break;
+            for (double rr = 3; rr <= 4.6; rr += 0.8) {
+                BlockPos b = c.offset((int) Math.round(Math.cos(a) * rr), y, (int) Math.round(Math.sin(a) * rr));
+                s(l, b, (k / 3) % 2 == 0 ? Blocks.ORANGE_TERRACOTTA.defaultBlockState() : Blocks.ORANGE_GLAZED_TERRACOTTA.defaultBlockState());
+            }
+        }
+        // o ninho no topo
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 3.3) continue;
+            s(l, c.offset(dx, alto, dz), r > 2.4 ? Blocks.ORANGE_TERRACOTTA.defaultBlockState() : Blocks.HAY_BLOCK.defaultBlockState());
+            if (r > 2.4) s(l, c.offset(dx, alto + 1, dz), Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState());
+        }
+        s(l, c.offset(0, alto + 1, 0), Blocks.SNIFFER_EGG.defaultBlockState());
+        s(l, c.offset(1, alto + 1, 1), Blocks.GOLD_BLOCK.defaultBlockState());
     }
 
     /** A Arena do Sangue (Açougueiro): um anel de muros de tijolo do Nether vermelho, mastros de carmesim com correntes e o centro de magma. */
@@ -336,7 +397,7 @@ public final class Provas {
             if (t == null) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 0);
             ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
-                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : t == Tropa.LARANJA ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
             barra.setProgress(m.getHealth() / m.getMaxHealth());
             for (ServerPlayer q : l.players()) {
                 if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
@@ -347,7 +408,12 @@ public final class Provas {
             if (m.tickCount % 120 >= 40) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 1);
             m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
-            if (t == Tropa.VERMELHO) switch (vez) {
+            if (t == Tropa.LARANJA) switch (vez) {
+                case 0 -> FormaVerdadeira.roubo(m, l, t.cor, 12, 4);
+                case 1 -> FormaVerdadeira.constricao(m, l, t.cor, 7, 80);
+                default -> { if (m.tickCount % 480 < 120) FormaVerdadeira.exercito(m, l, t.cor, 3, 300); else FormaVerdadeira.roubo(m, l, t.cor, 12, 4); }
+            }
+            else if (t == Tropa.VERMELHO) switch (vez) {
                 case 0 -> FormaVerdadeira.vomito(m, l, t.cor, 12, 3);
                 case 1 -> FormaVerdadeira.investida(m, l, t.cor, 12);
                 default -> FormaVerdadeira.contagio(m, l, t.cor, 12, 100);

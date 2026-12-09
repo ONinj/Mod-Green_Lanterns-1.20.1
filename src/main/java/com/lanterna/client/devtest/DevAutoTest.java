@@ -6440,16 +6440,16 @@ public final class DevAutoTest {
     }
 
     /** 1.9.2: os três poderes da Forma Verdadeira do Açougueiro e o laser saindo da boca. */
-    private static void scenePoderesVermelho() {
+    private static void scenePoderes(String E) {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
         at(40, () -> server(sp -> {
             var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " vermelho pleno");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " " + E + " pleno");
             var tg = com.lanterna.arauto.Arautos.tag(sp); for (String k : new String[]{"espera_verdadeira", "v_espera1", "v_espera2", "v_espera3"}) tg.remove(k);
             sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40)).forEach(m -> m.discard());
             sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-            com.lanterna.arauto.EscolhaArauto.escolher(sp, "vermelho", 1f);
+            com.lanterna.arauto.EscolhaArauto.escolher(sp, E, 1f);
             var l = sp.serverLevel(); int x = (int) sp.getX() + 300, z = (int) sp.getZ();
             l.getChunk(x >> 4, z >> 4);
             sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, -90, 0);
@@ -6459,16 +6459,16 @@ public final class DevAutoTest {
             for (int i = 0; i < 6; i++) { var z = (i % 2 == 0 ? net.minecraft.world.entity.EntityType.ZOMBIE : net.minecraft.world.entity.EntityType.SKELETON).create(l);
                 z.moveTo(sp.getX() + 7 + i % 3 * 2, sp.getY(), sp.getZ() - 3 + i * 1.3, 90, 0); l.addFreshEntity(z); }
             com.lanterna.arauto.FormaVerdadeira.pedir(sp); glog("poderes: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp)); }));
-        String[] nomes = {"", "vomito", "investida", "contagio"};
+        String[] nomes = {"", "1", "2", "3"};
         for (int n = 1; n <= 3; n++) { int nn = n;
             at(50, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); look(-90 + 25, -12);
-                server(sp -> { sp.setYRot(-90); sp.setXRot(5); com.lanterna.arauto.FormaVerdadeira.poder(sp, "vermelho", nn);
+                server(sp -> { sp.setYRot(-90); sp.setXRot(5); com.lanterna.arauto.FormaVerdadeira.poder(sp, E, nn);
                     glog("poderes: " + nomes[nn] + " espera=" + com.lanterna.arauto.Arautos.tag(sp).getLong("v_espera" + nn)); }); });
-            at(nn == 3 ? 20 : 5, () -> { glog("poderes: efeitos na tela=" + com.lanterna.client.entidades.EfeitosEnergia.ativos()); shot("vermelho_poder_" + nn + "_" + nomes[nn]); });
+            at(nn == 3 ? 20 : 5, () -> { glog("poderes: efeitos na tela=" + com.lanterna.client.entidades.EfeitosEnergia.ativos()); shot(E + "_poder_" + nn + "_" + nomes[nn]); });
         }
         at(20, () -> server(sp -> { sp.teleportTo(sp.getX() - 12, sp.getY(), sp.getZ()); }));
         at(20, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90 + 35, 3); construct("laser", true); });
-        at(12, () -> shot("vermelho_poder_4_laser"));
+        at(12, () -> shot(E + "_poder_4_laser"));
         at(2, () -> { construct("laser", false); glog("FIM poderes"); mc.stop(); });
     }
 
@@ -6536,7 +6536,7 @@ public final class DevAutoTest {
             at(120, () -> { olhar.run(); });
             at(20, () -> { olhar.run(); shot(T.nome + "_provas_" + (nn + 1) + "_lugar" + nn); });
             at(10, () -> server(sp -> { var c = com.lanterna.proibido.Provas.lugar(sp.serverLevel(), T, nn);
-                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
+                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : (T == com.lanterna.baterias.Tropa.VERMELHO ? c.getY() + 20.2 : T == com.lanterna.baterias.Tropa.LARANJA ? c.getY() + 17.2 : c.getY() - 10.5), c.getZ() + 0.5, 0, 0);
                 if (nn == 2) { sp.getAbilities().flying = false; sp.onUpdateAbilities(); } }));
             at(60, () -> { if (nn == 2) { look(mc.player.getYRot(), -70); shot(T.nome + "_provas_4_fundo_poco"); } });
             at(10, () -> server(sp -> glog("provas: lugar" + nn + " feito=" + com.lanterna.fonte.FonteDados.chamado(sp, "prova_lugar" + nn + ":" + T.nome))));
@@ -11833,8 +11833,9 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("dimentidades")) sceneDimEntidades();
         else if (ENABLED && SCENE.equals("provas")) sceneProvas(com.lanterna.baterias.Tropa.AMARELO);
         else if (ENABLED && SCENE.equals("provas_vermelho")) sceneProvas(com.lanterna.baterias.Tropa.VERMELHO);
+        else if (ENABLED && SCENE.equals("provas_laranja")) sceneProvas(com.lanterna.baterias.Tropa.LARANJA);
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
-        else if (ENABLED && SCENE.equals("poderes_vermelho")) scenePoderesVermelho();
+        else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();
         else if (ENABLED && SCENE.equals("dimchance")) sceneDimChance();
         else if (ENABLED && SCENE.equals("sentirdim")) sceneSentirDim();

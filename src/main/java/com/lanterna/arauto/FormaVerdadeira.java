@@ -17,6 +17,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -148,7 +151,13 @@ public final class FormaVerdadeira {
         ServerLevel l = p.serverLevel();
         p.displayClientMessage(Component.translatable("verdadeira.lanterna.poder." + e + "." + n).withStyle(s -> s.withColor(cor).withBold(true)), true);
         PoderesArauto.acaoForma(p, n == 2 ? 2 : 1);
-        if (e.equals("vermelho")) {
+        if (e.equals("laranja")) {
+            switch (n) {
+                case 1 -> roubo(p, l, cor, 14, 6);
+                case 2 -> constricao(p, l, cor, 9, 100);
+                default -> exercito(p, l, cor, 4, 400);
+            }
+        } else if (e.equals("vermelho")) {
             switch (n) {
                 case 1 -> vomito(p, l, cor, 14, 6);
                 case 2 -> investida(p, l, cor, 22);
@@ -165,7 +174,113 @@ public final class FormaVerdadeira {
     /** A espera de cada poder da Forma Verdadeira, por entidade. */
     public static int espera(String e, int n) {
         if ("vermelho".equals(e)) return new int[]{0, 8 * 20, 12 * 20, 35 * 20}[n];
+        if ("laranja".equals(e)) return new int[]{0, 10 * 20, 16 * 20, 60 * 20}[n];
         return ESPERA_PODER[n];
+    }
+
+    // ===================== o Ofidiano (a Cobiça) =====================
+
+    /**
+     * Roubo da Cobiça: o Ofidiano é a avareza, a serpente que quer tudo para si. Fios de energia laranja saem de quem
+     * está na frente (até 14 blocos) e trazem para você o que eles têm: a vida (cura), a força (absorção) e os efeitos
+     * bons (que passam deles para você).
+     */
+    public static void roubo(LivingEntity quem, ServerLevel l, int cor, double alcance, float dano) {
+        Vec3 olho = quem.getEyePosition(), olhar = quem.getLookAngle();
+        l.playSound(null, quem.blockPosition(), SoundEvents.EVOKER_PREPARE_WOLOLO, SoundSource.HOSTILE, 1.4f, 0.6f);
+        int n = 0;
+        for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(alcance), x -> x != quem && x.isAlive())) {
+            Vec3 d = m.position().add(0, m.getBbHeight() / 2, 0).subtract(olho);
+            if (d.length() > alcance || d.normalize().dot(olhar) < 0.5 || ++n > 6) continue;
+            Efeito.mandar(l, Efeito.CORRENTES, m.position(), Vec3.ZERO, cor, 0.6f, 40, m.getId(), quem.getId());
+            for (var ef : new ArrayList<>(m.getActiveEffects())) {
+                if (!ef.getEffect().isBeneficial()) continue;
+                quem.addEffect(new MobEffectInstance(ef));
+                m.removeEffect(ef.getEffect());
+            }
+            depois(10, () -> {
+                if (!m.isAlive() || !quem.isAlive()) return;
+                if (m.hurt(l.damageSources().indirectMagic(quem, quem), dano)) {
+                    quem.heal(dano * 0.7f);
+                    quem.setAbsorptionAmount(Math.min(20, quem.getAbsorptionAmount() + dano * 0.5f));
+                }
+                Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 1.6f, 10);
+            });
+        }
+    }
+
+    /** Constrição: anéis de serpente se fecham em volta de um ponto na frente; puxam todo mundo para o meio e apertam por 5 s. */
+    public static void constricao(LivingEntity quem, ServerLevel l, int cor, float raio, int ticks) {
+        Vec3 c = chao(l, quem.position().add(quem.getLookAngle().multiply(1, 0, 1).normalize().scale(raio + 2)));
+        Efeito.mandar(l, Efeito.ESPIRAL, c, Vec3.ZERO, cor, raio, ticks, -1, -1);
+        l.playSound(null, BlockPos.containing(c), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1f, 1.4f);
+        for (int k = 0; k <= ticks; k += 5) { int kk = k; depois(k, () -> {
+            float r = raio * (1f - 0.55f * kk / ticks);
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(raio + 1, 4, raio + 1), x -> x != quem && x.isAlive())) {
+                Vec3 d = c.subtract(m.position()).multiply(1, 0, 1);
+                if (d.length() > raio + 1) continue;
+                if (d.length() > r * 0.4) { Vec3 v = d.normalize().scale(0.35); m.setDeltaMovement(v.x, Math.min(0.1, m.getDeltaMovement().y), v.z); m.hurtMarked = true; }
+                if (kk % 20 == 0) m.hurt(l.damageSources().indirectMagic(quem, quem), 4f);
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 3));
+            }
+        }); }
+    }
+
+    /**
+     * Exército da Avareza: nos quadrinhos, quem a cobiça devora vira um soldado de luz laranja a serviço dela. Saem
+     * quatro serpentes do Ofidiano que caçam os inimigos em volta por 20 s (e somem quando o tempo acaba).
+     */
+    public static void exercito(LivingEntity quem, ServerLevel l, int cor, int quantos, int ticks) {
+        l.playSound(null, quem.blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.5f, 0.7f);
+        Efeito.mandar(l, Efeito.ONDA, chao(l, quem.position()), cor, 6, 24);
+        for (int i = 0; i < quantos; i++) {
+            var v = net.minecraft.world.entity.EntityType.VEX.create(l);
+            if (v == null) continue;
+            double a = i * Math.PI * 2 / quantos;
+            v.moveTo(quem.getX() + Math.cos(a) * 2, quem.getY() + 2, quem.getZ() + Math.sin(a) * 2, quem.getYRot(), 0);
+            if (quem instanceof Mob dono) v.setOwner(dono);
+            v.setLimitedLife(ticks);
+            v.addTag(AVATAR);
+            v.addTag(AVATAR + ":" + quem.getUUID());
+            v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            l.addFreshEntity(v);
+            Corpo.mandar(v, Tropa.LARANJA.ordinal(), 0.035f, 1);
+        }
+    }
+
+    public static final String AVATAR = "lanterna_avatar";
+
+    /** Os soldados da cobiça: atacam quem está perto do dono (nunca o dono) e mantêm o corpo de serpente para quem vê. */
+    @SubscribeEvent
+    public static void avatares(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || e.getServer().getTickCount() % 10 != 3) return;
+        for (ServerLevel l : e.getServer().getAllLevels()) {
+            for (var ent : l.getAllEntities()) {
+                if (!(ent instanceof net.minecraft.world.entity.monster.Vex v) || !v.getTags().contains(AVATAR)) continue;
+                java.util.UUID dono = null;
+                for (String t : v.getTags()) if (t.startsWith(AVATAR + ":")) { try { dono = java.util.UUID.fromString(t.substring(AVATAR.length() + 1)); } catch (Exception ignored) {} }
+                Entity d = dono == null ? null : l.getEntity(dono);
+                if (!(d instanceof LivingEntity de) || !de.isAlive()) { v.discard(); continue; }
+                if (v.tickCount % 40 < 10) Corpo.mandar(v, Tropa.LARANJA.ordinal(), 0.035f, 0);
+                var alvo = v.getTarget();
+                if (alvo == null || !alvo.isAlive() || alvo == de || alvo.getTags().contains(AVATAR)) {
+                    LivingEntity melhor = null; double md = 24 * 24;
+                    for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, de.getBoundingBox().inflate(20), x -> x != de && x.isAlive() && !x.getTags().contains(AVATAR)
+                            && (de instanceof Mob ? x instanceof net.minecraft.world.entity.player.Player : x instanceof net.minecraft.world.entity.monster.Enemy || x instanceof net.minecraft.world.entity.player.Player && x != de))) {
+                        double dd = m.distanceToSqr(de);
+                        if (dd < md) { md = dd; melhor = m; }
+                    }
+                    v.setTarget(melhor);
+                    if (melhor == null && v.distanceToSqr(de) > 36) v.getMoveControl().setWantedPosition(de.getX(), de.getY() + 2, de.getZ(), 1.0);
+                }
+            }
+        }
+    }
+
+    /** Os soldados nunca machucam o dono. */
+    @SubscribeEvent
+    public static void avatarFiel(net.minecraftforge.event.entity.living.LivingAttackEvent e) {
+        if (e.getSource().getEntity() instanceof net.minecraft.world.entity.monster.Vex v && v.getTags().contains(AVATAR + ":" + e.getEntity().getUUID())) e.setCanceled(true);
     }
 
     // ===================== o Açougueiro (a Fúria) =====================
