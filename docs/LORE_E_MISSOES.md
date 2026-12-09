@@ -2432,3 +2432,10 @@ Para quem terminou a saga do Necron como Arauto da Morte, quando o Parallax desp
 5. **O Guardião** (`medo_5`, cena): o Guardião Orem vem recolher o anel; o jogador não deixa, e o Guardião cai.
 
 Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a partir daqui.
+
+## 2.4.0: linha 2, O Vazio, A Libertação e Crepúsculo (`parallax/Crepusculo`)
+
+- **O Vazio** (`medo_6`): Oa cortou a luz do anel (fica em 10%); a voz amarela fala no fundo dele. Juntar medo: vencer 25 criaturas hostis.
+- **O Caminho até Korugar** (`medo_7`): chegar à Bateria Central de Korugar.
+- **A Libertação** (`medo_8`): 40 s junto à Bateria quebrando a prisão, com a Tropa Amarela defendendo. Cena da fusão (o olho do Parallax): o jogador vira o **Arauto do Parallax a 100%** (Forma Verdadeira no Alt+T) e o anel fica amarelo. O servidor todo é avisado.
+- **Crepúsculo** (`medo_9`..`medo_14`): drenar a Bateria Central de cada Tropa (Vermelha, Laranja, Verde, Azul, Índigo, Violeta): 45 s junto a ela, como Parallax, com os Lanternas da Tropa defendendo. Cada bateria drenada fica marcada no mundo (`medo:bateria_drenada:<tropa>`); as consequências (bateria quebrada, sem Lanternas nascendo) vêm no "Dominar Tudo".
