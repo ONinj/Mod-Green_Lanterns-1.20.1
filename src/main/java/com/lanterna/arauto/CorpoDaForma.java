@@ -50,7 +50,7 @@ public final class CorpoDaForma {
 
     @SubscribeEvent
     public static void tamanho(EntityEvent.Size e) {
-        if (!(e.getEntity() instanceof Player p) || !p.isAddedToWorld()) return;
+        if (!(e.getEntity() instanceof Player p)) return;
         float tam;
         try { tam = tamanho(p); } catch (Exception ex) { return; }
         if (tam <= 0) return;

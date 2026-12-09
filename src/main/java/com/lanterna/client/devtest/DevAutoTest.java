@@ -6502,12 +6502,15 @@ public final class DevAutoTest {
         at(30, () -> shot("hitbox_1_caixa"));
         at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90 - 40, 10); });
         at(30, () -> shot("hitbox_2_caixa_lado"));
-        float[] vida = new float[1];
-        at(5, () -> server(sp -> { var l = sp.serverLevel(); vida[0] = sp.getHealth();
-            for (int i = 0; i < 4; i++) { var k = net.minecraft.world.entity.EntityType.SKELETON.create(l);
-                k.moveTo(sp.getX() + 14, sp.getY(), sp.getZ() - 6 + i * 4, 90, 0); k.setTarget(sp); l.addFreshEntity(k); } }));
-        at(160, () -> server(sp -> { glog("hitbox: vida " + vida[0] + " -> " + sp.getHealth() + " (flechas acertaram=" + (sp.getHealth() < vida[0] || sp.getArrowCount() > 0) + ")");
-            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60)).forEach(m -> m.discard()); }));
+        int[] acertos = new int[2];
+        at(5, () -> server(sp -> { var l = sp.serverLevel();
+            // flechas disparadas de 12 blocos direto no peito da criatura (bem acima de onde fica o jogador escondido)
+            for (int i = 0; i < 4; i++) { var a = new net.minecraft.world.entity.projectile.Arrow(l, sp.getX() + 12, sp.getY() + sp.getBbHeight() * 0.5 + (i - 1.5) * 0.8, sp.getZ() + (i - 1.5));
+                a.shoot(-1, 0, -(i - 1.5) / 12.0, 2.5f, 0); l.addFreshEntity(a); acertos[1]++; } }));
+        at(40, () -> server(sp -> { var l = sp.serverLevel();
+            long noAr = l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, sp.getBoundingBox().inflate(30)).stream().filter(a -> !a.onGround() && a.getDeltaMovement().length() > 0.5).count();
+            glog("hitbox: flechas no peito disparadas=" + acertos[1] + " cravadas=" + sp.getArrowCount() + " passando ainda=" + noAr);
+            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, sp.getBoundingBox().inflate(60)).forEach(a -> a.discard()); }));
         at(5, () -> shot("hitbox_3_flechas"));
         // o voo no espaço, transformado
         at(10, () -> server(sp -> {
@@ -6520,9 +6523,18 @@ public final class DevAutoTest {
             mc.getEntityRenderDispatcher().setRenderHitBoxes(false);
             mc.player.setYRot(0); mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true);
             mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); });
-        at(120, () -> { glog("hitbox: hiper=" + com.lanterna.client.flight.ClientFlight.isHyper(mc.player) + " vel=" + Math.round(com.lanterna.client.flight.ClientFlight.hyperFraction() * com.lanterna.client.flight.ClientFlight.hyperMax() * 20)); shot("hitbox_4_voo_tras"); });
-        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); });
-        at(20, () -> shot("hitbox_5_voo_frente"));
+        at(60, () -> mc.options.keySprint.setDown(false));
+        at(3, () -> mc.options.keySprint.setDown(true));
+        at(3, () -> mc.options.keySprint.setDown(false));
+        at(3, () -> mc.options.keySprint.setDown(true));
+        at(80, () -> { glog("hitbox: hiperpropulsao=" + com.lanterna.client.flight.ClientFlight.hyperOn() + " vel=" + Math.round(mc.player.getDeltaMovement().length() * 20)); shot("hitbox_4_hiperpropulsao"); });
+        at(5, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false);
+            glog("piloto: " + com.lanterna.client.flight.Autopilot.start(com.lanterna.client.flight.Destinations.byId("oa")).getString()); });
+        waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
+        at(40, () -> { glog("hitbox: no tunel"); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); });
+        at(20, () -> shot("hitbox_5_tunel_tras"));
+        at(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        at(20, () -> shot("hitbox_6_tunel_frente"));
         at(5, () -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); glog("FIM hitbox"); mc.stop(); });
     }
 
