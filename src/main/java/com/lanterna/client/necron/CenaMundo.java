@@ -129,6 +129,45 @@ public final class CenaMundo {
                 if (t < 60) { Vec3 s = anc(0); for (int k = 0; k < 4; k++)
                     l.addParticle(ParticleTypes.SCULK_SOUL, s.x + (l.random.nextDouble() - 0.5), s.y + 0.1, s.z + (l.random.nextDouble() - 0.5), 0, 0.05, 0); }
             }
+            case "medo_partida" -> {
+                // o Necron sobe no céu, longe, e parte: uma coluna de fumaça negra subindo e sumindo
+                Vec3 c = anc(0).add(70, 0, 50);
+                if (t > 20 && t < 200) for (int k = 0; k < 10; k++)
+                    l.addParticle(ParticleTypes.LARGE_SMOKE, c.x + (l.random.nextDouble() - 0.5) * 14, c.y + (t - 20) * 0.6 + l.random.nextDouble() * 12, c.z + (l.random.nextDouble() - 0.5) * 14, 0, 0.6, 0);
+                if (t > 20 && t < 200) for (int k = 0; k < 6; k++)
+                    l.addParticle(ParticleTypes.SQUID_INK, c.x + (l.random.nextDouble() - 0.5) * 10, c.y + (t - 20) * 0.6, c.z + (l.random.nextDouble() - 0.5) * 10, 0, 0.3, 0);
+                if (t == 30) som(SoundEvents.WITHER_SPAWN, 0.6f, 0.5f);
+                if (t == 170) som(SoundEvents.WITHER_DEATH, 0.35f, 0.4f);
+            }
+            case "medo_purificacao" -> {
+                // sete luzes descem e prendem o Arauto; a luz branca parte o anel negro
+                Vec3 p0 = anc(0).add(0, 1.1, 0);
+                if (t > 60 && t < 235) for (int i = 0; i < 7; i++) {
+                    double a = i * Math.PI * 2 / 7;
+                    Vec3 de = anc(0).add(Math.cos(a) * 6, 3.4, Math.sin(a) * 6);
+                    double f = l.random.nextDouble();
+                    Vec3 v = de.lerp(p0, f);
+                    l.addParticle(ParticleTypes.END_ROD, v.x, v.y, v.z, 0, 0, 0);
+                }
+                if (t > 120 && t < 235 && t % 2 == 0) l.addParticle(ParticleTypes.SQUID_INK, p0.x, p0.y, p0.z, (l.random.nextDouble() - 0.5) * 0.3, 0.15, (l.random.nextDouble() - 0.5) * 0.3);
+                if (t == 62) som(SoundEvents.BEACON_ACTIVATE, 1f, 0.7f);
+                if (t == 150) som(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.6f);
+                if (t == 230) som(SoundEvents.GLASS_BREAK, 1f, 0.5f);
+            }
+            case "medo_aurora" -> {
+                Vec3 c = anc(0);
+                for (int k = 0; k < 6; k++) l.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        c.x + (l.random.nextDouble() - 0.5) * 120, c.y + 1 + l.random.nextDouble() * 6, c.z + (l.random.nextDouble() - 0.5) * 120, 0, 0.07, 0);
+                if (t == 20) som(SoundEvents.AMBIENT_CAVE.get(), 0.8f, 0.6f);
+            }
+            case "medo_guardiao" -> {
+                // o Guardião fala; o jogador não entrega o anel: um feixe da cor do anel e o Guardião cai
+                Vec3 p0 = anc(0).add(0, 1.2, 0), g = anc(1).add(0, 1.2, 0);
+                if (t > 170 && t < 226) for (int k = 0; k < 12; k++) { Vec3 v = p0.lerp(g, l.random.nextDouble()); l.addParticle(ParticleTypes.END_ROD, v.x, v.y, v.z, 0, 0, 0); }
+                if (t == 60) som(SoundEvents.BEACON_AMBIENT, 1f, 0.5f);
+                if (t == 172) som(SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
+                if (t == 226) som(SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 1.2f);
+            }
             case "prisao_vazia" -> {
                 // o medo amarelo escorrendo da Bateria rachada; o estalo do vidro
                 Vec3 b = anc(0);
@@ -222,6 +261,26 @@ public final class CenaMundo {
             case "noite" -> camNoite(tt);
             case "espectro" -> camEspectro(tt);
             case "prisao_vazia" -> camPrisao(tt);
+            case "medo_partida" -> {
+                float k = suave(faixa(tt, 0, 220));
+                Vec3 p0 = anc(0);
+                yield olhar(p0.add(-4, 2 + 10 * k, -4), p0.add(70, 10 + (tt - 20) * 0.55, 50));
+            }
+            case "medo_purificacao" -> {
+                Vec3 p0 = anc(0);
+                double ang = tt * 0.012, r = 9 - 3 * suave(faixa(tt, 100, 230));
+                yield olhar(p0.add(Math.cos(ang) * r, 3.5, Math.sin(ang) * r), p0.add(0, 1.4, 0));
+            }
+            case "medo_aurora" -> {
+                Vec3 c = anc(0);
+                double ang = tt * 0.006, r = 55 - 15 * suave(faixa(tt, 0, 240));
+                yield olhar(c.add(Math.cos(ang) * r, 28 - 10 * suave(faixa(tt, 0, 240)), Math.sin(ang) * r), c.add(0, 4, 0));
+            }
+            case "medo_guardiao" -> {
+                Vec3 p0 = anc(0), g = a.length > 1 ? anc(1) : p0.add(0, 0, 7);
+                Vec3 meio = p0.lerp(g, 0.5), lado = lado(dir(p0, g));
+                yield olhar(meio.add(lado.scale(7)).add(0, 2.4, 0), meio.add(0, 1.4, 0));
+            }
             case "porto_ataque" -> camAtaque(tt);
             case "porto_luz" -> camLuz(tt);
             case "rastro_memoria" -> camMemoria(tt);
@@ -500,6 +559,13 @@ public final class CenaMundo {
                     new Legenda(532, 612, "parallax.lanterna.oa_cena_7")};
             case "rastro_memoria" -> new Legenda[]{new Legenda(12, 80, "parallax.lanterna.memoria_1"), new Legenda(88, 148, "parallax.lanterna.memoria_2"),
                     new Legenda(156, 222, "parallax.lanterna.memoria_3"), new Legenda(232, 294, "parallax.lanterna.memoria_4")};
+            case "medo_partida" -> new Legenda[]{new Legenda(10, 80, "medo.lanterna.partida_1"), new Legenda(90, 165, "medo.lanterna.partida_2"),
+                    new Legenda(175, 250, "medo.lanterna.partida_3")};
+            case "medo_purificacao" -> new Legenda[]{new Legenda(10, 70, "medo.lanterna.purif_1"), new Legenda(80, 150, "medo.lanterna.purif_2"),
+                    new Legenda(158, 222, "medo.lanterna.purif_3")};
+            case "medo_aurora" -> new Legenda[]{new Legenda(10, 110, "medo.lanterna.aurora_1"), new Legenda(120, 230, "medo.lanterna.aurora_2")};
+            case "medo_guardiao" -> new Legenda[]{new Legenda(20, 85, "medo.lanterna.guard_1"), new Legenda(92, 160, "medo.lanterna.guard_2"),
+                    new Legenda(168, 222, "medo.lanterna.guard_3"), new Legenda(238, 295, "medo.lanterna.guard_4")};
             case "prisao_vazia" -> new Legenda[]{new Legenda(12, 78, "parallax.lanterna.prisao_1"), new Legenda(86, 150, "parallax.lanterna.prisao_2"),
                     new Legenda(156, 214, "parallax.lanterna.prisao_3")};
             default -> new Legenda[0];
@@ -526,6 +592,9 @@ public final class CenaMundo {
             case "queda" -> { fade = faixa(tt, 200, 212) * 0.85f * (1 - faixa(tt, 214, 230)); fadeCor = 0xFFFFFF; }
             case "juramento" -> { fade = faixa(tt, 196, 202) * 0.7f * (1 - faixa(tt, 204, 220)); fadeCor = 0x3A0A55; }
             case "noite" -> { fade = faixa(tt, 148, 158) * (1 - faixa(tt, 162, 185)); fadeCor = 0x1A0026; }
+            case "medo_partida" -> { fade = 0.3f * faixa(tt, 0, 30) + 0.6f * faixa(tt, 220, 255); fadeCor = 0x120818; }
+            case "medo_purificacao" -> { fade = faixa(tt, 226, 236) * (1 - faixa(tt, 250, 295)); fadeCor = 0xFFFFFF; }
+            case "medo_guardiao" -> { if (tt > 224 && tt < 240) { fade = 0.8f * (1 - faixa(tt, 226, 240)); fadeCor = 0xFFFFFF; } }
             case "porto_ataque" -> {
                 // o relâmpago e depois o céu amarelo-escuro da tempestade
                 if (tt > 84 && tt < 94) { fade = 0.8f * (1 - faixa(tt, 86, 94)); fadeCor = 0xFFF6D0; }

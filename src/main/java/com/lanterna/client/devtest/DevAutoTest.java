@@ -6591,6 +6591,66 @@ public final class DevAutoTest {
     }
 
 
+    /** 2.3.0: a abertura da linha 2 (Eu Sou o Medo). */
+    private static void sceneMedo() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring black"); cmd("gamemode creative"); cmd("time set 6000"); });
+        at(20, () -> server(sp -> {
+            var t = com.lanterna.necron.SagaNecron.tag(sp);
+            t.putString("proxima_saga", "corrompido"); t.putString("origem", "yellow"); t.putBoolean("corrompido", true);
+            var w = com.lanterna.lore.LoreWorldData.get(sp.server);
+            if (!w.siteBuilt(com.lanterna.necron.ProximaSaga.PARALLAX)) w.markSite(com.lanterna.necron.ProximaSaga.PARALLAX);
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.parallax.LinhaMedo.zerar(sp);
+            var c = com.lanterna.terra.TerraSite.centro;
+            var l = sp.server.overworld();
+            int x = c == null ? 0 : c.getX() + 400, z = c == null ? 0 : c.getZ();
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 0, 0);
+            LanternaMod.LOGGER.info("AUTOTEST G medo centro={}", c);
+        }));
+        at(140, () -> shot("medo_1_partida"));
+        at(330, () -> shot("medo_2_purificacao"));
+        at(330, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G medo purificado: anel={} corrompido={} missoes={} feitas={}", r.corps(),
+                    com.lanterna.necron.Tentacao.corrompido(sp), d.active().keySet(), d.completed().stream().filter(k -> k.startsWith("medo_")).toList());
+            var c = com.lanterna.terra.TerraSite.centro;
+            var l = sp.server.overworld();
+            if (c != null) sp.teleportTo(l, c.getX() + 150.5, c.getY() + 20, c.getZ() + 0.5, 90, 10);
+        }));
+        at(120, () -> server(sp -> {
+            var c = com.lanterna.terra.TerraSite.centro;
+            if (c != null) sp.teleportTo(sp.server.overworld(), c.getX() + 20.5, c.getY() + 3, c.getZ() + 0.5, 90, 10);
+        }));
+        at(130, () -> shot("medo_3_aurora"));
+        at(150, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo aurora: missoes={}", d.active().keySet());
+            boolean ok = com.lanterna.parallax.LinhaMedo.construto(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo cidade: comecou={}", ok);
+        }));
+        at(160, () -> server(sp -> {
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G medo carga meio: {}/{}", r.charge(), r.maxCharge());
+            var c = com.lanterna.terra.TerraSite.centro;
+            if (c != null) sp.teleportTo(sp.server.overworld(), c.getX() - 70.5, c.getY() + 45, c.getZ() - 70.5, -45, 25);
+        }));
+        at(30, () -> shot("medo_4_cidade"));
+        at(150, () -> server(sp -> {
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G medo carga fim: {}/{}", r.charge(), r.maxCharge());
+        }));
+        at(180, () -> shot("medo_5_guardiao"));
+        at(200, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo fim: missoes={} feitas={}", d.active().keySet(), d.completed().stream().filter(k -> k.startsWith("medo_")).toList());
+        }));
+    }
+
     /** 2.2.0: a chegada de um jogador novo num servidor adiantado. */
     private static void sceneChegada() {
         Minecraft mc = Minecraft.getInstance();
@@ -12139,6 +12199,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
         else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
         else if (ENABLED && SCENE.equals("chegada")) sceneChegada();
+        else if (ENABLED && SCENE.equals("medo")) sceneMedo();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

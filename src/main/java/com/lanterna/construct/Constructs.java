@@ -115,6 +115,8 @@ public final class Constructs {
         ConstructType type = ConstructType.byId(id);
         RingData ring = ModCapabilities.get(player).orElse(null);
         if (type == null || ring == null || !ring.hasRing()) return;
+        // 2.3.0: a Cidade de Luz (linha 2): em Aurora, um construto ergue a cidade inteira
+        if (com.lanterna.parallax.LinhaMedo.construto(player)) return;
         if (type == ConstructType.ESCUDO) { // 0.50: o escudo é segurar o botão direito (com a mão vazia)
             player.displayClientMessage(Component.translatable("defesa.lanterna.dica"), true);
             return;
