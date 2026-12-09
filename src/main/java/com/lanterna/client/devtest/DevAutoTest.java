@@ -6819,7 +6819,7 @@ public final class DevAutoTest {
             alvo[0] = b.id(); alvo[1] = b2 == null ? "" : b2.id();
             var esp = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
             var c = b.center();
-            sp.teleportTo(esp, c.x + b.radius() + 420, c.y + 40, c.z, 128, 6);
+            sp.teleportTo(esp, c.x + b.radius() + 700, c.y, c.z, 90, 0);
             sp.getAbilities().flying = true; sp.onUpdateAbilities();
             glog("devorar: alvo=" + b.id() + " raio=" + b.radius() + " existe=" + (com.lanterna.space.SpaceBodies.byId(b.id()) != null));
         }));
@@ -6827,22 +6827,25 @@ public final class DevAutoTest {
             var t = com.lanterna.arauto.Arautos.tag(sp);
             t.remove("espera_verdadeira");
             com.lanterna.arauto.FormaVerdadeira.pedir(sp);
+            sp.getPersistentData().remove("lanterna_devorou");
             glog("devorar: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp) + " pode=" + com.lanterna.parallax.Devorar.pode(sp));
         }); });
         at(80, () -> shot("devorar_0_antes"));
         at(5, () -> server(sp -> com.lanterna.parallax.Devorar.pedir(sp)));
         at(25, () -> shot("devorar_1_fumaca"));
+        at(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         at(30, () -> shot("devorar_2_envolve"));
         at(30, () -> shot("devorar_3_encolhe"));
         at(40, () -> server(sp -> glog("devorar: depois existe=" + (com.lanterna.space.SpaceBodies.byId(alvo[0]) != null)
                 + " consumidos=" + com.lanterna.space.ProceduralPlanets.CONSUMIDOS)));
         at(20, () -> shot("devorar_4_sumiu"));
+        at(1, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         // a versão de guilda (só o visual: os Lanternas pequeninos atirando)
         at(10, () -> server(sp -> {
             if (alvo[1].isEmpty()) return;
             var b = com.lanterna.space.SpaceBodies.byId(alvo[1]);
             var c = b.center();
-            sp.teleportTo(c.x + b.radius() + 420, c.y + 40, c.z);
+            sp.teleportTo(c.x + b.radius() + 700, c.y, c.z);
         }));
         at(40, () -> { if (mc.player != null && !alvo[1].isEmpty())
             com.lanterna.client.entidades.DevorarCliente.receber(mc.player.getId(), alvo[1], 200, true, true); });
