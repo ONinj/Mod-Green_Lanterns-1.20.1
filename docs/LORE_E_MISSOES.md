@@ -2329,3 +2329,6 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Cada Tropa continua com a entidade principal (a do bioma mais perto do portão, onde ficam as provas).
 - Além dela, cada pedaço da Dimensão (célula de 320 blocos) cujo meio cai num bioma de entidade tem 50% de chance de ter a entidade daquele bioma passeando ali. A sorte é fixa pela semente do mundo (todos veem as mesmas). Num raio de 2000 blocos do portão aparecem umas 60.
 - Qualquer uma delas serve para começar as provas (chegar perto da sua entidade).
+
+## 1.9.4: Sentir na Dimensão
+- Dentro da Dimensão das Entidades, o Sentir (Alt+F) mostra só a(s) entidade(s) de que você é Arauto: a mais perto de você (a principal ou uma das que passeiam pelos biomas). Um feixe de luz na cor dela sobe de onde ela está e uma seta no alto da tela aponta para ela com a distância. Dura 1 minuto, como o Sentir normal.

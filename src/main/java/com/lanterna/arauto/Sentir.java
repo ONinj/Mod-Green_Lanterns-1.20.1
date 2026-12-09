@@ -68,6 +68,7 @@ public final class Sentir {
         if (p.serverLevel().getGameTime() >= t.getLong("sentir_ate")) {
             t.remove("sentir_ate");
             ModNetwork.sendTo(p, new Marcas(new int[0], new int[0], new double[0], new double[0], new String[0], 0));
+            ModNetwork.sendTo(p, new Rastro(new int[0], new double[0], new double[0], new double[0], 0));
             return;
         }
         enviar(p);
@@ -119,7 +120,49 @@ public final class Sentir {
         double[] xs = new double[n], zs = new double[n];
         for (int i = 0; i < n; i++) { tipos[i] = info.get(i)[0]; tropas[i] = info.get(i)[1]; xs[i] = pos.get(i).x; zs[i] = pos.get(i).z; }
         int falta = (int) Math.max(0, Arautos.tag(p).getLong("sentir_ate") - p.serverLevel().getGameTime());
+        rastro(p, falta);
         ModNetwork.sendTo(p, new Marcas(tipos, tropas, xs, zs, nomes.toArray(new String[0]), falta));
+    }
+
+    /**
+     * 1.9.4: na Dimensão das Entidades, o Sentir mostra onde está a SUA entidade (só a da cor de que você é Arauto, a
+     * mais perto de você): um feixe de luz na cor dela subindo do lugar e uma seta no alto da tela com a distância.
+     */
+    static void rastro(ServerPlayer p, int falta) {
+        if (!p.level().dimension().equals(com.lanterna.proibido.SetorProibido.ENTIDADES)) return;
+        List<Integer> tr = new ArrayList<>();
+        List<Vec3> pos = new ArrayList<>();
+        for (String nome : Arautos.de(p)) {
+            Tropa t = Arautos.tropa(nome);
+            if (t == null || !PoderesArauto.arautoDe(p, nome)) continue;
+            Vec3 v = com.lanterna.proibido.EntidadesDimensao.maisPerto(p.server, t, p.position(), 1000);
+            if (v == null) v = com.lanterna.proibido.EntidadesDimensao.centro(p.server, t);
+            if (v == null) continue;
+            tr.add(t.ordinal()); pos.add(v);
+        }
+        int n = tr.size();
+        int[] a = new int[n]; double[] x = new double[n], y = new double[n], z = new double[n];
+        for (int i = 0; i < n; i++) { a[i] = tr.get(i); x[i] = pos.get(i).x; y[i] = pos.get(i).y; z[i] = pos.get(i).z; }
+        ModNetwork.sendTo(p, new Rastro(a, x, y, z, falta));
+    }
+
+    /** Servidor → cliente: onde está a entidade do Arauto na Dimensão (vazio = apagar). */
+    public record Rastro(int[] tropas, double[] xs, double[] ys, double[] zs, int falta) {
+        public static void encode(Rastro m, FriendlyByteBuf b) {
+            b.writeVarInt(m.tropas.length);
+            for (int i = 0; i < m.tropas.length; i++) { b.writeVarInt(m.tropas[i]); b.writeDouble(m.xs[i]); b.writeDouble(m.ys[i]); b.writeDouble(m.zs[i]); }
+            b.writeVarInt(m.falta);
+        }
+        public static Rastro decode(FriendlyByteBuf b) {
+            int n = Math.min(7, b.readVarInt());
+            int[] t = new int[n]; double[] x = new double[n], y = new double[n], z = new double[n];
+            for (int i = 0; i < n; i++) { t[i] = b.readVarInt(); x[i] = b.readDouble(); y[i] = b.readDouble(); z[i] = b.readDouble(); }
+            return new Rastro(t, x, y, z, b.readVarInt());
+        }
+        public static void handle(Rastro m, Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.RastroDimensao.receber(m));
+            ctx.get().setPacketHandled(true);
+        }
     }
 
     /** Servidor → cliente: as marcas do Sentir (vazio = acabou) e quanto tempo falta (ticks). */

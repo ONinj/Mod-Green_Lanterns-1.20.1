@@ -4854,5 +4854,6 @@
   "prova.lanterna.vermelho.lugar2.fala": "Lá de cima você vê tudo o que te fizeram. Deixe ferver.",
   "prova.lanterna.vermelho.chefe": "Fúria do Açougueiro",
   "prova.lanterna.vermelho.chefe_fala": "SANGUE! Mostre que a sua raiva é maior que a minha!",
-  "prova.lanterna.vermelho.fim": "Agora a fúria inteira corre em você. Vista a minha carne, Arauto."
+  "prova.lanterna.vermelho.fim": "Agora a fúria inteira corre em você. Vista a minha carne, Arauto.",
+  "arauto.lanterna.rastro_dist": " · %s blocos"
 }

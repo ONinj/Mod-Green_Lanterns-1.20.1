@@ -421,6 +421,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.arauto.Sentir.Marcas.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.Sentir.Marcas::encode).decoder(com.lanterna.arauto.Sentir.Marcas::decode)
                 .consumerMainThread(com.lanterna.arauto.Sentir.Marcas::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.Sentir.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.Sentir.Rastro::encode).decoder(com.lanterna.arauto.Sentir.Rastro::decode)
+                .consumerMainThread(com.lanterna.arauto.Sentir.Rastro::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

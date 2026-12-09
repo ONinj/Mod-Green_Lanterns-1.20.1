@@ -6345,6 +6345,29 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
     }
 
+    /** 1.9.4: o Sentir dentro da Dimensão: o feixe e a seta para a sua entidade. */
+    private static void sceneSentirDim() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo confianca");
+            com.lanterna.arauto.Arautos.tag(sp).remove("espera_sentir");
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            var l = sp.server.getLevel(com.lanterna.proibido.SetorProibido.ENTIDADES);
+            sp.teleportTo(l, 0.5, 200, 0.5, 0, 0);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+        }));
+        at(100, () -> server(sp -> { var l = sp.serverLevel(); sp.teleportTo(l, 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 30, 0.5, 0, 0);
+            com.lanterna.arauto.PoderesArauto.pedir(sp, 4); }));
+        at(60, () -> look(mc.player.getYRot() + 140, 0));
+        at(20, () -> shot("sentir_dim_1"));
+        at(5, () -> server(sp -> { var e = com.lanterna.proibido.EntidadesDimensao.maisPerto(sp.server, com.lanterna.baterias.Tropa.AMARELO, sp.position(), 1000);
+            glog("sentir: amarelo mais perto=" + e + " jogador=" + sp.position()); if (e != null) { var d = e.subtract(sp.position()); sp.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z))); sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 5); } }));
+        at(30, () -> shot("sentir_dim_2"));
+        at(10, () -> { glog("FIM sentir"); mc.stop(); });
+    }
+
     /** 1.9.3: quantas entidades passeiam pela Dimensão (50% por bioma) e uma delas de perto. */
     private static void sceneDimChance() {
         Minecraft mc = Minecraft.getInstance();
@@ -11814,6 +11837,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("poderes_vermelho")) scenePoderesVermelho();
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();
         else if (ENABLED && SCENE.equals("dimchance")) sceneDimChance();
+        else if (ENABLED && SCENE.equals("sentirdim")) sceneSentirDim();
         else if (ENABLED && SCENE.equals("hiperjuntos")) sceneHiperJuntos();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();
