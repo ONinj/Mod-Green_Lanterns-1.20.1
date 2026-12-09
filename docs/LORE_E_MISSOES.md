@@ -2420,3 +2420,15 @@ O servidor também guarda até que capítulo do Parallax já chegou (`saga:paral
 2. A linha curta da Tropa: o juramento na Bateria e os construtos.
 3. **Treino** (`chegada_nivel_N`): chegar ao nível N, de 10 em 10, até o mínimo do servidor. Cada missão traz um tutorial de como ganhar XP naquela faixa. Acima do 150, também vencer 30 criaturas hostis. Enquanto estiver abaixo do mínimo, **toda XP vale o triplo**.
 4. **Entrada na saga**: no fim da saga inicial, segue a linha principal; na saga do Necron, entra com o anel já dividido (sem perder nível) e a saga compartilhada entrega as missões dos heróis; na saga do Parallax, tudo o que vem antes conta como feito (sem os itens) e ele começa no capítulo em que o servidor está.
+
+## 2.3.0: linha 2 (Eu Sou o Medo), a abertura
+
+Para quem terminou a saga do Necron como Arauto da Morte, quando o Parallax desperta (`parallax/LinhaMedo`):
+
+1. **A Partida do Necron** (`medo_1`, cena): a Terra morta; o Necron sobe e parte para longe.
+2. **A Purificação** (`medo_2`, cena): os sete Lanternas da Resistência descem em volta do Arauto e o purificam à força. O anel negro se parte e volta o anel da Tropa de origem; a Morte deixa o jogador (e o Anel Negro fica livre no mundo).
+3. **A Volta a Aurora** (`medo_3`): chegando perto, a onda escura derruba a Vila Aurora (uma vez por mundo); na chegada, a cena das ruínas.
+4. **A Cidade de Luz** (`medo_4`): no meio de Aurora, usar um construto uma vez. A cidade inteira se ergue em construtos na cor da Tropa do jogador; a carga cai para 10% em 15 s e, nesta parte da história, não desce disso.
+5. **O Guardião** (`medo_5`, cena): o Guardião Orem vem recolher o anel; o jogador não deixa, e o Guardião cai.
+
+Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a partir daqui.

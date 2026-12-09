@@ -5014,5 +5014,11 @@
   "medo.lanterna.resistencia.green": "Sallek, of the Resistance",
   "medo.lanterna.resistencia.blue": "Brother Lumo, of the Resistance",
   "medo.lanterna.resistencia.indigo": "Munk, of the Resistance",
-  "medo.lanterna.resistencia.violet": "Seren, of the Resistance"
+  "medo.lanterna.resistencia.violet": "Seren, of the Resistance",
+  "objective.lanterna.fonte.chegada.aurora": "Reach Aurora Village",
+  "objective.lanterna.fonte.medo.partida": "Watch the Necron leave",
+  "objective.lanterna.fonte.medo.purificado": "Be purified",
+  "objective.lanterna.fonte.medo.aurora": "Return to Aurora Village",
+  "objective.lanterna.fonte.medo.cidade": "Use a construct in the middle of Aurora",
+  "objective.lanterna.fonte.medo.guardiao": "Face the Guardian"
 }

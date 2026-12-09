@@ -5014,5 +5014,11 @@
   "medo.lanterna.resistencia.green": "Sallek, da Resistência",
   "medo.lanterna.resistencia.blue": "Irmão Lumo, da Resistência",
   "medo.lanterna.resistencia.indigo": "Munk, da Resistência",
-  "medo.lanterna.resistencia.violet": "Seren, da Resistência"
+  "medo.lanterna.resistencia.violet": "Seren, da Resistência",
+  "objective.lanterna.fonte.chegada.aurora": "Chegar à Vila Aurora",
+  "objective.lanterna.fonte.medo.partida": "Ver o Necron partir",
+  "objective.lanterna.fonte.medo.purificado": "Ser purificado",
+  "objective.lanterna.fonte.medo.aurora": "Voltar à Vila Aurora",
+  "objective.lanterna.fonte.medo.cidade": "Usar um construto no meio de Aurora",
+  "objective.lanterna.fonte.medo.guardiao": "Enfrentar o Guardião"
 }
