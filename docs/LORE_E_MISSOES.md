@@ -2365,3 +2365,16 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Forma Verdadeira do Predador (lore: as Safiras Estelares prendem em cristal e convertem quem tocam; o amor que devora): Prisão de Cristal (Alt+X, 12 s: até 3 inimigos presos em cristal por 4 s, que se parte com dano), Abraço do Predador (Alt+C, 16 s: laços puxam os inimigos para perto por 4 s, e bater neles cura), Conversão (Alt+V, 60 s: os monstros em volta lutam contra os outros monstros por 15 s; aliados ganham absorção).
 - Íon (Verde), provas na Selva da Vontade: pisar no núcleo da Forja da Vontade (círculo com bigornas e pilares de esmeralda), subir ao mirante do Pico de Íon (agulha de 22 blocos) e vencer o Eco de Íon. Com ele, as sete entidades têm provas e Forma Verdadeira.
 - Forma Verdadeira de Íon (lore: a luz verde vira o que a vontade imagina; Íon é a vontade que nada para): Martelo da Vontade (Alt+X, 8 s: um martelo gigante de energia desce 10 blocos à frente), Muralha da Vontade (Alt+C, 20 s: parede de energia de 10 s que desfaz projéteis e empurra inimigos), Vontade Inquebrável (Alt+V, 50 s: 15 s de resistência alta, força e velocidade; aliados ganham força).
+
+## 2.1.0 — Poderes ligados (Alt+G), a Fusão secreta e o bebê
+
+- **Alt+G** liga/desliga os poderes do Arauto. Ligados: contorno na cor da entidade, olhos acesos e energia vazando
+  (riscos de luz que sobem ondulando). Desligados, X/C/V/T não funcionam. Todos os jogadores veem.
+- **A Fusão (secreta):** a 100%, depois de 7 vezes na Forma Verdadeira, algo "quebra" e a entidade chama o Arauto.
+  1. Encontrá-la na Dimensão das Entidades. 2. Ficar 45 s na Forma Verdadeira perto dela. 3. Derrotar 15 criaturas
+  hostis na Forma Verdadeira. Fundido: a Forma Verdadeira não acaba sozinha (desfazer: Alt+T; espera de 10 s).
+- **O bebê:** o fundido morto por outro jogador solta a entidade, pequena, vagando no espaço (8x mais devagar).
+  Quem ficar perto dela uns segundos vira o Arauto (confiança), com ela a 5%; recarrega +1 a cada 20 s com Alt+G ligado, até 75%.
+- **Guia (F9):** páginas Poderes ligados, As provas e os 100%, A Forma Verdadeira, A Forma Cósmica e Um sussurro.
+- **Correções:** o Prosélito dava "dano passivo" (o efeito Vida Extra renovado tirava os corações extras); agora é
+  vida máxima fixa. A criatura transformada não sufoca em paredes. "Arauto de O Prosélito" → "de Prosélito".
