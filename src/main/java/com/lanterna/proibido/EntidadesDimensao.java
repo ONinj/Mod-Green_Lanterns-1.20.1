@@ -32,44 +32,9 @@ public final class EntidadesDimensao {
     /** O centro do passeio de cada entidade (null = ainda não achado; NaN = o bioma não existe perto). */
     private static Vec3[] centros;
 
-    /**
-     * 1.9.3: além da entidade principal de cada Tropa (a mais perto do portão, onde ficam as provas), cada pedaço do
-     * mundo (uma célula de 320 blocos) pode ter mais uma: se o meio da célula cai num bioma de entidade, há 50%% de
-     * chance de a entidade daquele bioma estar passeando ali. Assim, andando pela Dimensão, cada bioma que você acha pode
-     * (ou não) ter a dona dele. A sorte de cada célula é fixa (vem da semente do mundo), então todos veem o mesmo.
-     */
-    public static final int CELULA = 320;
-    private static final double CHANCE = 0.5;
     public record Instancia(Tropa t, Vec3 c) {}
-    private static final java.util.Map<Long, java.util.Optional<Instancia>> CELULAS = new java.util.HashMap<>();
 
-    private static java.util.Optional<Instancia> celula(ServerLevel l, int cx, int cz) {
-        long chave = ((long) cx << 32) ^ (cz & 0xffffffffL);
-        var ja = CELULAS.get(chave);
-        if (ja != null) return ja;
-        java.util.Optional<Instancia> r = java.util.Optional.empty();
-        long semente = l.getSeed() ^ (cx * 341873128712L) ^ (cz * 132897987541L) ^ 0x5DEECE66DL;
-        var rnd = new java.util.Random(semente);
-        boolean tem = rnd.nextDouble() < CHANCE;
-        if (tem) {
-            int x = cx * CELULA + CELULA / 2 + rnd.nextInt(CELULA / 3) - CELULA / 6;
-            int z = cz * CELULA + CELULA / 2 + rnd.nextInt(CELULA / 3) - CELULA / 6;
-            for (Tropa t : Tropa.values()) {
-                var bk = ResourceKey.create(Registries.BIOME, LanternaMod.id("entidades_" + t.nome));
-                if (!bioma(l, x, z, bk)) continue;
-                if (!(bioma(l, x + 28, z, bk) && bioma(l, x - 28, z, bk) && bioma(l, x, z + 28, bk) && bioma(l, x, z - 28, bk))) break;
-                Vec3 principal = centros == null ? null : centros[t.ordinal()];
-                if (principal != null && principal.distanceToSqr(x, 0, z) < 250 * 250) break;   // a principal já mora perto
-                r = java.util.Optional.of(new Instancia(t, new Vec3(x, 0, z)));
-                break;
-            }
-        }
-        if (CELULAS.size() > 4096) CELULAS.clear();
-        CELULAS.put(chave, r);
-        return r;
-    }
-
-    /** Todas as entidades a até "raio" blocos de um ponto: a principal de cada Tropa e as das células em volta. */
+    /** As entidades a até "raio" blocos de um ponto (uma de cada Tropa na Dimensão inteira). */
     public static java.util.List<Instancia> perto(ServerLevel l, Vec3 p, double raio) {
         if (centros == null) centros = achar(l);
         var r = new java.util.ArrayList<Instancia>();
@@ -77,10 +42,6 @@ public final class EntidadesDimensao {
             Vec3 c = centros[t.ordinal()];
             if (c != null && c.distanceToSqr(p.x, 0, p.z) < (raio + 40) * (raio + 40)) r.add(new Instancia(t, c));
         }
-        int n = (int) Math.ceil(raio / CELULA) + 1;
-        int cx0 = Math.floorDiv((int) p.x, CELULA), cz0 = Math.floorDiv((int) p.z, CELULA);
-        for (int dx = -n; dx <= n; dx++) for (int dz = -n; dz <= n; dz++)
-            celula(l, cx0 + dx, cz0 + dz).ifPresent(i -> { if (i.c.distanceToSqr(p.x, 0, p.z) < (raio + 40) * (raio + 40)) r.add(i); });
         return r;
     }
 
@@ -128,32 +89,60 @@ public final class EntidadesDimensao {
         return new Vec3(x, Math.max(chao, l.getSeaLevel()) + sobe, z);
     }
 
-    /** O ponto de cada bioma mais perto do portão; quando não está perto, um ponto em volta do portão. */
+    /**
+     * 1.9.6: onde mora cada entidade. Existe UMA de cada Tropa na Dimensão inteira, e ela não fica no bioma dela mais
+     * perto do portão: o mundo sorteia (pela semente) um dos pedaços daquele bioma entre 300 e 1500 blocos do portão.
+     * Então cada bioma vermelho que você acha pode ser (ou não) o do Açougueiro, e o Sentir (Alt+F) ajuda a achar o
+     * certo. O lugar sorteado fica salvo no mundo (não muda ao reiniciar). Mundos em que as provas já foram construídas
+     * mantêm o lugar antigo (o mais perto do portão), para não separar a entidade dos lugares das provas.
+     */
     private static Vec3[] achar(ServerLevel l) {
         Vec3[] r = new Vec3[7];
+        var d = com.lanterna.arauto.ArautoDados.get(l.getServer());
         for (Tropa t : Tropa.values()) {
+            String k = "centro_" + t.nome;
+            if (d.marca(k)) { r[t.ordinal()] = new Vec3(d.numero(k + "_x"), 0, d.numero(k + "_z")); continue; }
             var chave = ResourceKey.create(Registries.BIOME, LanternaMod.id("entidades_" + t.nome));
-            var achou = l.findClosestBiome3d(h -> h.is(chave), BlockPos.ZERO.atY(100), 2400, 32, 64);
-            if (achou != null) {
-                BlockPos b = achou.getFirst();
-                // o ponto mais perto fica na beira do bioma: entra nele (o mais fundo que ainda é o bioma, com folga para a volta)
-                double ang = Math.atan2(b.getZ(), b.getX());
-                if (b.getX() == 0 && b.getZ() == 0) ang = Math.PI * 2 * t.ordinal() / 7;
-                BlockPos melhor = b;
-                for (int passo = 200; passo >= 40; passo -= 20) {
-                    int x = b.getX() + (int) (Math.cos(ang) * passo), z = b.getZ() + (int) (Math.sin(ang) * passo);
-                    if (bioma(l, x, z, chave) && bioma(l, x + 32, z, chave) && bioma(l, x - 32, z, chave) && bioma(l, x, z + 32, chave) && bioma(l, x, z - 32, chave)) {
-                        melhor = new BlockPos(x, 0, z); break;
-                    }
-                }
-                r[t.ordinal()] = new Vec3(melhor.getX(), 0, melhor.getZ());
-            } else {
-                double ang = Math.PI * 2 * t.ordinal() / 7;
-                r[t.ordinal()] = new Vec3(Math.cos(ang) * 260, 0, Math.sin(ang) * 260);
-            }
-            LanternaMod.LOGGER.info("Lanterna: {} passeia em volta de {}, {}", t.nome, (int) r[t.ordinal()].x, (int) r[t.ordinal()].z);
+            boolean antigo = d.marca("prova_" + t.nome + "_1") || d.marca("prova_" + t.nome + "_2");
+            Vec3 v = antigo ? null : sortear(l, t, chave);
+            if (v == null) v = maisPertoDoPortao(l, t, chave);
+            r[t.ordinal()] = v;
+            d.numerar(k + "_x", (int) v.x); d.numerar(k + "_z", (int) v.z); d.marcar(k);
+            LanternaMod.LOGGER.info("Lanterna: {} mora em volta de {}, {}", t.nome, (int) v.x, (int) v.z);
         }
         return r;
+    }
+
+    /** Sorteia um pedaço do bioma (com folga em volta para o passeio) entre 300 e 1500 blocos do portão. */
+    private static Vec3 sortear(ServerLevel l, Tropa t, ResourceKey<net.minecraft.world.level.biome.Biome> chave) {
+        var rnd = new java.util.Random(l.getSeed() * 31 + t.ordinal() * 7919L + 12345);
+        java.util.List<Vec3> achados = new java.util.ArrayList<>();
+        int passo = 160;
+        for (int x = -1500; x <= 1500; x += passo) for (int z = -1500; z <= 1500; z += passo) {
+            double dd = Math.sqrt((double) x * x + (double) z * z);
+            if (dd < 300 || dd > 1500) continue;
+            if (!bioma(l, x, z, chave)) continue;
+            if (bioma(l, x + 28, z, chave) && bioma(l, x - 28, z, chave) && bioma(l, x, z + 28, chave) && bioma(l, x, z - 28, chave)) achados.add(new Vec3(x, 0, z));
+        }
+        if (achados.isEmpty()) return null;
+        return achados.get(rnd.nextInt(achados.size()));
+    }
+
+    private static Vec3 maisPertoDoPortao(ServerLevel l, Tropa t, ResourceKey<net.minecraft.world.level.biome.Biome> chave) {
+        var achou = l.findClosestBiome3d(h -> h.is(chave), BlockPos.ZERO.atY(100), 2400, 32, 64);
+        if (achou == null) {
+            double ang = Math.PI * 2 * t.ordinal() / 7;
+            return new Vec3(Math.cos(ang) * 260, 0, Math.sin(ang) * 260);
+        }
+        BlockPos b = achou.getFirst();
+        double ang = Math.atan2(b.getZ(), b.getX());
+        if (b.getX() == 0 && b.getZ() == 0) ang = Math.PI * 2 * t.ordinal() / 7;
+        for (int passo = 200; passo >= 40; passo -= 20) {
+            int x = b.getX() + (int) (Math.cos(ang) * passo), z = b.getZ() + (int) (Math.sin(ang) * passo);
+            if (bioma(l, x, z, chave) && bioma(l, x + 32, z, chave) && bioma(l, x - 32, z, chave) && bioma(l, x, z + 32, chave) && bioma(l, x, z - 32, chave))
+                return new Vec3(x, 0, z);
+        }
+        return new Vec3(b.getX(), 0, b.getZ());
     }
 
     /** O bioma num ponto, pelo gerador (sem carregar o chunk). */
@@ -178,7 +167,7 @@ public final class EntidadesDimensao {
     }
 
     @SubscribeEvent
-    public static void parou(ServerStoppedEvent e) { centros = null; CELULAS.clear(); }
+    public static void parou(ServerStoppedEvent e) { centros = null; }
 
     private EntidadesDimensao() {}
 }

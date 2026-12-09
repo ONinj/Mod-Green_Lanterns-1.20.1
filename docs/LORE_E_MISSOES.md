@@ -2336,3 +2336,7 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 ## 1.9.5: O Ofidiano (Laranja, a Cobiça)
 - Provas no Desfiladeiro da Cobiça: entrar até o tesouro do Cofre da Cobiça, subir pela serpente até o Ninho da Serpente e vencer a Fome do Ofidiano.
 - Forma Verdadeira (poderes da lore: a avareza que quer tudo para si e transforma quem devora em soldados de luz laranja): Roubo da Cobiça (Alt+X, 10 s: fios laranja roubam vida, absorção e os efeitos bons de quem está na frente), Constrição (Alt+C, 16 s: anéis de serpente se fecham, puxam todos para o meio e apertam por 5 s), Exército da Avareza (Alt+V, 60 s: quatro serpentes laranja caçam os inimigos por 20 s).
+
+## 1.9.6: Uma entidade de cada na Dimensão
+- Volta a existir só UMA entidade de cada Tropa na Dimensão inteira (a 1.9.3 tinha espalhado várias).
+- O lugar dela é sorteado pela semente do mundo entre os pedaços do bioma dela, de 300 a 1500 blocos do portão (não é mais sempre o bioma mais perto). Fica salvo no mundo. Mundos onde as provas daquela entidade já foram construídas mantêm o lugar antigo.
