@@ -6819,7 +6819,7 @@ public final class DevAutoTest {
             alvo[0] = b.id(); alvo[1] = b2 == null ? "" : b2.id();
             var esp = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
             var c = b.center();
-            sp.teleportTo(esp, c.x + b.radius() + 420, c.y + 40, c.z, 90, 4);
+            sp.teleportTo(esp, c.x + b.radius() + 420, c.y + 40, c.z, 128, 6);
             sp.getAbilities().flying = true; sp.onUpdateAbilities();
             glog("devorar: alvo=" + b.id() + " raio=" + b.radius() + " existe=" + (com.lanterna.space.SpaceBodies.byId(b.id()) != null));
         }));

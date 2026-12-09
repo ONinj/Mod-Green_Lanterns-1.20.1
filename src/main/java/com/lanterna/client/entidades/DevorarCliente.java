@@ -38,6 +38,16 @@ public final class DevorarCliente {
     /** Este jogador está devorando: dele só aparece a cabeça. */
     public static boolean soCabeca(int quem) { return ATIVOS.containsKey(quem); }
 
+    /** Para onde a cabeça olha enquanto devora (o planeta); NaN se não estiver devorando. */
+    public static float yaw(Entity ent, float pt) {
+        Estado e = ATIVOS.get(ent.getId());
+        if (e == null) return Float.NaN;
+        var b = com.lanterna.space.SpaceBodies.byId(e.planeta);
+        if (b == null) return Float.NaN;
+        Vec3 d = b.center().subtract(ent.getPosition(pt));
+        return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+    }
+
     private static Estado de(String planeta) {
         for (Estado e : ATIVOS.values()) if (e.planeta.equals(planeta)) return e;
         return null;
@@ -89,7 +99,7 @@ public final class DevorarCliente {
             double dc = cab.length();
             Vec3 cabS = cab.scale(Math.min(1.0, 150.0 / Math.max(1, dc)));
             float chegou = Mth.clamp(p / 0.3f, 0, 1);
-            int n = 44;
+            int n = 70;
             for (int i = 0; i < n; i++) {
                 float f = (i + (time * 0.04f) % 1f) / n;
                 if (f > chegou) continue;
@@ -98,7 +108,7 @@ public final class DevorarCliente {
                 float lado = (float) (Math.sin(i * 2.3 + time * 0.07) * 0.35);
                 Vec3 desv = new Vec3(esq.x() * lado + cima.x() * onda, esq.y() * lado + cima.y() * onda, esq.z() * lado + cima.z() * onda)
                         .scale(Mth.lerp(f, 1.5f, raio * 0.25f));
-                float s = Mth.lerp(f, 1.2f, raio * 0.55f) * (0.7f + 0.3f * (float) Math.sin(i * 1.7));
+                float s = Mth.lerp(f, 3.5f, raio * 0.6f) * (0.75f + 0.3f * (float) Math.sin(i * 1.7));
                 quad(b, pose, meio.add(desv), s, esq, cima, i * 0.9f + time * 0.01f, 0.85f);
             }
         }
@@ -116,6 +126,19 @@ public final class DevorarCliente {
             quad(b, pose, pos.add(d.scale(raio * pulso)), raio * 0.62f, esq, cima, i * 1.3f + time * 0.006f, alfa);
         }
         BufferUploader.drawWithShader(b.end());
+
+        // 2b) o brilho âmbar das brasas dentro da fumaça (somado à luz, aparece contra o espaço escuro)
+        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int i = 0; i < fl; i += 2) {
+            double y = 1 - 2 * (i + 0.5) / fl, r = Math.sqrt(1 - y * y), a = i * 2.39996 + time * 0.004 * (i % 2 == 0 ? 1 : -1);
+            Vec3 d = new Vec3(Math.cos(a) * r, y, Math.sin(a) * r);
+            float alfa = Mth.clamp(cobre * 1.6f - (i / (float) fl) * 0.6f, 0, 1) * (0.35f + 0.25f * (float) Math.sin(time * 0.15 + i * 3));
+            if (alfa <= 0.01f) continue;
+            quadCor(b, pose, pos.add(d.scale(raio * 1.12)), raio * 0.5f, esq, cima, i * 0.7f - time * 0.01f, 1f, 0.62f, 0.15f, alfa);
+        }
+        BufferUploader.drawWithShader(b.end());
+        RenderSystem.defaultBlendFunc();
 
         // 3) num planeta de guilda: os Lanternas de lá, pequeninos, atirando raios na fumaça (sem efeito)
         if (e.guilda && p < 0.85f) {
@@ -148,6 +171,17 @@ public final class DevorarCliente {
         b.vertex(m, x + ux - vx, y + uy - vy, z + uz - vz).uv(1, 1).color(1f, 1f, 1f, alfa).endVertex();
         b.vertex(m, x + ux + vx, y + uy + vy, z + uz + vz).uv(1, 0).color(1f, 1f, 1f, alfa).endVertex();
         b.vertex(m, x - ux + vx, y - uy + vy, z - uz + vz).uv(0, 0).color(1f, 1f, 1f, alfa).endVertex();
+    }
+
+    private static void quadCor(BufferBuilder b, Matrix4f m, Vec3 c, float s, Vector3f esq, Vector3f cima, float giro, float r, float g, float bl, float alfa) {
+        float cs = Mth.cos(giro) * s, sn = Mth.sin(giro) * s;
+        float ux = esq.x() * cs + cima.x() * sn, uy = esq.y() * cs + cima.y() * sn, uz = esq.z() * cs + cima.z() * sn;
+        float vx = -esq.x() * sn + cima.x() * cs, vy = -esq.y() * sn + cima.y() * cs, vz = -esq.z() * sn + cima.z() * cs;
+        float x = (float) c.x, y = (float) c.y, z = (float) c.z;
+        b.vertex(m, x - ux - vx, y - uy - vy, z - uz - vz).uv(0, 1).color(r, g, bl, alfa).endVertex();
+        b.vertex(m, x + ux - vx, y + uy - vy, z + uz - vz).uv(1, 1).color(r, g, bl, alfa).endVertex();
+        b.vertex(m, x + ux + vx, y + uy + vy, z + uz + vz).uv(1, 0).color(r, g, bl, alfa).endVertex();
+        b.vertex(m, x - ux + vx, y - uy + vy, z - uz + vz).uv(0, 0).color(r, g, bl, alfa).endVertex();
     }
 
     private static void quad0(BufferBuilder b, Matrix4f m, Vec3 c, float s, Vector3f esq, Vector3f cima, float r, float g, float bl, float a) {

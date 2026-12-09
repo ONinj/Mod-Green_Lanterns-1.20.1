@@ -156,6 +156,8 @@ public final class FormaArautoCliente {
         float tempo = agora;
         ps.pushPose();
         float yaw = net.minecraft.util.Mth.rotLerp(pt, ent.yBodyRotO, ent.yBodyRot);
+        float olhaPlaneta = DevorarCliente.yaw(ent, pt);
+        if (!Float.isNaN(olhaPlaneta)) yaw = olhaPlaneta;   // 2.10.0: devorando, a cabeça encara o planeta
         float tam = suave(ent.getId());
         double centro = cosmica(tam) ? com.lanterna.arauto.CorpoDaForma.centro(tam) : 1.4 * tam;
         ps.translate(0, centro + Math.sin(tempo * 0.08) * 0.1 * tam, 0);
