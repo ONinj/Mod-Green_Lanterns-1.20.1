@@ -6664,6 +6664,39 @@ public final class DevAutoTest {
         at(40, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G dominio olhos servidor={}", com.lanterna.visual.Visual.olhosArauto(com.lanterna.visual.Visual.flags(sp)))));
     }
 
+    /** 2.7.0: o Dario (Arauto do Parallax) voando de verdade, e não andando no ar. */
+    private static void sceneVooDario() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        final java.util.UUID[] id = new java.util.UUID[1];
+        final double[] base = new double[3];
+        at(40, () -> { cmd("gamemode creative"); cmd("time set 6000"); cmd("weather clear"); });
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            sp.teleportTo(l, sp.getX(), 140, sp.getZ(), 0, 10);
+            base[0] = sp.getX(); base[1] = 140; base[2] = sp.getZ() + 14;
+            var r = com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.TERRANO).create(l);
+            r.moveTo(base[0], base[1], base[2], 0, 0);
+            r.setRole("dario_parallax", sp.blockPosition());
+            r.setNoGravity(true); r.setNoAi(true); r.setInvulnerable(true);
+            l.addFreshEntity(r);
+            id[0] = r.getUUID();
+        }));
+        for (int i = 0; i < 120; i++) {
+            final int k = i;
+            at(1, () -> server(sp -> {
+                var r = sp.serverLevel().getEntity(id[0]); if (r == null) return;
+                if (k < 60) {
+                    double a = k * 0.07;
+                    r.moveTo(base[0] + Math.cos(a) * 9, base[1] + 2, base[2] + Math.sin(a) * 9, r.getYRot(), 0);
+                } else r.moveTo(base[0], base[1] + 2 + Math.sin(k * 0.1) * 0.2, base[2], 180, 0);
+            }));
+            if (i == 40) at(0, () -> shot("voo_1_rapido"));
+            if (i == 110) at(0, () -> shot("voo_2_pairando"));
+        }
+    }
+
     /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
     private static void sceneMedo4() {
         Minecraft mc = Minecraft.getInstance();
@@ -12435,6 +12468,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("medo3")) sceneMedo3();
         else if (ENABLED && SCENE.equals("medo4")) sceneMedo4();
         else if (ENABLED && SCENE.equals("dominio")) sceneDominio();
+        else if (ENABLED && SCENE.equals("voo")) sceneVooDario();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

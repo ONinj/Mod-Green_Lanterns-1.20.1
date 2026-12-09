@@ -19,7 +19,31 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
     }
 
     public TerranoRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false) {
+            // 2.7.0: no ar (o Dario e as projeções voam sem gravidade) não anda: voa
+            @Override
+            public void setupAnim(RaceEntity e, float limb, float amt, float idade, float cab, float pitch) {
+                super.setupAnim(e, limb, amt, idade, cab, pitch);
+                float v = voo(e, net.minecraft.client.Minecraft.getInstance().getFrameTime());
+                if (v < 0) return;
+                float onda = net.minecraft.util.Mth.sin(idade * 0.12f);
+                if (v > 0.5f) {
+                    // em voo rápido: um punho à frente (acima da cabeça, com o corpo deitado), o outro junto ao corpo
+                    rightArm.xRot = -3.0f; rightArm.yRot = -0.1f; rightArm.zRot = 0.05f;
+                    leftArm.xRot = 0.15f; leftArm.yRot = 0f; leftArm.zRot = -0.12f;
+                    rightLeg.xRot = 0.08f + onda * 0.05f; leftLeg.xRot = 0.12f - onda * 0.05f;
+                    rightLeg.yRot = leftLeg.yRot = 0; rightLeg.zRot = 0.02f; leftLeg.zRot = -0.02f;
+                } else {
+                    // pairando: braços um pouco abertos, pernas soltas balançando devagar
+                    rightArm.xRot = -0.15f + onda * 0.05f; rightArm.zRot = 0.25f;
+                    leftArm.xRot = -0.15f - onda * 0.05f; leftArm.zRot = -0.25f;
+                    rightLeg.xRot = 0.2f + onda * 0.08f; leftLeg.xRot = 0.05f - onda * 0.08f;
+                    rightLeg.zRot = 0.06f; leftLeg.zRot = -0.06f;
+                }
+                leftPants.copyFrom(leftLeg); rightPants.copyFrom(rightLeg);
+                leftSleeve.copyFrom(leftArm); rightSleeve.copyFrom(rightArm);
+            }
+        }, 0.5f);
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), ctx.getModelManager()));
         addLayer(new Aneis(this));
@@ -75,6 +99,43 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
                         net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ps, buf, e.level(), 0);
                 ps.popPose();
             }
+        }
+    }
+
+    /**
+     * Quanto este Terrano está voando: -1 = não está no ar sem gravidade (anda normal), 0..0.5 = pairando,
+     * acima de 0.5 = voando rápido (o corpo deita na direção do voo).
+     */
+    static float voo(RaceEntity e, float pt) {
+        if (!e.isNoGravity() || e.onGround()) return -1;
+        double dx = e.getX() - e.xo, dz = e.getZ() - e.zo;
+        double h = Math.sqrt(dx * dx + dz * dz);
+        return (float) Math.min(1, h / 0.25);
+    }
+
+    @Override
+    public void render(RaceEntity e, float yaw, float pt, com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int luz) {
+        if (voo(e, pt) >= 0) e.walkAnimation.setSpeed(0);   // sem o passo de caminhada no ar
+        super.render(e, yaw, pt, ps, buf, luz);
+    }
+
+    @Override
+    protected void setupRotations(RaceEntity e, com.mojang.blaze3d.vertex.PoseStack ps, float bob, float yaw, float pt) {
+        super.setupRotations(e, ps, bob, yaw, pt);
+        float v = voo(e, pt);
+        if (v < 0) return;
+        if (v > 0.5f) {
+            // vira o corpo para onde está indo e deita (estilo super-herói)
+            double dx = e.getX() - e.xo, dz = e.getZ() - e.zo;
+            float rumo = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(yaw - rumo));
+            float deita = 75f * Math.min(1f, (v - 0.5f) * 2.5f);
+            ps.translate(0, 0.9, 0);
+            ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-deita));
+            ps.translate(0, -0.9, 0);
+        } else {
+            // pairando: um leve balanço
+            ps.translate(0, net.minecraft.util.Mth.sin((e.tickCount + pt) * 0.08f) * 0.06, 0);
         }
     }
 
