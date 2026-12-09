@@ -6345,6 +6345,38 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
     }
 
+    /** 1.9.3: quantas entidades passeiam pela Dimensão (50% por bioma) e uma delas de perto. */
+    private static void sceneDimChance() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        net.minecraft.world.phys.Vec3[] alvo = new net.minecraft.world.phys.Vec3[1];
+        at(40, () -> server(sp -> {
+            sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            var l = sp.server.getLevel(com.lanterna.proibido.SetorProibido.ENTIDADES);
+            long t0 = System.nanoTime();
+            var todas = com.lanterna.proibido.EntidadesDimensao.perto(l, net.minecraft.world.phys.Vec3.ZERO, 2000);
+            glog("chance: " + todas.size() + " entidades num raio de 2000 blocos (" + (System.nanoTime() - t0) / 1000000 + " ms para achar)");
+            java.util.Map<String, Integer> por = new java.util.TreeMap<>();
+            for (var i : todas) por.merge(i.t().nome, 1, Integer::sum);
+            glog("chance: por Tropa " + por);
+            var extra = todas.stream().filter(i -> i.c().length() > 600).findFirst().orElse(todas.get(0));
+            alvo[0] = extra.c();
+            glog("chance: indo ver " + extra.t().nome + " em " + (int) extra.c().x + "," + (int) extra.c().z);
+            sp.teleportTo(l, extra.c().x + 40, 200, extra.c().z + 40, 0, 0);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+        }));
+        at(200, () -> server(sp -> { var l = sp.serverLevel();
+            net.minecraft.world.phys.Vec3 e = alvo[0];
+            for (var t : com.lanterna.baterias.Tropa.values()) { var v = com.lanterna.proibido.EntidadesDimensao.maisPerto(sp.server, t, sp.position(), 200); if (v != null) e = v; }
+            alvo[0] = e;
+            int h = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) e.x + 30, (int) e.z + 20);
+            sp.teleportTo(l, e.x + 30, Math.max(h, e.y) + 10, e.z + 20, 0, 0); }));
+        at(80, () -> { var d = alvo[0].add(0, 3, 0).subtract(mc.player.getEyePosition()).normalize();
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(d.y))); });
+        at(10, () -> { glog("chance: fps=" + mc.getFps()); shot("dim_chance"); });
+        at(10, () -> { glog("FIM chance"); mc.stop(); });
+    }
+
     /** Desempenho na Dimensão das Entidades: FPS, tempo do tique do servidor e onde as duas linhas gastam tempo. */
     private static void scenePerfDim() {
         Minecraft mc = Minecraft.getInstance();
@@ -11781,6 +11813,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.equals("poderes_vermelho")) scenePoderesVermelho();
         else if (ENABLED && SCENE.equals("perfdim")) scenePerfDim();
+        else if (ENABLED && SCENE.equals("dimchance")) sceneDimChance();
         else if (ENABLED && SCENE.equals("hiperjuntos")) sceneHiperJuntos();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();

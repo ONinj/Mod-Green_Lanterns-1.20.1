@@ -2324,3 +2324,8 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Forma Verdadeira do Açougueiro, com poderes tirados dos quadrinhos (os Lanternas Vermelhos vomitam sangue fervendo; o Açougueiro é a fúria, um touro de chifres que vive da raiva dos outros): Vômito de Sangue (Alt+X, 8 s), Investida do Açougueiro (Alt+C, 12 s), Contágio da Fúria (Alt+V, 35 s: os mobs em volta se atacam entre si; jogadores ficam com o sangue fervendo).
 - Transformado, o laser do punho sai da boca da criatura, grosso conforme o tamanho dela, e ela ruge ao disparar.
 - Desempenho: as entidades com pele eram desenhadas em milhares de envios pequenos à placa de vídeo por quadro (5 FPS na Dimensão). Agora vão de uma vez, e as distantes ou fora da tela usam menos detalhe ou nem são desenhadas.
+
+## 1.9.3: As entidades espalhadas pela Dimensão
+- Cada Tropa continua com a entidade principal (a do bioma mais perto do portão, onde ficam as provas).
+- Além dela, cada pedaço da Dimensão (célula de 320 blocos) cujo meio cai num bioma de entidade tem 50% de chance de ter a entidade daquele bioma passeando ali. A sorte é fixa pela semente do mundo (todos veem as mesmas). Num raio de 2000 blocos do portão aparecem umas 60.
+- Qualquer uma delas serve para começar as provas (chegar perto da sua entidade).

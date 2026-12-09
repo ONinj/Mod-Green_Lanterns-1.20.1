@@ -62,7 +62,22 @@ public final class Provas {
     static String missao(String tropa) { return "arauto_" + tropa + "_6"; }
 
     /** O lugar n (1 ou 2) das provas: a 70 blocos do centro do passeio, numa direção que ainda é o bioma. */
+    private static final Map<Integer, int[]> LUGARES = new HashMap<>();
+
     public static BlockPos lugar(ServerLevel l, Tropa t, int n) {
+        int[] xz = LUGARES.computeIfAbsent(t.ordinal() * 2 + n, k -> lugarXZ(l, t, n));
+        int x = xz[0], z = xz[1];
+        ArautoDados d = ArautoDados.get(l.getServer());
+        String k = "prova_" + t.nome + "_" + n;
+        if (d.marca(k)) return new BlockPos(x, d.numero(k), z);
+        int y = l.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
+        return new BlockPos(x, Math.max(y, l.getSeaLevel()), z);
+    }
+
+    @SubscribeEvent
+    public static void parou(net.minecraftforge.event.server.ServerStoppedEvent e) { LUGARES.clear(); }
+
+    private static int[] lugarXZ(ServerLevel l, Tropa t, int n) {
         Vec3 c = EntidadesDimensao.centroFixo(l, t);
         var chave = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, LanternaMod.id("entidades_" + t.nome));
         double base = t.ordinal() * 0.9 + (n == 1 ? 0 : Math.PI);
@@ -72,11 +87,7 @@ public final class Provas {
             int xx = (int) (c.x + Math.cos(a) * 70), zz = (int) (c.z + Math.sin(a) * 70);
             if (EntidadesDimensao.bioma(l, xx, zz, chave)) { x = xx; z = zz; break; }
         }
-        ArautoDados d = ArautoDados.get(l.getServer());
-        String k = "prova_" + t.nome + "_" + n;
-        if (d.marca(k)) return new BlockPos(x, d.numero(k), z);
-        int y = l.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
-        return new BlockPos(x, Math.max(y, l.getSeaLevel()), z);
+        return new int[]{x, z};
     }
 
     @SubscribeEvent
@@ -93,8 +104,7 @@ public final class Provas {
                 Vec3 c = EntidadesDimensao.centroFixo(l, t);
                 if (c == null) continue;
                 double dx = p.getX() - c.x, dz = p.getZ() - c.z;
-                if (dx * dx + dz * dz > 260 * 260) continue;
-                construir(l, d, t);
+                if (dx * dx + dz * dz <= 260 * 260) construir(l, d, t);
                 if (!p.getUUID().equals(d.arauto(t.nome))) continue;
                 passo(p, l, d, t, agora);
             }
@@ -105,8 +115,8 @@ public final class Provas {
     /** O andamento das provas de um Arauto perto do bioma da entidade dele. */
     private static void passo(ServerPlayer p, ServerLevel l, ArautoDados d, Tropa t, long agora) {
         String e = t.nome;
-        Vec3 ent = EntidadesDimensao.centro(p.server, t);
-        boolean perto = ent != null && p.position().distanceTo(ent) < 45;
+        // 1.9.3: qualquer uma das entidades dessa Tropa na Dimensão serve (a principal ou as que passeiam por outros biomas)
+        boolean perto = EntidadesDimensao.maisPerto(p.server, t, p.position(), 45) != null;
         if (d.pleno(e)) {
             if (perto && FonteDados.chamado(p, "prova_pleno_fala:" + e) < 1) { FonteDados.chamado(p, "prova_pleno_fala:" + e, 1); Arautos.fala(p, e, "prova.lanterna.pleno_visita"); }
             return;

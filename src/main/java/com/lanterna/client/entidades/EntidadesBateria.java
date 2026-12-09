@@ -80,6 +80,7 @@ public final class EntidadesBateria {
         return net.minecraft.client.renderer.LightTexture.pack(bl, sk);
     }
     private static final java.util.List<Exibida> EXIBIDAS = new java.util.ArrayList<>();
+    private static final String DIM_ENTIDADES = com.lanterna.proibido.SetorProibido.ENTIDADES.location().toString();
 
     public static void exibir(com.lanterna.fonte.ExibirEntidade.Mostrar m) {
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -93,7 +94,12 @@ public final class EntidadesBateria {
         Tropa t = Tropa.values()[m.tropa()];
         var alvo = new net.minecraft.world.phys.Vec3(m.x(), m.y(), m.z());
         Exibida x = null;
-        for (Exibida e : EXIBIDAS) if (e.dim.equals(m.dim()) && e.t == t) x = e;
+        // 1.9.3: na Dimensão pode haver mais de uma da mesma Tropa: é a mesma se estava perto do ponto novo
+        double melhor = 150;
+        for (Exibida e : EXIBIDAS) if (e.dim.equals(m.dim()) && e.t == t) {
+            double d = e.para.distanceTo(alvo);
+            if (!m.dim().equals(DIM_ENTIDADES) || d < melhor) { x = e; melhor = d; }
+        }
         if (x != null && x.escala == m.escala() && x.para.distanceTo(alvo) < 400 * Math.max(1, m.escala() / 10)) {
             // a mesma entidade andando: segue de onde está agora até o ponto novo
             x.de = x.pos(agora); x.giroDe = x.giro(agora);
@@ -117,6 +123,8 @@ public final class EntidadesBateria {
         PoseStack ps = e.getPoseStack();
         var buf = mc.renderBuffers().bufferSource();
         float agora = mc.level.getGameTime() + e.getPartialTick();
+        // 1.9.3: na Dimensão, quem parou de ser mandada (ficou longe) some
+        EXIBIDAS.removeIf(x -> x.dim.equals(DIM_ENTIDADES) && agora - x.recebido > 160);
         for (Exibida x : EXIBIDAS) {
             if (!x.dim.equals(dim)) continue;
             var pos = x.pos(agora);
