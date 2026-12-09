@@ -25,14 +25,14 @@ public final class ArautoHud {
     private static int SLOT = 20, GAP = 10;
 
     // ---- o estado (o servidor manda a cada meio segundo) ----
-    static int[] ids = new int[0], modos = new int[0];
+    static int[] ids = new int[0], modos = new int[0], pcts = new int[0];
     static int escolhida = -1, forma = -1;
     static float tamanho = 1f;
     private static int espera1, espera2, esperaForma, formaFalta, esperaSentir, sentirFalta;
     private static long recebido;
 
     public static void receber(EscolhaArauto.Estado m) {
-        ids = m.ids(); modos = m.modos(); escolhida = m.escolhida(); forma = m.forma(); tamanho = m.tamanho();
+        ids = m.ids(); modos = m.modos(); pcts = m.pcts(); escolhida = m.escolhida(); forma = m.forma(); tamanho = m.tamanho();
         espera1 = m.espera1(); espera2 = m.espera2(); esperaForma = m.esperaForma(); formaFalta = m.formaFalta();
         esperaSentir = m.esperaSentir(); sentirFalta = m.sentirFalta();
         var mc = Minecraft.getInstance();
@@ -97,7 +97,7 @@ public final class ArautoHud {
         slot(g, x2, y, poder(escolhida, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), modo == EscolhaArauto.BENCAO ? 90 * 20 : 30 * 20), false, false, false);
         slot(g, x2 + SLOT, y, poder(escolhida, 2), KeyBindings.ARAUTO_2, cor, frac(falta(espera2), 60 * 20), modo != EscolhaArauto.CONFIANCA, false, false);
         boolean transformado = forma >= 0;
-        float f = transformado ? 1f - Math.min(1f, falta(formaFalta) / (120f * 20)) : frac(falta(esperaForma), 180 * 20);
+        float f = transformado ? 1f - Math.min(1f, falta(formaFalta) / (120f * 20)) : frac(falta(esperaForma), 15 * 20);
         slot(g, x2 + SLOT * 2, y, new ItemStack(Items.NETHER_STAR), KeyBindings.ARAUTO_FORMA, cor, f, modo == EscolhaArauto.BENCAO, false, transformado);
         // 1.8.2: Sentir (só Arautos): enquanto dura, a barra mostra o tempo; depois, a espera
         boolean arauto = false;

@@ -97,12 +97,12 @@ public final class EscolhaArauto {
         boolean tinha = t.getBoolean("hud_entidades");
         if (l.isEmpty() && !tinha) return;
         if (l.isEmpty()) t.remove("hud_entidades"); else t.putBoolean("hud_entidades", true);
-        int[] ids = new int[l.size()], modos = new int[l.size()];
-        for (int i = 0; i < l.size(); i++) { Tropa tr = Arautos.tropa(l.get(i)); ids[i] = tr == null ? 0 : tr.ordinal(); modos[i] = modo(p, l.get(i)); }
+        int[] ids = new int[l.size()], modos = new int[l.size()], pcts = new int[l.size()];
+        for (int i = 0; i < l.size(); i++) { Tropa tr = Arautos.tropa(l.get(i)); ids[i] = tr == null ? 0 : tr.ordinal(); modos[i] = modo(p, l.get(i)); pcts[i] = Math.round(PoderesArauto.fator(p, l.get(i)) * 100); }
         String esc = PoderesArauto.entidadeDe(p);
         Tropa te = Arautos.tropa(esc == null ? "" : esc), tf = Arautos.tropa(t.getString("forma"));
         long agora = p.serverLevel().getGameTime();
-        ModNetwork.sendTo(p, new Estado(ids, modos, te == null ? -1 : te.ordinal(),
+        ModNetwork.sendTo(p, new Estado(ids, modos, pcts, te == null ? -1 : te.ordinal(),
                 (int) Math.max(0, t.getLong("espera1") - agora), (int) Math.max(0, t.getLong("espera2") - agora),
                 (int) Math.max(0, t.getLong("espera_forma") - agora), tf == null ? -1 : tf.ordinal(),
                 tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), tamanho(p),
@@ -121,15 +121,15 @@ public final class EscolhaArauto {
     }
 
     /** Servidor → cliente: as entidades (ordinal + modo), a escolhida, as esperas (ticks), a forma e o tamanho. */
-    public record Estado(int[] ids, int[] modos, int escolhida, int espera1, int espera2, int esperaForma, int forma, int formaFalta, float tamanho,
+    public record Estado(int[] ids, int[] modos, int[] pcts, int escolhida, int espera1, int espera2, int esperaForma, int forma, int formaFalta, float tamanho,
                          int esperaSentir, int sentirFalta) {
         public static void encode(Estado m, FriendlyByteBuf b) {
-            b.writeVarIntArray(m.ids); b.writeVarIntArray(m.modos); b.writeVarInt(m.escolhida + 1);
+            b.writeVarIntArray(m.ids); b.writeVarIntArray(m.modos); b.writeVarIntArray(m.pcts); b.writeVarInt(m.escolhida + 1);
             b.writeVarInt(m.espera1); b.writeVarInt(m.espera2); b.writeVarInt(m.esperaForma); b.writeVarInt(m.forma + 1); b.writeVarInt(m.formaFalta);
             b.writeFloat(m.tamanho); b.writeVarInt(m.esperaSentir); b.writeVarInt(m.sentirFalta);
         }
         public static Estado decode(FriendlyByteBuf b) {
-            return new Estado(b.readVarIntArray(), b.readVarIntArray(), b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt(),
+            return new Estado(b.readVarIntArray(), b.readVarIntArray(), b.readVarIntArray(), b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt(),
                     b.readVarInt() - 1, b.readVarInt(), b.readFloat(), b.readVarInt(), b.readVarInt());
         }
         public static void handle(Estado m, Supplier<NetworkEvent.Context> ctx) {
@@ -146,8 +146,10 @@ public final class EscolhaArauto {
         if (tr == null) return 0;
         String m = ArautoDados.FORCA.equals(modo) ? ArautoDados.FORCA : ArautoDados.CONFIANCA;
         ArautoDados d = Arautos.dados(p);
-        // se ela era de outro Arauto, passa para este
-        d.libertar(tropa, p.getUUID(), p.getGameProfile().getName(), m, 100, ArautoDados.FORCA.equals(m) ? 50 : 100, p.server.overworld().getGameTime());
+        // se ela era de outro Arauto, passa para este (1.8.5: no teto do caminho; "pleno" = já passou pelas provas, 100%)
+        float teto = ArautoDados.FORCA.equals(m) ? ArautoDados.TETO_FORCA : ArautoDados.TETO_CONFIANCA;
+        d.libertar(tropa, p.getUUID(), p.getGameProfile().getName(), m, teto, teto, p.server.overworld().getGameTime());
+        if ("pleno".equals(modo)) d.plenar(tropa);
         Arautos.tag(p).remove("tent_" + tropa);
         Arautos.tag(p).putString("escolhida", tropa);
         p.sendSystemMessage(Component.translatable("arauto.lanterna.definido", Arautos.entidade(tropa),

@@ -93,7 +93,7 @@ public final class LanternaCommand {
                                                 .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
                                                         com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"), "confianca"))
                                                 .then(Commands.argument("modo", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca"}, b))
+                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "pleno"}, b))
                                                         .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
                                                                 com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"),
                                                                 com.mojang.brigadier.arguments.StringArgumentType.getString(c, "modo")))))))

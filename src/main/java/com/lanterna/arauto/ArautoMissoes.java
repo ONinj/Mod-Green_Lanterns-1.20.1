@@ -208,7 +208,7 @@ public final class ArautoMissoes {
         l.sendParticles(ParticleTypes.CRIT, c.getX() + 0.5, c.getY() + 14, c.getZ() + 28, 120, 6, 6, 1, 0.4);
         FonteDados.chamado(p, "arauto_rompido:" + tropa, 1);
         MissionManager.evaluate(p, MissionManager.data(p));
-        Arautos.libertar(p, tropa, com.lanterna.arauto.ArautoDados.FORCA, 50, 50);
+        Arautos.libertar(p, tropa, com.lanterna.arauto.ArautoDados.FORCA, ArautoDados.TETO_FORCA, ArautoDados.TETO_FORCA);
     }
 
     private ArautoMissoes() {}

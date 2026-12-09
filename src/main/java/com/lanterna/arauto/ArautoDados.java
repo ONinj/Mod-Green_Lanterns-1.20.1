@@ -41,8 +41,33 @@ public final class ArautoDados extends SavedData {
     /** Até onde a força pode crescer com a confiança (100 = sem limite; a tomada à força fica nos 50). */
     public float teto(String tropa) { return de(tropa).getFloat("teto"); }
 
+    /** 1.8.5: quanto do poder da entidade o Arauto consegue tirar: pela confiança até 75%, à força até 45%; 100% só
+     *  depois das provas na Dimensão das Entidades (pleno). */
+    public static final float TETO_CONFIANCA = 75, TETO_FORCA = 45;
+
+    /** Passou pelas provas na Dimensão: o poder vai a 100% (e abre a Forma Verdadeira). */
+    public boolean pleno(String tropa) { return de(tropa).getBoolean("pleno"); }
+
+    public void plenar(String tropa) {
+        CompoundTag c = de(tropa);
+        c.putBoolean("pleno", true); c.putFloat("pct", 100); c.putFloat("teto", 100);
+        setDirty();
+    }
+
+    /** 1.8.5: os Arautos de antes (teto 100 ou 50) passam aos tetos novos, a não ser que já sejam plenos. */
+    public void ajustar(String tropa) {
+        if (!livre(tropa) || pleno(tropa)) return;
+        float max = FORCA.equals(modo(tropa)) ? TETO_FORCA : TETO_CONFIANCA;
+        if (teto(tropa) > max || forca(tropa) > max) {
+            de(tropa).putFloat("teto", max);
+            de(tropa).putFloat("pct", Math.min(forca(tropa), max));
+            setDirty();
+        }
+    }
+
     public void libertar(String tropa, UUID quem, String nome, String modo, float pct, float teto, long quando) {
         CompoundTag c = de(tropa);
+        c.remove("pleno");
         c.putBoolean("livre", true);
         c.putUUID("arauto", quem);
         c.putString("nome", nome);

@@ -61,7 +61,7 @@ import java.util.function.Supplier;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PoderesArauto {
-    public static final int ESPERA_1 = 30 * 20, ESPERA_2 = 60 * 20, FORMA = 120 * 20, ESPERA_FORMA = 180 * 20;
+    public static final int ESPERA_1 = 30 * 20, ESPERA_2 = 60 * 20, FORMA = 120 * 20, ESPERA_FORMA = 15 * 20;   // 1.8.5: a forma de energia recarrega em 15 s
     /** A entidade que abandonou o Arauto volta ao espaço depois de meia hora. */
     public static final int VOLTA = 30 * 60 * 20;
     private static final String[] PODER = {"", "1", "2"};
@@ -156,10 +156,16 @@ public final class PoderesArauto {
 
     // ===================== os poderes de cada entidade =====================
 
+    /** 1.8.5: quanto do poder sai (o dano dos poderes): a % do Arauto (45%, 75% ou 100%); a bênção, 45%. */
+    static float fator(ServerPlayer p, String e) {
+        return arautoDe(p, e) ? Math.max(0.2f, Arautos.dados(p).forca(e) / 100f) : ArautoDados.TETO_FORCA / 100f;
+    }
+
     static void usar(ServerPlayer p, String e, int acao) {
         ServerLevel l = p.serverLevel();
         Tropa tr = Arautos.tropa(e);
         int cor = tr == null ? 0xFFFFFF : tr.cor;
+        float f = fator(p, e);
         DustParticleOptions po = new DustParticleOptions(new Vector3f(((cor >> 16) & 255) / 255f, ((cor >> 8) & 255) / 255f, (cor & 255) / 255f), 2.2f);
         Vec3 c = p.position().add(0, 1, 0);
         anel(l, po, c, acao == 1 ? 6 : 9);
@@ -170,7 +176,7 @@ public final class PoderesArauto {
                     Vec3 d = m.position().subtract(p.position()).normalize();
                     m.push(d.x * 2.2, 0.6, d.z * 2.2);
                     m.hurtMarked = true;
-                    m.hurt(p.damageSources().indirectMagic(p, p), 4);
+                    m.hurt(p.damageSources().indirectMagic(p, p), 4 * f);
                 }
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 120, 2));
                 l.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.6f);
@@ -186,7 +192,7 @@ public final class PoderesArauto {
                     m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 2));
                     m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1));
                     m.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 160, 0));
-                    m.hurt(p.damageSources().indirectMagic(p, p), 6);
+                    m.hurt(p.damageSources().indirectMagic(p, p), 6 * f);
                     if (m instanceof Mob mob) mob.setTarget(null);
                     Vec3 d = m.position().subtract(p.position()).normalize();
                     m.push(d.x, 0.3, d.z);
@@ -213,7 +219,7 @@ public final class PoderesArauto {
                     Vec3 d = m.position().add(0, 1, 0).subtract(p.getEyePosition());
                     if (d.normalize().dot(olhar) < 0.6) continue;
                     m.setSecondsOnFire(6);
-                    m.hurt(p.damageSources().indirectMagic(p, p), 10);
+                    m.hurt(p.damageSources().indirectMagic(p, p), 10 * f);
                 }
                 for (int i = 1; i <= 10; i++) {
                     Vec3 q = p.getEyePosition().add(olhar.scale(i));
@@ -233,7 +239,7 @@ public final class PoderesArauto {
             case "laranja2" -> {
                 float soma = 0;
                 for (LivingEntity m : vivos(p, 8)) {
-                    if (m.hurt(p.damageSources().indirectMagic(p, p), 4)) soma += 4;
+                    if (m.hurt(p.damageSources().indirectMagic(p, p), 4 * f)) soma += 4 * f;
                     l.sendParticles(po, m.getX(), m.getY() + 1, m.getZ(), 10, 0.3, 0.5, 0.3, 0);
                 }
                 p.heal(soma);

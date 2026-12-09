@@ -157,7 +157,7 @@ public final class Arautos {
         // o selo cedeu e ela confia: sai e se une a quem ficou
         FonteDados.chamado(p, "arauto_livre:" + tropa, 1);
         MissionManager.evaluate(p, MissionManager.data(p));
-        libertar(p, tropa, ArautoDados.CONFIANCA, propria ? 100 : 60, 100);
+        libertar(p, tropa, ArautoDados.CONFIANCA, propria ? ArautoDados.TETO_CONFIANCA : 60, ArautoDados.TETO_CONFIANCA);
     }
 
     /** O jogador reforçou as correntes (laser): a vigília recomeça. */
@@ -270,6 +270,7 @@ public final class Arautos {
     private static void crescer(ServerPlayer p) {
         ArautoDados d = dados(p);
         for (String tropa : de(p)) {
+            d.ajustar(tropa);
             float f = d.forca(tropa), teto = d.teto(tropa);
             if (!ArautoDados.CONFIANCA.equals(d.modo(tropa)) || f >= teto) continue;
             float novo = Math.min(teto, f + 1);

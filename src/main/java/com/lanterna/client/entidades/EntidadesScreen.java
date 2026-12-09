@@ -68,7 +68,8 @@ public class EntidadesScreen extends Screen {
             g.pose().scale(s, s, 1f);
             g.drawCenteredString(font, nome, 0, 0, Hud.argb(t.cor, 255));
             g.pose().popPose();
-            Component m = Component.translatable("arauto.lanterna.modo_curto." + modo);
+            Component m = Component.translatable("arauto.lanterna.modo_curto." + modo).copy()
+                    .append(i < ArautoHud.pcts.length ? " · " + ArautoHud.pcts[i] + "%" : "");
             g.pose().pushPose();
             g.pose().translate(cx + CW / 2f, y + 60, 0);
             float sm = Math.min(0.75f, (CW - 6f) / Math.max(1, font.width(m)));
