@@ -2345,3 +2345,10 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Possessão do Parallax: quem é Arauto de alguma entidade **pela confiança** fica imune, porque a própria entidade defende a mente dele. Arauto **à força** não tem essa proteção (a entidade não quer defendê-lo).
 - Provas no Bosque da Esperança: pisar no farol do Santuário da Esperança, subir a escada da árvore de luz até o Ninho de Adara e vencer o Eco de Adara.
 - Forma Verdadeira (poderes da lore: os Lanternas Azuis curam, sobrecarregam os anéis verdes e apagam a fúria vermelha): Luz da Esperança (Alt+X, 10 s: coluna de luz que cura e limpa os aliados e queima os inimigos), Escudo da Esperança (Alt+C, 25 s: cúpula de 10 s que empurra inimigos e desfaz projéteis), Tudo Ficará Bem (Alt+V, 60 s: aliados ganham força, velocidade e resistência por 20 s e os anéis voltam cheios; os inimigos perdem a vontade de lutar).
+
+## 1.9.8: O corpo da forma (vale para toda transformação em criatura)
+- Transformado (forma de energia ou Forma Verdadeira), o corpo do jogador passa a ser o corpo da criatura: a hitbox tem o tamanho do modelo e fica centrada nele (o peito no meio), com colisão de verdade nas paredes e no chão. Quem atira mira na criatura, não num ponto embaixo dela.
+- Os olhos ficam na cabeça da criatura e o alcance dos golpes cresce com o tamanho dela.
+- O corpo continua o da criatura ao trocar de mundo (planeta, espaço, dimensões). Quem está possuindo alguém volta ao tamanho normal enquanto o corpo está escondido.
+- Os efeitos de voo saem do corpo da criatura, do tamanho e na cor dela: a cúpula do piloto automático, o cone e os riscos da hiperpropulsão, o rastro, o rastro do salto visto de fora e o túnel do hiperespaço (que abre largo o bastante para ela caber).
+- Regra para as próximas formas: qualquer nova criatura em que o jogador se transforme usa o mesmo corpo (CorpoDaForma) e os mesmos efeitos escalados.
