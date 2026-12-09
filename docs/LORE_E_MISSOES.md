@@ -2352,3 +2352,8 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - O corpo continua o da criatura ao trocar de mundo (planeta, espaço, dimensões). Quem está possuindo alguém volta ao tamanho normal enquanto o corpo está escondido.
 - Os efeitos de voo saem do corpo da criatura, do tamanho e na cor dela: a cúpula do piloto automático, o cone e os riscos da hiperpropulsão, o rastro, o rastro do salto visto de fora e o túnel do hiperespaço (que abre largo o bastante para ela caber).
 - Regra para as próximas formas: qualquer nova criatura em que o jogador se transforme usa o mesmo corpo (CorpoDaForma) e os mesmos efeitos escalados.
+
+## 1.9.9: A Forma Cósmica
+- Nova opção no Alt+B (botão abaixo do tamanho): Forma Cósmica. Ligada, quem está transformado (forma de energia ou Forma Verdadeira) no espaço fica do tamanho de planetas: 4 planetas de altura para Íon, Parallax e o Ofidiano, 3 para as outras. Fora do espaço volta sozinho ao tamanho da barra (e cresce de novo ao voltar ao espaço).
+- A criatura cósmica é desenhada como os planetas do céu (sem o corte de distância), e a câmera de terceira pessoa se afasta para caber o corpo inteiro.
+- O corpo físico (hitbox e colisão) para de crescer em 48 × 64 blocos, com o peito da criatura no meio: uma caixa do tamanho de planetas travaria o servidor.

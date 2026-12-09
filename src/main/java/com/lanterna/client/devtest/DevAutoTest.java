@@ -6550,8 +6550,8 @@ public final class DevAutoTest {
             var tg = com.lanterna.arauto.Arautos.tag(sp); for (String k : new String[]{"espera_verdadeira", "v_espera1", "v_espera2", "v_espera3", "cosmico"}) tg.remove(k);
             sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             com.lanterna.arauto.EscolhaArauto.escolher(sp, "amarelo", 1f);
-            var b = com.lanterna.space.SpaceBodies.byId("mogo");
-            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.center().x + 2600, b.center().y, b.center().z - 600, 90, 0);
+            var b = com.lanterna.space.SpaceBodies.byId("oa");
+            sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), b.center().x + 1400, b.center().y, b.center().z - 700, 90, 0);
         }));
         at(40, () -> server(sp -> { com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); if (!r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); });
             com.lanterna.arauto.FormaVerdadeira.pedir(sp); }));

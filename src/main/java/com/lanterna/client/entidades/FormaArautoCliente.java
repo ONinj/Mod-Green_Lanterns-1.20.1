@@ -113,7 +113,7 @@ public final class FormaArautoCliente {
         // a câmera se afasta um pouco menos do que a forma cresce: dá para sentir que ela ficou grande (ou pequena)
         double dist = Math.max(1.4, 4.6 * Math.pow(tam, 0.8)) * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
         // 1.9.9: na Forma Cósmica a câmera vai longe o bastante para caber a criatura inteira (do tamanho de planetas)
-        if (cosmica) dist = 2.4 * tam * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
+        if (cosmica) dist = 3.6 * tam * (com.lanterna.client.camera.CameraLanterna.distanciaBase / 3.2);
         var tras = new net.minecraft.world.phys.Vec3(-frente.x(), -frente.y(), -frente.z());
         return com.lanterna.client.camera.CameraLanterna.colisao(level, e, meio, meio.add(tras.scale(dist)));
     }
