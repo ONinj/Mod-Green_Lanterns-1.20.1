@@ -75,7 +75,7 @@ public final class FormaVerdadeira {
         }
         if (!t.getString("forma").isEmpty()) PoderesArauto.terminarForma(p, t.getString("forma"));
         t.putString("verdadeira", e);
-        t.putLong("verdadeira_ate", agora + DURA);
+        t.putLong("verdadeira_ate", Fusao.fundido(p, e) ? Long.MAX_VALUE / 2 : agora + DURA);   // 2.1.0: fundido, sem fim
         for (int i = 1; i <= 3; i++) t.remove("v_espera" + i);
         bonus(p, true);
         p.setHealth(p.getMaxHealth());
@@ -90,13 +90,14 @@ public final class FormaVerdadeira {
         p.sendSystemMessage(Component.translatable("verdadeira.lanterna.inicio", Arautos.entidade(e)).withStyle(s -> s.withColor(cor).withBold(true)));
         PoderesArauto.enviarForma(p, tr == null ? -1 : tr.ordinal());
         EscolhaArauto.enviar(p);
+        Fusao.transformou(p, e);
     }
 
-    static void terminar(ServerPlayer p) {
+    public static void terminar(ServerPlayer p) {
         CompoundTag t = Arautos.tag(p);
         String e = t.getString("verdadeira");
         t.remove("verdadeira");
-        t.putLong("espera_verdadeira", p.serverLevel().getGameTime() + ESPERA);
+        t.putLong("espera_verdadeira", p.serverLevel().getGameTime() + (e.isEmpty() ? ESPERA : Fusao.espera(p, e)));
         bonus(p, false);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         Tropa tr = Arautos.tropa(e);

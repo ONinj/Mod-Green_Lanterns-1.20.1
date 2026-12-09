@@ -55,6 +55,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.ARAUTO_FORMA);
         event.register(KeyBindings.ARAUTO_ESCOLHER);
         event.register(KeyBindings.ARAUTO_SENTIR);
+        event.register(KeyBindings.ARAUTO_ATIVAR);
         event.register(KeyBindings.ARAUTO_VERDADEIRA);
         event.register(KeyBindings.JOURNAL);
         event.register(KeyBindings.ESCONDER_MISSOES);
@@ -106,6 +107,7 @@ public final class ClientModEvents {
                 renderer.addLayer(new RingHandLayer(renderer));
                 renderer.addLayer(new StaffLayer(renderer));
                 renderer.addLayer(new com.lanterna.client.aura.TintaBanhoLayer(renderer));
+                renderer.addLayer(new com.lanterna.client.aura.AuraArautoLayer(renderer));
                 // aura agora é o halo contínuo (shaders/post/entity_outline.json)
             }
         }

@@ -51,6 +51,7 @@ public final class FormaArautoCliente {
 
     /** 1.6.3: o servidor mandou a forma do jogador agir (1 = rugir, 2 = atacar). */
     public static void acao(int id, int tipo) {
+        if (tipo >= 99) { com.lanterna.client.aura.AuraArautoLayer.receber(id, tipo - 100); return; }   // 2.1.0: aura do Arauto (Alt+G)
         var mc = Minecraft.getInstance();
         if (mc.level == null || !FORMAS.containsKey(id)) return;
         ANIM.computeIfAbsent(id, k -> new Animador()).agir(tipo, mc.level.getGameTime());
@@ -196,7 +197,7 @@ public final class FormaArautoCliente {
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar();
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); com.lanterna.client.aura.AuraArautoLayer.limpar();
         com.lanterna.arauto.CorpoDaForma.CLIENTE.clear(); com.lanterna.arauto.CorpoDaForma.ESCONDIDO_CLIENTE.clear(); }
 
     private FormaArautoCliente() {}

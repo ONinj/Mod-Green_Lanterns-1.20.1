@@ -102,7 +102,7 @@ public final class Sentir {
         List<String> nomes = new ArrayList<>();
         for (Tropa t : Tropa.values()) {
             String nome = t.nome;
-            if (d.errante(nome)) { info.add(new int[]{2, t.ordinal()}); pos.add(PoderesArauto.ondeVaga(t, agora)); nomes.add(""); continue; }
+            if (d.errante(nome)) { info.add(new int[]{2, t.ordinal()}); pos.add(PoderesArauto.ondeVaga(d, t, agora)); nomes.add(""); continue; }
             if (!d.livre(nome)) { info.add(new int[]{0, t.ordinal()}); pos.add(planeta(t)); nomes.add(""); continue; }
             var dono = d.arauto(nome);
             ServerPlayer q = dono == null ? null : p.server.getPlayerList().getPlayer(dono);

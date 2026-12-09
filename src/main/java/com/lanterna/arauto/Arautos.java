@@ -241,6 +241,7 @@ public final class Arautos {
     /** O poder da entidade, mesmo sem anel: efeitos que crescem com a força (100% = nível II). */
     private static void poderes(ServerPlayer p) {
         ArautoDados d = dados(p);
+        vidaIndigo(p, de(p).contains("indigo") ? (d.forca("indigo") >= 100 ? 8 : 4) : 0);
         for (String tropa : de(p)) {
             int amp = d.forca(tropa) >= 100 ? 1 : 0;
             for (MobEffect ef : efeitos(tropa)) p.addEffect(new MobEffectInstance(ef, 260, amp, true, false, true));
@@ -253,6 +254,25 @@ public final class Arautos {
         }
     }
 
+    private static final java.util.UUID VIDA_INDIGO = java.util.UUID.fromString("6b1c2f7e-3a41-4d8e-9c55-1e2f7a90b3d4");
+
+    /**
+     * 2.1.0: a vida extra do Prosélito. Antes era o efeito Vida Extra renovado a cada poucos segundos, e o Minecraft
+     * tira a vida extra e põe de novo a cada renovação: o jogador perdia os corações a mais o tempo todo (parecia dano).
+     * Agora é um bônus fixo de vida máxima (+2 corações; +4 a 100%), sem renovar.
+     */
+    private static void vidaIndigo(ServerPlayer p, double extra) {
+        var at = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (at == null) return;
+        var atual = at.getModifier(VIDA_INDIGO);
+        if ((atual == null && extra <= 0) || (atual != null && atual.getAmount() == extra)) return;
+        if (atual != null) at.removeModifier(VIDA_INDIGO);
+        if (extra > 0) at.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(VIDA_INDIGO, "lanterna_prosélito", extra,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        p.removeEffect(MobEffects.HEALTH_BOOST);
+    }
+
     static MobEffect[] efeitos(String tropa) {
         return switch (tropa) {
             case "verde" -> new MobEffect[]{MobEffects.DAMAGE_RESISTANCE};
@@ -260,7 +280,7 @@ public final class Arautos {
             case "vermelho" -> new MobEffect[]{MobEffects.DAMAGE_BOOST};
             case "laranja" -> new MobEffect[]{MobEffects.LUCK, MobEffects.DIG_SPEED};
             case "azul" -> new MobEffect[]{MobEffects.REGENERATION};
-            case "indigo" -> new MobEffect[]{MobEffects.HEALTH_BOOST};
+            case "indigo" -> new MobEffect[0];   // 2.1.0: a vida extra é um atributo fixo (ver vidaIndigo)
             case "violeta" -> new MobEffect[]{MobEffects.MOVEMENT_SPEED, MobEffects.JUMP};
             default -> new MobEffect[0];
         };

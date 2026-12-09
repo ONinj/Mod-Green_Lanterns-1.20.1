@@ -128,6 +128,12 @@ public final class PoderesArauto {
 
     public static void pedir(ServerPlayer p, int acao) {
         if (acao == 4) { Sentir.pedir(p); EscolhaArauto.enviar(p); return; }   // 1.8.2: Sentir (Alt+F)
+        if (acao == 6) { alternarAtivo(p); return; }                          // 2.1.0: liga/desliga os poderes (Alt+G)
+        if ((acao == 5 || (acao >= 1 && acao <= 3)) && FormaVerdadeira.ativa(p) == null && Arautos.tag(p).getString("forma").isEmpty()
+                && entidadeDe(p) != null && !ativo(p)) {
+            p.displayClientMessage(Component.translatable("arauto.lanterna.inativo").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         if (acao == 5) { FormaVerdadeira.pedir(p); return; }                   // 1.9.0: a Forma Verdadeira (Alt+T)
         String fv = FormaVerdadeira.ativa(p);
         if (fv != null && acao >= 1 && acao <= 3) { FormaVerdadeira.poder(p, fv, acao); return; }
@@ -156,6 +162,43 @@ public final class PoderesArauto {
         if (tr != null && !Arautos.tag(p).getString("forma").isEmpty() && ModNetwork.CHANNEL != null)
             ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Acao(p.getId(), 1));
         p.displayClientMessage(Component.translatable("arauto.lanterna.poder." + e + "." + acao).withStyle(s -> s.withColor(tr == null ? 0xFFFFFF : tr.cor).withBold(true)), true);
+    }
+
+    // ===================== 2.1.0: Alt+G, os poderes do Arauto ligados =====================
+
+    /** Os poderes do Arauto estão ligados (Alt+G)? No teste automático, sempre. */
+    public static boolean ativo(ServerPlayer p) {
+        return Arautos.tag(p).getBoolean("ativo") || Boolean.getBoolean("lanterna.autotest");
+    }
+
+    /** Cor da aura do Arauto ligado, ou -1. */
+    static int corAtiva(ServerPlayer p) {
+        if (!Arautos.tag(p).getBoolean("ativo")) return -1;
+        String e = entidadeDe(p);
+        Tropa t = e == null ? null : Arautos.tropa(e);
+        return t == null ? -1 : t.ordinal();
+    }
+
+    static void alternarAtivo(ServerPlayer p) {
+        String e = entidadeDe(p);
+        CompoundTag t = Arautos.tag(p);
+        if (e == null) { t.putBoolean("ativo", false); avisarAura(p);
+            p.displayClientMessage(Component.translatable("arauto.lanterna.nao_arauto").withStyle(ChatFormatting.GRAY), true); return; }
+        boolean liga = !t.getBoolean("ativo");
+        t.putBoolean("ativo", liga);
+        Tropa tr = Arautos.tropa(e);
+        p.displayClientMessage(Component.translatable(liga ? "arauto.lanterna.ativo_on" : "arauto.lanterna.ativo_off",
+                Component.translatable("prisao.lanterna." + e + ".nome"))
+                .withStyle(s -> s.withColor(liga && tr != null ? tr.cor : 0xAAAAAA).withBold(liga)), true);
+        p.serverLevel().playSound(null, p.blockPosition(), liga ? net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE : net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, liga ? 1.4f : 0.9f);
+        avisarAura(p);
+    }
+
+    /** Conta para todos se a aura do Arauto (p) está acesa: Acao tipo 100 + tropa, ou 99 = apagada. */
+    public static void avisarAura(ServerPlayer p) {
+        int c = corAtiva(p);
+        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Acao(p.getId(), c < 0 ? 99 : 100 + c));
     }
 
     // ===================== os poderes de cada entidade =====================
@@ -466,6 +509,13 @@ public final class PoderesArauto {
                 Math.sin(a) * 2200 + Math.sin(a * 2.3) * 500);
     }
 
+    /** 2.1.0: onde a errante está, considerando que o bebê nada 8 vezes mais devagar. */
+    public static Vec3 ondeVaga(ArautoDados d, Tropa t, long tempo) {
+        if (!d.bebe(t.nome)) return ondeVaga(t, tempo);
+        long v = d.volta(t.nome);
+        return ondeVaga(t, v + (tempo - v) / 8);
+    }
+
     @SubscribeEvent
     public static void servidor(TickEvent.ServerTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -480,15 +530,17 @@ public final class PoderesArauto {
             if (!d.errante(t.nome) || agora < d.volta(t.nome)) continue;
             if (!d.anunciada(t.nome)) {
                 d.anunciar(t.nome);
-                Vec3 v = ondeVaga(t, agora);
-                s.getPlayerList().broadcastSystemMessage(Component.translatable("arauto.lanterna.vaga_todos", Arautos.entidade(t.nome), (int) v.x, (int) v.z)
+                Vec3 v = ondeVaga(d, t, agora);
+                s.getPlayerList().broadcastSystemMessage(Component.translatable(d.bebe(t.nome) ? "fusao.lanterna.bebe_todos" : "arauto.lanterna.vaga_todos", Arautos.entidade(t.nome), (int) v.x, (int) v.z)
                         .withStyle(st -> st.withColor(t.cor)), false);
             }
-            Vec3 v = ondeVaga(t, agora);
-            Vec3 frente = ondeVaga(t, agora + 40).subtract(v);
+            Vec3 v = ondeVaga(d, t, agora);
+            Vec3 frente = ondeVaga(d, t, agora + 40).subtract(v);
             float giro = (float) Math.toDegrees(Math.atan2(frente.x, -frente.z));
-            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, 70f, true, 0);
+            boolean bebe = d.bebe(t.nome);   // 2.1.0: o bebê é pequeno e pode ser pego
+            var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, bebe ? 5f : 70f, true, 0);
             for (ServerPlayer q : espaco.players()) ModNetwork.sendTo(q, msg);
+            if (bebe) Fusao.bebe(s, t, v, espaco);
         }
     }
 
@@ -538,6 +590,8 @@ public final class PoderesArauto {
             String fq = Arautos.tag(q).getString("forma");
             Tropa t = Arautos.tropa(fq);
             if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanhoForma(q, fq, false), false));
+            int ca = corAtiva(q);
+            if (ca >= 0) ModNetwork.sendTo(p, new Acao(q.getId(), 100 + ca));
             Tropa tv = Arautos.tropa(Arautos.tag(q).getString("verdadeira"));
             if (tv != null) ModNetwork.sendTo(p, new Forma(q.getId(), tv.ordinal(), EscolhaArauto.tamanhoForma(q, Arautos.tag(q).getString("verdadeira"), true), true));
         }

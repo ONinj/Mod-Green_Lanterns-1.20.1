@@ -22,7 +22,8 @@ public final class AuraOutline {
             return !r.isInvisible() && Minecraft.getInstance().player != null && Minecraft.getInstance().player.hasLineOfSight(r);
         if (!(entity instanceof Player player) || player.isInvisible()) return false;
         Minecraft mc = Minecraft.getInstance();
-        if (!isActive(player) && !com.lanterna.client.fonte.ClientFonte.temAura(player.getId())) return false;
+        if (!isActive(player) && !com.lanterna.client.fonte.ClientFonte.temAura(player.getId())
+                && com.lanterna.client.aura.AuraArautoLayer.cor(player.getId()) < 0) return false;
         if (player == mc.player) return true;
         return mc.player != null && mc.player.hasLineOfSight(player);
     }
@@ -31,6 +32,8 @@ public final class AuraOutline {
     public static int color(Entity entity) {
         if (entity instanceof com.lanterna.lore.entity.RaceEntity r) return com.lanterna.client.lore.TerranoRenderer.brilho(r);
         if (!(entity instanceof Player player)) return -1;
+        int arauto = com.lanterna.client.aura.AuraArautoLayer.cor(player.getId());   // 2.1.0: a aura do Arauto vence a do anel
+        if (arauto >= 0) return arauto;
         if (!isActive(player)) return com.lanterna.client.fonte.ClientFonte.corAura(player.getId());
         Minecraft mc = Minecraft.getInstance();
         return player == mc.player ? ClientRingData.color : ClientVisibleRings.of(player.getId()).color();

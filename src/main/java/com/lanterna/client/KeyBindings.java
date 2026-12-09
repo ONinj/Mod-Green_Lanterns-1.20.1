@@ -124,6 +124,10 @@ public final class KeyBindings {
     public static final KeyMapping ARAUTO_SENTIR = new KeyMapping("key.lanterna.arauto_sentir", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, CATEGORY);
 
+    /** 2.1.0: liga/desliga os poderes do Arauto (aura, olhos brilhando, energia vazando): Alt+G. */
+    public static final KeyMapping ARAUTO_ATIVAR = new KeyMapping("key.lanterna.arauto_ativar", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+
     private static KeyMapping preset(int n, int key) {
         return new KeyMapping("key.lanterna.preset_" + n, KeyConflictContext.IN_GAME,
                 net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, key, CATEGORY);

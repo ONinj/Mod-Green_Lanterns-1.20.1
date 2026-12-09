@@ -57,6 +57,18 @@ public final class CorpoDaForma {
         return 0;
     }
 
+    /**
+     * 2.1.0: transformado, o corpo grande da criatura encosta em blocos e o jogo achava que o jogador estava
+     * "sufocando numa parede" (e dando dano do nada). A criatura não sufoca nem é esmagada pelo aperto.
+     */
+    @SubscribeEvent
+    public static void semSufocar(net.minecraftforge.event.entity.living.LivingAttackEvent e) {
+        if (!(e.getEntity() instanceof Player p) || tamanho(p) <= 0) return;
+        var s = e.getSource();
+        if (s.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || s.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING)
+                || s.is(net.minecraft.world.damagesource.DamageTypes.FLY_INTO_WALL)) e.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void tamanho(EntityEvent.Size e) {
         if (!(e.getEntity() instanceof Player p)) return;

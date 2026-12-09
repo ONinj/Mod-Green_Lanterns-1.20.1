@@ -6473,6 +6473,93 @@ public final class DevAutoTest {
     }
 
     /** 1.9.8: o corpo da forma: hitbox do tamanho da criatura, flechas acertando nela e o voo/hiperpropulsão saindo dela. */
+    private static void sceneFusao() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " indigo confianca");
+        }));
+        at(100, () -> server(sp -> glog("fusao: indigo vida max=" + sp.getMaxHealth() + " vida=" + sp.getHealth() + " efeito=" + sp.hasEffect(net.minecraft.world.effect.MobEffects.HEALTH_BOOST))));
+        at(200, () -> server(sp -> glog("fusao: indigo 5s depois vida=" + sp.getHealth() + " max=" + sp.getMaxHealth())));
+        at(5, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            var t = com.lanterna.arauto.Arautos.tag(sp);
+            t.remove("espera_verdadeira"); t.remove("fusao"); t.putInt("fusao_vezes", com.lanterna.arauto.Fusao.VEZES - 1);
+            if (com.lanterna.arauto.FormaVerdadeira.ativa(sp) != null) com.lanterna.arauto.FormaVerdadeira.terminar(sp);
+            t.remove("espera_verdadeira");
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp);
+            glog("fusao: quebra etapa=" + t.getInt("fusao"));
+        }));
+        at(300, () -> server(sp -> {
+            com.lanterna.arauto.Fusao.fundir(sp, "amarelo");
+            glog("fusao: fundido=" + com.lanterna.arauto.Fusao.fundido(sp, "amarelo"));
+        }));
+        at(1400, () -> server(sp -> glog("fusao: 70s depois forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp))));
+        at(5, () -> server(sp -> {
+            com.lanterna.arauto.FormaVerdadeira.terminar(sp);
+            com.lanterna.arauto.Fusao.soltarBebe(sp, sp, "amarelo");
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            glog("fusao: bebe=" + d.bebe("amarelo") + " arauto=" + d.arauto("amarelo"));
+        }));
+        at(420, () -> server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            var v = com.lanterna.arauto.PoderesArauto.ondeVaga(d, com.lanterna.baterias.Tropa.AMARELO, sp.server.overworld().getGameTime() + 20);
+            var esp = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
+            sp.teleportTo(esp, v.x + 6, v.y, v.z + 6, 0, 0);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+        }));
+        at(60, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            var v = com.lanterna.arauto.PoderesArauto.ondeVaga(d, com.lanterna.baterias.Tropa.AMARELO, sp.server.overworld().getGameTime());
+            sp.teleportTo(v.x + 5, v.y + 1, v.z + 5); sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
+        }); });
+        at(20, () -> shot("fusao_bebe"));
+        for (int i = 0; i < 6; i++) at(20, () -> server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            var v = com.lanterna.arauto.PoderesArauto.ondeVaga(d, com.lanterna.baterias.Tropa.AMARELO, sp.server.overworld().getGameTime());
+            sp.teleportTo(v.x + 5, v.y + 1, v.z + 5);
+        }));
+        at(20, () -> server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            glog("fusao: adotou=" + sp.getUUID().equals(d.arauto("amarelo")) + " bebe=" + d.bebe("amarelo") + " pct=" + d.forca("amarelo") + " recarga=" + d.recarga("amarelo"));
+            glog("AUTOTEST G fusao fim");
+        }));
+        at(10, () -> mc.stop());
+    }
+
+    private static void sceneAuraArauto() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern ring green");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern full");
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            sp.server.getCommands().performPrefixedCommand(src, "time set 18000");
+            if (com.lanterna.arauto.FormaVerdadeira.ativa(sp) != null) com.lanterna.arauto.FormaVerdadeira.terminar(sp);
+            com.lanterna.arauto.Arautos.tag(sp).putBoolean("ativo", false);
+            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40)).forEach(m -> m.discard());
+            var l = sp.serverLevel(); int x = (int) sp.getX() + 300, z = (int) sp.getZ();
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, -90, 0);
+        }));
+        at(40, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.options.fov().set(40); look(-90, 5); });
+        at(20, () -> shot("aura_0_desligado"));
+        at(5, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 6); glog("aura: ativo=" + com.lanterna.arauto.Arautos.tag(sp).getBoolean("ativo")); }));
+        at(30, () -> { glog("aura: cliente cor=" + com.lanterna.client.aura.AuraArautoLayer.cor(mc.player.getId())); shot("aura_1_ligado"); });
+        at(13, () -> shot("aura_2_ligado"));
+        at(5, () -> { mc.options.fov().set(18); });
+        at(20, () -> shot("aura_3_olhos"));
+        at(5, () -> { mc.options.fov().set(40); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90 + 150, 8); });
+        at(25, () -> shot("aura_4_costas"));
+        at(5, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.pedir(sp, 6); com.lanterna.arauto.PoderesArauto.pedir(sp, 1);
+            glog("aura: desligou ativo=" + com.lanterna.arauto.Arautos.tag(sp).getBoolean("ativo")); }));
+        at(20, () -> { glog("aura: cliente cor depois=" + com.lanterna.client.aura.AuraArautoLayer.cor(mc.player.getId())); glog("AUTOTEST G aura fim"); });
+        at(10, () -> mc.stop());
+    }
+
     private static void sceneHitbox() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -11939,6 +12026,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("provas_indigo")) sceneProvas(com.lanterna.baterias.Tropa.INDIGO);
         else if (ENABLED && SCENE.equals("provas_violeta")) sceneProvas(com.lanterna.baterias.Tropa.VIOLETA);
         else if (ENABLED && SCENE.equals("hitbox")) sceneHitbox();
+        else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
+        else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("cosmico")) sceneCosmico();
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));

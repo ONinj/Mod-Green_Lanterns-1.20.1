@@ -138,6 +138,42 @@ public final class ArautoDados extends SavedData {
         setDirty();
     }
 
+    // ===================== 2.1.0: a fusão secreta e a entidade bebê =====================
+
+    /** O Arauto e a entidade se tornaram um só. */
+    public boolean fundido(String tropa) { return livre(tropa) && de(tropa).getBoolean("fundido"); }
+
+    public void fundir(String tropa) { de(tropa).putBoolean("fundido", true); setDirty(); }
+
+    /** A entidade virou um bebê vagando no espaço (o fundido foi morto por outro jogador). */
+    public boolean bebe(String tropa) { return errante(tropa) && de(tropa).getBoolean("bebe"); }
+
+    public void virarBebe(String tropa, long quando) {
+        CompoundTag c = de(tropa);
+        c.remove("arauto");
+        c.remove("fundido");
+        c.remove("pleno");
+        c.putBoolean("errante", true);
+        c.putBoolean("bebe", true);
+        c.putLong("volta", quando);
+        c.remove("anunciada");
+        c.putFloat("pct", 5);
+        setDirty();
+    }
+
+    /** Alguém pegou o bebê: vira Arauto dele, mas a entidade está quase sem energia (5%) e precisa recarregar. */
+    public void adotar(String tropa, UUID quem, String nome, long quando) {
+        libertar(tropa, quem, nome, CONFIANCA, 5, TETO_CONFIANCA, quando);
+        CompoundTag c = de(tropa);
+        c.remove("errante"); c.remove("bebe"); c.remove("volta"); c.remove("anunciada"); c.remove("fundido");
+        c.putBoolean("recarga", true);
+        setDirty();
+    }
+
+    public boolean recarga(String tropa) { return livre(tropa) && de(tropa).getBoolean("recarga"); }
+
+    public void recarregada(String tropa) { de(tropa).remove("recarga"); setDirty(); }
+
     /** Teste/administração: a entidade volta para a prisão (e o selo, cheio). */
     public void prender(String tropa) { t.remove(tropa); setDirty(); }
 }

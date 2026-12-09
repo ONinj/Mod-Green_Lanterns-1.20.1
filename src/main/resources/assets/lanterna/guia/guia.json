@@ -885,8 +885,8 @@
     "en": "Entities and Heralds"
    },
    "resumo": {
-    "pt": "Virar Arauto, os poderes, a barra das entidades, o Sentir, o Setor Proibido e os comandos.",
-    "en": "Becoming a Herald, the powers, the entity bar, Sense, the Forbidden Sector and the commands."
+    "pt": "Virar Arauto, os poderes (Alt+G), as provas, a Forma Verdadeira, a Forma Cósmica, o Sentir e os comandos.",
+    "en": "Becoming a Herald, the powers (Alt+G), the trials, the True Form, the Cosmic Form, Sense and the commands."
    },
    "paginas": [
     {
@@ -933,8 +933,8 @@
       "en": "The entity bar"
      },
      "texto": {
-      "pt": "À **direita** da barra de itens aparece a barra das entidades (a do anel continua à esquerda):\n\n**[entidade]** {tecla:key.lanterna.arauto_escolher} · **[poder 1]** {tecla:key.lanterna.arauto_1} · **[poder 2]** {tecla:key.lanterna.arauto_2} · **[transformação]** {tecla:key.lanterna.arauto_forma} · **[Sentir]** {tecla:key.lanterna.arauto_sentir}\n\nA espera aparece enchendo o slot; o que a sua entidade não dá fica com um **×**.\n\nTem mais de uma entidade? {tecla:key.lanterna.arauto_escolher} abre **Suas Entidades**: clique numa para usar os poderes e a forma dela. Ali também fica o **tamanho da forma**, de **0,25x a 8x** (todos os jogadores veem igual, e a câmera do F5 se afasta junto).",
-      "en": "To the **right** of the hotbar sits the entity bar (the ring's stays on the left):\n\n**[entity]** {tecla:key.lanterna.arauto_escolher} · **[power 1]** {tecla:key.lanterna.arauto_1} · **[power 2]** {tecla:key.lanterna.arauto_2} · **[transformation]** {tecla:key.lanterna.arauto_forma} · **[Sense]** {tecla:key.lanterna.arauto_sentir}\n\nCooldowns fill the slot; what your entity doesn't grant shows an **×**.\n\nHave more than one entity? {tecla:key.lanterna.arauto_escolher} opens **Your Entities**: click one to use its powers and form. The **form size** is there too, from **0.25x to 8x** (every player sees the same, and the F5 camera pulls back with it)."
+      "pt": "Antes de tudo, ligue os poderes com {tecla:key.lanterna.arauto_ativar}. Desligados, a barra não funciona.\n\nÀ **direita** da barra de itens aparece a barra das entidades (a do anel continua à esquerda):\n\n**[entidade]** {tecla:key.lanterna.arauto_escolher} · **[poder 1]** {tecla:key.lanterna.arauto_1} · **[poder 2]** {tecla:key.lanterna.arauto_2} · **[transformação]** {tecla:key.lanterna.arauto_forma} · **[Sentir]** {tecla:key.lanterna.arauto_sentir}\n\nA espera aparece enchendo o slot; o que a sua entidade não dá fica com um **×**.\n\nTem mais de uma entidade? {tecla:key.lanterna.arauto_escolher} abre **Suas Entidades**: clique numa para usar os poderes e a forma dela. Ali também fica o **tamanho da forma**, de **0,25x a 8x** (todos os jogadores veem igual, e a câmera do F5 se afasta junto).",
+      "en": "First, turn your powers on with {tecla:key.lanterna.arauto_ativar}. While they are off, the bar does nothing.\n\nTo the **right** of the hotbar sits the entity bar (the ring's stays on the left):\n\n**[entity]** {tecla:key.lanterna.arauto_escolher} · **[power 1]** {tecla:key.lanterna.arauto_1} · **[power 2]** {tecla:key.lanterna.arauto_2} · **[transformation]** {tecla:key.lanterna.arauto_forma} · **[Sense]** {tecla:key.lanterna.arauto_sentir}\n\nCooldowns fill the slot; what your entity doesn't grant shows an **×**.\n\nHave more than one entity? {tecla:key.lanterna.arauto_escolher} opens **Your Entities**: click one to use its powers and form. The **form size** is there too, from **0.25x to 8x** (every player sees the same, and the F5 camera pulls back with it)."
      },
      "teclas": [
       "key.lanterna.arauto_escolher",
@@ -977,6 +977,72 @@
      "dica": {
       "pt": "Chegue perto e ela olha para você, ruge e, perto demais, dá o bote (só um susto).",
       "en": "Get close and it looks at you, roars and, too close, lunges (just a scare)."
+     }
+    },
+    {
+     "titulo": {
+      "pt": "Poderes ligados",
+      "en": "Powers on"
+     },
+     "texto": {
+      "pt": "Como o anel, os poderes do Arauto se ligam e desligam: {tecla:key.lanterna.arauto_ativar}.\n\nLigados, todo mundo vê:\n- o **contorno** em volta do corpo, na cor da entidade;\n- os **olhos acesos** na cor dela;\n- a **energia vazando**: riscos de luz que saem da pele e sobem ondulando.\n\nCom o anel ligado junto, você fica com o uniforme da Tropa e a energia da entidade por cima.\n\nDesligados, nada aparece e os poderes (X, C, V e T) não funcionam.",
+      "en": "Like the ring, a Herald's powers turn on and off: {tecla:key.lanterna.arauto_ativar}.\n\nWhen on, everyone sees:\n- the **outline** around your body, in the entity's colour;\n- your **eyes glowing** in its colour;\n- the **energy leaking**: streaks of light leaving your skin and rising in waves.\n\nWith the ring on as well, you keep the Corps uniform with the entity's energy on top.\n\nWhen off, nothing shows and the powers (X, C, V and T) do not work."
+     },
+     "teclas": [
+      "key.lanterna.arauto_ativar"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "As provas e os 100%",
+      "en": "The trials and 100%"
+     },
+     "texto": {
+      "pt": "O Arauto tira só parte do poder da entidade:\n- **pela confiança**: até **75%**;\n- **à força**: até **45%**.\n\nPara chegar a **100%**, vá à **Dimensão das Entidades** e chegue perto da sua entidade ({tecla:key.lanterna.arauto_sentir} mostra onde ela está). Ela fala com você e passa as provas:\n1. ir a **dois lugares** do bioma dela (o chat dá as coordenadas);\n2. voltar até ela e vencer o **chefe**, o eco da entidade.\n\nVencendo, o poder vai a 100% e a **Forma Verdadeira** fica liberada.",
+      "en": "A Herald draws only part of the entity's power:\n- **by trust**: up to **75%**;\n- **by force**: up to **45%**.\n\nTo reach **100%**, go to the **Entity Dimension** and get close to your entity ({tecla:key.lanterna.arauto_sentir} shows where it is). It speaks to you and sets the trials:\n1. reach **two places** in its biome (the chat gives the coordinates);\n2. come back to it and defeat the **boss**, the entity's echo.\n\nWin, and the power goes to 100% and the **True Form** is unlocked."
+     },
+     "teclas": [
+      "key.lanterna.arauto_sentir"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "A Forma Verdadeira",
+      "en": "The True Form"
+     },
+     "texto": {
+      "pt": "Com 100%, {tecla:key.lanterna.arauto_verdadeira} transforma você na **própria entidade**, com pele, golpes e o corpo dela.\n\n- Dura **60 segundos** e espera **120 segundos** para usar de novo. Aperte de novo para desfazer antes.\n- Ganha **+40 de vida, +14 de dano e +14 de armadura**; cada golpe causa impacto em volta.\n- O corpo é o da criatura: a **hitbox** fica no peito dela, ela **colide** com paredes e o alcance cresce com o tamanho.\n- Tem **três poderes só dela** em {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} e {tecla:key.lanterna.arauto_forma}, tirados dos quadrinhos (a Possessão do Parallax, o Vômito de Sangue do Açougueiro, a Luz da Esperança de Adara...).\n\nA forma de energia continua existindo, com espera de só **15 segundos**.",
+      "en": "At 100%, {tecla:key.lanterna.arauto_verdadeira} turns you into **the entity itself**, with its skin, strikes and body.\n\n- It lasts **60 seconds** and has a **120 second** wait before you can use it again. Press it again to undo it sooner.\n- You gain **+40 health, +14 damage and +14 armour**; every strike hits around you.\n- The body is the creature's: the **hitbox** sits at its chest, it **collides** with walls and its reach grows with its size.\n- It has **three powers of its own** on {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} and {tecla:key.lanterna.arauto_forma}, taken from the comics (Parallax's Possession, the Butcher's Blood Vomit, Adara's Light of Hope...).\n\nThe energy form still exists, with a wait of only **15 seconds**."
+     },
+     "teclas": [
+      "key.lanterna.arauto_verdadeira"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "A Forma Cósmica",
+      "en": "The Cosmic Form"
+     },
+     "texto": {
+      "pt": "No espaço, a entidade pode mostrar o tamanho que tem de verdade.\n\nAbra {tecla:key.lanterna.arauto_escolher} e ligue o botão **Forma Cósmica no espaço**, embaixo da barra de tamanho. Transformado no espaço, você cresce até ficar **maior que os planetas**:\n- **4 planetas de altura**: Íon, Parallax e Ofidiano, as mais antigas;\n- **3 planetas de altura**: as outras.\n\nAo entrar num planeta ou sair do espaço, volta sozinho ao tamanho da barra.\n\nPara o jogo não travar, o corpo que bate e leva golpe para de crescer num tamanho máximo, com o peito da criatura no meio.",
+      "en": "In space, the entity can show its true size.\n\nOpen {tecla:key.lanterna.arauto_escolher} and turn on **Cosmic Form in space**, below the size bar. Transformed in space, you grow until you are **bigger than the planets**:\n- **4 planets tall**: Ion, Parallax and Ophidian, the oldest;\n- **3 planets tall**: the others.\n\nWhen you enter a planet or leave space, you return to the bar's size on your own.\n\nSo the game does not freeze, the body that collides and takes hits stops growing at a maximum size, centred on the creature's chest."
+     },
+     "teclas": [
+      "key.lanterna.arauto_escolher"
+     ]
+    },
+    {
+     "titulo": {
+      "pt": "Um sussurro",
+      "en": "A whisper"
+     },
+     "texto": {
+      "pt": "Dizem que há Arautos que deixaram de ser portadores.\n\nQue vestiram a forma da entidade tantas vezes que, um dia, algo dentro deles **se partiu**, e a entidade os chamou.\n\nE dizem também que, quando um desses cai pelas mãos de outro, a entidade não morre com ele. Ela se solta, **pequena e quase apagada**, e vaga pelo espaço esperando alguém que a acolha.",
+      "en": "They say some Heralds stopped being bearers.\n\nThat they wore the entity's form so many times that, one day, something inside them **broke**, and the entity called them.\n\nAnd they also say that when one of them falls at another's hands, the entity does not die with them. It tears loose, **small and nearly dark**, and drifts through space waiting for someone to take it in."
+     },
+     "dica": {
+      "pt": "Nada neste guia diz como. Descubra.",
+      "en": "Nothing in this guide says how. Find out."
      }
     },
     {
