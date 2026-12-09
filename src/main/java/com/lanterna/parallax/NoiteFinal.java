@@ -284,6 +284,7 @@ public final class NoiteFinal {
         } else {
             SagaNecron.tag(p).putString("medo_final", "dominar");
             LoreWorldData.get(s).markSite(DOMINOU);
+            EcoParallax.registrar(p);
             Dominio.aoDominar(s);
             Cenas.mostrar(p, "parallax_dominio");
             for (ServerPlayer q : s.getPlayerList().getPlayers())

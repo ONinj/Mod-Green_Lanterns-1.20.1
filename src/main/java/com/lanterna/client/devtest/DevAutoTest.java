@@ -6769,6 +6769,41 @@ public final class DevAutoTest {
         at(10, () -> shot("ess_4_compactador"));
     }
 
+    /** 2.9.0: o herói contra o eco do Parallax jogador (offline). */
+    private static void sceneEco() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring green"); cmd("gamemode survival"); cmd("effect give @s minecraft:resistance 99999 4 true"); cmd("time set 6000"); });
+        at(20, () -> server(sp -> {
+            var s = sp.server;
+            for (String t : com.lanterna.parallax.Dominio.TROPAS) com.lanterna.parallax.Dominio.quebrar(s, t, false);
+            com.lanterna.parallax.EcoParallax.registrarTeste(s, java.util.UUID.nameUUIDFromBytes("rival".getBytes()), "Rival");
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.parallax.Confronto.zerar(sp);
+            for (int i = 1; i <= 20; i++) d.finish("parallax_" + i);
+            com.lanterna.mission.MissionManager.start(sp, "parallax_21");
+            com.lanterna.parallax.PortoCeleste.garantir(s);
+            var b = com.lanterna.parallax.CidadePerdida.praca(); var l = s.overworld();
+            l.getChunk(b.getX() >> 4, b.getZ() >> 4); var v = com.lanterna.util.LugarSeguro.superficie(l, b.getX(), b.getZ() + 25);
+            sp.teleportTo(l, b.getX() + 0.5, v.y + 8, b.getZ() + 25.5, 180, -10);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            LanternaMod.LOGGER.info("AUTOTEST G eco inicio: missoes={} quebradas={}", d.active().keySet(), com.lanterna.parallax.Dominio.quebradas(s));
+        }));
+        at(100, () -> server(sp -> {
+            for (var r : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(80), e -> e.getTags().contains(com.lanterna.parallax.Confronto.CHEFE)))
+                LanternaMod.LOGGER.info("AUTOTEST G eco chefe: papel={} nome={}", r.role(), r.getCustomName() == null ? "?" : r.getCustomName().getString());
+        }));
+        at(5, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); shot("eco_1"); });
+        Runnable bater = () -> server(sp -> { for (var r : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(80), e -> e.getTags().contains(com.lanterna.parallax.Confronto.CHEFE))) {
+            r.invulnerableTime = 0; r.hurt(sp.damageSources().playerAttack(sp), 160); } });
+        at(5, bater); at(60, bater); at(60, bater); at(60, bater); at(40, bater);
+        at(60, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G eco fim: missoes={} quebradas={}", d.active().keySet(), com.lanterna.parallax.Dominio.quebradas(sp.server));
+        }));
+    }
+
     /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
     private static void sceneMedo4() {
         Minecraft mc = Minecraft.getInstance();
@@ -12542,6 +12577,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("dominio")) sceneDominio();
         else if (ENABLED && SCENE.equals("voo")) sceneVooDario();
         else if (ENABLED && SCENE.equals("essencias")) sceneEssencias();
+        else if (ENABLED && SCENE.equals("eco")) sceneEco();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

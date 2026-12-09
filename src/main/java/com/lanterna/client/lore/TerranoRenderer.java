@@ -54,7 +54,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
         return switch (e.role()) {
             case "dario" -> 1;
             case "dario_memoria" -> 4;
-            case "dario_parallax" -> 8;
+            case "dario_parallax", "eco_parallax" -> 8;
             default -> 0;
         };
     }
@@ -63,7 +63,7 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
     public static int brilho(RaceEntity e) {
         return switch (e.role()) {
             case "dario" -> 0x2BD94A;
-            case "dario_memoria", "dario_parallax" -> 0xF2C230;
+            case "dario_memoria", "dario_parallax", "eco_parallax" -> 0xF2C230;
             default -> -1;
         };
     }
@@ -139,11 +139,25 @@ public class TerranoRenderer extends HumanoidMobRenderer<RaceEntity, PlayerModel
         }
     }
 
+    /** 2.9.0: a skin do jogador que virou o Parallax (o eco dele aparece com ela). */
+    private static ResourceLocation skinDoParallax() {
+        String[] d = com.lanterna.parallax.Dominio.DONO_CLIENTE;
+        if (d[0].isEmpty()) return net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin();
+        java.util.UUID id = java.util.UUID.fromString(d[0]);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(id);
+        if (info != null) return info.getSkinLocation();
+        var perfil = new com.mojang.authlib.GameProfile(id, d[1]);
+        if (!d[2].isEmpty()) perfil.getProperties().put("textures", new com.mojang.authlib.properties.Property("textures", d[2], d[3].isEmpty() ? null : d[3]));
+        return mc.getSkinManager().getInsecureSkinLocation(perfil);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(RaceEntity e) {
         String r = e.role();
         if (r.equals("cientista") || r.equals("assistente")) return LanternaMod.id("textures/entity/terrano/terrano_cientista.png");
         if (r.equals("seguranca")) return LanternaMod.id("textures/entity/terrano/terrano_seguranca.png");
+        if (r.equals("eco_parallax")) return skinDoParallax();
         if (r.equals("dario_parallax")) return LanternaMod.id("textures/entity/terrano/terrano_dario_parallax2.png");
         if (r.equals("dario_memoria")) return LanternaMod.id("textures/entity/terrano/terrano_dario_parallax.png");
         if (r.equals("dario")) return LanternaMod.id("textures/entity/terrano/terrano_dario.png");

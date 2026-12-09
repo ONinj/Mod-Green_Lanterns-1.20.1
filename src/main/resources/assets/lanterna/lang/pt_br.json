@@ -5140,5 +5140,18 @@
   "reconstrucao.lanterna.comeca": "O bloco de %s encaixa no vidro partido. A Bateria começa a se refazer...",
   "reconstrucao.lanterna.pronta": "A Bateria Central da %s foi reconstruída. A luz voltou, e os Lanternas dela voltam a nascer.",
   "reconstrucao.lanterna.cena_1": "A emoção compactada volta a ser luz.",
-  "reconstrucao.lanterna.cena_2": "O vidro se fecha. A Bateria acende."
+  "reconstrucao.lanterna.cena_2": "O vidro se fecha. A Bateria acende.",
+  "eco.lanterna.nome": "Eco de %s, o Parallax",
+  "eco.lanterna.apareceu": "%s, o Parallax, não está aqui. Mas o medo dele deixou um eco, e o eco luta por ele.",
+  "eco.lanterna.procure": "O Parallax agora é %s. Encontre-o e derrote-o (%s).",
+  "eco.lanterna.distancia": "a %s blocos",
+  "eco.lanterna.outro_mundo": "em outro mundo",
+  "eco.lanterna.vem_ai": "%s está vindo atrás de você. Um herói quer o seu fim.",
+  "eco.lanterna.derrotado": "%s, o Parallax, foi derrotado por %s. As Baterias se reacendem e as Tropas se reerguem.",
+  "eco.lanterna.derrotado_eco": "O eco de %s, o Parallax, foi derrotado por %s. As Baterias se reacendem e as Tropas se reerguem.",
+  "eco.lanterna.voce_perdeu": "Enquanto você estava fora, %s derrotou o seu eco. As Baterias que você quebrou se refizeram.",
+  "eco.lanterna.pode_quebrar": "Você ainda é o Parallax. Agachado junto à Bateria Central de uma Tropa por 45 segundos, pode quebrá-la de novo.",
+  "eco.lanterna.dica_quebrar": "Agache junto à Bateria para quebrá-la de novo.",
+  "eco.lanterna.quebrando": "Quebrando a Bateria: %s de %s s",
+  "eco.lanterna.quebrou_de_novo": "%s, o Parallax, quebrou de novo a Bateria Central da %s."
 }

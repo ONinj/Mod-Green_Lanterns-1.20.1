@@ -101,27 +101,32 @@ public final class Dominio {
         if (e.getEntity() instanceof ServerPlayer p) sync(p.server, p);
     }
 
+    /** No cliente: quem é o Parallax do servidor (para a skin do eco). */
+    public static String[] DONO_CLIENTE = {"", "", "", ""};
+
     static void sync(MinecraftServer s, ServerPlayer so) {
-        Pacote m = new Pacote(quebradas(s));
+        var d = EcoParallax.dono(s);
+        Pacote m = new Pacote(quebradas(s), d == null ? "" : d.id.toString(), d == null ? "" : d.nome, d == null ? "" : d.skin, d == null ? "" : d.assinatura);
         if (so != null) ModNetwork.sendTo(so, m);
         else if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), m);
     }
 
-    public record Pacote(List<String> tropas) {
+    public record Pacote(List<String> tropas, String dono, String nome, String skin, String assinatura) {
         public static void encode(Pacote m, FriendlyByteBuf b) {
             b.writeVarInt(m.tropas.size());
             for (String t : m.tropas) b.writeUtf(t, 16);
+            b.writeUtf(m.dono); b.writeUtf(m.nome); b.writeUtf(m.skin, 32767); b.writeUtf(m.assinatura, 32767);
         }
 
         public static Pacote decode(FriendlyByteBuf b) {
             int n = b.readVarInt();
             List<String> l = new ArrayList<>();
             for (int i = 0; i < n; i++) l.add(b.readUtf(16));
-            return new Pacote(l);
+            return new Pacote(l, b.readUtf(), b.readUtf(), b.readUtf(32767), b.readUtf(32767));
         }
 
         public static void handle(Pacote m, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> { CLIENTE.clear(); CLIENTE.addAll(m.tropas); });
+            ctx.get().enqueueWork(() -> { CLIENTE.clear(); CLIENTE.addAll(m.tropas); DONO_CLIENTE = new String[]{m.dono, m.nome, m.skin, m.assinatura}; });
             ctx.get().setPacketHandled(true);
         }
     }

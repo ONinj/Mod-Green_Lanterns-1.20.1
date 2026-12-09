@@ -85,7 +85,11 @@ public final class Confronto {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
         LoreData d = MissionManager.data(p);
         if (d == null) return;
-        if (d.isActive("parallax_21")) luta(p);
+        if (d.isActive("parallax_21")) {
+            // 2.9.0: num servidor com um Parallax jogador, a luta final é contra ele (online: PvP; offline: o eco dele)
+            if (EcoParallax.contraJogador(p) && EcoParallax.procurar(p)) { if (BOSS.containsKey(p.getUUID())) desfazer(p); }
+            else luta(p);
+        }
         else if (d.isActive("parallax_22")) puxar(p);
         else if (d.isActive("parallax_23")) renascer(p);
         else if (BOSS.containsKey(p.getUUID()) || FINAL.containsKey(p.getUUID())) desfazer(p);
@@ -180,10 +184,17 @@ public final class Confronto {
         Vec3 base = chao(l, b);
         if (r == null) {
             if (!naPraca(p, 45)) return;
-            r = criarDario(p, base.add(0, 30, 0), "dario_parallax", true);
+            boolean eco = EcoParallax.contraJogador(p);
+            r = criarDario(p, base.add(0, 30, 0), eco ? "eco_parallax" : "dario_parallax", true);
             if (r == null) return;
+            Component nomeChefe = Component.literal("Dario Vale, o Arauto do Parallax");
+            if (eco) {
+                nomeChefe = Component.translatable("eco.lanterna.nome", EcoParallax.dono(p.server).nome);
+                r.setCustomName(nomeChefe.copy().withStyle(ChatFormatting.GOLD));
+                p.sendSystemMessage(Component.translatable("eco.lanterna.apareceu", EcoParallax.dono(p.server).nome).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            }
             BOSS.put(p.getUUID(), r.getUUID());
-            ServerBossEvent barra = new ServerBossEvent(Component.literal("Dario Vale, o Arauto do Parallax"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
+            ServerBossEvent barra = new ServerBossEvent(nomeChefe, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
             barra.addPlayer(p);
             BARRA.put(p.getUUID(), barra);
             Ondas.fala(p, HoraZero.DARIO, HoraZero.COR_DARIO, "parallax.lanterna.confronto_1");
@@ -241,6 +252,17 @@ public final class Confronto {
         }
         // caiu de joelhos
         if (r.getHealth() <= r.getMaxHealth() * 0.05f + 0.01f) {
+            if ("eco_parallax".equals(r.role())) {
+                // o eco do Parallax jogador se desfaz: vale como a derrota dele
+                ServerBossEvent barra = BARRA.remove(p.getUUID());
+                if (barra != null) barra.removeAllPlayers();
+                Ondas.limpar(p, "confronto");
+                l.sendParticles(ParticleTypes.LARGE_SMOKE, r.getX(), r.getY() + 1, r.getZ(), 80, 0.6, 1, 0.6, 0.05);
+                l.playSound(null, r.blockPosition(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1f, 1.2f);
+                desfazer(p);
+                EcoParallax.derrotado(p, true);
+                return;
+            }
             FonteDados.chamado(p, "parallax:confronto", 1);
             ServerBossEvent barra = BARRA.remove(p.getUUID());
             if (barra != null) barra.removeAllPlayers();

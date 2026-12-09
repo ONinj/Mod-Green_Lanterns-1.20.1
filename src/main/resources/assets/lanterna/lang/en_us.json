@@ -5140,5 +5140,18 @@
   "reconstrucao.lanterna.comeca": "The %s block locks into the shattered glass. The Battery begins to rebuild...",
   "reconstrucao.lanterna.pronta": "The %s Central Battery has been rebuilt. The light is back, and its Lanterns return.",
   "reconstrucao.lanterna.cena_1": "The packed emotion turns back into light.",
-  "reconstrucao.lanterna.cena_2": "The glass closes. The Battery lights up."
+  "reconstrucao.lanterna.cena_2": "The glass closes. The Battery lights up.",
+  "eco.lanterna.nome": "Echo of %s, the Parallax",
+  "eco.lanterna.apareceu": "%s, the Parallax, is not here. But his fear left an echo, and the echo fights for him.",
+  "eco.lanterna.procure": "The Parallax is now %s. Find and defeat them (%s).",
+  "eco.lanterna.distancia": "%s blocks away",
+  "eco.lanterna.outro_mundo": "in another world",
+  "eco.lanterna.vem_ai": "%s is coming for you. A hero wants your end.",
+  "eco.lanterna.derrotado": "%s, the Parallax, was defeated by %s. The Batteries relight and the Corps rise again.",
+  "eco.lanterna.derrotado_eco": "The echo of %s, the Parallax, was defeated by %s. The Batteries relight and the Corps rise again.",
+  "eco.lanterna.voce_perdeu": "While you were away, %s defeated your echo. The Batteries you broke have been rebuilt.",
+  "eco.lanterna.pode_quebrar": "You are still the Parallax. Crouch by a Corps' Central Battery for 45 seconds to break it again.",
+  "eco.lanterna.dica_quebrar": "Crouch by the Battery to break it again.",
+  "eco.lanterna.quebrando": "Breaking the Battery: %s of %s s",
+  "eco.lanterna.quebrou_de_novo": "%s, the Parallax, broke the %s Central Battery again."
 }
