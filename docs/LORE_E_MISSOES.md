@@ -2393,3 +2393,9 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - A luz por cima da pele vira só o brilho de fora (o miolo ficava escondido dentro da pele) e com menos faixas.
 - Detalhe pelo tamanho na tela: criaturas longe/pequenas na tela usam menos faixas; de perto, detalhe total.
 - As texturas (512x512) não eram o problema.
+
+## 2.1.3 — Poderes normais do Arauto com energia sólida
+
+- Os poderes de fora da Forma Verdadeira (Alt+X e Alt+C das 7 entidades), a entrada/saída da forma de energia e o
+  renascer da Adara deixaram as partículas do Minecraft e usam os efeitos de energia com textura (onda, cúpula,
+  espinhos, correntes, fúria, chamas, espiral, coluna de luz, portal).

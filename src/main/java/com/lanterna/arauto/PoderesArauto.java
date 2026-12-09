@@ -213,9 +213,9 @@ public final class PoderesArauto {
         Tropa tr = Arautos.tropa(e);
         int cor = tr == null ? 0xFFFFFF : tr.cor;
         float f = fator(p, e);
-        DustParticleOptions po = new DustParticleOptions(new Vector3f(((cor >> 16) & 255) / 255f, ((cor >> 8) & 255) / 255f, (cor & 255) / 255f), 2.2f);
-        Vec3 c = p.position().add(0, 1, 0);
-        anel(l, po, c, acao == 1 ? 6 : 9);
+        // 2.1.3: os poderes do Arauto como energia sólida (com textura e animação), não partículas do Minecraft
+        Vec3 pe = FormaVerdadeira.chao(l, p.position());
+        Efeito.mandar(l, Efeito.ONDA, pe, cor, acao == 1 ? 6 : 9, 20);
         switch (e + acao) {
             // Íon (vontade): a muralha empurra tudo para longe; a égide segura o golpe
             case "verde1" -> {
@@ -226,11 +226,14 @@ public final class PoderesArauto {
                     m.hurt(p.damageSources().indirectMagic(p, p), 4 * f);
                 }
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 120, 2));
+                Efeito.mandar(l, Efeito.ONDA, pe, cor, 10, 26);
+                Efeito.mandar(l, Efeito.IMPACTO, p.position(), cor, 3, 14);
                 l.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.6f);
             }
             case "verde2" -> {
                 p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 7));
                 p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 400, 0));
+                Efeito.mandar(l, Efeito.DOMO, p.position().add(0, 0.9, 0), Vec3.ZERO, cor, 1.6f, 40, -1, -1);
                 l.playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1f, 0.5f);
             }
             // Parallax (medo): a onda de pavor; o pesadelo
@@ -245,12 +248,15 @@ public final class PoderesArauto {
                     m.push(d.x, 0.3, d.z);
                     m.hurtMarked = true;
                 }
+                Efeito.mandar(l, Efeito.ONDA, pe, cor, 14, 30);
+                Efeito.mandar(l, Efeito.ESPINHOS, pe, cor, 3, 30);
                 l.playSound(null, p.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 1.2f, 1.3f);
             }
             case "amarelo2" -> {
                 for (LivingEntity m : vivos(p, 16)) {
                     m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 160, 0));
                     m.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1));
+                    Efeito.mandar(l, Efeito.CORRENTES, m.position(), Vec3.ZERO, cor, 0.5f, 60, m.getId(), m.getId());
                 }
                 l.playSound(null, p.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 1f, 0.6f);
             }
@@ -258,6 +264,7 @@ public final class PoderesArauto {
             case "vermelho1" -> {
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 240, 2));
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 240, 1));
+                Efeito.mandar(l, Efeito.FURIA, p.position(), Vec3.ZERO, cor, 1f, 240, -1, p.getId());
                 l.playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.5f, 0.8f);
             }
             case "vermelho2" -> {
@@ -268,11 +275,7 @@ public final class PoderesArauto {
                     m.setSecondsOnFire(6);
                     m.hurt(p.damageSources().indirectMagic(p, p), 10 * f);
                 }
-                for (int i = 1; i <= 10; i++) {
-                    Vec3 q = p.getEyePosition().add(olhar.scale(i));
-                    l.sendParticles(ParticleTypes.FLAME, q.x, q.y, q.z, 8, i * 0.12, i * 0.12, i * 0.12, 0.02);
-                    l.sendParticles(po, q.x, q.y, q.z, 4, i * 0.1, i * 0.1, i * 0.1, 0);
-                }
+                Efeito.mandar(l, Efeito.CHAMAS, p.getEyePosition(), olhar, cor, 10f, 16, p.getId(), -1);
                 l.playSound(null, p.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.5f, 0.5f);
             }
             // Ofidiano (avareza): a fome que puxa tudo; devorar a vida em volta
@@ -281,13 +284,14 @@ public final class PoderesArauto {
                 for (ItemEntity it : l.getEntitiesOfClass(ItemEntity.class, caixa)) it.teleportTo(p.getX(), p.getY() + 0.5, p.getZ());
                 for (ExperienceOrb xp : l.getEntitiesOfClass(ExperienceOrb.class, caixa)) xp.teleportTo(p.getX(), p.getY() + 0.5, p.getZ());
                 p.addEffect(new MobEffectInstance(MobEffects.LUCK, 1200, 2));
+                Efeito.mandar(l, Efeito.ESPIRAL, pe, Vec3.ZERO, cor, 6f, 30, -1, -1);
                 l.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.6f);
             }
             case "laranja2" -> {
                 float soma = 0;
                 for (LivingEntity m : vivos(p, 8)) {
                     if (m.hurt(p.damageSources().indirectMagic(p, p), 4 * f)) soma += 4 * f;
-                    l.sendParticles(po, m.getX(), m.getY() + 1, m.getZ(), 10, 0.3, 0.5, 0.3, 0);
+                    Efeito.mandar(l, Efeito.CORRENTES, m.position(), Vec3.ZERO, cor, 0.5f, 20, m.getId(), p.getId());
                 }
                 p.heal(soma);
                 l.playSound(null, p.blockPosition(), SoundEvents.WITCH_DRINK, SoundSource.PLAYERS, 1.2f, 0.6f);
@@ -299,12 +303,13 @@ public final class PoderesArauto {
                     q.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
                     q.removeEffect(MobEffects.POISON);
                     q.removeEffect(MobEffects.WITHER);
-                    l.sendParticles(ParticleTypes.HEART, q.getX(), q.getY() + 2, q.getZ(), 6, 0.4, 0.3, 0.4, 0);
+                    Efeito.mandar(l, Efeito.LUZ, q.position(), Vec3.ZERO, cor, 1.6f, 30, q.getId(), -1);
                 }
                 l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 1.4f);
             }
             case "azul2" -> {
                 Arautos.tag(p).putLong("renascer", l.getGameTime() + 5 * 60 * 20);
+                Efeito.mandar(l, Efeito.LUZ, p.position(), Vec3.ZERO, cor, 2.4f, 40, p.getId(), -1);
                 p.sendSystemMessage(Component.translatable("arauto.lanterna.renascer_pronto").withStyle(s -> s.withColor(cor)));
                 l.playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6f, 1.6f);
             }
@@ -313,10 +318,10 @@ public final class PoderesArauto {
                 Vec3 de = p.getEyePosition(), ate = de.add(p.getLookAngle().scale(32));
                 BlockHitResult hit = l.clip(new ClipContext(de, ate, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                 Vec3 alvo = hit.getType() == HitResult.Type.MISS ? ate : hit.getLocation().subtract(p.getLookAngle().scale(1.2));
-                l.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
+                Efeito.mandar(l, Efeito.PORTAL, p.position().add(0, 1, 0), p.getLookAngle(), cor, 1.6f, 24, -1, -1);
                 p.teleportTo(alvo.x, alvo.y - 1, alvo.z);
                 p.fallDistance = 0;
-                l.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
+                Efeito.mandar(l, Efeito.PORTAL, p.position().add(0, 1, 0), p.getLookAngle(), cor, 1.6f, 24, -1, -1);
                 l.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1.2f);
             }
             case "indigo2" -> {
@@ -325,8 +330,9 @@ public final class PoderesArauto {
                     m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 255));
                     m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 3));
                     m.heal(m.getMaxHealth());
-                    l.sendParticles(po, m.getX(), m.getY() + 1.5, m.getZ(), 8, 0.3, 0.3, 0.3, 0);
+                    Efeito.mandar(l, Efeito.LUZ, m.position(), Vec3.ZERO, cor, Math.max(1f, m.getBbWidth()), 24, m.getId(), -1);
                 }
+                Efeito.mandar(l, Efeito.ONDA, pe, cor, 16, 30);
                 l.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 0.7f);
             }
             // Predador (amor): a caçada que revela todos; o laço que prende
@@ -335,6 +341,7 @@ public final class PoderesArauto {
                     m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0));
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
                 p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 600, 0));
+                Efeito.mandar(l, Efeito.ONDA, pe, cor, 24, 36);
                 l.playSound(null, p.blockPosition(), SoundEvents.WOLF_HOWL, SoundSource.PLAYERS, 1.2f, 0.7f);
             }
             case "violeta2" -> {
@@ -345,7 +352,7 @@ public final class PoderesArauto {
                 alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 255));
                 alvo.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0));
                 if (alvo instanceof Mob m) m.setTarget(null);
-                l.sendParticles(po, alvo.getX(), alvo.getY() + 1, alvo.getZ(), 30, 0.4, 0.8, 0.4, 0);
+                Efeito.mandar(l, Efeito.CORRENTES, alvo.position(), Vec3.ZERO, cor, 0.6f, 120, alvo.getId(), p.getId());
                 l.playSound(null, p.blockPosition(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 1.5f, 0.6f);
             }
             default -> {}
@@ -371,13 +378,6 @@ public final class PoderesArauto {
         return melhor;
     }
 
-    private static void anel(ServerLevel l, DustParticleOptions po, Vec3 c, double r) {
-        for (int i = 0; i < 48; i++) {
-            double a = Math.PI * 2 * i / 48;
-            l.sendParticles(po, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0.1, 0, 0);
-        }
-    }
-
     /** Adara: o Arauto que chamou o "renascer" não morre (uma vez, por 5 minutos). */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void morte(LivingDeathEvent e) {
@@ -390,7 +390,8 @@ public final class PoderesArauto {
         p.removeAllEffects();
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2));
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 3));
-        p.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 80, 0.5, 1, 0.5, 0.4);
+        Efeito.mandar(p.serverLevel(), Efeito.LUZ, p.position(), Vec3.ZERO, Tropa.AZUL.cor, 3f, 40, p.getId(), -1);
+        Efeito.mandar(p.serverLevel(), Efeito.ONDA, p.position(), Tropa.AZUL.cor, 8, 30);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1f, 1.2f);
         Arautos.fala(p, "azul", "arauto.lanterna.renasceu");
     }
@@ -424,8 +425,9 @@ public final class PoderesArauto {
         t.putLong("forma_ate", agora + FORMA);
         efeitosForma(p, e);
         ServerLevel l = p.serverLevel();
-        l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
-        l.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 120, 1.5, 2, 1.5, 0.3);
+        { Tropa tf = Arautos.tropa(e); int cf = tf == null ? 0xFFFFFF : tf.cor;
+          Efeito.mandar(l, Efeito.ONDA, p.position(), cf, 10, 26);
+          Efeito.mandar(l, Efeito.LUZ, p.position(), Vec3.ZERO, cf, 2.5f, 26, p.getId(), -1); }
         l.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 1f, 1.4f);
         Tropa tr = Arautos.tropa(e);
         p.sendSystemMessage(Component.translatable("arauto.lanterna.forma_inicio", Arautos.entidade(e)).withStyle(s -> s.withColor(tr == null ? 0xFFFFFF : tr.cor).withBold(true)));
@@ -446,7 +448,7 @@ public final class PoderesArauto {
         t.remove("forma_forcada");
         t.putLong("espera_forma", p.serverLevel().getGameTime() + ESPERA_FORMA);
         enviarForma(p, -1);
-        p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 60, 0.8, 1.2, 0.8, 0.2);
+        { Tropa tf = Arautos.tropa(e); Efeito.mandar(p.serverLevel(), Efeito.ONDA, p.position(), tf == null ? 0xFFFFFF : tf.cor, 5, 18); }
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 0.8f);
         if (forcada && arautoDe(p, e)) abandonar(p, e);
     }

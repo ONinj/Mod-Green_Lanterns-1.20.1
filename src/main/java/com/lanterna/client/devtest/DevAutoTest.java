@@ -6473,6 +6473,43 @@ public final class DevAutoTest {
     }
 
     /** 1.9.8: o corpo da forma: hitbox do tamanho da criatura, flechas acertando nela e o voo/hiperpropulsão saindo dela. */
+    private static void scenePoderesNormais() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        String[] es = {"verde", "amarelo", "vermelho", "laranja", "azul", "indigo", "violeta"};
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "time set 6000");
+            if (com.lanterna.arauto.FormaVerdadeira.ativa(sp) != null) com.lanterna.arauto.FormaVerdadeira.terminar(sp);
+            var l = sp.serverLevel(); int x = (int) sp.getX() + 200, z = (int) sp.getZ();
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, -90, 0);
+            sp.getAbilities().flying = false; sp.onUpdateAbilities();
+        }));
+        at(40, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90, 25); });
+        for (String e : es) for (int n = 1; n <= 2; n++) {
+            final int fn = n;
+            at(10, () -> server(sp -> {
+                var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+                if (fn == 1) sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " " + e + " confianca");
+                com.lanterna.arauto.EscolhaArauto.escolher(sp, e, 1f);
+                var l = sp.serverLevel();
+                l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30)).forEach(m -> m.discard());
+                for (int k = 0; k < 3; k++) {
+                    var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+                    if (z == null) continue;
+                    z.moveTo(sp.getX() + 6 + k * 1.5, sp.getY(), sp.getZ() + (k - 1) * 2.5, 90, 0);
+                    z.setNoAi(true); z.setPersistenceRequired(); l.addFreshEntity(z);
+                }
+                var t = com.lanterna.arauto.Arautos.tag(sp); t.remove("espera1"); t.remove("espera2");
+            }));
+            at(8, () -> server(sp -> { sp.setYRot(-90); sp.setXRot(5); com.lanterna.arauto.PoderesArauto.pedir(sp, fn); glog("normais: " + e + fn); }));
+            at(7, () -> shot("normal_" + e + "_" + fn));
+            at(20, () -> {});
+        }
+        at(10, () -> { glog("AUTOTEST G normais fim"); mc.stop(); });
+    }
+
     private static void scenePerfForma() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -12053,6 +12090,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
+        else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();
         else if (ENABLED && SCENE.equals("cosmico")) sceneCosmico();
         else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.startsWith("poderes_")) scenePoderes(SCENE.substring(8));
