@@ -5110,5 +5110,8 @@
   "medo.lanterna.redencao_2": "O medo sai do seu corpo como fumaça.",
   "medo.lanterna.redencao_3": "O anel volta limpo. Você ainda é um Lanterna.",
   "medo.lanterna.dominio_1": "\"Nós somos um só. E tudo é nosso.\"",
-  "medo.lanterna.dominio_2": "As Baterias estão apagadas. Não há mais ninguém acima de você."
+  "medo.lanterna.dominio_2": "As Baterias estão apagadas. Não há mais ninguém acima de você.",
+  "dominio.lanterna.quebraram": "As Baterias Centrais das seis Tropas se partiram. Os Lanternas que restaram fugiram para planetas distantes.",
+  "dominio.lanterna.portal_quebrado": "A Bateria está quebrada. Não há luz para atravessar.",
+  "arauto.lanterna.olhos": "Altura dos olhos da aura: %s px"
 }

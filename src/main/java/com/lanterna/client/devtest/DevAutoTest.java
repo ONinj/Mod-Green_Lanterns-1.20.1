@@ -6600,6 +6600,70 @@ public final class DevAutoTest {
         sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 0, 0);
     }
 
+    /** 2.7.0: o mundo do "Dominar Tudo" (Baterias quebradas, sem Lanternas da Tropa, remanescentes) e os olhos da aura. */
+    private static void sceneDominio() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring yellow"); cmd("gamemode creative"); cmd("time set 6000"); cmd("weather clear"); });
+        at(20, () -> server(sp -> {
+            var l = sp.serverLevel();
+            for (int j = 0; j < 2; j++) {
+                var t = com.lanterna.baterias.Tropa.VERDE;
+                int[] o = com.lanterna.baterias.BateriaCentralItem.origem(t);
+                var nucleo = new net.minecraft.core.BlockPos(j * 40, 200, 0);
+                var canto = nucleo.offset(-o[0], -o[1], -o[2]);
+                l.getStructureManager().get(new net.minecraft.resources.ResourceLocation("lanterna", "bateria_central_" + t.nome)).ifPresent(st ->
+                        st.placeInWorld(l, canto, canto, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), l.random, 2));
+            }
+            sp.teleportTo(l, 20.5, 215, -34, 0, 12);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+        }));
+        at(80, () -> shot("dominio_1_inteira"));
+        at(5, () -> server(sp -> {
+            var s = sp.server;
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("medo_escolha", true);
+            com.lanterna.arauto.EscolhaArauto.definir(sp, "amarelo", "pleno");
+            com.lanterna.parallax.NoiteFinal.escolher(sp, "dominar");
+            LanternaMod.LOGGER.info("AUTOTEST G dominio quebradas={} dominante={}", com.lanterna.parallax.Dominio.quebradas(s), com.lanterna.parallax.Dominio.parallaxDominante(sp));
+            // um Lanterna Verde novo não nasce; um da missão (com marca) nasce
+            var a = com.lanterna.especies.LanternaEntity.lanterna(sp.serverLevel(), com.lanterna.corps.BuiltinCorps.GREEN, false);
+            a.moveTo(sp.getX(), sp.getY(), sp.getZ() + 3);
+            boolean entrouA = sp.serverLevel().addFreshEntity(a);
+            var b = com.lanterna.especies.LanternaEntity.lanterna(sp.serverLevel(), com.lanterna.corps.BuiltinCorps.GREEN, false);
+            b.moveTo(sp.getX(), sp.getY(), sp.getZ() + 4); b.addTag("lanterna_teste");
+            boolean entrouB = sp.serverLevel().addFreshEntity(b);
+            var c = com.lanterna.especies.LanternaEntity.lanterna(sp.serverLevel(), com.lanterna.corps.BuiltinCorps.YELLOW, false);
+            c.moveTo(sp.getX(), sp.getY(), sp.getZ() + 5);
+            boolean entrouC = sp.serverLevel().addFreshEntity(c);
+            LanternaMod.LOGGER.info("AUTOTEST G dominio spawn verde={} verde_missao={} amarelo={}", entrouA && a.isAddedToWorld(), entrouB && b.isAddedToWorld(), entrouC && c.isAddedToWorld());
+            int rem = 0, tot = 0; java.util.Map<String, Integer> cont = new java.util.TreeMap<>();
+            for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
+                for (var body : com.lanterna.space.ProceduralPlanets.near(new net.minecraft.world.phys.Vec3(x * 4000, 0, z * 4000), 0)) {
+                    tot++;
+                    var r = com.lanterna.guilda.TropasNpc.remanescenteDe(s, body);
+                    if (r != null) { rem++; cont.merge(r.id().getPath(), 1, Integer::sum); }
+                }
+            }
+            LanternaMod.LOGGER.info("AUTOTEST G dominio remanescentes {} de {} planetas: {}", rem, tot, cont);
+            var g = com.lanterna.guilda.TropasNpc.guildaRemanescente(com.lanterna.guilda.Guildas.get(s), com.lanterna.corps.BuiltinCorps.BLUE);
+            LanternaMod.LOGGER.info("AUTOTEST G dominio guilda {} tropa={} npc={}", g.nome, g.tropa, g.npc);
+        }));
+        at(100, () -> shot("dominio_2_quebrada"));
+        at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), 40.5, 212, -12, 0, 20)));
+        at(60, () -> shot("dominio_3_quebrada_perto"));
+        // olhos da aura: um pouco para cima
+        at(5, () -> server(sp -> { com.lanterna.arauto.PoderesArauto.class.getName(); }));
+        at(5, () -> { cmd("lantern arauto poderes on"); });
+        at(10, () -> {
+            var p = mc.player;
+            var look = com.lanterna.client.visual.ClientVisual.of(p.getId());
+            int fl = com.lanterna.visual.Visual.comOlhosArauto(look.flags(), 6);
+            com.lanterna.client.visual.ClientVisual.set(p.getId(), look.traje(), look.mascara(), fl);
+            com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.visual.VisualPackets.Pedido(look.traje(), look.mascara(), fl));
+        });
+        at(40, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G dominio olhos servidor={}", com.lanterna.visual.Visual.olhosArauto(com.lanterna.visual.Visual.flags(sp)))));
+    }
+
     /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
     private static void sceneMedo4() {
         Minecraft mc = Minecraft.getInstance();
@@ -12370,6 +12434,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("medo2")) sceneMedo2();
         else if (ENABLED && SCENE.equals("medo3")) sceneMedo3();
         else if (ENABLED && SCENE.equals("medo4")) sceneMedo4();
+        else if (ENABLED && SCENE.equals("dominio")) sceneDominio();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

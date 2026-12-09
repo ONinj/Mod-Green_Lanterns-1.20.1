@@ -81,6 +81,12 @@ public class BateriaPortalBlock extends Block {
             p.setDeltaMovement(fora.x, 0.4, fora.z); p.hurtMarked = true;
             return;
         }
+        if (com.lanterna.parallax.Dominio.quebrada(p.server, t.corps())) {
+            p.displayClientMessage(Component.translatable("dominio.lanterna.portal_quebrado").withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
+            Vec3 fora = p.position().subtract(Vec3.atCenterOf(pos)).normalize().scale(1.2);
+            p.setDeltaMovement(fora.x, 0.4, fora.z); p.hurtMarked = true;
+            return;
+        }
         if (!AcessoBateria.podeEntrar(p, t)) {
             p.displayClientMessage(Component.translatable("msg.lanterna.bateria.nega"), true);
             p.displayClientMessage(Component.translatable("msg.lanterna.bateria.selo", Component.translatable("corps.lanterna." + t.corps().id().getPath())), false);

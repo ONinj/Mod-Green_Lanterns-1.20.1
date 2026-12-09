@@ -57,9 +57,21 @@ public final class Visual {
 
     /** Bits das opções: 1 = aura desligada, 2 = iluminar ligado, 4 = sem máscara. */
     public static final int SEM_AURA = 1, ILUMINAR = 2, SEM_MASCARA = 4;
+    /** 2.7.0: a altura dos olhos da aura do Arauto vai nos bits 8..12 das opções (de -8 a +8, em quartos de pixel). */
+    public static final int MASCARA_FLAGS = 7 | (0x1F << 8);
+
+    public static int olhosArauto(int flags) {
+        int o = (flags >> 8) & 0x1F;
+        return o >= 16 ? o - 32 : o;
+    }
+
+    public static int comOlhosArauto(int flags, int olhos) {
+        olhos = Math.max(-MASCARA_MAX, Math.min(MASCARA_MAX, olhos));
+        return (flags & ~(0x1F << 8)) | ((olhos & 0x1F) << 8);
+    }
 
     public static int flags(Player p) {
-        return tag(p).getInt("flags") & 7;
+        return tag(p).getInt("flags") & MASCARA_FLAGS;
     }
 
     /** A aura em volta do corpo está ligada (padrão: sim)? */
@@ -83,7 +95,7 @@ public final class Visual {
         CompoundTag t = new CompoundTag();
         t.putString("traje", traje);
         t.putInt("mascara", mascara);
-        t.putInt("flags", flags & 7);
+        t.putInt("flags", flags & MASCARA_FLAGS);
         persist.put(TAG, t);
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG, persist);
         enviar(p);

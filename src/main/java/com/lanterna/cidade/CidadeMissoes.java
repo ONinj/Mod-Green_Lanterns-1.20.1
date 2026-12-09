@@ -460,7 +460,9 @@ public final class CidadeMissoes {
         LoreData d = LoreCapability.get(p).orElse(null);
         if (d == null) return;
         if (p.tickCount % 200 == 23 && Nivel.nivel(d.xp()) >= 30 && !d.isActive("pal_chamado") && !d.isDone("pal_chamado")
-                && Factions.playerCorps(p) != null) {
+                && Factions.playerCorps(p) != null
+                // 2.7.0: quem está na linha do medo (ou virou o Parallax) não é chamado pelos Guardiões
+                && !com.lanterna.necron.SagaNecron.tag(p).getBoolean("medo_comecou") && !com.lanterna.arauto.PoderesArauto.arautoDe(p, "amarelo")) {
             MissionManager.start(p, "pal_chamado");
             p.sendSystemMessage(Component.translatable("cidade.lanterna.chamado").withStyle(s -> s.withColor(0x46E66E).withBold(true)));
         }

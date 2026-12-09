@@ -43,6 +43,51 @@ public final class TropasNpc {
         return TROPAS[(int) ((h >>> 24) & 0x7FFFFFFF) % TROPAS.length];
     }
 
+    /**
+     * 2.7.0: depois do "Dominar Tudo", os últimos Lanternas das Tropas que caíram se escondem em planetas gerados
+     * (uns 2 em cada 10), protegidos por uma guilda com um símbolo qualquer. A Tropa de cada um é sorteada entre as
+     * que caíram. O sorteio é sempre o mesmo para a mesma semente.
+     */
+    @Nullable
+    public static BuiltinCorps remanescenteDe(MinecraftServer server, SpaceBodies.Body b) {
+        if (b.procedural() == null || server == null) return null;
+        var caidas = com.lanterna.parallax.Dominio.quebradas(server);
+        if (caidas.isEmpty()) return null;
+        long h = b.procedural().seed() * 0xC2B2AE3D27D4EB4FL ^ 0x165667B19E3779F9L;
+        h ^= (h >>> 31);
+        double r = (h & 0xFFFFFF) / (double) 0x1000000;
+        if (r >= 0.2) return null;
+        String t = caidas.get((int) ((h >>> 24) & 0x7FFFFFFF) % caidas.size());
+        for (BuiltinCorps c : TROPAS) if (c.id().getPath().equals(t)) return c;
+        return null;
+    }
+
+    /** A guilda dos remanescentes de uma Tropa que caiu (símbolo qualquer, não o da Tropa). */
+    public static Guilda guildaRemanescente(Guildas gs, BuiltinCorps c) {
+        UUID id = UUID.nameUUIDFromBytes(("lanterna:remanescente:" + c.id().getPath()).getBytes());
+        Guilda g = gs.guildas.get(id);
+        if (g == null) {
+            g = new Guilda(id, "Remanescentes · " + nome(c), id, "Últimos da " + nome(c), c.id().getPath());
+            g.npc = true;
+            byte[] s = new byte[256];
+            java.util.Random r = new java.util.Random(id.getLeastSignificantBits());
+            int cor = 1 + r.nextInt(15), forma = r.nextInt(3);
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                double dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy);
+                boolean on = switch (forma) {
+                    case 0 -> d < 7 && d > 5.5 || Math.abs(dx - dy) < 1.2 && d < 6;
+                    case 1 -> Math.abs(dx) < 1.3 && Math.abs(dy) < 7 || Math.abs(dy + 3) < 1.3 && Math.abs(dx) < 5 || d < 2 && dy > 2;
+                    default -> Math.abs(Math.abs(dx) - 3.5) < 1.2 && Math.abs(dy) < 6.5 || Math.abs(dy) < 1 && Math.abs(dx) < 4;
+                };
+                s[y * 16 + x] = (byte) (on ? cor : 0);
+            }
+            g.simbolo = s;
+            gs.guildas.put(id, g);
+            gs.mudou();
+        }
+        return g;
+    }
+
     public static UUID idDa(BuiltinCorps c) {
         return UUID.nameUUIDFromBytes(("lanterna:tropa:" + c.id().getPath()).getBytes());
     }
@@ -115,11 +160,11 @@ public final class TropasNpc {
         Guildas gs = Guildas.get(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.level().dimension().equals(SpaceBodies.SPACE)) {
-                for (SpaceBodies.Body b : ProceduralPlanets.near(p.position(), 1)) registrar(gs, b);
+                for (SpaceBodies.Body b : ProceduralPlanets.near(p.position(), 1)) registrar(server, gs, b);
             } else {
                 SpaceBodies.Body b = SpaceBodies.bodyAt(p.level().dimension(), p.getX(), p.getZ());
                 if (b == null || b.procedural() == null) continue;
-                Conquista c = registrar(gs, b);
+                Conquista c = registrar(server, gs, b);
                 if (c != null && c.daTropa && !c.construida && !Obra.ocupada()
                         && p.blockPosition().distSqr(c.bandeira.atY(p.getBlockY())) < 200 * 200) construir(p.serverLevel(), gs, c);
             }
@@ -127,18 +172,20 @@ public final class TropasNpc {
     }
 
     @Nullable
-    private static Conquista registrar(Guildas gs, SpaceBodies.Body b) {
+    private static Conquista registrar(MinecraftServer server, Guildas gs, SpaceBodies.Body b) {
         Conquista c = gs.conquistas.get(b.id());
         if (c != null || gs.liberados.contains(b.id())) return c;
         BuiltinCorps dono = donoDe(b);
+        boolean rem = false;
+        if (dono == null) { dono = remanescenteDe(server, b); rem = dono != null; }
         if (dono == null || b.dimension() == null) return null;
-        Guilda g = guildaDa(gs, dono);
+        Guilda g = rem ? guildaRemanescente(gs, dono) : guildaDa(gs, dono);
         // a base fica perto de onde se chega no planeta (o centro da região), deslocada para não cair em cima de quem pousa
         BlockPos pos = new BlockPos(b.procedural().regionX() + 48, 0, b.procedural().regionZ() + 48);
         c = new Conquista(b.id(), g.id, b.dimension(), pos);
         c.daTropa = true;
         c.construida = false;
-        c.defesa = DEFESA_BASE + (int) (Math.abs(b.procedural().seed()) % 7);
+        c.defesa = rem ? 10 + (int) (Math.abs(b.procedural().seed()) % 11) : DEFESA_BASE + (int) (Math.abs(b.procedural().seed()) % 7);
         c.conquistado = System.currentTimeMillis();
         c.ultimaRecomposicao = c.conquistado;
         gs.conquistas.put(b.id(), c);

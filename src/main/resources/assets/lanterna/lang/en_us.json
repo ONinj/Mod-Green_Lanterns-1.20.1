@@ -5110,5 +5110,8 @@
   "medo.lanterna.redencao_2": "Fear leaves your body like smoke.",
   "medo.lanterna.redencao_3": "The ring comes back clean. You are still a Lantern.",
   "medo.lanterna.dominio_1": "\"We are one. And everything is ours.\"",
-  "medo.lanterna.dominio_2": "The Batteries are dark. There is no one above you anymore."
+  "medo.lanterna.dominio_2": "The Batteries are dark. There is no one above you anymore.",
+  "dominio.lanterna.quebraram": "The Central Batteries of the six Corps have shattered. The surviving Lanterns fled to distant planets.",
+  "dominio.lanterna.portal_quebrado": "The Battery is broken. There is no light to pass through.",
+  "arauto.lanterna.olhos": "Aura eye height: %s px"
 }

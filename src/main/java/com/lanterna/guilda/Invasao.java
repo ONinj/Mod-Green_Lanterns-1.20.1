@@ -131,6 +131,9 @@ public final class Invasao {
             return;
         }
         Guilda minha = gs.daJogador(p.getUUID());
+        // 2.7.0: o Parallax que dominou tudo invade sozinho, sem guilda (vira o "Domínio" dele)
+        if (minha == null && com.lanterna.parallax.Dominio.parallaxDominante(p))
+            minha = gs.criar(p, "Domínio de " + p.getGameProfile().getName(), "yellow");
         if (minha == null) {
             if (p.tickCount % 100 == 3) p.displayClientMessage(Component.translatable("guilda.lanterna.precisa_guilda").withStyle(ChatFormatting.GOLD), true);
             return;

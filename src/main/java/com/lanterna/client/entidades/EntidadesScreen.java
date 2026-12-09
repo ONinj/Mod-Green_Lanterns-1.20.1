@@ -39,6 +39,14 @@ public class EntidadesScreen extends Screen {
             ModNetwork.sendToServer(new EscolhaArauto.Pedido("!cosmico", 0));
         }).bounds(width / 2 - 110, y0() + CH + 58, 220, 20).tooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.translatable("arauto.lanterna.cosmico_dica"))).build());
+        // 2.7.0: a altura dos olhos acesos da aura do Arauto (como a altura da máscara do uniforme)
+        int oy = y0() + CH + 82;
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("▲"), b -> olhos(1))
+                .bounds(width / 2 + 20, oy, 26, 20).build());
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("▼"), b -> olhos(-1))
+                .bounds(width / 2 + 48, oy, 26, 20).build());
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("perfil.lanterna.zerar"), b -> olhos(0))
+                .bounds(width / 2 + 76, oy, 34, 20).build());
     }
 
     @Override
@@ -93,6 +101,8 @@ public class EntidadesScreen extends Screen {
         }
         g.drawCenteredString(font, Component.translatable("arauto.lanterna.escolha_dica"), width / 2, y + CH + 10, 0xFF9AA0A8);
         g.drawCenteredString(font, Component.translatable("arauto.lanterna.tamanho_dica"), width / 2, y + CH + 60, 0xFF9AA0A8);
+        g.drawString(font, Component.translatable("arauto.lanterna.olhos", String.format(java.util.Locale.ROOT, "%+.2f", olhosAtual() / 4f).replace('.', ',')),
+                width / 2 - 110, y + CH + 88, 0xFFD8E0E4, false);
         super.render(g, mx, my, pt);
     }
 
@@ -109,6 +119,22 @@ public class EntidadesScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, b);
+    }
+
+    private static int olhosAtual() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc.player == null ? 0 : com.lanterna.visual.Visual.olhosArauto(com.lanterna.client.visual.ClientVisual.of(mc.player.getId()).flags());
+    }
+
+    /** +1 / -1 quarto de pixel, ou 0 para zerar. */
+    private static void olhos(int passo) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) return;
+        var look = com.lanterna.client.visual.ClientVisual.of(mc.player.getId());
+        int novo = passo == 0 ? 0 : olhosAtual() + passo;
+        int fl = com.lanterna.visual.Visual.comOlhosArauto(look.flags(), novo);
+        com.lanterna.client.visual.ClientVisual.set(mc.player.getId(), look.traje(), look.mascara(), fl);
+        ModNetwork.sendToServer(new com.lanterna.visual.VisualPackets.Pedido(look.traje(), look.mascara(), fl));
     }
 
     private static Component textoCosmico() {

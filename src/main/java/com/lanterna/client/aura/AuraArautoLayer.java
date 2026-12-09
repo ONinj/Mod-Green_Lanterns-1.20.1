@@ -46,7 +46,7 @@ public class AuraArautoLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         PlayerModel<AbstractClientPlayer> m = getParentModel();
         float t = idade + p.getId() * 7.3f;
         VertexConsumer vc = buf.getBuffer(LanternaRenderTypes.BRILHO);
-        olhos(ps, vc, m.head, cor, t);
+        olhos(ps, vc, m.head, cor, t, com.lanterna.visual.Visual.olhosArauto(com.lanterna.client.visual.ClientVisual.of(p.getId()).flags()) / 4f);
         vazar(ps, vc, m.head, -4, -8, -4, 4, 0, 4, cor, t, 0, 7);
         vazar(ps, vc, m.body, -4, 0, -2, 4, 12, 2, cor, t, 1, 10);
         vazar(ps, vc, m.rightArm, -3, -2, -2, 1, 10, 2, cor, t, 2, 6);
@@ -56,10 +56,11 @@ public class AuraArautoLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     }
 
     /** Os dois olhos acesos, com um halo em volta que pulsa. */
-    private static void olhos(PoseStack ps, VertexConsumer vc, ModelPart cab, int cor, float t) {
+    private static void olhos(PoseStack ps, VertexConsumer vc, ModelPart cab, int cor, float t, float subir) {
         if (!cab.visible) return;
         ps.pushPose();
         cab.translateAndRotate(ps);
+        ps.translate(0, -subir / 16f, 0);   // 2.7.0: altura ajustável no Alt+B (positivo = para cima)
         Matrix4f m = ps.last().pose();
         float r = ((cor >> 16) & 255) / 255f, g = ((cor >> 8) & 255) / 255f, b = (cor & 255) / 255f;
         float pulso = 0.85f + 0.15f * Mth.sin(t * 0.25f);
