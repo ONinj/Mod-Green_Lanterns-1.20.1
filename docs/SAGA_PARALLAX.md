@@ -165,3 +165,35 @@ mostra os planetas das Tropas: os que estão fora da tela aparecem na borda, com
 - 1.7.0: Capítulos 5 a 9 da linha do herói (`parallax/TropaSemLuz.java`, `HoraZero.java`, `Confronto.java`, `Ondas.java`; missões parallax_13 a parallax_23; marca do mundo `saga:parallax_heroi_fim`). **A linha do herói está completa.** Falta: a linha 2 (Eu Sou o Medo), quando o dono pedir.
 
 Escolhas do Claude que o dono pode mudar: nomes da Guardiã Orvela e dos líderes aliados (Sábio Aurenn, Irmã Velyn, Comandante Skarr); aliados escolhidos (Odym, Nok, Korugar); carga do anel verde fraco (20% + 15% por aliança); vida do Dario no Confronto (600); 30 níveis de prêmio no fim.
+
+## Decisões do dono (9/12): jogadores novos, missões globais e "Dominar Tudo"
+
+**Missões globais das sagas (servidor/multiplayer).** A saga é do servidor, não de cada jogador. Quem entra (novo ou
+não) recebe as missões da saga **no ponto da história em que o servidor está**, compartilhadas por todos. Não importa
+se ele jogou as sagas anteriores.
+
+**Jogador novo num servidor adiantado ("alcançar o servidor").**
+- Se a **Vila Aurora estiver de pé**: começa em Aurora, numa versão curta da abertura (sem a doutora e sem os
+  detalhes da primeira vez): recebe o anel, vai à Bateria, faz o juramento, aprende o básico dos construtos.
+- Se Aurora estiver destruída (ou virou a Cidade de Luz): a mesma abertura curta, no lugar que estiver de pé.
+- Depois recebe missões de **subir de nível** até o mínimo da saga atual (ex.: saga inicial quase no fim → nível 70):
+  missões de chefes e de farmar XP, cada uma com um **tutorial na própria missão** explicando o melhor jeito de
+  ganhar XP no mod (não vai no guia F9).
+- Ao chegar no nível, entra nas missões globais da saga atual, junto com o servidor.
+
+**Como cada jogador cai numa linha:** resolvido pelo ponto acima (a saga é a do servidor; quem foi corrompido no
+Necron segue a linha 2; os outros, a linha do herói).
+
+**Árvore das emoções do Arauto:** não precisa mais; as provas na Dimensão já cumprem esse papel.
+
+**Final "Dominar Tudo" (linha 2).** O Arauto do Parallax venceu: as Tropas caíram e sobraram poucos Lanternas.
+- As Baterias das Tropas ficam **quebradas e rachadas**; não dá para entrar na dimensão das Baterias.
+- Enquanto a Bateria de uma Tropa estiver quebrada, **não nascem Lanternas** daquela Tropa no planeta dela.
+- Os **remanescentes** (10, 20...) se escondem em **planetas com guilda** (o sistema de planeta conquistado), com
+  escudo e símbolos aleatórios, não necessariamente da Tropa.
+- O Arauto do Parallax corrompido pode **invadir sozinho** esses planetas (sem guilda e sem Tropa), conquistar e
+  matar os remanescentes.
+- **Reconstruir as Baterias:** os outros jogadores podem reconstruir uma Bateria quebrada; a Tropa volta à vida. O
+  corrompido que já a destruiu não recebe de novo a missão de destruí-la.
+- **Servidor misto** (uns na linha do mal, outros na do bem): a luta final dos heróis é contra o **jogador**
+  corrompido, não contra um NPC.
