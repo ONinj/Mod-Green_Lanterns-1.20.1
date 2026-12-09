@@ -4838,5 +4838,11 @@
   "verdadeira.lanterna.poder.violeta.3": "Energy Chains",
   "objective.lanterna.fonte.prova_lugar1.violeta": "Trial place 1",
   "objective.lanterna.fonte.prova_lugar2.violeta": "Trial place 2",
-  "objective.lanterna.fonte.prova_chefe.violeta": "Defeat the entity's Shadow"
+  "objective.lanterna.fonte.prova_chefe.violeta": "Defeat the entity's Shadow",
+  "possessao.lanterna.imune": "%s is still immune to possession (%s min).",
+  "possessao.lanterna.vitima": "%s entered your body with the power of %s! Press SPACE repeatedly to resist.",
+  "possessao.lanterna.livre": "You took your body back. You are immune to possession for 30 minutes.",
+  "possessao.lanterna.hud_vitima": "Possessed by %s (%s) · %ss",
+  "possessao.lanterna.hud_dono": "Possessing %s · %ss",
+  "possessao.lanterna.hud_resistir": "Press SPACE to resist"
 }

@@ -6345,6 +6345,39 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
     }
 
+    /** 1.9.1: a Possessão (Forma Verdadeira do Parallax, Alt+V) num mob: a câmera nos olhos dele e o controle. */
+    private static void scenePossessao() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            var tg = com.lanterna.arauto.Arautos.tag(sp); for (String k : new String[]{"espera_verdadeira", "v_espera1", "v_espera2", "v_espera3"}) tg.remove(k);
+            sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40)).forEach(m -> m.discard());
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var l = sp.serverLevel();
+            sp.teleportTo(l, sp.getX(), l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) sp.getX(), (int) sp.getZ()) + 1, sp.getZ(), -90, 0);
+        }));
+        at(40, () -> server(sp -> { var l = sp.serverLevel();
+            var z = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(l);
+            z.moveTo(sp.getX() + 6, sp.getY(), sp.getZ(), 90, 0); l.addFreshEntity(z);
+            var v = net.minecraft.world.entity.EntityType.VILLAGER.create(l);
+            v.moveTo(sp.getX() + 11, sp.getY(), sp.getZ() + 2, 90, 0); v.setNoAi(true); l.addFreshEntity(v);
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp); }));
+        at(40, () -> { look(-90, 10); });
+        at(5, () -> server(sp -> { sp.setYRot(-90); sp.setXRot(10); com.lanterna.arauto.FormaVerdadeira.poder(sp, "amarelo", 3); }));
+        at(6, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); shot("possessao_1_tentaculos"); });
+        at(40, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); shot("possessao_2_olhos"); });
+        at(5, () -> { com.mojang.blaze3d.platform.InputConstants.Key k = mc.options.keyUp.getKey(); net.minecraft.client.KeyMapping.set(k, true); });
+        at(40, () -> { net.minecraft.client.KeyMapping.set(mc.options.keyUp.getKey(), false); shot("possessao_3_andou");
+            server(sp -> glog("possessao: possuindo=" + com.lanterna.arauto.Possessao.possuindo(sp) + " invisivel=" + sp.isInvisible() + " forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp))); });
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); });
+        at(10, () -> shot("possessao_4_fora"));
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            });
+        at(10, () -> { glog("FIM possessao"); mc.stop(); });
+    }
+
     /** 1.9.0: as Provas do Parallax (Altar, Poço, Sombra) e a Forma Verdadeira (Alt+T). */
     private static void sceneProvas() {
         Minecraft mc = Minecraft.getInstance();
@@ -11667,6 +11700,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("sentirarauto")) sceneSentir();
         else if (ENABLED && SCENE.equals("dimentidades")) sceneDimEntidades();
         else if (ENABLED && SCENE.equals("provas")) sceneProvas();
+        else if (ENABLED && SCENE.equals("possessao")) scenePossessao();
         else if (ENABLED && SCENE.equals("hiperjuntos")) sceneHiperJuntos();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();

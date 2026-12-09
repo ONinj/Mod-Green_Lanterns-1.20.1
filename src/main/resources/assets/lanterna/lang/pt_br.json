@@ -4838,5 +4838,11 @@
   "verdadeira.lanterna.poder.violeta.3": "Correntes de Energia",
   "objective.lanterna.fonte.prova_lugar1.violeta": "Lugar 1 da prova",
   "objective.lanterna.fonte.prova_lugar2.violeta": "Lugar 2 da prova",
-  "objective.lanterna.fonte.prova_chefe.violeta": "Vencer a Sombra da entidade"
+  "objective.lanterna.fonte.prova_chefe.violeta": "Vencer a Sombra da entidade",
+  "possessao.lanterna.imune": "%s ainda está imune à possessão (%s min).",
+  "possessao.lanterna.vitima": "%s entrou no seu corpo com o poder de %s! Aperte ESPAÇO várias vezes para resistir.",
+  "possessao.lanterna.livre": "Você retomou o seu corpo. Fica imune à possessão por 30 minutos.",
+  "possessao.lanterna.hud_vitima": "Possuído por %s (%s) · %ss",
+  "possessao.lanterna.hud_dono": "Possuindo %s · %ss",
+  "possessao.lanterna.hud_resistir": "Aperte ESPAÇO para resistir"
 }

@@ -2313,3 +2313,8 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Parallax (Ermo do Medo): chegar perto dele abre a missão "As Provas de Parallax": subir ao Altar do Pavor, descer ao fundo do Poço dos Pesadelos e, de volta junto dele, vencer a Sombra do Parallax (chefe de 600 de vida, com o corpo da entidade e os poderes dela).
 - Com 100%: Forma Verdadeira (Alt+T): 60 s, espera de 120 s; +40 de vida, +14 de dano, +14 de armadura; golpes com impacto; poderes Grito do Pavor (Alt+X), Garras do Medo (Alt+C) e Possessão (Alt+V). A forma de energia passa a ter espera de 15 s.
 - As outras 6 entidades ainda não têm provas (dizem que ainda não é a hora).
+
+## 1.9.1: A Possessão de verdade (Parallax, Forma Verdadeira, Alt+V)
+- Os tentáculos agarram o alvo (jogador ou mob, até 24 blocos); o corpo de quem possui some e ele vê pelos olhos do alvo e controla o corpo dele (andar, pular, olhar, bater, trocar o item da mão) por 60 s. Espera de 3 min, contada depois que acaba.
+- A vítima não abre inventário, não joga itens, não bate nem usa itens; aperta ESPAÇO para resistir (cada aperto tira meio segundo).
+- Quem foi possuído fica imune a possessões por 30 min. Acaba se um dos dois morrer, sair ou mudar de mundo.

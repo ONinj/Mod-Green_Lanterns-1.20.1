@@ -92,7 +92,7 @@ public final class Arautos {
         return t != null && anel == t.corps();
     }
 
-    static CompoundTag tag(ServerPlayer p) {
+    public static CompoundTag tag(ServerPlayer p) {
         CompoundTag t = p.getPersistentData();
         if (!t.contains("lanterna_arauto")) t.put("lanterna_arauto", new CompoundTag());
         return t.getCompound("lanterna_arauto");

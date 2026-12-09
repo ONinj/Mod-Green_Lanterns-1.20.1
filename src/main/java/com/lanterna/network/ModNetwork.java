@@ -391,6 +391,18 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.arauto.Corpo.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.Corpo::encode).decoder(com.lanterna.arauto.Corpo::decode)
                 .consumerMainThread(com.lanterna.arauto.Corpo::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.Possessao.Estado.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.Possessao.Estado::encode).decoder(com.lanterna.arauto.Possessao.Estado::decode)
+                .consumerMainThread(com.lanterna.arauto.Possessao.Estado::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.Possessao.Escondido.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.Possessao.Escondido::encode).decoder(com.lanterna.arauto.Possessao.Escondido::decode)
+                .consumerMainThread(com.lanterna.arauto.Possessao.Escondido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.Possessao.Comando.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.arauto.Possessao.Comando::encode).decoder(com.lanterna.arauto.Possessao.Comando::decode)
+                .consumerMainThread(com.lanterna.arauto.Possessao.Comando::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.arauto.Possessao.Controle.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.arauto.Possessao.Controle::encode).decoder(com.lanterna.arauto.Possessao.Controle::decode)
+                .consumerMainThread(com.lanterna.arauto.Possessao.Controle::handle).add();
         CHANNEL.messageBuilder(com.lanterna.space.Hiperespaco.Juntos.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.space.Hiperespaco.Juntos::encode).decoder(com.lanterna.space.Hiperespaco.Juntos::decode)
                 .consumerMainThread(com.lanterna.space.Hiperespaco.Juntos::handle).add();

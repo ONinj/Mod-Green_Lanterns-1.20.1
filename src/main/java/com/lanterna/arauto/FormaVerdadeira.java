@@ -39,7 +39,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FormaVerdadeira {
     public static final int DURA = 60 * 20, ESPERA = 120 * 20;
-    public static final int[] ESPERA_PODER = {0, 8 * 20, 14 * 20, 22 * 20};
+    public static final int[] ESPERA_PODER = {0, 8 * 20, 14 * 20, 180 * 20};
     /** O tamanho da forma verdadeira (vezes o tamanho escolhido no Alt+B). */
     public static final float TAM = 2.2f;
     private static final UUID VIDA = UUID.fromString("6f1d7a52-3c1e-4a7b-9d1e-1a2b3c4d5e01"), DANO = UUID.fromString("6f1d7a52-3c1e-4a7b-9d1e-1a2b3c4d5e02"),
@@ -209,7 +209,18 @@ public final class FormaVerdadeira {
             Arautos.tag(p).putLong("v_espera3", 0);
             return;
         }
-        prender(p, alvo, l, cor, 100, 3.5f, true);
+        // 1.9.1: os tentáculos agarram e, ao encostar, o Arauto entra no corpo do alvo (jogador ou mob)
+        String e = ativa(p);
+        prender(p, alvo, l, cor, 12, 0, false);
+        Arautos.tag(p).putLong("v_espera3", l.getGameTime() + Possessao.DURA + Possessao.ESPERA);
+        depois(12, () -> {
+            boolean ok = p.isAlive() && alvo.isAlive() && alvo.distanceToSqr(p) <= 30 * 30 && Possessao.comecar(p, alvo, e == null ? "amarelo" : e, cor);
+            com.lanterna.LanternaMod.LOGGER.debug("Possessão de {} em {}: {}", p.getName().getString(), alvo.getName().getString(), ok);
+            if (!ok) {
+                Arautos.tag(p).putLong("v_espera3", l.getGameTime() + 20 * 20);
+                EscolhaArauto.enviar(p);
+            }
+        });
     }
 
     /** Prende o alvo com tentáculos por "ticks"; a cada meio segundo tira "dano" e (se cura) devolve a quem prendeu. */
@@ -220,7 +231,7 @@ public final class FormaVerdadeira {
             if (!alvo.isAlive() || !quem.isAlive() || alvo.distanceToSqr(quem) > 40 * 40) return;
             alvo.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 6));
             alvo.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 15, 1));
-            if (alvo.hurt(l.damageSources().indirectMagic(quem, quem), dano) && cura) quem.heal(dano * 0.6f);
+            if (dano > 0 && alvo.hurt(l.damageSources().indirectMagic(quem, quem), dano) && cura) quem.heal(dano * 0.6f);
         });
     }
 
