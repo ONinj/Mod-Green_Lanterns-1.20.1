@@ -77,7 +77,7 @@ public final class QuedaMedo {
         BlockPos b = QuedaDeOa.bateria();
         return switch (id) {
             case "medo_15" -> m(id, Objective.of(Type.FONTE, "medo:oa_guardioes", 1, "oa", b), "medo_16");
-            case "medo_16" -> m(id, Objective.of(Type.FONTE, "medo:oa_drenou", 1, "oa", b), null);
+            case "medo_16" -> m(id, Objective.of(Type.FONTE, "medo:oa_drenou", 1, "oa", b), "medo_17");
             default -> null;
         };
     }

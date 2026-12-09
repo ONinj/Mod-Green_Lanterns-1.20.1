@@ -6600,6 +6600,64 @@ public final class DevAutoTest {
         sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 0, 0);
     }
 
+    /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
+    private static void sceneMedo4() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring yellow"); cmd("gamemode survival"); cmd("effect give @s minecraft:resistance 99999 4 true"); cmd("effect give @s minecraft:regeneration 99999 4 true"); });
+        at(20, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.parallax.NoiteFinal.zerar(sp);
+            com.lanterna.necron.SagaNecron.tag(sp).putString("origem", "green");
+            com.lanterna.arauto.EscolhaArauto.definir(sp, "amarelo", "pleno");
+            for (int i = 1; i <= 16; i++) d.finish("medo_" + i);
+            com.lanterna.mission.MissionManager.start(sp, "medo_17");
+            var c = com.lanterna.terra.TerraSite.centro;
+            var l = sp.server.overworld();
+            int x = c == null ? 0 : c.getX() + 8, z = c == null ? 0 : c.getZ() + 8;
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 135, 0);
+            LanternaMod.LOGGER.info("AUTOTEST G medo4 inicio: missoes={} centro={}", d.active().keySet(), c);
+        }));
+        for (int o = 1; o <= 3; o++) {
+            final int oo = o;
+            at(80, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); shot("medo4_onda_" + oo); });
+            at(5, () -> server(sp -> {
+                int n = 0;
+                for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(170), x -> x.getTags().contains("lanterna_hora_zero"))) {
+                    LanternaMod.LOGGER.info("AUTOTEST G medo4 onda {} {} vida={}", oo, e.getCustomName() == null ? "?" : e.getCustomName().getString(), e.getMaxHealth());
+                    e.kill(); n++;
+                }
+                LanternaMod.LOGGER.info("AUTOTEST G medo4 onda {}: {} lanternas", oo, n);
+            }));
+        }
+        at(60, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G medo4 hora zero: missoes={}", com.lanterna.mission.MissionManager.data(sp).active().keySet())));
+        at(80, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); shot("medo4_noite"); });
+        at(5, () -> server(sp -> {
+            LanternaMod.LOGGER.info("AUTOTEST G medo4 noite: tempo={} ciclo={}", sp.server.overworld().getDayTime(), sp.server.overworld().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT));
+            sp.teleportTo(sp.getX(), 310, sp.getZ());
+        }));
+        at(60, () -> shot("medo4_sol"));
+        at(5, () -> server(sp -> {
+            LanternaMod.LOGGER.info("AUTOTEST G medo4 sol: missoes={} tempo={} ciclo={}", com.lanterna.mission.MissionManager.data(sp).active().keySet(), sp.server.overworld().getDayTime(), sp.server.overworld().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT));
+            sp.teleportTo(sp.getX(), sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sp.getBlockX(), sp.getBlockZ()) + 1, sp.getZ());
+        }));
+        at(20, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); cmd("lantern parallax escolher redencao"); });
+        at(120, () -> shot("medo4_redencao"));
+        at(150, () -> server(sp -> {
+            LanternaMod.LOGGER.info("AUTOTEST G medo4 redencao: final={} arauto={} anel={}", com.lanterna.parallax.NoiteFinal.final_(sp),
+                    com.lanterna.arauto.PoderesArauto.arautoDe(sp, "amarelo"), com.lanterna.power.EquipmentHelper.ring(sp).getTag());
+            com.lanterna.necron.SagaNecron.tag(sp).putBoolean("medo_escolha", true);
+            com.lanterna.necron.SagaNecron.tag(sp).remove("medo_final");
+            com.lanterna.arauto.EscolhaArauto.definir(sp, "amarelo", "pleno");
+        }));
+        at(10, () -> cmd("lantern parallax escolher dominar"));
+        at(100, () -> shot("medo4_dominio"));
+        at(140, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G medo4 dominar: final={} dominou={} arauto={}", com.lanterna.parallax.NoiteFinal.final_(sp),
+                com.lanterna.parallax.NoiteFinal.dominou(sp.server), com.lanterna.arauto.PoderesArauto.arautoDe(sp, "amarelo"))));
+    }
+
     /** 2.5.0: linha 2, a Queda de Oa. */
     private static void sceneMedo3() {
         Minecraft mc = Minecraft.getInstance();
@@ -12311,6 +12369,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("medo")) sceneMedo();
         else if (ENABLED && SCENE.equals("medo2")) sceneMedo2();
         else if (ENABLED && SCENE.equals("medo3")) sceneMedo3();
+        else if (ENABLED && SCENE.equals("medo4")) sceneMedo4();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

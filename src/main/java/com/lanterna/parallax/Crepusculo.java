@@ -78,6 +78,7 @@ public final class Crepusculo {
                 int n;
                 try { n = Integer.parseInt(id.substring(5)); } catch (NumberFormatException e) { yield null; }
                 if (n == 15 || n == 16) yield QuedaMedo.mission(id);
+                if (n == 17 || n == 18) yield NoiteFinal.mission(id);
                 if (n < 9 || n >= 9 + TROPAS.length) yield null;
                 String tr = TROPAS[n - 9];
                 PlanetLore pl = PlanetLore.byCorps(LanternaMod.id(tr));
