@@ -197,3 +197,29 @@ Necron segue a linha 2; os outros, a linha do herói).
   corrompido que já a destruiu não recebe de novo a missão de destruí-la.
 - **Servidor misto** (uns na linha do mal, outros na do bem): a luta final dos heróis é contra o **jogador**
   corrompido, não contra um NPC.
+
+## Decisões do dono (9/12, parte 2)
+
+- **Nível mínimo por ponto da história:** começo da saga inicial 20; saga do Necron 70; saga do Parallax 90.
+- **Corrompido offline na luta final:** os heróis enfrentam um **eco** dele (NPC com a pele do jogador na forma do
+  Parallax e os poderes dele). A luta **vale de verdade** (é a purificação). Quando ele entra, fica sabendo que perdeu.
+  Mesmo derrotado, continua podendo fazer tudo o que faria se tivesse vencido (destruir Baterias etc.), sem recomeçar
+  a história; os planetas e as Tropas continuam de pé como estão.
+- **Consumir planetas (Parallax corrompido, 100%+ e na Forma Verdadeira):** perto de um planeta (sem a hitbox entrar
+  nele), uma cutscene: só a **cabeça do Parallax** (referência: o filme de 2011, o dono vai mandar imagem) e o resto do
+  corpo é **fumaça preta**, que envolve o planeta, ele encolhe até sumir e o jogador volta à forma dele. O planeta
+  **deixa de existir no servidor**.
+  - Não podem ser consumidos: a **Terra**, os **planetas das Tropas** e os **planetas dos lendários**.
+  - Todos os outros podem, até os com escudo/guilda.
+  - Tempo: **5 s**; planeta de guilda ou de Tropa: **10 s**, e na cutscene os Lanternas dele (pequeninos, na escala
+    real) saem e atiram lasers, sem efeito.
+- **Reconstruir uma Bateria quebrada (pelas guildas):**
+  - As guildas coletam **essências de cada emoção** (mineração dos planetas conquistados etc.), de qualquer cor,
+    não importa a Tropa do jogador. A essência da própria cor também serve para criar guerreiros/defensores.
+  - Compactação no estilo do Red Matter (ProjectE): **9 → 1**, cinco vezes, até o **bloco maciço** da emoção
+    (o nome é a emoção: "Medo", "Vontade", "Raiva"...). Com máquinas/mecanismos em 3D para compactar.
+  - A Bateria quebrada tem **modelo 3D próprio**: o bojo de cima faltando, o vidro do meio partido, toda apagada, e
+    um **encaixe** dentro do vidro quebrado. Botão direito com o bloco maciço: ele aparece no encaixe, cutscene da
+    Bateria se refazendo, e ela volta ao normal. Não precisa defender.
+- **Planetas de remanescentes:** sem número fixo; ao andar pelo universo, mais ou menos **2 a cada 10** planetas são
+  de remanescentes de alguma das Tropas que caíram (qual Tropa é aleatório).
