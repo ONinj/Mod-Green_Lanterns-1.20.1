@@ -357,9 +357,9 @@ public class RaceEntity extends AbstractVillager implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (race() == Race.GUARDIAO && !getTags().contains(com.lanterna.parallax.Confronto.CHEFE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (race() == Race.GUARDIAO && !getTags().contains(com.lanterna.parallax.QuedaMedo.CHEFE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         // 1.7.0: o Dario do Confronto (saga do Parallax) é um chefe: leva dano mesmo tendo papel
-        if (!role().isEmpty() && !getTags().contains(com.lanterna.parallax.Confronto.CHEFE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!role().isEmpty() && !getTags().contains(com.lanterna.parallax.Confronto.CHEFE) && !getTags().contains(com.lanterna.parallax.QuedaMedo.CHEFE) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             // Líderes e instrutores não morrem (são da história)
             if (source.getEntity() instanceof Player p && !level().isClientSide) {
                 p.displayClientMessage(Component.translatable("message.lanterna.leader_unharmed"), true);

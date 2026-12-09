@@ -62,6 +62,8 @@ import java.util.UUID;
 public final class QuedaMedo {
     public static final String CAIU = "medo:oa_caiu";
     static final String TAG = "lanterna_queda_medo";
+    /** Os Guardiões desta batalha levam dano e morrem de verdade. */
+    public static final String CHEFE = "lanterna_guardiao_chefe";
     static final int VIDA_GUARDIAO = 260, LANTERNAS = 8, DRENAR = 60, RAIO = 20, LONGE = 140;
     /** Etapa da batalha de cada jogador: 0 = Lanternas, 1..3 = Guardião n, 4 = vencida. */
     private static final Map<UUID, Integer> ETAPA = new HashMap<>();
@@ -213,7 +215,7 @@ public final class QuedaMedo {
         g.setNoGravity(true);
         g.addTag(TAG);
         g.addTag(marca(p));
-        g.addTag(Confronto.CHEFE);
+        g.addTag(CHEFE);
         var vida = g.getAttribute(Attributes.MAX_HEALTH);
         if (vida != null) vida.setBaseValue(VIDA_GUARDIAO);
         g.setHealth(VIDA_GUARDIAO);
