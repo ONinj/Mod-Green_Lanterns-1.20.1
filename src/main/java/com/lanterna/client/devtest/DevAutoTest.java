@@ -6496,7 +6496,7 @@ public final class DevAutoTest {
             com.lanterna.arauto.Fusao.fundir(sp, "amarelo");
             glog("fusao: fundido=" + com.lanterna.arauto.Fusao.fundido(sp, "amarelo"));
         }));
-        at(1400, () -> server(sp -> glog("fusao: 70s depois forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp))));
+        at(100, () -> server(sp -> glog("fusao: 5s depois forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp))));
         at(5, () -> server(sp -> {
             com.lanterna.arauto.FormaVerdadeira.terminar(sp);
             com.lanterna.arauto.Fusao.soltarBebe(sp, sp, "amarelo");

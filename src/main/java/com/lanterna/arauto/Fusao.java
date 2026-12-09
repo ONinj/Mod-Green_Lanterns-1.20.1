@@ -179,11 +179,6 @@ public final class Fusao {
             CompoundTag t = Arautos.tag(q);
             String k = "bebe_perto_" + tr.nome;
             if (q.isSpectator() || q.position().distanceTo(v) > 40) { t.remove(k); continue; }
-            if (PoderesArauto.entidadeDe(q) != null) {
-                if (!t.contains(k)) q.displayClientMessage(Component.translatable("fusao.lanterna.ja_tem").withStyle(ChatFormatting.GRAY), true);
-                t.putInt(k, 0);
-                continue;
-            }
             int n = t.getInt(k) + 2;
             t.putInt(k, n);
             q.displayClientMessage(Component.translatable("fusao.lanterna.bebe_perto", Arautos.entidade(tr.nome)).withStyle(st -> st.withColor(tr.cor)), true);
