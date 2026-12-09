@@ -544,6 +544,8 @@ public final class CenaMundo {
                     new Legenda(250, 330, "necron.lanterna.c4_epilogo_1")};
             case "espectro" -> new Legenda[]{new Legenda(52, 108, "necron.lanterna.espectro_fala")};
             case "parallax" -> new Legenda[]{new Legenda(70, 190, "necron.lanterna.parallax_1")};
+            case "parallax_medo" -> new Legenda[]{new Legenda(20, 100, "medo.lanterna.fusao_1"), new Legenda(110, 180, "medo.lanterna.fusao_2"),
+                    new Legenda(188, 236, "medo.lanterna.fusao_3")};
             case "parallax_anel" -> new Legenda[]{new Legenda(40, 116, "necron.lanterna.c4_epilogo_3")};
             case "parallax_fuga" -> new Legenda[]{new Legenda(20, 95, "parallax.lanterna.fuga_1"), new Legenda(105, 185, "parallax.lanterna.fuga_2"),
                     new Legenda(198, 268, "parallax.lanterna.fuga_3")};

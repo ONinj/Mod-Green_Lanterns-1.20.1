@@ -90,8 +90,8 @@ public final class LinhaMedo {
             case "medo_2" -> m(id, Objective.of(Type.FONTE, "medo:purificado", 1, null, null), "medo_3");
             case "medo_3" -> m(id, Objective.of(Type.FONTE, "medo:aurora", 1, "earth", c), "medo_4");
             case "medo_4" -> m(id, Objective.of(Type.FONTE, "medo:cidade", 1, "earth", c), "medo_5");
-            case "medo_5" -> m(id, Objective.of(Type.FONTE, "medo:guardiao", 1, "earth", c), null);
-            default -> null;
+            case "medo_5" -> m(id, Objective.of(Type.FONTE, "medo:guardiao", 1, "earth", c), "medo_6");
+            default -> Crepusculo.mission(id);
         };
     }
 
@@ -141,7 +141,7 @@ public final class LinhaMedo {
             if (d.isActive("medo_4") && emAurora(p, R) && p.tickCount % 200 == 11)
                 p.displayClientMessage(Component.translatable("medo.lanterna.dica_cidade").withStyle(ChatFormatting.GOLD), true);
         }
-        if (d.isActive("medo_4") || d.isActive("medo_5")) carga(p);
+        if (d.isActive("medo_4") || d.isActive("medo_5") || d.isActive("medo_6") || d.isActive("medo_7")) carga(p);
     }
 
     @SubscribeEvent
@@ -453,6 +453,7 @@ public final class LinhaMedo {
         AGENDA.remove(p.getUUID());
         CIDADE.remove(p.getUUID());
         LoreWorldData.get(p.server).resetSite(RUINAS);
+        Crepusculo.zerar(p);
     }
 
     private LinhaMedo() {}

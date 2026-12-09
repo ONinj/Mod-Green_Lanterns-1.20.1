@@ -6591,6 +6591,60 @@ public final class DevAutoTest {
     }
 
 
+    private static void irPlaneta(net.minecraft.server.level.ServerPlayer sp, String planeta, int dx, int dz) {
+        var l = sp.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, LanternaMod.id(planeta)));
+        if (l == null) { LanternaMod.LOGGER.info("AUTOTEST G sem planeta {}", planeta); return; }
+        var h = com.lanterna.lore.PlanetLore.HUB;
+        int x = h.getX() + dx, z = h.getZ() + dz;
+        l.getChunk(x >> 4, z >> 4);
+        sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 0, 0);
+    }
+
+    /** 2.4.0: linha 2, O Vazio, A Libertação e o Crepúsculo. */
+    private static void sceneMedo2() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring yellow"); cmd("gamemode survival"); cmd("effect give @s minecraft:resistance 99999 10 true"); });
+        at(20, () -> server(sp -> {
+            var t = com.lanterna.necron.SagaNecron.tag(sp);
+            t.putString("proxima_saga", "corrompido"); t.putBoolean(com.lanterna.parallax.LinhaMedo.COMECOU, true);
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.parallax.LinhaMedo.zerar(sp);
+            t.putBoolean(com.lanterna.parallax.LinhaMedo.COMECOU, true);
+            com.lanterna.arauto.EscolhaArauto.remover(sp, "amarelo");
+            for (int i = 1; i <= 5; i++) d.finish("medo_" + i);
+            com.lanterna.mission.MissionManager.start(sp, "medo_6");
+            d.setProgress("medo_6", 0, 24);
+            LanternaMod.LOGGER.info("AUTOTEST G medo2 inicio: missoes={}", d.active().keySet());
+            var l = sp.serverLevel();
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            z.moveTo(sp.getX() + 2, sp.getY(), sp.getZ(), 0, 0); l.addFreshEntity(z);
+            z.hurt(sp.damageSources().playerAttack(sp), 1000);
+        }));
+        at(40, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo2 vazio: missoes={}", d.active().keySet());
+            irPlaneta(sp, "korugar", 6, 6);
+        }));
+        at(80, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G medo2 korugar: missoes={}", com.lanterna.mission.MissionManager.data(sp).active().keySet())));
+        at(400, () -> shot("medo2_1_libertar"));
+        at(560, () -> shot("medo2_2_fusao"));
+        at(400, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            LanternaMod.LOGGER.info("AUTOTEST G medo2 libertou: missoes={} arauto={} anel={}", d.active().keySet(),
+                    com.lanterna.arauto.PoderesArauto.arautoDe(sp, "amarelo"), r.corps());
+            irPlaneta(sp, "ysmault", 6, 6);
+        }));
+        at(500, () -> shot("medo2_3_drenar"));
+        at(500, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo2 drenou: missoes={} vermelha={}", d.active().keySet(),
+                    com.lanterna.parallax.Crepusculo.drenada(sp.server, "red"));
+        }));
+    }
+
     /** 2.3.0: a abertura da linha 2 (Eu Sou o Medo). */
     private static void sceneMedo() {
         Minecraft mc = Minecraft.getInstance();
@@ -12200,6 +12254,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("aura")) sceneAuraArauto();
         else if (ENABLED && SCENE.equals("chegada")) sceneChegada();
         else if (ENABLED && SCENE.equals("medo")) sceneMedo();
+        else if (ENABLED && SCENE.equals("medo2")) sceneMedo2();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

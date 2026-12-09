@@ -86,7 +86,7 @@ public final class PoderesArauto {
         return p.getUUID().equals(d.arauto(tropa)) && ArautoDados.CONFIANCA.equals(d.modo(tropa));
     }
 
-    static boolean arautoDe(ServerPlayer p, String tropa) { return p.getUUID().equals(Arautos.dados(p).arauto(tropa)); }
+    public static boolean arautoDe(ServerPlayer p, String tropa) { return p.getUUID().equals(Arautos.dados(p).arauto(tropa)); }
 
     // ===================== o tick (de Arautos.tick) =====================
 
