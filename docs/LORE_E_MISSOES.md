@@ -2318,3 +2318,9 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - Os tentáculos agarram o alvo (jogador ou mob, até 24 blocos); o corpo de quem possui some e ele vê pelos olhos do alvo e controla o corpo dele (andar, pular, olhar, bater, trocar o item da mão) por 60 s. Espera de 3 min, contada depois que acaba.
 - A vítima não abre inventário, não joga itens, não bate nem usa itens; aperta ESPAÇO para resistir (cada aperto tira meio segundo).
 - Quem foi possuído fica imune a possessões por 30 min. Acaba se um dos dois morrer, sair ou mudar de mundo.
+
+## 1.9.2: O Açougueiro, o laser transformado e o desempenho da Dimensão
+- Provas do Açougueiro (Campos da Fúria): pisar no centro da Arena do Sangue, subir ao topo da Fonte da Vingança e vencer a Fúria do Açougueiro.
+- Forma Verdadeira do Açougueiro, com poderes tirados dos quadrinhos (os Lanternas Vermelhos vomitam sangue fervendo; o Açougueiro é a fúria, um touro de chifres que vive da raiva dos outros): Vômito de Sangue (Alt+X, 8 s), Investida do Açougueiro (Alt+C, 12 s), Contágio da Fúria (Alt+V, 35 s: os mobs em volta se atacam entre si; jogadores ficam com o sangue fervendo).
+- Transformado, o laser do punho sai da boca da criatura, grosso conforme o tamanho dela, e ela ruge ao disparar.
+- Desempenho: as entidades com pele eram desenhadas em milhares de envios pequenos à placa de vídeo por quadro (5 FPS na Dimensão). Agora vão de uma vez, e as distantes ou fora da tela usam menos detalhe ou nem são desenhadas.

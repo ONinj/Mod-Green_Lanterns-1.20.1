@@ -48,6 +48,7 @@ public final class ArautoHud {
 
     /** 1.9.0: o ícone dos três poderes da forma verdadeira (por enquanto, os do Parallax; as outras usam estes até ganharem os seus). */
     static ItemStack poderVerdadeiro(int tropa, int n) {
+        if (tropa == Tropa.VERMELHO.ordinal()) return new ItemStack(switch (n) { case 1 -> Items.FIRE_CHARGE; case 2 -> Items.NETHERITE_AXE; default -> Items.REDSTONE; });
         return new ItemStack(switch (n) { case 1 -> Items.GOAT_HORN; case 2 -> Items.POINTED_DRIPSTONE; default -> Items.SCULK_VEIN; });
     }
 
@@ -105,7 +106,8 @@ public final class ArautoHud {
         slot(g, x, y, icone(escolhida), KeyBindings.ARAUTO_ESCOLHER, cor, 0, false, true, false);
         int x2 = x + SLOT + GAP;
         boolean vd = verdadeira >= 0;
-        int[] ev = com.lanterna.arauto.FormaVerdadeira.ESPERA_PODER;
+        String vn = vd ? Tropa.values()[verdadeira].nome : "";
+        int[] ev = {0, com.lanterna.arauto.FormaVerdadeira.espera(vn, 1), com.lanterna.arauto.FormaVerdadeira.espera(vn, 2), com.lanterna.arauto.FormaVerdadeira.espera(vn, 3)};
         if (vd) {
             // 1.9.0: na forma verdadeira, X, C e V são os três poderes dela
             slot(g, x2, y, poderVerdadeiro(verdadeira, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), ev[1]), false, false, false);

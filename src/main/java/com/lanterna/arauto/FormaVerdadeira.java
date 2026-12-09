@@ -142,18 +142,108 @@ public final class FormaVerdadeira {
             p.displayClientMessage(Component.translatable("arauto.lanterna.espera", Component.translatable("verdadeira.lanterna.poder." + e + "." + n), (falta + 19) / 20).withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        t.putLong("v_espera" + n, agora + ESPERA_PODER[n]);
+        t.putLong("v_espera" + n, agora + espera(e, n));
         Tropa tr = Arautos.tropa(e);
         int cor = tr == null ? 0xFFFFFF : tr.cor;
         ServerLevel l = p.serverLevel();
         p.displayClientMessage(Component.translatable("verdadeira.lanterna.poder." + e + "." + n).withStyle(s -> s.withColor(cor).withBold(true)), true);
         PoderesArauto.acaoForma(p, n == 2 ? 2 : 1);
-        switch (n) {
+        if (e.equals("vermelho")) {
+            switch (n) {
+                case 1 -> vomito(p, l, cor, 14, 6);
+                case 2 -> investida(p, l, cor, 22);
+                default -> contagio(p, l, cor, 16, 200);
+            }
+        } else switch (n) {
             case 1 -> grito(p, l, cor, 16, 18);
             case 2 -> garras(p, l, cor);
             default -> possessao(p, l, cor);
         }
         EscolhaArauto.enviar(p);
+    }
+
+    /** A espera de cada poder da Forma Verdadeira, por entidade. */
+    public static int espera(String e, int n) {
+        if ("vermelho".equals(e)) return new int[]{0, 8 * 20, 12 * 20, 35 * 20}[n];
+        return ESPERA_PODER[n];
+    }
+
+    // ===================== o Açougueiro (a Fúria) =====================
+
+    /**
+     * Vômito de Sangue: como os Lanternas Vermelhos, o Açougueiro cospe o sangue fervendo da fúria (plasma vermelho que
+     * queima como napalm), num jorro de 14 blocos que dura 1,5 s.
+     */
+    /** De onde sai o que a criatura cospe: a boca dela (na forma verdadeira do jogador ou no corpo da Sombra), ou os olhos. */
+    static Vec3 boca(LivingEntity quem) {
+        float tam = 0;
+        if (quem instanceof ServerPlayer sp && ativa(sp) != null) tam = EscolhaArauto.tamanho(sp) * TAM;
+        else if (quem.getTags().contains(com.lanterna.proibido.Provas.SOMBRA)) tam = 1.8f;
+        if (tam <= 0) return quem.getEyePosition().subtract(0, 0.25, 0).add(quem.getLookAngle().scale(0.6));
+        return quem.position().add(0, 2.0 * tam, 0).add(quem.getLookAngle().scale(1.2 * tam));
+    }
+
+    public static void vomito(LivingEntity quem, ServerLevel l, int cor, double alcance, float dano) {
+        l.playSound(null, quem.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.6f, 0.5f);
+        for (int k = 0; k < 6; k++) depois(k * 5, () -> {
+            if (!quem.isAlive()) return;
+            Vec3 olho = boca(quem), olhar = quem.getLookAngle();
+            Efeito.mandar(l, Efeito.CHAMAS, olho, olhar, cor, (float) alcance, 16, quem.getId(), -1);
+            l.playSound(null, quem.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1f, 0.5f);
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(alcance), x -> x != quem && x.isAlive())) {
+                Vec3 d = m.position().add(0, m.getBbHeight() / 2, 0).subtract(olho);
+                if (d.length() > alcance || d.normalize().dot(olhar) < 0.8) continue;
+                m.hurt(l.damageSources().indirectMagic(quem, quem), dano);
+                m.setSecondsOnFire(6);
+                m.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
+            }
+        });
+    }
+
+    /** Investida do Açougueiro: dispara para a frente como um touro enfurecido, chifrando e arremessando quem estiver no caminho. */
+    public static void investida(LivingEntity quem, ServerLevel l, int cor, float dano) {
+        Vec3 f = quem.getLookAngle().multiply(1, 0, 1).normalize();
+        Efeito.mandar(l, Efeito.RASTRO, quem.position(), f, cor, 1.2f, 22, quem.getId(), -1);
+        l.playSound(null, quem.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.7f);
+        java.util.Set<Integer> ja = new java.util.HashSet<>();
+        for (int k = 0; k < 12; k++) { int kk = k; depois(k, () -> {
+            if (!quem.isAlive()) return;
+            quem.setDeltaMovement(f.x * 1.5, Math.min(quem.getDeltaMovement().y, 0.05), f.z * 1.5);
+            quem.hurtMarked = true;
+            quem.fallDistance = 0;
+            for (LivingEntity m : l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(1.8), x -> x != quem && x.isAlive())) {
+                if (!ja.add(m.getId())) continue;
+                m.hurt(l.damageSources().indirectMagic(quem, quem), dano);
+                m.push(f.x * 2.2, 0.9, f.z * 2.2);
+                m.hurtMarked = true;
+                Efeito.mandar(l, Efeito.IMPACTO, m.position(), cor, 2.5f, 12);
+                l.playSound(null, m.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.5f, 0.6f);
+            }
+            if (kk == 11) { Efeito.mandar(l, Efeito.ONDA, chao(l, quem.position()), cor, 6, 18); quem.setDeltaMovement(Vec3.ZERO); quem.hurtMarked = true; }
+        }); }
+    }
+
+    /**
+     * Contágio da Fúria: o Açougueiro vive da raiva dos outros. Num raio de 16 blocos, os mobs perdem o controle e se
+     * atacam entre si; jogadores ficam com o sangue fervendo (dano aos poucos, a visão turva) por 10 s.
+     */
+    public static void contagio(LivingEntity quem, ServerLevel l, int cor, double raio, int ticks) {
+        Efeito.mandar(l, Efeito.ONDA, chao(l, quem.position()), cor, (float) raio, 30);
+        l.playSound(null, quem.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.8f, 1.4f);
+        var alvos = l.getEntitiesOfClass(LivingEntity.class, quem.getBoundingBox().inflate(raio), x -> x != quem && x.isAlive() && x.distanceToSqr(quem) <= raio * raio);
+        for (LivingEntity m : alvos) {
+            Efeito.mandar(l, Efeito.FURIA, m.position(), Vec3.ZERO, cor, Math.max(0.8f, m.getBbWidth()), ticks, -1, m.getId());
+            if (m instanceof Mob mob) {
+                LivingEntity outro = null; double melhor = 1e9;
+                for (LivingEntity o : alvos) if (o != m && !(o instanceof net.minecraft.world.entity.player.Player) && o.distanceToSqr(m) < melhor) { melhor = o.distanceToSqr(m); outro = o; }
+                if (outro != null) mob.setTarget(outro);
+                mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 1));
+                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1));
+            } else {
+                m.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.min(ticks, 140), 0));
+                for (int k = 20; k <= ticks; k += 20) depois(k, () -> { if (m.isAlive()) m.hurt(l.damageSources().indirectMagic(quem, quem), 2f); });
+            }
+        }
     }
 
     /** Grito do Pavor: um cone de 16 blocos na frente; fere, deixa lento e fraco, e quem é mob foge. */

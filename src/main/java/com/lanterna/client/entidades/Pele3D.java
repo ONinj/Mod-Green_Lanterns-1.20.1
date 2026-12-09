@@ -39,17 +39,42 @@ public final class Pele3D extends Luz3D {
 
     private static ResourceLocation tex(Tropa t, String parte) { return LanternaMod.id("textures/entity/pele/" + t.nome + "_" + parte + ".png"); }
 
+    /**
+     * 1.9.2: o lote. Antes, cada esfera e cada tubo pedia o seu tipo de desenho (pele, osso, membrana, brilho) ao jogo, e
+     * cada troca de tipo mandava o que havia para a placa de vídeo: milhares de envios pequenos por quadro, e o jogo
+     * travava em 5 FPS na Dimensão sem que a CPU ou a placa parecessem cheias. Agora cada tipo tem o seu próprio
+     * acumulador, e a entidade inteira vai de uma vez só (um envio por tipo) no fim.
+     */
+    private static final java.util.Map<RenderType, com.mojang.blaze3d.vertex.BufferBuilder> LOTES = new java.util.HashMap<>();
+    private static MultiBufferSource.BufferSource fonte;
+    private static final MultiBufferSource LOTE = tipo -> {
+        if (!LOTES.containsKey(tipo)) {
+            if (LOTES.size() > 64) { fonte().endBatch(); LOTES.clear(); fonte = null; }
+            LOTES.put(tipo, new com.mojang.blaze3d.vertex.BufferBuilder(1 << 16));
+        }
+        return fonte().getBuffer(tipo);
+    };
+    private static MultiBufferSource.BufferSource fonte() {
+        if (fonte == null) fonte = MultiBufferSource.immediateWithBuffers(LOTES, new com.mojang.blaze3d.vertex.BufferBuilder(1 << 12));
+        return fonte;
+    }
+
+    /** 1.9.2: quanto detalhe nas esferas e tubos (1 = tudo; menos para as entidades distantes). */
+    public static float detalhe = 1f;
+
     /** Desenha a entidade em carne. */
     public static void desenhar(Tropa t, PoseStack ps, MultiBufferSource buf, float tempo, int luz) {
-        CriaturasLuz.desenhar(t, new Pele3D(ps, buf, t, tempo, luz), tempo);
+        CriaturasLuz.desenhar(t, new Pele3D(ps, LOTE, t, tempo, luz), tempo);
+        fonte().endBatch();
     }
 
     /** 1.6.3: com o Animador (nado, rugido, bote); agora = o tempo do jogo. */
     public static void desenhar(Tropa t, PoseStack ps, MultiBufferSource buf, Animador an, float agora, int luz) {
         float tempo = an.tempo(agora);
-        Pele3D l = new Pele3D(ps, buf, t, tempo, luz);
+        Pele3D l = new Pele3D(ps, LOTE, t, tempo, luz);
         an.aplicar(l, agora);
         CriaturasLuz.desenhar(t, l, tempo);
+        fonte().endBatch();
     }
 
     private void vt(VertexConsumer vc, Matrix4f m, Matrix3f n, double x, double y, double z, double u, double v,
@@ -73,7 +98,7 @@ public final class Pele3D extends Luz3D {
         VertexConsumer vc = buf.getBuffer(tipo);
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
-        int lat = 12, lon = 20;
+        int lat = Math.max(6, Math.round(12 * detalhe)), lon = Math.max(8, Math.round(20 * detalhe));
         int ku = rep(Math.PI * 2 * Math.max(rx, rz)), kv = rep(Math.PI * ry);
         for (int i = 0; i < lat; i++) {
             double t0 = Math.PI * i / lat - Math.PI / 2, t1 = Math.PI * (i + 1) / lat - Math.PI / 2;
@@ -108,7 +133,7 @@ public final class Pele3D extends Luz3D {
         VertexConsumer vc = buf.getBuffer(tipo);
         Matrix4f m = ps.last().pose();
         Matrix3f n = ps.last().normal();
-        int lados = 16;
+        int lados = Math.max(6, Math.round(16 * detalhe));
         int ku = rep(Math.PI * 2 * Math.max(r0, r1));
         double kv = len / T;
         // a inclinação do cone entra na normal (a luz fica certa no chifre que afina)

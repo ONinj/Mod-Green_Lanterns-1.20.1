@@ -152,6 +152,85 @@ public final class EfeitosEnergia {
                     ps.popPose();
                 }
             }
+            case Efeito.CHAMAS -> {
+                // o jorro de sangue fervendo: gotas de plasma que saem da boca, se abrem no cone e caem com o peso
+                Vec3 d = new Vec3(e.dx(), e.dy(), e.dz());
+                if (d.lengthSqr() < 1e-6) d = new Vec3(0, 0, 1);
+                d = d.normalize();
+                Vec3 ref = Math.abs(d.y) < 0.95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+                Vec3 sx = d.cross(ref).normalize(), ux = sx.cross(d).normalize();
+                RandomSource rnd = RandomSource.create(a.semente);
+                int n = 80;
+                for (int k = 0; k < n; k++) {
+                    float atraso = rnd.nextFloat() * 0.35f;
+                    float u = (t - atraso) / 0.65f;
+                    float ang = rnd.nextFloat() * Mth.TWO_PI, abre = rnd.nextFloat() * 0.26f;
+                    float vel = 0.75f + rnd.nextFloat() * 0.35f;
+                    if (u <= 0 || u >= 1) continue;
+                    float dist = e.tam() * u * vel;
+                    Vec3 lado = sx.scale(Mth.cos(ang) * abre).add(ux.scale(Mth.sin(ang) * abre));
+                    Vec3 dirk = d.add(lado).normalize();
+                    Vec3 p = dirk.scale(dist).add(0, -0.9 * u * u * (1 + e.tam() / 14f), 0);
+                    Vec3 tras = dirk.scale(dist - 0.9f).add(0, -0.9 * (u - 0.06) * (u - 0.06) * (1 + e.tam() / 14f), 0);
+                    float tam = 0.3f + 1.1f * u;
+                    float quente = 1f - u;   // perto da boca é quase branco
+                    float rr = Mth.lerp(quente * 0.35f, r, 1f), gg = Mth.lerp(quente * 0.35f, g, 0.75f), bb = Mth.lerp(quente * 0.35f, b, 0.5f);
+                    espinho(vc, m, tras, p, tam * (1 + infla * 2), rr, gg, bb, alfa * (1 - u * u), rolar + k);
+                }
+                // o clarão na boca
+                anelEm(vc, m, d.scale(0.2), d, sx, ux, 0.35f + 0.1f * Mth.sin(agora * 1.3f), 0.3f, r, g, b, alfa * (1 - t), rolar * 3, 16);
+            }
+            case Efeito.RASTRO -> {
+                Entity de = e.de() >= 0 ? mc.level.getEntity(e.de()) : null;
+                Vec3 fim = de != null ? de.getPosition(mc.getFrameTime()).subtract(o) : new Vec3(e.dx(), 0, e.dz()).scale(14);
+                Vec3 d = fim.lengthSqr() < 1e-4 ? new Vec3(e.dx(), e.dy(), e.dz()) : fim.normalize();
+                if (d.lengthSqr() < 1e-6) d = new Vec3(0, 0, 1);
+                Vec3 ref = Math.abs(d.y) < 0.95 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
+                Vec3 sx = d.cross(ref).normalize(), ux = sx.cross(d).normalize();
+                double len = fim.length();
+                float some = t > 0.6f ? (1 - t) / 0.4f : 1f;
+                // anéis de choque deixados pelo caminho, que se abrem e somem
+                for (double k = 0.5; k < len; k += 1.4) {
+                    float idade = (float) (1 - k / Math.max(1, len));
+                    anelEm(vc, m, d.scale(k).add(0, 1.0, 0), d, sx, ux, 0.7f + idade * 1.4f, 0.25f, r, g, b, alfa * some * (1 - idade * 0.7f), rolar + (float) k, 20);
+                }
+                // as listras de velocidade
+                RandomSource rnd = RandomSource.create(a.semente);
+                for (int k = 0; k < 10; k++) {
+                    float ang = rnd.nextFloat() * Mth.TWO_PI, rd = 0.6f + rnd.nextFloat() * 0.8f;
+                    Vec3 off = sx.scale(Mth.cos(ang) * rd).add(ux.scale(Mth.sin(ang) * rd)).add(0, 1.0, 0);
+                    double ini = Math.max(0, len - 3 - rnd.nextFloat() * 5);
+                    espinho(vc, m, d.scale(ini).add(off), d.scale(len).add(off), 0.08f, r, g, b, alfa * some * 0.8f, rolar);
+                }
+                // os chifres de energia na frente
+                if (de != null && t < 0.75f) {
+                    Vec3 frente = fim.add(d.scale(0.8)).add(0, de.getBbHeight() * 0.7, 0);
+                    espinho(vc, m, frente.add(sx.scale(0.5)), frente.add(d.scale(1.6)).add(sx.scale(1.1)).add(0, 0.8, 0), 0.28f, r, g, b, alfa, rolar);
+                    espinho(vc, m, frente.add(sx.scale(-0.5)), frente.add(d.scale(1.6)).add(sx.scale(-1.1)).add(0, 0.8, 0), 0.28f, r, g, b, alfa, rolar);
+                }
+            }
+            case Efeito.FURIA -> {
+                Entity ate = e.ate() >= 0 ? mc.level.getEntity(e.ate()) : null;
+                if (ate != null && ate.isAlive()) {
+                    Vec3 pe = ate.getPosition(mc.getFrameTime()).subtract(o);
+                    float h = ate.getBbHeight(), w = Math.max(0.5f, ate.getBbWidth());
+                    float entra = Math.min(1, t * 12), some = t > 0.9f ? (1 - t) / 0.1f : 1f;
+                    RandomSource rnd = RandomSource.create(a.semente);
+                    // labaredas de fúria subindo em volta do corpo
+                    for (int k = 0; k < 10; k++) {
+                        float ang = k * Mth.TWO_PI / 10 + rnd.nextFloat() * 0.3f + agora * 0.05f;
+                        float fl = 0.5f + 0.5f * Mth.sin(agora * (0.5f + rnd.nextFloat() * 0.4f) + k);
+                        float altura = h * (0.6f + 0.6f * fl) * entra;
+                        Vec3 base = pe.add(Mth.cos(ang) * w * 0.7, 0, Mth.sin(ang) * w * 0.7);
+                        espinho(vc, m, base, base.add(Mth.cos(ang) * 0.15, altura, Mth.sin(ang) * 0.15), 0.22f * w, r, g, b, alfa * some * (0.5f + 0.5f * fl), rolar + k);
+                    }
+                    ps.pushPose();
+                    ps.translate(pe.x, pe.y, pe.z);
+                    anel(vc, ps.last().pose(), w * 0.9f, 0, h * 0.25f * entra, r, g, b, alfa * some * 0.7f, rolar * 4, 16);
+                    disco(vc, ps.last().pose(), 0, w * 1.1f, 0.05f, r, g, b, alfa * some * 0.4f, rolar, 16);
+                    ps.popPose();
+                }
+            }
             default -> {}
         }
         ps.popPose();

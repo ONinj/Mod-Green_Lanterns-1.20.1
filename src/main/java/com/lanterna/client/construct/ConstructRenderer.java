@@ -218,6 +218,16 @@ public class ConstructRenderer extends EntityRenderer<ConstructEntity> {
                              float age, float alpha, Vec3 origin, LivingEntity owner, float pt) {
         Minecraft mc = Minecraft.getInstance();
         Vec3 start = owner != null ? (e.papel() == 1 ? CastAnim.maoOutra(owner, pt) : CastAnim.mao(owner, pt)) : origin;
+        // 1.9.2: transformado, o feixe sai da boca da criatura, mais grosso conforme o tamanho dela, e ela ruge ao disparar
+        float grosso = 1f;
+        if (owner != null) {
+            Vec3 boca = com.lanterna.client.entidades.FormaArautoCliente.boca(owner, pt);
+            if (boca != null) {
+                start = boca;
+                grosso = Mth.clamp(com.lanterna.client.entidades.FormaArautoCliente.tamanho(owner.getId()) * 2.2f, 1.5f, 9f);
+                if (age < 2) com.lanterna.client.entidades.FormaArautoCliente.bote(owner.getId());
+            }
+        }
         Vec3 endW = e.end();
         // Para quem atira, o fim é calculado aqui mesmo (sem esperar o servidor): o feixe gruda na mira
         if (owner != null && owner == mc.player) {
@@ -243,7 +253,7 @@ public class ConstructRenderer extends EntityRenderer<ConstructEntity> {
         Vec3 dir = d.scale(1 / len);
         double shown = len * Mth.clamp(age / 4f, 0, 1);   // o feixe "corre" até o alvo ao ligar
         Vec3 b = a.add(dir.scale(shown));
-        float w = 0.045f + 0.008f * Mth.sin(age * 1.7f) + 0.004f * Mth.sin(age * 5.3f);
+        float w = (0.045f + 0.008f * Mth.sin(age * 1.7f) + 0.004f * Mth.sin(age * 5.3f)) * grosso;
         EnergyShapes.tube(pose, glow, a, b, w * 3.2f, w * 3.6f, gc, 0.14f * alpha, 8);
         EnergyShapes.tube(pose, glow, a, b, w * 1.8f, w * 2f, gc, 0.3f * alpha, 8);
         EnergyShapes.tube(pose, body, a, b, w, w, color, 0.75f * alpha, 8);

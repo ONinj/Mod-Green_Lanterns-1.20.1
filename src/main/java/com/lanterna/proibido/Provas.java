@@ -55,7 +55,7 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Provas {
-    public static final Set<String> COM_PROVAS = Set.of("amarelo");
+    public static final Set<String> COM_PROVAS = Set.of("amarelo", "vermelho");
     public static final String SOMBRA = "lanterna_sombra";
     private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
 
@@ -142,8 +142,7 @@ public final class Provas {
             if (FonteDados.chamado(p, k) >= 1) continue;
             BlockPos lg = lugar(l, t, n);
             double hx = p.getX() - (lg.getX() + 0.5), hz = p.getZ() - (lg.getZ() + 0.5);
-            boolean chegou = n == 1 ? hx * hx + hz * hz < 16 && p.getY() > lg.getY() && p.getY() < lg.getY() + 8
-                    : hx * hx + hz * hz < 16 && p.getY() < lg.getY() - 6;
+            boolean chegou = chegou(t, n, hx * hx + hz * hz, p.getY() - lg.getY());
             if (!chegou) continue;
             FonteDados.chamado(p, k, 1);
             MissionManager.evaluate(p, MissionManager.data(p));
@@ -169,7 +168,8 @@ public final class Provas {
             if (!l.hasChunksAt(c.offset(-8, 0, -8), c.offset(8, 0, 8))) continue;
             // a altura certa, agora que o chão existe
             c = new BlockPos(c.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
-            if (n == 1) altar(l, c); else poco(l, c);
+            if (t == Tropa.VERMELHO) { if (n == 1) arena(l, c); else fonteVinganca(l, c); }
+            else if (n == 1) altar(l, c); else poco(l, c);
             d.numerar(k, c.getY());
             d.marcar(k);
             LanternaMod.LOGGER.info("Lanterna: prova {} {} construída em {}", t.nome, n, c);
@@ -226,6 +226,66 @@ public final class Provas {
         s(l, c.above(-fundo + 1), Blocks.SOUL_LANTERN.defaultBlockState());
     }
 
+    /** Chegou ao lugar n da prova? (h2 = distância na horizontal ao quadrado, dy = altura em relação ao chão do lugar) */
+    static boolean chegou(Tropa t, int n, double h2, double dy) {
+        if (t == Tropa.VERMELHO) return n == 1 ? h2 < 9 && dy > -0.5 && dy < 6 : h2 < 9 && dy > 15 && dy < 24;
+        return n == 1 ? h2 < 16 && dy > 0 && dy < 8 : h2 < 16 && dy < -6;
+    }
+
+    /** A Arena do Sangue (Açougueiro): um anel de muros de tijolo do Nether vermelho, mastros de carmesim com correntes e o centro de magma. */
+    private static void arena(ServerLevel l, BlockPos c) {
+        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 12.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = 1; y <= 9; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            for (int y = -3; y < 0; y++) s(l, b.above(y), Blocks.NETHERRACK.defaultBlockState());
+            if (r > 10.6) {
+                s(l, b, Blocks.RED_NETHER_BRICKS.defaultBlockState());
+                int alto = (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? 0 : 4;   // quatro portões
+                for (int y = 1; y <= alto; y++) s(l, b.above(y), y == alto ? Blocks.RED_NETHER_BRICK_WALL.defaultBlockState() : Blocks.RED_NETHER_BRICKS.defaultBlockState());
+            } else if (r < 2.2) s(l, b, Blocks.MAGMA_BLOCK.defaultBlockState());
+            else s(l, b, ((dx * 3 + dz * 5) & 7) == 0 ? Blocks.CRIMSON_NYLIUM.defaultBlockState()
+                    : (r < 4 ? Blocks.RED_CONCRETE.defaultBlockState() : Blocks.NETHER_BRICKS.defaultBlockState()));
+        }
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4 + Math.PI / 8;
+            BlockPos b = c.offset((int) Math.round(Math.cos(a) * 8), 0, (int) Math.round(Math.sin(a) * 8));
+            for (int y = 1; y <= 7; y++) s(l, b.above(y), Blocks.CRIMSON_STEM.defaultBlockState());
+            s(l, b.above(8), Blocks.SHROOMLIGHT.defaultBlockState());
+            for (int y = 4; y <= 6; y++) s(l, b.offset(0, y, 1), Blocks.CHAIN.defaultBlockState());
+        }
+        s(l, c.above(1), Blocks.RED_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 4)
+                .setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+    }
+
+    /** A Fonte da Vingança (Açougueiro): uma torre de 18 blocos, com a bacia de sangue fervendo (magma e vidro vermelho) no alto. */
+    private static void fonteVinganca(ServerLevel l, BlockPos c) {
+        int alto = 18;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 4.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = -2; y <= 0; y++) s(l, b.above(y), Blocks.BLACKSTONE.defaultBlockState());
+            for (int y = 1; y <= alto; y++) {
+                double ry = (y < 4 ? 4.2 : 2.6) + (y > alto - 3 ? 1.4 : 0);
+                if (r <= ry) s(l, b.above(y), r > ry - 1 ? ((y % 4 == 0) ? Blocks.CRIMSON_HYPHAE.defaultBlockState() : Blocks.RED_NETHER_BRICKS.defaultBlockState())
+                        : Blocks.NETHER_BRICKS.defaultBlockState());
+                else s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            }
+            for (int y = alto + 1; y <= alto + 6; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            if (r <= 4.0) s(l, b.above(alto + 1), r > 3.0 ? Blocks.RED_NETHER_BRICK_WALL.defaultBlockState()
+                    : (r < 1.5 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.RED_STAINED_GLASS.defaultBlockState()));
+        }
+        s(l, c.above(alto + 1), Blocks.AIR.defaultBlockState());
+        s(l, c.above(alto), Blocks.MAGMA_BLOCK.defaultBlockState());
+        // a escada pelo lado de fora, para quem não voa
+        for (int y = 1; y <= alto + 1; y++)
+            s(l, c.offset(0, y, y < 4 ? 5 : 3), Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        s(l, c.above(alto + 2), Blocks.RED_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 3)
+                .setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+    }
+
     // ===================== a Sombra (o chefe) =====================
 
     private static void sombra(ServerPlayer p, ServerLevel l, Tropa t) {
@@ -266,7 +326,7 @@ public final class Provas {
             if (t == null) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 0);
             ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
-                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : t == Tropa.VERMELHO ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
             barra.setProgress(m.getHealth() / m.getMaxHealth());
             for (ServerPlayer q : l.players()) {
                 if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
@@ -277,7 +337,12 @@ public final class Provas {
             if (m.tickCount % 120 >= 40) continue;
             Corpo.mandar(m, t.ordinal(), 0.36f, 1);
             m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
-            switch (vez) {
+            if (t == Tropa.VERMELHO) switch (vez) {
+                case 0 -> FormaVerdadeira.vomito(m, l, t.cor, 12, 3);
+                case 1 -> FormaVerdadeira.investida(m, l, t.cor, 12);
+                default -> FormaVerdadeira.contagio(m, l, t.cor, 12, 100);
+            }
+            else switch (vez) {
                 case 0 -> FormaVerdadeira.grito(m, l, t.cor, 14, 9);
                 case 1 -> FormaVerdadeira.rasgar(m, l, t.cor, 6, 11);
                 default -> FormaVerdadeira.prender(m, alvo, l, t.cor, 60, 2.5f, true);

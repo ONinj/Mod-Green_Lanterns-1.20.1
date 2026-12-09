@@ -123,6 +123,12 @@ public final class EntidadesBateria {
             float dt = Float.isNaN(x.ultimo) ? 0 : Math.max(0, Math.min(10, agora - x.ultimo));
             x.ultimo = agora;
             reagir(mc, x, pos, cam, agora, dt);
+            // 1.9.2: só desenha o que a câmera vê, e com menos detalhe quanto mais longe
+            double raio = 9 * x.escala;
+            double dist = pos.distanceTo(cam);
+            if (dist > mc.options.getEffectiveRenderDistance() * 16 + raio) continue;
+            if (!e.getFrustum().isVisible(new net.minecraft.world.phys.AABB(pos.x - raio, pos.y - raio, pos.z - raio, pos.x + raio, pos.y + raio * 1.5, pos.z + raio))) continue;
+            Pele3D.detalhe = dist > 90 ? 0.45f : dist > 45 ? 0.7f : 1f;
             ps.pushPose();
             ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
             // o corpo vira para quem está perto (olhar 0..1)
@@ -133,6 +139,7 @@ public final class EntidadesBateria {
             if (x.pele) Pele3D.desenhar(x.t, ps, buf, x.an, agora, luz(mc.level, pos));
             else CriaturasLuz.desenharLuz(x.t, ps, buf, x.an, agora);
             ps.popPose();
+            Pele3D.detalhe = 1f;
         }
         buf.endBatch();
     }

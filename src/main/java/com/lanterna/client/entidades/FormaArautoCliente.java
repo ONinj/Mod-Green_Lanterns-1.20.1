@@ -59,6 +59,27 @@ public final class FormaArautoCliente {
 
     public static float tamanho(int id) { return TAMANHO.getOrDefault(id, 1f); }
 
+    /**
+     * 1.9.2: de onde sai o laser do punho quando o jogador está transformado: da boca da criatura (na frente da cabeça,
+     * na altura dela e do tamanho dela), e não da mão escondida dentro do corpo. Null = não está transformado.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.world.phys.Vec3 boca(net.minecraft.world.entity.LivingEntity e, float pt) {
+        if (!FORMAS.containsKey(e.getId())) return null;
+        float tam = SUAVE.getOrDefault(e.getId(), tamanho(e.getId()));
+        var olhar = e.getViewVector(pt);
+        var base = e.getPosition(pt);
+        return base.add(0, 2.0 * tam, 0).add(olhar.scale(1.2 * tam));
+    }
+
+    /** 1.9.2: a criatura dá o bote (ruge e avança a cabeça) quando dispara o laser. */
+    public static void bote(int id) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || !FORMAS.containsKey(id)) return;
+        Animador an = ANIM.computeIfAbsent(id, k -> new Animador());
+        if (!an.agindo(mc.level.getGameTime())) an.agir(Animador.RUGIR, mc.level.getGameTime());
+    }
+
     /** O tamanho mostrado (cresce e encolhe aos poucos quando muda). */
     private static final Map<Integer, Float> SUAVE = new HashMap<>();
     private static float suave(int id) {
