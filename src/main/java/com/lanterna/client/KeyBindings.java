@@ -120,6 +120,10 @@ public final class KeyBindings {
     public static final KeyMapping ARAUTO_VERDADEIRA = new KeyMapping("key.lanterna.arauto_verdadeira", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORY);
 
+    /** 2.10.0: o Parallax devora o planeta mais perto (Forma Verdadeira, fundido ou dominante): Alt+Z. */
+    public static final KeyMapping ARAUTO_DEVORAR = new KeyMapping("key.lanterna.arauto_devorar", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+
     /** 1.8.2: Sentir as entidades e os Arautos (mostra no mapa por 1 minuto): Alt+F. */
     public static final KeyMapping ARAUTO_SENTIR = new KeyMapping("key.lanterna.arauto_sentir", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, CATEGORY);

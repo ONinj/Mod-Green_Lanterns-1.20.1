@@ -67,6 +67,7 @@ public final class ClientForgeEvents {
         while (KeyBindings.ARAUTO_FORMA.consumeClick()) ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(3));
         while (KeyBindings.ARAUTO_ATIVAR.consumeClick()) ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(6));
         while (KeyBindings.ARAUTO_SENTIR.consumeClick()) ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(4));
+        while (KeyBindings.ARAUTO_DEVORAR.consumeClick()) ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(9));
         while (KeyBindings.ARAUTO_VERDADEIRA.consumeClick()) ModNetwork.sendToServer(new com.lanterna.arauto.PoderesArauto.Pedido(5));
         while (KeyBindings.ARAUTO_ESCOLHER.consumeClick()) Minecraft.getInstance().setScreen(new com.lanterna.client.entidades.EntidadesScreen());
         while (KeyBindings.FRENESI.consumeClick()) {

@@ -44,8 +44,12 @@ public final class ProceduralPlanets {
     /** O planeta do setor (ou nenhum). */
     public static SpaceBodies.Body inSector(int sx, int sz) {
         long key = ((long) sx << 32) ^ (sz & 0xFFFFFFFFL);
-        return CACHE.computeIfAbsent(key, k -> Optional.ofNullable(generate(sx, sz))).orElse(null);
+        SpaceBodies.Body b = CACHE.computeIfAbsent(key, k -> Optional.ofNullable(generate(sx, sz))).orElse(null);
+        return b != null && CONSUMIDOS.contains(b.id()) ? null : b;
     }
+
+    /** 2.10.0: planetas devorados pelo Parallax (deixam de existir no servidor). */
+    public static final java.util.Set<String> CONSUMIDOS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static SpaceBodies.Body generate(int sx, int sz) {
         Random r = new Random(seed * 6364136223846793005L + sx * 341873128712L + sz * 132897987541L + 0x5DEECE66DL);

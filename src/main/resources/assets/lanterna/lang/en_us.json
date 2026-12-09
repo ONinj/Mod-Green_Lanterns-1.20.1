@@ -5153,5 +5153,14 @@
   "eco.lanterna.pode_quebrar": "You are still the Parallax. Crouch by a Corps' Central Battery for 45 seconds to break it again.",
   "eco.lanterna.dica_quebrar": "Crouch by the Battery to break it again.",
   "eco.lanterna.quebrando": "Breaking the Battery: %s of %s s",
-  "eco.lanterna.quebrou_de_novo": "%s, the Parallax, broke the %s Central Battery again."
+  "eco.lanterna.quebrou_de_novo": "%s, the Parallax, broke the %s Central Battery again.",
+  "key.lanterna.arauto_devorar": "Herald: devour a planet (Parallax)",
+  "devorar.lanterna.nao_pode": "Only the Parallax in its True Form, fused with it or master of all, devours planets.",
+  "devorar.lanterna.so_espaco": "Planets are devoured in space.",
+  "devorar.lanterna.espera": "The hunger returns in %s s.",
+  "devorar.lanterna.longe": "No planet close enough. Get closer to one.",
+  "devorar.lanterna.proibido": "%s cannot be devoured.",
+  "devorar.lanterna.comecou": "The smoke wraps around %s...",
+  "devorar.lanterna.jogado": "The planet was devoured! You were thrown into space.",
+  "devorar.lanterna.devorou": "%s, the Parallax, devoured the planet %s. It no longer exists."
 }

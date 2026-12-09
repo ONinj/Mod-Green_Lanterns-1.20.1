@@ -5153,5 +5153,14 @@
   "eco.lanterna.pode_quebrar": "Você ainda é o Parallax. Agachado junto à Bateria Central de uma Tropa por 45 segundos, pode quebrá-la de novo.",
   "eco.lanterna.dica_quebrar": "Agache junto à Bateria para quebrá-la de novo.",
   "eco.lanterna.quebrando": "Quebrando a Bateria: %s de %s s",
-  "eco.lanterna.quebrou_de_novo": "%s, o Parallax, quebrou de novo a Bateria Central da %s."
+  "eco.lanterna.quebrou_de_novo": "%s, o Parallax, quebrou de novo a Bateria Central da %s.",
+  "key.lanterna.arauto_devorar": "Arauto: devorar um planeta (Parallax)",
+  "devorar.lanterna.nao_pode": "Só o Parallax na Forma Verdadeira, fundido com ele ou senhor de tudo, devora planetas.",
+  "devorar.lanterna.so_espaco": "Planetas se devoram no espaço.",
+  "devorar.lanterna.espera": "A fome volta em %s s.",
+  "devorar.lanterna.longe": "Nenhum planeta perto o bastante. Chegue mais perto de um.",
+  "devorar.lanterna.proibido": "%s não pode ser devorado.",
+  "devorar.lanterna.comecou": "A fumaça envolve %s...",
+  "devorar.lanterna.jogado": "O planeta foi devorado! Você foi jogado no espaço.",
+  "devorar.lanterna.devorou": "%s, o Parallax, devorou o planeta %s. Ele não existe mais."
 }

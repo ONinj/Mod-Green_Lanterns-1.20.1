@@ -128,7 +128,8 @@ public final class PoderesArauto {
 
     public static void pedir(ServerPlayer p, int acao) {
         if (acao == 4) { Sentir.pedir(p); EscolhaArauto.enviar(p); return; }   // 1.8.2: Sentir (Alt+F)
-        if (acao == 6) { alternarAtivo(p); return; }                          // 2.1.0: liga/desliga os poderes (Alt+G)
+        if (acao == 6) { alternarAtivo(p); return; }
+        if (acao == 9) { com.lanterna.parallax.Devorar.pedir(p); return; }    // 2.10.0: devorar um planeta (Alt+Z)                          // 2.1.0: liga/desliga os poderes (Alt+G)
         if ((acao == 5 || (acao >= 1 && acao <= 3)) && FormaVerdadeira.ativa(p) == null && Arautos.tag(p).getString("forma").isEmpty()
                 && entidadeDe(p) != null && !ativo(p)) {
             p.displayClientMessage(Component.translatable("arauto.lanterna.inativo").withStyle(ChatFormatting.GRAY), true);

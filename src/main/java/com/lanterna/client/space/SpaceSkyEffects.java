@@ -170,7 +170,9 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
             // mantendo o mesmo tamanho aparente
             double scale = Math.min(1.0, DRAW_LIMIT / (dist + body.radius()));
             Vec3 pos = rel.scale(scale);
-            float radius = (float) (body.radius() * scale);
+            float radius0 = (float) (body.radius() * scale);
+            // 2.10.0: o planeta sendo devorado pelo Parallax encolhe
+            float radius = radius0 * com.lanterna.client.entidades.DevorarCliente.escala(body.id(), time % 1f);
             boolean isSun = body == SpaceBodies.SUN;
             Vec3 sunDir = SpaceBodies.SUN.center().subtract(body.center()).normalize();
             float spin = isSun ? 0f : time * 0.00012f * (float) (300.0 / body.radius());
@@ -208,6 +210,9 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
             if (apparent > 0.012 || isSun) {
                 drawAtmosphere(pose, pos, radius * (isSun ? 1.25f : 1.06f), body.atmosphere(), (isSun ? 0.9f : 0.75f) * closeness);
             }
+            com.lanterna.client.entidades.DevorarCliente.desenhar(pose, body.id(), pos, radius, radius0, time, time % 1f);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.enableCull();
             // Planeta de guilda: campo de escudo na cor da Tropa e o símbolo da guilda virado para você
             var dono = com.lanterna.client.guilda.ClientGuildas.planeta(body.id());
             if (dono != null && apparent > 0.004) {

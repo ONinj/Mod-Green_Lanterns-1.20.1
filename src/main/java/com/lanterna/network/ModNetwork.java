@@ -424,6 +424,12 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.parallax.Dominio.Pacote.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.parallax.Dominio.Pacote::encode).decoder(com.lanterna.parallax.Dominio.Pacote::decode)
                 .consumerMainThread(com.lanterna.parallax.Dominio.Pacote::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.parallax.Devorar.Lista.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.parallax.Devorar.Lista::encode).decoder(com.lanterna.parallax.Devorar.Lista::decode)
+                .consumerMainThread(com.lanterna.parallax.Devorar.Lista::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.parallax.Devorar.Cena.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.parallax.Devorar.Cena::encode).decoder(com.lanterna.parallax.Devorar.Cena::decode)
+                .consumerMainThread(com.lanterna.parallax.Devorar.Cena::handle).add();
         CHANNEL.messageBuilder(com.lanterna.arauto.Sentir.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.Sentir.Rastro::encode).decoder(com.lanterna.arauto.Sentir.Rastro::decode)
                 .consumerMainThread(com.lanterna.arauto.Sentir.Rastro::handle).add();

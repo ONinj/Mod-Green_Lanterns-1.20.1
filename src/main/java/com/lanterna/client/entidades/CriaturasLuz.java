@@ -18,6 +18,9 @@ import static com.lanterna.client.entidades.Luz3D.p;
 public final class CriaturasLuz {
     static final double S = Math.PI * 2;
 
+    /** 2.10.0: desenhar só a cabeça (o Parallax devorando um planeta). */
+    static boolean soCabeca;
+
     static void desenhar(Tropa t, Luz3D l, float tempo) {
         double f = tempo / 20.0;
         // 1.6.3: as ações mexem no corpo todo: no rugido ela ergue a frente, cresce um pouco e treme; no bote recua e
@@ -200,7 +203,7 @@ public final class CriaturasLuz {
         double bal = Math.sin(f * 0.9);
         Vec3[] corpo = liso(18, p(1.5 + bal * 0.6, -4.5, 5.5), p(3.2, -4.2, 2.8), p(1.2, -3.2, 0.6), p(0, -1, 0.4), p(0, 1.5, 0.3),
                 p(0, 4.2, 0), p(0, 6.4, -0.3), p(0, 7.6, -0.6));
-        l.cadeia(corpo, raios(18, 0.15, 0.6, 1.1, 1.5, 1.6, 1.3, 1.6, 2.2, 2.4, 1.9, 1.2));
+        if (!soCabeca) l.cadeia(corpo, raios(18, 0.15, 0.6, 1.1, 1.5, 1.6, 1.3, 1.6, 2.2, 2.4, 1.9, 1.2));
         Vec3 pesc = corpo[17], cab = pesc.add(0, 1.6, -0.8);
         l.bola(cab, 1.6, 1.8, 1.7);
         double bc = boca(l);
@@ -209,6 +212,7 @@ public final class CriaturasLuz {
             l.olho(cab.add(s * 0.7, 0.4, -1.4), 0.34);
             garra(l, cab.add(s * 0.6, -1.3 - bc * 0.9, -1.6), cab.add(s * 0.8, -2.0 - bc * 0.9, -1.9), cab.add(s * 0.5, -2.6 - bc * 0.9, -1.6), 0.28);   // presas
             garra(l, cab.add(s * 1.1, 1.1, 0), cab.add(s * 2.2, 2.6, 0.8), cab.add(s * 2.6, 4.0, 2.2), 0.42);          // chifres
+            if (soCabeca) continue;   // 2.10.0: devorando um planeta, do Parallax fica só a cabeça (o resto é fumaça)
             // braço: ombro dentro do peito, cotovelo, mão com três garras
             double ab = Math.sin(f * 1.3 + s) * 0.6;
             // no rugido os braços se abrem para cima; no bote as garras vão para a frente

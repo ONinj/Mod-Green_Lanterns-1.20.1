@@ -90,7 +90,7 @@ public final class FormaArautoCliente {
 
     /** O tamanho mostrado (cresce e encolhe aos poucos quando muda). */
     private static final Map<Integer, Float> SUAVE = new HashMap<>();
-    private static float suave(int id) {
+    static float suave(int id) {
         float alvo = tamanho(id), atual = SUAVE.getOrDefault(id, alvo);
         atual += (alvo - atual) * 0.08f;
         if (Math.abs(alvo - atual) < 0.002f) atual = alvo;
@@ -174,6 +174,12 @@ public final class FormaArautoCliente {
         Pele3D.detalhe = det;
         Luz3D.detalheLuz = det;
         boolean verdadeira = VERDADEIRA.contains(ent.getId());
+        CriaturasLuz.soCabeca = DevorarCliente.soCabeca(ent.getId());
+        if (CriaturasLuz.soCabeca) {
+            // a cabeça fica no meio da fumaça (o corpo some): desce até onde estava o peito e cresce um pouco
+            ps.translate(0, -5.5, 0);
+            ps.scale(1.6f, 1.6f, 1.6f);
+        }
         if (verdadeira) {
             // a forma verdadeira: a entidade de carne, com a energia em volta
             int luz = brilhoTodo ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT
@@ -186,6 +192,7 @@ public final class FormaArautoCliente {
             CriaturasLuz.desenharLuz(t, ps, buf, an, agora);
         } finally {
             Luz3D.sobrePele = false;
+            CriaturasLuz.soCabeca = false;
             Luz3D.detalheLuz = 1f;
             Pele3D.detalhe = 1f;
         }
@@ -226,7 +233,7 @@ public final class FormaArautoCliente {
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); com.lanterna.client.aura.AuraArautoLayer.limpar();
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); com.lanterna.client.aura.AuraArautoLayer.limpar(); DevorarCliente.limpar();
         com.lanterna.arauto.CorpoDaForma.CLIENTE.clear(); com.lanterna.arauto.CorpoDaForma.ESCONDIDO_CLIENTE.clear(); }
 
     private FormaArautoCliente() {}

@@ -6751,9 +6751,8 @@ public final class DevAutoTest {
                 boolean achou = false;
                 for (var it : sp.getInventory().items) if (com.lanterna.essencia.Essencias.nivel(it) == 5) achou = true;
                 LanternaMod.LOGGER.info("AUTOTEST G ess compactou: bloco_final_no_inventario={}", achou);
-                // status (mostra o que sobrou)
-                l.getBlockState(onde[1]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
             }
+            sp.teleportTo(l, onde[0].getX() + 0.5, onde[0].getY() + 4, onde[0].getZ() - 14.5, 0, 5);
             sp.getInventory().selected = 5;
             var s = sp.getInventory().getItem(5);
             LanternaMod.LOGGER.info("AUTOTEST G ess nome={} quebrada_antes={}", s.getHoverName().getString(), com.lanterna.parallax.Dominio.quebrada(sp.server, "green"));
@@ -6761,7 +6760,7 @@ public final class DevAutoTest {
             LanternaMod.LOGGER.info("AUTOTEST G ess reconstruir={}", ok);
         }));
         at(100, () -> shot("ess_2_reconstruindo"));
-        at(160, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G ess depois: quebrada={}", com.lanterna.parallax.Dominio.quebrada(sp.server, "green"))));
+        at(260, () -> server(sp -> LanternaMod.LOGGER.info("AUTOTEST G ess depois: quebrada={}", com.lanterna.parallax.Dominio.quebrada(sp.server, "green"))));
         at(40, () -> shot("ess_3_inteira"));
         at(5, () -> server(sp -> sp.teleportTo(sp.serverLevel(), onde[1].getX() + 0.5, onde[1].getY() + 1, onde[1].getZ() - 2.5, 0, 25)));
         at(10, () -> { mc.options.hideGui = false; mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)); });
@@ -6802,6 +6801,54 @@ public final class DevAutoTest {
             var d = com.lanterna.mission.MissionManager.data(sp);
             LanternaMod.LOGGER.info("AUTOTEST G eco fim: missoes={} quebradas={}", d.active().keySet(), com.lanterna.parallax.Dominio.quebradas(sp.server));
         }));
+    }
+
+    /** 2.10.0: o Parallax devora um planeta (cabeça, fumaça, o planeta encolhe e some). */
+    private static void sceneDevorar() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        final String[] alvo = {"", ""};
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            com.lanterna.arauto.Fusao.fundir(sp, "amarelo");
+            var lista = com.lanterna.space.ProceduralPlanets.near(new net.minecraft.world.phys.Vec3(24000, 0, 24000), 3);
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            com.lanterna.space.SpaceBodies.Body b = null, b2 = null;
+            for (var x : lista) { if (gs.conquistas.containsKey(x.id())) continue; if (b == null) b = x; else if (b2 == null) b2 = x; }
+            alvo[0] = b.id(); alvo[1] = b2 == null ? "" : b2.id();
+            var esp = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
+            var c = b.center();
+            sp.teleportTo(esp, c.x + b.radius() + 420, c.y + 40, c.z, 90, 4);
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            glog("devorar: alvo=" + b.id() + " raio=" + b.radius() + " existe=" + (com.lanterna.space.SpaceBodies.byId(b.id()) != null));
+        }));
+        at(60, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); server(sp -> {
+            var t = com.lanterna.arauto.Arautos.tag(sp);
+            t.remove("espera_verdadeira");
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp);
+            glog("devorar: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp) + " pode=" + com.lanterna.parallax.Devorar.pode(sp));
+        }); });
+        at(80, () -> shot("devorar_0_antes"));
+        at(5, () -> server(sp -> com.lanterna.parallax.Devorar.pedir(sp)));
+        at(25, () -> shot("devorar_1_fumaca"));
+        at(30, () -> shot("devorar_2_envolve"));
+        at(30, () -> shot("devorar_3_encolhe"));
+        at(40, () -> server(sp -> glog("devorar: depois existe=" + (com.lanterna.space.SpaceBodies.byId(alvo[0]) != null)
+                + " consumidos=" + com.lanterna.space.ProceduralPlanets.CONSUMIDOS)));
+        at(20, () -> shot("devorar_4_sumiu"));
+        // a versão de guilda (só o visual: os Lanternas pequeninos atirando)
+        at(10, () -> server(sp -> {
+            if (alvo[1].isEmpty()) return;
+            var b = com.lanterna.space.SpaceBodies.byId(alvo[1]);
+            var c = b.center();
+            sp.teleportTo(c.x + b.radius() + 420, c.y + 40, c.z);
+        }));
+        at(40, () -> { if (mc.player != null && !alvo[1].isEmpty())
+            com.lanterna.client.entidades.DevorarCliente.receber(mc.player.getId(), alvo[1], 200, true, true); });
+        at(70, () -> shot("devorar_5_guilda"));
+        at(40, () -> { if (mc.player != null) com.lanterna.client.entidades.DevorarCliente.receber(mc.player.getId(), alvo[1], 0, false, false); });
+        at(20, () -> mc.stop());
     }
 
     /** 2.6.0: linha 2, Hora Zero e A Noite Final. */
@@ -12578,6 +12625,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("voo")) sceneVooDario();
         else if (ENABLED && SCENE.equals("essencias")) sceneEssencias();
         else if (ENABLED && SCENE.equals("eco")) sceneEco();
+        else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();
