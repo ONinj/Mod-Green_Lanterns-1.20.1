@@ -308,6 +308,7 @@ public final class MissionManager {
         String id = m.id();
         ResourceLocation corps = ModCapabilities.get(player).map(r -> r.hasRing() ? r.corps() : null).orElse(null);
         // 2.2.0: quem está chegando num servidor adiantado segue o treino até o nível do servidor
+        if (id.equals("chegada_1")) return null;   // o anel escolhe; a linha da Tropa começa sozinha
         if (com.lanterna.saga.Chegada.ativo(player) && ((id.startsWith("inicio_") && id.endsWith("_4")) || id.startsWith("treino_") || com.lanterna.saga.Chegada.eDaChegada(id)))
             return com.lanterna.saga.Chegada.proxima(player);
         if (com.lanterna.saga.Chegada.eDaChegada(id)) return m.next();
