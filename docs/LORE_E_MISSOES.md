@@ -2445,3 +2445,11 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - **A Queda de Oa** (`medo_15`): como Parallax, chegar à Bateria Central de Oa. Primeiro oito Lanternas Verdes (dois oficiais); depois os três Guardiões (Ilen, Saya, Oruk), um de cada vez, com barra de chefe (260 de vida): flutuam, disparam a luz verde (6 de dano e lentidão a cada 2 s) e, feridos, chamam dois Lanternas. Quem morre ou se afasta mais de 140 blocos recomeça a etapa.
 - **A Última Luz de Oa** (`medo_16`): 60 s junto à Bateria Central, com Lanternas chegando. Oa cai para o mundo todo (`medo:oa_caiu`; a Tropa Verde conta como drenada).
 - Os Guardiões desta batalha usam a marca `lanterna_guardiao_chefe` (levam dano e morrem; os outros Guardiões continuam invulneráveis).
+
+## 2.6.0 — Linha 2: Hora Zero e A Noite Final
+
+- **medo_17 Hora Zero** (Aurora): três ondas da Resistência (8 Lanternas de todas as cores; 10 com 2 oficiais; os 7 líderes — Atros, Vosk, Kael, Sallek, Irmão Lumo, Munk, Seren — com 90 de vida). Barra "A Resistência · onda N de 3". Recomeça se o jogador morrer ou se afastar mais de 160 blocos. Precisa ser Arauto do Parallax.
+- **medo_18 A Noite Final**: o Sol se apaga (marca de mundo `medo:noite_final`; ciclo do dia parado às 18000, chuva) para todo o servidor. O Parallax acende o Sol subindo acima de y=300 na Terra (volta o ciclo, dia 1000). Depois, a escolha clicável no chat (`/lantern parallax escolher redencao|dominar`, só vale com a tag `medo_escolha`):
+  - **Redenção**: perde o vínculo com o Parallax, recebe o anel limpo da Tropa de origem, cena `medo_redencao`, marca `medo:redimiu`, tag `medo_final=redencao`.
+  - **Dominar Tudo**: fica com o Parallax, cena `parallax_dominio`, marca `medo:dominou`, tag `medo_final=dominar`. As consequências no mundo (Baterias quebradas etc.) entram na próxima etapa.
+- Classe `parallax/NoiteFinal.java`; teste `-Pscene=medo4`.
