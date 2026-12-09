@@ -77,11 +77,12 @@ public final class Crepusculo {
                 if (!id.startsWith("medo_")) yield null;
                 int n;
                 try { n = Integer.parseInt(id.substring(5)); } catch (NumberFormatException e) { yield null; }
+                if (n == 15 || n == 16) yield QuedaMedo.mission(id);
                 if (n < 9 || n >= 9 + TROPAS.length) yield null;
                 String tr = TROPAS[n - 9];
                 PlanetLore pl = PlanetLore.byCorps(LanternaMod.id(tr));
                 yield m(id, Objective.of(Type.FONTE, "medo:drenou_" + tr, 1, pl == null ? null : pl.planet, PlanetLore.HUB),
-                        n + 1 < 9 + TROPAS.length ? "medo_" + (n + 1) : null);
+                        n + 1 < 9 + TROPAS.length ? "medo_" + (n + 1) : "medo_15");
             }
         };
     }

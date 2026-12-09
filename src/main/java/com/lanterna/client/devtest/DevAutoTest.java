@@ -6600,6 +6600,59 @@ public final class DevAutoTest {
         sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 0, 0);
     }
 
+    /** 2.5.0: linha 2, a Queda de Oa. */
+    private static void sceneMedo3() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { cmd("lantern ring yellow"); cmd("gamemode survival"); cmd("effect give @s minecraft:resistance 99999 4 true"); cmd("effect give @s minecraft:regeneration 99999 4 true"); });
+        at(20, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            for (String k : new java.util.ArrayList<>(d.active().keySet())) d.abandon(k);
+            com.lanterna.parallax.QuedaMedo.zerar(sp);
+            com.lanterna.arauto.EscolhaArauto.definir(sp, "amarelo", "pleno");
+            for (int i = 1; i <= 14; i++) d.finish("medo_" + i);
+            com.lanterna.mission.MissionManager.start(sp, "medo_15");
+            var b = com.lanterna.mission.Missions.get("medo_15").objectives().get(0).pos();
+            var l = sp.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, LanternaMod.id("oa")));
+            int x = b.getX() + 12, z = b.getZ() + 12;
+            l.getChunk(x >> 4, z >> 4);
+            sp.teleportTo(l, x + 0.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z + 0.5, 135, 0);
+            LanternaMod.LOGGER.info("AUTOTEST G medo3 inicio: missoes={} bateria={}", d.active().keySet(), b);
+        }));
+        at(80, () -> shot("medo3_1_lanternas"));
+        at(5, () -> server(sp -> {
+            int n = 0;
+            for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(150), x -> x.getTags().contains("lanterna_queda_medo"))) { e.hurt(sp.damageSources().playerAttack(sp), 10000); n++; }
+            LanternaMod.LOGGER.info("AUTOTEST G medo3 lanternas: {}", n);
+        }));
+        for (int g = 1; g <= 3; g++) {
+            final int gg = g;
+            at(60, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+            at(10, () -> shot("medo3_guardiao_" + gg));
+            at(5, () -> server(sp -> {
+                for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.lore.entity.RaceEntity.class, sp.getBoundingBox().inflate(150), x -> x.getTags().contains("lanterna_queda_medo"))) {
+                    boolean ok = e.hurt(sp.damageSources().playerAttack(sp), 140);
+                    LanternaMod.LOGGER.info("AUTOTEST G medo3 guardiao {} golpe={} vida={}", gg, ok, e.getHealth());
+                    e.invulnerableTime = 0;
+                    e.hurt(sp.damageSources().playerAttack(sp), 200);
+                }
+                for (var e : sp.serverLevel().getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, sp.getBoundingBox().inflate(150), x -> x.getTags().contains("lanterna_queda_medo"))) e.discard();
+            }));
+        }
+        at(60, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo3 guardioes: missoes={} vida={}", d.active().keySet(), sp.getHealth());
+            var b = com.lanterna.mission.Missions.get("medo_16").objectives().get(0).pos();
+            var l = sp.serverLevel();
+            sp.teleportTo(l, b.getX() + 6.5, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX() + 6, b.getZ() + 6) + 1, b.getZ() + 6.5, 135, -20);
+        }));
+        at(600, () -> shot("medo3_2_drenar"));
+        at(760, () -> server(sp -> {
+            var d = com.lanterna.mission.MissionManager.data(sp);
+            LanternaMod.LOGGER.info("AUTOTEST G medo3 fim: missoes={} oaCaiu={}", d.active().keySet(), com.lanterna.parallax.QuedaMedo.oaCaiu(sp.server));
+        }));
+    }
+
     /** 2.4.0: linha 2, O Vazio, A Libertação e o Crepúsculo. */
     private static void sceneMedo2() {
         Minecraft mc = Minecraft.getInstance();
@@ -12255,6 +12308,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("chegada")) sceneChegada();
         else if (ENABLED && SCENE.equals("medo")) sceneMedo();
         else if (ENABLED && SCENE.equals("medo2")) sceneMedo2();
+        else if (ENABLED && SCENE.equals("medo3")) sceneMedo3();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();
