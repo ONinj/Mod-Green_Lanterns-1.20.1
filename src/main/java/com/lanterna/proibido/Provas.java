@@ -1,0 +1,332 @@
+package com.lanterna.proibido;
+
+import com.lanterna.LanternaMod;
+import com.lanterna.arauto.ArautoDados;
+import com.lanterna.arauto.Arautos;
+import com.lanterna.arauto.Corpo;
+import com.lanterna.arauto.Efeito;
+import com.lanterna.arauto.FormaVerdadeira;
+import com.lanterna.baterias.Tropa;
+import com.lanterna.fonte.FonteDados;
+import com.lanterna.mission.MissionManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 1.9.0: as Provas da Dimensão: o caminho dos 75% (ou 45%) até os 100% do poder da entidade.
+ * <ol>
+ *  <li>O Arauto vai ao bioma da entidade dele na Dimensão das Entidades e chega perto dela: ela fala e passa as provas
+ *      (a missão arauto_&lt;tropa&gt;_6), com as coordenadas.</li>
+ *  <li>Dois lugares do bioma para ir (construídos na primeira vez que alguém chega perto). Parallax: o Altar do Pavor
+ *      (subir ao altar) e o Poço dos Pesadelos (descer até o fundo).</li>
+ *  <li>Feitos os dois, ao voltar até a entidade surge o chefe: a Sombra do Parallax, com o corpo da entidade (pele e
+ *      animação), barra de chefe e os poderes dela (grito, garras, tentáculos).</li>
+ *  <li>Vencida a Sombra: 100% do poder e a Forma Verdadeira (Alt+T).</li>
+ * </ol>
+ * Por enquanto só o Parallax tem as provas; as outras entidades dizem que ainda não é a hora.
+ */
+@Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class Provas {
+    public static final Set<String> COM_PROVAS = Set.of("amarelo");
+    public static final String SOMBRA = "lanterna_sombra";
+    private static final Map<Integer, ServerBossEvent> BARRAS = new HashMap<>();
+
+    static String missao(String tropa) { return "arauto_" + tropa + "_6"; }
+
+    /** O lugar n (1 ou 2) das provas: a 70 blocos do centro do passeio, numa direção que ainda é o bioma. */
+    public static BlockPos lugar(ServerLevel l, Tropa t, int n) {
+        Vec3 c = EntidadesDimensao.centroFixo(l, t);
+        var chave = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, LanternaMod.id("entidades_" + t.nome));
+        double base = t.ordinal() * 0.9 + (n == 1 ? 0 : Math.PI);
+        int x = (int) c.x, z = (int) c.z;
+        for (int k = 0; k < 12; k++) {
+            double a = base + k * (Math.PI / 6) * (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2);
+            int xx = (int) (c.x + Math.cos(a) * 70), zz = (int) (c.z + Math.sin(a) * 70);
+            if (EntidadesDimensao.bioma(l, xx, zz, chave)) { x = xx; z = zz; break; }
+        }
+        int y = l.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
+        return new BlockPos(x, Math.max(y, l.getSeaLevel()), z);
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        MinecraftServer s = e.getServer();
+        ServerLevel l = s.getLevel(SetorProibido.ENTIDADES);
+        if (l == null || l.players().isEmpty()) return;
+        long agora = s.overworld().getGameTime();
+        if (agora % 10 != 5) return;
+        ArautoDados d = ArautoDados.get(s);
+        for (ServerPlayer p : l.players()) {
+            for (Tropa t : Tropa.values()) {
+                Vec3 c = EntidadesDimensao.centroFixo(l, t);
+                if (c == null) continue;
+                double dx = p.getX() - c.x, dz = p.getZ() - c.z;
+                if (dx * dx + dz * dz > 260 * 260) continue;
+                construir(l, d, t);
+                if (!p.getUUID().equals(d.arauto(t.nome))) continue;
+                passo(p, l, d, t, agora);
+            }
+        }
+        if (agora % 40 == 25) sombras(l);
+    }
+
+    /** O andamento das provas de um Arauto perto do bioma da entidade dele. */
+    private static void passo(ServerPlayer p, ServerLevel l, ArautoDados d, Tropa t, long agora) {
+        String e = t.nome;
+        Vec3 ent = EntidadesDimensao.centro(p.server, t);
+        boolean perto = ent != null && p.position().distanceTo(ent) < 45;
+        if (d.pleno(e)) {
+            if (perto && FonteDados.chamado(p, "prova_pleno_fala:" + e) < 1) { FonteDados.chamado(p, "prova_pleno_fala:" + e, 1); Arautos.fala(p, e, "prova.lanterna.pleno_visita"); }
+            return;
+        }
+        if (!COM_PROVAS.contains(e)) {
+            if (perto && FonteDados.chamado(p, "prova_cedo:" + e) < 1) { FonteDados.chamado(p, "prova_cedo:" + e, 1); Arautos.fala(p, e, "prova.lanterna.cedo"); }
+            return;
+        }
+        var ld = MissionManager.data(p);
+        boolean ativa = ld != null && ld.isActive(missao(e));
+        // 1) perto dela pela primeira vez: ela fala e passa as provas
+        if (!ativa) {
+            if (!perto) return;
+            MissionManager.start(p, missao(e));
+            for (int i = 0; i < 3; i++) { int k = i; FormaVerdadeira.depois(i * 60, () -> Arautos.fala(p, e, "prova.lanterna." + e + ".chamado." + k)); }
+            BlockPos a = lugar(l, t, 1), b = lugar(l, t, 2);
+            FormaVerdadeira.depois(200, () -> {
+                p.sendSystemMessage(Component.translatable("prova.lanterna." + e + ".lugar1.onde", a.getX(), a.getY(), a.getZ()).withStyle(s -> s.withColor(t.cor)));
+                p.sendSystemMessage(Component.translatable("prova.lanterna." + e + ".lugar2.onde", b.getX(), b.getY(), b.getZ()).withStyle(s -> s.withColor(t.cor)));
+            });
+            return;
+        }
+        // 2) os dois lugares
+        for (int n = 1; n <= 2; n++) {
+            String k = "prova_lugar" + n + ":" + e;
+            if (FonteDados.chamado(p, k) >= 1) continue;
+            BlockPos lg = lugar(l, t, n);
+            double hx = p.getX() - (lg.getX() + 0.5), hz = p.getZ() - (lg.getZ() + 0.5);
+            boolean chegou = n == 1 ? hx * hx + hz * hz < 16 && p.getY() > lg.getY() && p.getY() < lg.getY() + 8
+                    : hx * hx + hz * hz < 16 && p.getY() < lg.getY() - 6;
+            if (!chegou) continue;
+            FonteDados.chamado(p, k, 1);
+            MissionManager.evaluate(p, MissionManager.data(p));
+            Arautos.fala(p, e, "prova.lanterna." + e + ".lugar" + n + ".fala");
+            Efeito.mandar(l, Efeito.ONDA, p.position(), t.cor, 8, 30);
+            l.playSound(null, p.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.AMBIENT, 1.4f, 0.6f);
+            if (FonteDados.chamado(p, "prova_lugar1:" + e) >= 1 && FonteDados.chamado(p, "prova_lugar2:" + e) >= 1)
+                p.sendSystemMessage(Component.translatable("prova.lanterna.volte", Arautos.entidade(e)).withStyle(s -> s.withColor(t.cor).withBold(true)));
+        }
+        // 3) os dois feitos e de volta junto dela: a Sombra
+        if (FonteDados.chamado(p, "prova_lugar1:" + e) >= 1 && FonteDados.chamado(p, "prova_lugar2:" + e) >= 1 && FonteDados.chamado(p, "prova_chefe:" + e) < 1 && perto)
+            sombra(p, l, t);
+    }
+
+    // ===================== os lugares (construídos uma vez por mundo) =====================
+
+    private static void construir(ServerLevel l, ArautoDados d, Tropa t) {
+        if (!COM_PROVAS.contains(t.nome)) return;
+        for (int n = 1; n <= 2; n++) {
+            String k = "prova_" + t.nome + "_" + n;
+            if (d.marca(k)) continue;
+            BlockPos c = lugar(l, t, n);
+            if (!l.hasChunksAt(c.offset(-8, 0, -8), c.offset(8, 0, 8))) continue;
+            // a altura certa, agora que o chão existe
+            c = new BlockPos(c.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
+            if (n == 1) altar(l, c); else poco(l, c);
+            d.marcar(k);
+            LanternaMod.LOGGER.info("Lanterna: prova {} {} construída em {}", t.nome, n, c);
+        }
+    }
+
+    private static void s(ServerLevel l, BlockPos p, BlockState b) { l.setBlock(p, b, 2); }
+
+    /** O Altar do Pavor: um disco negro com borda dourada, seis pilares de osso com velas e o altar de obsidiana chorona. */
+    private static void altar(ServerLevel l, BlockPos c) {
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 8.4) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = 1; y <= 8; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            for (int y = -3; y < 0; y++) s(l, b.above(y), Blocks.BLACKSTONE.defaultBlockState());
+            s(l, b, r > 7.4 ? Blocks.YELLOW_GLAZED_TERRACOTTA.defaultBlockState() : (r > 6.4 ? Blocks.GILDED_BLACKSTONE.defaultBlockState()
+                    : ((dx + dz) % 3 == 0 ? Blocks.YELLOW_STAINED_GLASS.defaultBlockState() : Blocks.BLACK_CONCRETE.defaultBlockState())));
+        }
+        for (int k = 0; k < 6; k++) {
+            double a = k * Math.PI / 3;
+            BlockPos b = c.offset((int) Math.round(Math.cos(a) * 5.5), 0, (int) Math.round(Math.sin(a) * 5.5));
+            for (int y = 1; y <= 5; y++) s(l, b.above(y), Blocks.BONE_BLOCK.defaultBlockState());
+            s(l, b.above(6), Blocks.YELLOW_CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 4)
+                    .setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+        }
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) s(l, c.offset(dx, 1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState());
+        s(l, c.above(2), Blocks.SHROOMLIGHT.defaultBlockState());
+        s(l, c.above(3), Blocks.YELLOW_STAINED_GLASS.defaultBlockState());
+    }
+
+    /** O Poço dos Pesadelos: um buraco redondo de 12 de fundo, paredes de pedra negra com veios de luz e o fundo de sculk. */
+    private static void poco(ServerLevel l, BlockPos c) {
+        int fundo = 12;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            double r = Math.sqrt(dx * dx + dz * dz);
+            if (r > 7.2) continue;
+            BlockPos b = c.offset(dx, 0, dz);
+            for (int y = 1; y <= 6; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+            if (r <= 4.6) {
+                for (int y = -fundo + 1; y <= 0; y++) s(l, b.above(y), Blocks.AIR.defaultBlockState());
+                s(l, b.above(-fundo), (dx * 7 + dz * 3) % 4 == 0 ? Blocks.SCULK_CATALYST.defaultBlockState() : Blocks.SCULK.defaultBlockState());
+                s(l, b.above(-fundo - 1), Blocks.BLACKSTONE.defaultBlockState());
+            } else if (r <= 5.8) {
+                for (int y = -fundo; y <= 0; y++)
+                    s(l, b.above(y), (y + dx + dz) % 5 == 0 ? Blocks.SHROOMLIGHT.defaultBlockState()
+                            : (y % 3 == 0 ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()));
+                s(l, b.above(1), Blocks.YELLOW_CONCRETE.defaultBlockState());
+            } else s(l, b, Blocks.BLACKSTONE.defaultBlockState());
+        }
+        // uma escada para quem não voa
+        for (int y = -fundo + 1; y <= 0; y++)
+            s(l, c.offset(4, y, 0), Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.WEST));
+        s(l, c.above(-fundo + 1), Blocks.SOUL_LANTERN.defaultBlockState());
+    }
+
+    // ===================== a Sombra (o chefe) =====================
+
+    private static void sombra(ServerPlayer p, ServerLevel l, Tropa t) {
+        String marca = SOMBRA + ":" + t.nome;
+        Vec3 c = EntidadesDimensao.centroFixo(l, t);
+        var vivos = l.getEntitiesOfClass(Mob.class, new AABB(c.x - 120, -64, c.z - 120, c.x + 120, 400, c.z + 120), m -> m.isAlive() && m.getTags().contains(marca));
+        if (!vivos.isEmpty()) { for (Mob m : vivos) if (m.getTarget() == null) m.setTarget(p); return; }
+        Mob m = EntityType.RAVAGER.create(l);
+        if (m == null) return;
+        Vec3 onde = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(12));
+        int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) onde.x, (int) onde.z);
+        m.moveTo(onde.x, y, onde.z, p.getYRot() + 180, 0);
+        m.finalizeSpawn(l, l.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null, null);
+        m.setPersistenceRequired();
+        m.addTag(SOMBRA);
+        m.addTag(marca);
+        m.setCustomName(Component.translatable("prova.lanterna." + t.nome + ".chefe").withStyle(s -> s.withColor(t.cor).withBold(true)));
+        var vida = m.getAttribute(Attributes.MAX_HEALTH);
+        if (vida != null) { vida.setBaseValue(600); m.setHealth(600); }
+        var dano = m.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dano != null) dano.setBaseValue(16);
+        var firme = m.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (firme != null) firme.setBaseValue(1);
+        m.setTarget(p);
+        l.addFreshEntity(m);
+        Corpo.mandar(m, t.ordinal(), 0.36f, 1);
+        Efeito.mandar(l, Efeito.ONDA, m.position(), t.cor, 14, 40);
+        Efeito.mandar(l, Efeito.ESPINHOS, m.position(), t.cor, 5, 40);
+        l.playSound(null, m.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2f, 0.6f);
+        Arautos.fala(p, t.nome, "prova.lanterna." + t.nome + ".chefe_fala");
+    }
+
+    /** A cada 2 s: o corpo para quem chegou perto, a barra de chefe e um dos poderes (a cada 6 s). */
+    private static void sombras(ServerLevel l) {
+        for (var ent : l.getAllEntities()) {
+            if (!(ent instanceof Mob m) || !m.isAlive() || !m.getTags().contains(SOMBRA)) continue;
+            Tropa t = tropaDa(m);
+            if (t == null) continue;
+            Corpo.mandar(m, t.ordinal(), 0.36f, 0);
+            ServerBossEvent barra = BARRAS.computeIfAbsent(m.getId(), k -> new ServerBossEvent(m.getDisplayName(),
+                    t == Tropa.AMARELO ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10));
+            barra.setProgress(m.getHealth() / m.getMaxHealth());
+            for (ServerPlayer q : l.players()) {
+                if (q.distanceToSqr(m) < 80 * 80) barra.addPlayer(q); else barra.removePlayer(q);
+            }
+            var alvo = m.getTarget();
+            if (alvo == null || !alvo.isAlive() || m.tickCount < 60) continue;
+            int vez = (m.tickCount / 40) % 3;
+            if (m.tickCount % 120 >= 40) continue;
+            Corpo.mandar(m, t.ordinal(), 0.36f, 1);
+            m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getEyePosition());
+            switch (vez) {
+                case 0 -> FormaVerdadeira.grito(m, l, t.cor, 14, 9);
+                case 1 -> FormaVerdadeira.rasgar(m, l, t.cor, 6, 11);
+                default -> FormaVerdadeira.prender(m, alvo, l, t.cor, 60, 2.5f, true);
+            }
+        }
+        BARRAS.entrySet().removeIf(en -> {
+            var e = l.getEntity(en.getKey());
+            if (e == null || !e.isAlive()) { en.getValue().removeAllPlayers(); return true; }
+            return false;
+        });
+    }
+
+    static Tropa tropaDa(Mob m) {
+        for (String tag : m.getTags()) if (tag.startsWith(SOMBRA + ":")) return Arautos.tropa(tag.substring(SOMBRA.length() + 1));
+        return null;
+    }
+
+    /** O golpe da Sombra: o bote e o impacto. */
+    @SubscribeEvent
+    public static void golpe(LivingHurtEvent e) {
+        if (!(e.getSource().getEntity() instanceof Mob m) || !m.getTags().contains(SOMBRA)) return;
+        Tropa t = tropaDa(m);
+        if (t == null) return;
+        Corpo.mandar(m, t.ordinal(), 0.36f, 2);
+        if (m.level() instanceof ServerLevel l) Efeito.mandar(l, Efeito.IMPACTO, e.getEntity().position(), t.cor, 3, 14);
+    }
+
+    /** A Sombra vencida: as provas acabam, e o Arauto (perto) chega aos 100%. */
+    @SubscribeEvent
+    public static void morreu(LivingDeathEvent e) {
+        if (!(e.getEntity() instanceof Mob m) || !m.getTags().contains(SOMBRA) || !(m.level() instanceof ServerLevel l)) return;
+        Tropa t = tropaDa(m);
+        ServerBossEvent b = BARRAS.remove(m.getId());
+        if (b != null) b.removeAllPlayers();
+        if (t == null) return;
+        Corpo.mandar(m, -1, 0, 0);
+        Efeito.mandar(l, Efeito.ONDA, m.position(), t.cor, 18, 40);
+        ArautoDados d = ArautoDados.get(l.getServer());
+        for (ServerPlayer p : l.players()) {
+            if (p.distanceToSqr(m) > 100 * 100 || !p.getUUID().equals(d.arauto(t.nome)) || d.pleno(t.nome)) continue;
+            completar(p, t);
+        }
+    }
+
+    /** Chegou aos 100%: a missão acaba e a Forma Verdadeira se abre. */
+    public static void completar(ServerPlayer p, Tropa t) {
+        String e = t.nome;
+        FonteDados.chamado(p, "prova_lugar1:" + e, 1);
+        FonteDados.chamado(p, "prova_lugar2:" + e, 1);
+        FonteDados.chamado(p, "prova_chefe:" + e, 1);
+        MissionManager.evaluate(p, MissionManager.data(p));
+        Arautos.dados(p).plenar(e);
+        p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2));
+        p.sendSystemMessage(Component.translatable("prova.lanterna.pleno", Arautos.entidade(e)).withStyle(s -> s.withColor(t.cor).withBold(true)));
+        p.sendSystemMessage(Component.translatable("prova.lanterna.pleno_dica").withStyle(ChatFormatting.GOLD));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable("prova.lanterna.pleno_titulo").withStyle(s -> s.withColor(t.cor).withBold(true))));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("prova.lanterna.pleno_sub", Arautos.entidade(e))));
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 0.8f);
+        FormaVerdadeira.depois(80, () -> Arautos.fala(p, e, "prova.lanterna." + e + ".fim"));
+    }
+
+    private Provas() {}
+}

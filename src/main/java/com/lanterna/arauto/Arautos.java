@@ -102,7 +102,7 @@ public final class Arautos {
 
     public static int tarefas(ServerPlayer p, String tropa) { return tag(p).getInt("taref_" + tropa); }
 
-    static void fala(ServerPlayer p, String tropa, String chave, Object... args) {
+    public static void fala(ServerPlayer p, String tropa, String chave, Object... args) {
         Tropa t = tropa(tropa);
         int cor = t == null ? 0xFFFFFF : t.cor;
         MutableComponent nome = entidade(tropa).copy().append(": ");

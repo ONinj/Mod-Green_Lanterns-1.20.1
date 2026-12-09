@@ -61,6 +61,9 @@ public final class ArautoMissoes {
             case 5 -> m(id, List.of(Objective.of(Type.FONTE, "arauto_vigilia:" + t, 1, null, null),
                     Objective.of(Type.FONTE, "arauto_tarefas:" + t, 1, null, null),
                     Objective.of(Type.FONTE, "arauto_livre:" + t, 1, null, null)), null, List::of);
+            case 6 -> m(id, List.of(Objective.of(Type.FONTE, "prova_lugar1:" + t, 1, null, null),
+                    Objective.of(Type.FONTE, "prova_lugar2:" + t, 1, null, null),
+                    Objective.of(Type.FONTE, "prova_chefe:" + t, 1, null, null)), null, List::of);
             default -> null;
         };
     }

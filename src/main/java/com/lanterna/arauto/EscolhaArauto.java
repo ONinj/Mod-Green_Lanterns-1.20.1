@@ -79,6 +79,8 @@ public final class EscolhaArauto {
                 t.putFloat("forma_tam", novo);
                 Tropa f = Arautos.tropa(t.getString("forma"));
                 if (f != null) PoderesArauto.enviarForma(p, f.ordinal());
+                Tropa fv = Arautos.tropa(t.getString("verdadeira"));
+                if (fv != null) PoderesArauto.enviarForma(p, fv.ordinal());
             }
         }
         enviar(p);
@@ -102,11 +104,17 @@ public final class EscolhaArauto {
         String esc = PoderesArauto.entidadeDe(p);
         Tropa te = Arautos.tropa(esc == null ? "" : esc), tf = Arautos.tropa(t.getString("forma"));
         long agora = p.serverLevel().getGameTime();
+        // 1.9.0: transformado na forma verdadeira, os slots X, C e V mostram as esperas dos três poderes dela
+        Tropa tv = Arautos.tropa(t.getString("verdadeira"));
+        boolean v = tv != null;
+        boolean pleno = esc != null && PoderesArauto.arautoDe(p, esc) && Arautos.dados(p).pleno(esc);
         ModNetwork.sendTo(p, new Estado(ids, modos, pcts, te == null ? -1 : te.ordinal(),
-                (int) Math.max(0, t.getLong("espera1") - agora), (int) Math.max(0, t.getLong("espera2") - agora),
-                (int) Math.max(0, t.getLong("espera_forma") - agora), tf == null ? -1 : tf.ordinal(),
+                (int) Math.max(0, t.getLong(v ? "v_espera1" : "espera1") - agora), (int) Math.max(0, t.getLong(v ? "v_espera2" : "espera2") - agora),
+                (int) Math.max(0, t.getLong(v ? "v_espera3" : "espera_forma") - agora), tf == null ? -1 : tf.ordinal(),
                 tf == null ? 0 : (int) Math.max(0, t.getLong("forma_ate") - agora), tamanho(p),
-                (int) Math.max(0, t.getLong("espera_sentir") - agora), (int) Math.max(0, t.getLong("sentir_ate") - agora)));
+                (int) Math.max(0, t.getLong("espera_sentir") - agora), (int) Math.max(0, t.getLong("sentir_ate") - agora),
+                tv == null ? -1 : tv.ordinal(), v ? (int) Math.max(0, t.getLong("verdadeira_ate") - agora) : 0,
+                (int) Math.max(0, t.getLong("espera_verdadeira") - agora), pleno));
     }
 
     /** Cliente → servidor: escolher a entidade (vazio = não muda) e o tamanho (<= 0 = não muda). */
@@ -122,15 +130,17 @@ public final class EscolhaArauto {
 
     /** Servidor → cliente: as entidades (ordinal + modo), a escolhida, as esperas (ticks), a forma e o tamanho. */
     public record Estado(int[] ids, int[] modos, int[] pcts, int escolhida, int espera1, int espera2, int esperaForma, int forma, int formaFalta, float tamanho,
-                         int esperaSentir, int sentirFalta) {
+                         int esperaSentir, int sentirFalta, int verdadeira, int verdadeiraFalta, int esperaVerdadeira, boolean pleno) {
         public static void encode(Estado m, FriendlyByteBuf b) {
             b.writeVarIntArray(m.ids); b.writeVarIntArray(m.modos); b.writeVarIntArray(m.pcts); b.writeVarInt(m.escolhida + 1);
             b.writeVarInt(m.espera1); b.writeVarInt(m.espera2); b.writeVarInt(m.esperaForma); b.writeVarInt(m.forma + 1); b.writeVarInt(m.formaFalta);
             b.writeFloat(m.tamanho); b.writeVarInt(m.esperaSentir); b.writeVarInt(m.sentirFalta);
+            b.writeVarInt(m.verdadeira + 1); b.writeVarInt(m.verdadeiraFalta); b.writeVarInt(m.esperaVerdadeira); b.writeBoolean(m.pleno);
         }
         public static Estado decode(FriendlyByteBuf b) {
             return new Estado(b.readVarIntArray(), b.readVarIntArray(), b.readVarIntArray(), b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt() - 1, b.readVarInt(), b.readFloat(), b.readVarInt(), b.readVarInt());
+                    b.readVarInt() - 1, b.readVarInt(), b.readFloat(), b.readVarInt(), b.readVarInt(),
+                    b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readBoolean());
         }
         public static void handle(Estado m, Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.ArautoHud.receber(m));

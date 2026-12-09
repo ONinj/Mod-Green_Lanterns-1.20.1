@@ -28,9 +28,18 @@ public final class FormaArautoCliente {
     /** 1.6.3: a animação de cada forma (nadar/voar mais rápido quando o jogador anda, rugir, atacar). */
     private static final Map<Integer, Animador> ANIM = new HashMap<>();
 
-    public static void receber(int id, int tropa, float tamanho) {
-        if (tropa < 0) { FORMAS.remove(id); ANIM.remove(id); TAMANHO.remove(id); return; }
+    /** 1.9.0: quem está na forma verdadeira (com pele) em vez da forma de energia. */
+    private static final java.util.Set<Integer> VERDADEIRA = new java.util.HashSet<>();
+
+    public static boolean verdadeira(int id) { return VERDADEIRA.contains(id); }
+
+    public static void receber(int id, int tropa, float tamanho, boolean verdadeira) {
+        if (tropa < 0) { FORMAS.remove(id); ANIM.remove(id); TAMANHO.remove(id); VERDADEIRA.remove(id); return; }
         TAMANHO.put(id, tamanho);
+        if (verdadeira != VERDADEIRA.contains(id)) {
+            if (verdadeira) VERDADEIRA.add(id); else VERDADEIRA.remove(id);
+            FORMAS.remove(id);   // trocou de forma: nasce rugindo de novo
+        }
         boolean ja = FORMAS.get(id) == Tropa.values()[tropa];
         FORMAS.put(id, Tropa.values()[tropa]);
         if (ja) return;   // só mudou o tamanho
@@ -102,12 +111,19 @@ public final class FormaArautoCliente {
         // a frente da forma é -z; o jogador olha para (-sen yaw, cos yaw)
         ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
         ps.scale(escala * tam, escala * tam, escala * tam);
+        if (VERDADEIRA.contains(ent.getId())) {
+            // a forma verdadeira: a entidade de carne, com a energia em volta
+            var mc2 = Minecraft.getInstance();
+            int luz = net.minecraft.client.renderer.LightTexture.pack(Math.max(10, mc2.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, ent.blockPosition())), 15);
+            Pele3D.desenhar(t, ps, e.getMultiBufferSource(), an, agora, luz);
+            ps.scale(1.06f, 1.06f, 1.06f);
+        }
         CriaturasLuz.desenharLuz(t, ps, e.getMultiBufferSource(), an, agora);
         ps.popPose();
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); ArautoHud.limpar(); }
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); }
 
     private FormaArautoCliente() {}
 }

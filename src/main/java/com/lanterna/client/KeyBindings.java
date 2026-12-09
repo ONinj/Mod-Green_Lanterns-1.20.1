@@ -116,6 +116,10 @@ public final class KeyBindings {
     public static final KeyMapping ARAUTO_ESCOLHER = new KeyMapping("key.lanterna.arauto_escolher", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    /** 1.9.0: a Forma Verdadeira da entidade (com 100% do poder): Alt+T. */
+    public static final KeyMapping ARAUTO_VERDADEIRA = new KeyMapping("key.lanterna.arauto_verdadeira", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORY);
+
     /** 1.8.2: Sentir as entidades e os Arautos (mostra no mapa por 1 minuto): Alt+F. */
     public static final KeyMapping ARAUTO_SENTIR = new KeyMapping("key.lanterna.arauto_sentir", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, CATEGORY);

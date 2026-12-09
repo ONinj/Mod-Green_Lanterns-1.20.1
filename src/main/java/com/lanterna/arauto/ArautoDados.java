@@ -45,6 +45,16 @@ public final class ArautoDados extends SavedData {
      *  depois das provas na Dimensão das Entidades (pleno). */
     public static final float TETO_CONFIANCA = 75, TETO_FORCA = 45;
 
+    /** 1.9.0: marcas do mundo (ex.: os lugares das provas já construídos). */
+    public boolean marca(String k) { return t.getCompound("_marcas").getBoolean(k); }
+
+    public void marcar(String k) {
+        CompoundTag m = t.getCompound("_marcas");
+        m.putBoolean(k, true);
+        t.put("_marcas", m);
+        setDirty();
+    }
+
     /** Passou pelas provas na Dimensão: o poder vai a 100% (e abre a Forma Verdadeira). */
     public boolean pleno(String tropa) { return de(tropa).getBoolean("pleno"); }
 

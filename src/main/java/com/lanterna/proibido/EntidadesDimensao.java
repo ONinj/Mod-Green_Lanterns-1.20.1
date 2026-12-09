@@ -92,7 +92,7 @@ public final class EntidadesDimensao {
     }
 
     /** O bioma num ponto, pelo gerador (sem carregar o chunk). */
-    private static boolean bioma(ServerLevel l, int x, int z, ResourceKey<net.minecraft.world.level.biome.Biome> chave) {
+    static boolean bioma(ServerLevel l, int x, int z, ResourceKey<net.minecraft.world.level.biome.Biome> chave) {
         var gen = l.getChunkSource().getGenerator();
         int y = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
         return gen.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, l.getChunkSource().randomState().sampler()).is(chave);
@@ -104,6 +104,12 @@ public final class EntidadesDimensao {
         if (l == null) return null;
         if (centros == null) centros = achar(l);
         return onde(l, t, centros[t.ordinal()], s.overworld().getGameTime());
+    }
+
+    /** 1.9.0: o centro fixo do passeio da entidade (as provas ficam em volta dele). */
+    static Vec3 centroFixo(ServerLevel l, Tropa t) {
+        if (centros == null) centros = achar(l);
+        return centros[t.ordinal()];
     }
 
     @SubscribeEvent

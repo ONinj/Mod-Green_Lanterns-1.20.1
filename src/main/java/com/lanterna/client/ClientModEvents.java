@@ -55,6 +55,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.ARAUTO_FORMA);
         event.register(KeyBindings.ARAUTO_ESCOLHER);
         event.register(KeyBindings.ARAUTO_SENTIR);
+        event.register(KeyBindings.ARAUTO_VERDADEIRA);
         event.register(KeyBindings.JOURNAL);
         event.register(KeyBindings.ESCONDER_MISSOES);
         event.register(KeyBindings.GUIA);

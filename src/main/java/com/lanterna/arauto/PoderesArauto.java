@@ -99,6 +99,7 @@ public final class PoderesArauto {
             if (agora >= t.getLong("forma_ate") || (!arautoDe(p, forma))) terminarForma(p, forma);
             else if (p.tickCount % 20 == 0) efeitosForma(p, forma);
         }
+        FormaVerdadeira.tick(p);
         if (!Arautos.eArauto(p)) return;
         // energia infinita
         if (p.tickCount % 10 == 0) com.lanterna.capability.ModCapabilities.get(p).ifPresent(r -> {
@@ -127,6 +128,9 @@ public final class PoderesArauto {
 
     public static void pedir(ServerPlayer p, int acao) {
         if (acao == 4) { Sentir.pedir(p); EscolhaArauto.enviar(p); return; }   // 1.8.2: Sentir (Alt+F)
+        if (acao == 5) { FormaVerdadeira.pedir(p); return; }                   // 1.9.0: a Forma Verdadeira (Alt+T)
+        String fv = FormaVerdadeira.ativa(p);
+        if (fv != null && acao >= 1 && acao <= 3) { FormaVerdadeira.poder(p, fv, acao); return; }
         String e = entidadeDe(p);
         if (e == null) { p.displayClientMessage(Component.translatable("arauto.lanterna.nao_arauto").withStyle(ChatFormatting.GRAY), true); return; }
         if (acao == 3) { transformar(p, e); return; }
@@ -312,7 +316,7 @@ public final class PoderesArauto {
     }
 
     @Nullable
-    private static LivingEntity mirado(ServerPlayer p, double r) {
+    static LivingEntity mirado(ServerPlayer p, double r) {
         Vec3 de = p.getEyePosition(), olhar = p.getLookAngle();
         LivingEntity melhor = null;
         double mel = 0.96;
@@ -491,11 +495,11 @@ public final class PoderesArauto {
     // ===================== a forma no cliente =====================
 
     /** Servidor → clientes: o jogador (id) está na forma de energia da entidade (tropa; -1 = forma normal). */
-    public record Forma(int id, int tropa, float tamanho) {
-        public static void encode(Forma m, FriendlyByteBuf b) { b.writeVarInt(m.id); b.writeVarInt(m.tropa + 1); b.writeFloat(m.tamanho); }
-        public static Forma decode(FriendlyByteBuf b) { return new Forma(b.readVarInt(), b.readVarInt() - 1, b.readFloat()); }
+    public record Forma(int id, int tropa, float tamanho, boolean verdadeira) {
+        public static void encode(Forma m, FriendlyByteBuf b) { b.writeVarInt(m.id); b.writeVarInt(m.tropa + 1); b.writeFloat(m.tamanho); b.writeBoolean(m.verdadeira); }
+        public static Forma decode(FriendlyByteBuf b) { return new Forma(b.readVarInt(), b.readVarInt() - 1, b.readFloat(), b.readBoolean()); }
         public static void handle(Forma m, Supplier<NetworkEvent.Context> ctx) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.receber(m.id, m.tropa, m.tamanho));
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.receber(m.id, m.tropa, m.tamanho, m.verdadeira));
             ctx.get().setPacketHandled(true);
         }
     }
@@ -511,7 +515,14 @@ public final class PoderesArauto {
     }
 
     static void enviarForma(ServerPlayer p, int tropa) {
-        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa, EscolhaArauto.tamanho(p)));
+        boolean v = FormaVerdadeira.ativa(p) != null;
+        float tam = EscolhaArauto.tamanho(p) * (v ? FormaVerdadeira.TAM : 1f);
+        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Forma(p.getId(), tropa, tam, v));
+    }
+
+    /** 1.9.0: a forma do jogador ruge (1) ou dá o bote (2), para todos. */
+    static void acaoForma(ServerPlayer p, int tipo) {
+        if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new Acao(p.getId(), tipo));
     }
 
     @SubscribeEvent
@@ -520,10 +531,13 @@ public final class PoderesArauto {
         // quem saiu transformado volta normal; e quem entra fica sabendo quem está transformado agora
         String f = Arautos.tag(p).getString("forma");
         if (!f.isEmpty()) terminarForma(p, f);
+        if (FormaVerdadeira.ativa(p) != null) FormaVerdadeira.terminar(p);
         for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {
             String fq = Arautos.tag(q).getString("forma");
             Tropa t = Arautos.tropa(fq);
-            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanho(q)));
+            if (t != null) ModNetwork.sendTo(p, new Forma(q.getId(), t.ordinal(), EscolhaArauto.tamanho(q), false));
+            Tropa tv = Arautos.tropa(Arautos.tag(q).getString("verdadeira"));
+            if (tv != null) ModNetwork.sendTo(p, new Forma(q.getId(), tv.ordinal(), EscolhaArauto.tamanho(q) * FormaVerdadeira.TAM, true));
         }
     }
 

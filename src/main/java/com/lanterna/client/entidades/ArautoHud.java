@@ -29,17 +29,27 @@ public final class ArautoHud {
     static int escolhida = -1, forma = -1;
     static float tamanho = 1f;
     private static int espera1, espera2, esperaForma, formaFalta, esperaSentir, sentirFalta;
+    /** 1.9.0: a forma verdadeira (tropa ou -1), quanto falta dela, a espera e se a escolhida está a 100%. */
+    static int verdadeira = -1;
+    private static int verdadeiraFalta, esperaVerdadeira;
+    static boolean pleno;
     private static long recebido;
 
     public static void receber(EscolhaArauto.Estado m) {
         ids = m.ids(); modos = m.modos(); pcts = m.pcts(); escolhida = m.escolhida(); forma = m.forma(); tamanho = m.tamanho();
         espera1 = m.espera1(); espera2 = m.espera2(); esperaForma = m.esperaForma(); formaFalta = m.formaFalta();
         esperaSentir = m.esperaSentir(); sentirFalta = m.sentirFalta();
+        verdadeira = m.verdadeira(); verdadeiraFalta = m.verdadeiraFalta(); esperaVerdadeira = m.esperaVerdadeira(); pleno = m.pleno();
         var mc = Minecraft.getInstance();
         recebido = mc.level == null ? 0 : mc.level.getGameTime();
     }
 
-    public static void limpar() { ids = new int[0]; modos = new int[0]; escolhida = -1; forma = -1; }
+    public static void limpar() { ids = new int[0]; modos = new int[0]; escolhida = -1; forma = -1; verdadeira = -1; }
+
+    /** 1.9.0: o ícone dos três poderes da forma verdadeira (por enquanto, os do Parallax; as outras usam estes até ganharem os seus). */
+    static ItemStack poderVerdadeiro(int tropa, int n) {
+        return new ItemStack(switch (n) { case 1 -> Items.GOAT_HORN; case 2 -> Items.POINTED_DRIPSTONE; default -> Items.SCULK_VEIN; });
+    }
 
     public static boolean temEntidade() { return ids.length > 0; }
 
@@ -80,9 +90,9 @@ public final class ArautoHud {
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator() || ids.length == 0 || escolhida < 0) return;
         SLOT = 20; GAP = 10;
         int x = width / 2 + 91 + 12;
-        if (x + SLOT * 5 + GAP + 8 > width - 2) { SLOT = 18; GAP = 4; x = width / 2 + 91 + 7; }
+        if (x + SLOT * 6 + GAP + 8 > width - 2) { SLOT = 18; GAP = 4; x = width / 2 + 91 + 7; }
         int y = height - SLOT - 2;
-        int largura = SLOT * 5 + GAP + 8;
+        int largura = SLOT * 6 + GAP + 8;
         if (x + largura - 4 > width) return;
         Tropa t = Tropa.values()[escolhida];
         int cor = t.cor, modo = modo(escolhida);
@@ -94,20 +104,39 @@ public final class ArautoHud {
         if (ids.length > 1) g.drawString(font, Component.literal("+" + (ids.length - 1)), x + font.width(nome) + 4, y - 14, 0xFFB0B0B0, true);
         slot(g, x, y, icone(escolhida), KeyBindings.ARAUTO_ESCOLHER, cor, 0, false, true, false);
         int x2 = x + SLOT + GAP;
-        slot(g, x2, y, poder(escolhida, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), modo == EscolhaArauto.BENCAO ? 90 * 20 : 30 * 20), false, false, false);
-        slot(g, x2 + SLOT, y, poder(escolhida, 2), KeyBindings.ARAUTO_2, cor, frac(falta(espera2), 60 * 20), modo != EscolhaArauto.CONFIANCA, false, false);
-        boolean transformado = forma >= 0;
-        float f = transformado ? 1f - Math.min(1f, falta(formaFalta) / (120f * 20)) : frac(falta(esperaForma), 15 * 20);
-        slot(g, x2 + SLOT * 2, y, new ItemStack(Items.NETHER_STAR), KeyBindings.ARAUTO_FORMA, cor, f, modo == EscolhaArauto.BENCAO, false, transformado);
+        boolean vd = verdadeira >= 0;
+        int[] ev = com.lanterna.arauto.FormaVerdadeira.ESPERA_PODER;
+        if (vd) {
+            // 1.9.0: na forma verdadeira, X, C e V são os três poderes dela
+            slot(g, x2, y, poderVerdadeiro(verdadeira, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), ev[1]), false, false, false);
+            slot(g, x2 + SLOT, y, poderVerdadeiro(verdadeira, 2), KeyBindings.ARAUTO_2, cor, frac(falta(espera2), ev[2]), false, false, false);
+            slot(g, x2 + SLOT * 2, y, poderVerdadeiro(verdadeira, 3), KeyBindings.ARAUTO_FORMA, cor, frac(falta(esperaForma), ev[3]), false, false, false);
+        } else {
+            slot(g, x2, y, poder(escolhida, 1), KeyBindings.ARAUTO_1, cor, frac(falta(espera1), modo == EscolhaArauto.BENCAO ? 90 * 20 : 30 * 20), false, false, false);
+            slot(g, x2 + SLOT, y, poder(escolhida, 2), KeyBindings.ARAUTO_2, cor, frac(falta(espera2), 60 * 20), modo != EscolhaArauto.CONFIANCA, false, false);
+        }
+        boolean transformado = forma >= 0 && !vd;
+        if (!vd) {
+            float f = transformado ? 1f - Math.min(1f, falta(formaFalta) / (120f * 20)) : frac(falta(esperaForma), 15 * 20);
+            slot(g, x2 + SLOT * 2, y, new ItemStack(Items.NETHER_STAR), KeyBindings.ARAUTO_FORMA, cor, f, modo == EscolhaArauto.BENCAO, false, transformado);
+        }
+        // 1.9.0: a Forma Verdadeira (Alt+T): trancada até 100%; enquanto dura, mostra o tempo
+        float ft = vd ? 1f - Math.min(1f, falta(verdadeiraFalta) / (float) com.lanterna.arauto.FormaVerdadeira.DURA)
+                : frac(falta(esperaVerdadeira), com.lanterna.arauto.FormaVerdadeira.ESPERA);
+        slot(g, x2 + SLOT * 3, y, new ItemStack(Items.DRAGON_HEAD), KeyBindings.ARAUTO_VERDADEIRA, cor, ft, !pleno && !vd, false, vd);
+        if (vd) {
+            String s3 = (falta(verdadeiraFalta) + 19) / 20 + "s";
+            g.drawString(font, s3, x2 + SLOT * 4 - 2 - font.width(s3), y - 10, Hud.argb(cor, 255), true);
+        }
         // 1.8.2: Sentir (só Arautos): enquanto dura, a barra mostra o tempo; depois, a espera
         boolean arauto = false;
         for (int md : modos) if (md != EscolhaArauto.BENCAO) arauto = true;
         boolean sentindo = falta(sentirFalta) > 0;
         float fs = sentindo ? 1f - falta(sentirFalta) / (60f * 20) : frac(falta(esperaSentir), 180 * 20);
-        slot(g, x2 + SLOT * 3, y, new ItemStack(Items.ENDER_EYE), KeyBindings.ARAUTO_SENTIR, cor, fs, !arauto, false, sentindo);
+        slot(g, x2 + SLOT * 4, y, new ItemStack(Items.ENDER_EYE), KeyBindings.ARAUTO_SENTIR, cor, fs, !arauto, false, sentindo);
         if (sentindo) {
             String s2 = (falta(sentirFalta) + 19) / 20 + "s";
-            g.drawString(font, s2, x2 + SLOT * 4 - 2 - font.width(s2), y - 10, 0xFFE0B0FF, true);
+            g.drawString(font, s2, x2 + SLOT * 5 - 2 - font.width(s2), y - 10, 0xFFE0B0FF, true);
         }
         if (transformado) {
             String s = (falta(formaFalta) + 19) / 20 + "s";
