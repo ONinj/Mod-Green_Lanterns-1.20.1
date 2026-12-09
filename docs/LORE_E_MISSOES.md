@@ -2378,3 +2378,8 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - **Guia (F9):** páginas Poderes ligados, As provas e os 100%, A Forma Verdadeira, A Forma Cósmica e Um sussurro.
 - **Correções:** o Prosélito dava "dano passivo" (o efeito Vida Extra renovado tirava os corações extras); agora é
   vida máxima fixa. A criatura transformada não sufoca em paredes. "Arauto de O Prosélito" → "de Prosélito".
+
+## 2.1.1 — Câmera e rastros da forma
+
+- F5 transformado (forma de energia, Verdadeira e Cósmica): a câmera fica na linha da cabeça da criatura (antes, na cintura).
+- Transformado, a criatura não deixa rastro: sem tubo/linhas de vento no super voo, sem partículas de voo e sem rastro no hiperespaço.
