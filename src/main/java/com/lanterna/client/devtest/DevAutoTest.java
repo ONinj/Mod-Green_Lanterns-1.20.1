@@ -6345,6 +6345,73 @@ public final class DevAutoTest {
         at(10, () -> { mc.setScreen(null); glog("FIM dimentidades"); mc.stop(); });
     }
 
+    /** 1.9.0: as Provas do Parallax (Altar, Poço, Sombra) e a Forma Verdadeira (Alt+T). */
+    private static void sceneProvas() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        var T = com.lanterna.baterias.Tropa.AMARELO;
+        java.util.function.BiConsumer<net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3> mirar = (de, para) -> server(sp -> {
+            sp.teleportTo(sp.serverLevel(), de.x, de.y, de.z, 0, 0); sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); });
+        net.minecraft.world.phys.Vec3[] alvo = new net.minecraft.world.phys.Vec3[1];
+        Runnable olhar = () -> { var d = alvo[0].subtract(mc.player.getEyePosition()).normalize();
+            look((float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(d.y))); };
+        at(40, () -> server(sp -> {
+            var d = com.lanterna.arauto.ArautoDados.get(sp.server);
+            d.libertar("amarelo", sp.getUUID(), sp.getGameProfile().getName(), "confianca", 75, 75, sp.serverLevel().getGameTime());
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.getAbilities().invulnerable = true; sp.getAbilities().mayfly = true; sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            sp.teleportTo(sp.server.getLevel(com.lanterna.proibido.SetorProibido.ENTIDADES), 0.5, 200, 0.5, 0, 20);
+        }));
+        // 1) perto do Parallax: ele chama e passa as provas
+        at(60, () -> server(sp -> { var e = com.lanterna.proibido.EntidadesDimensao.centro(sp.server, T);
+            alvo[0] = e.add(0, 4, 0); var l0 = sp.serverLevel(); int h0 = l0.getChunkSource().getGenerator().getBaseHeight((int) e.x + 22, (int) e.z + 14, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, l0, l0.getChunkSource().randomState());
+            sp.teleportTo(l0, e.x + 22, Math.max(h0, e.y) + 8, e.z + 14, 0, 0); glog("provas: perto do Parallax em " + (int) e.x + "," + (int) e.z); }));
+        at(80, olhar);
+        at(200, () -> { olhar.run(); shot("provas_1_chamado"); });
+        at(10, () -> server(sp -> glog("provas: missao ativa=" + com.lanterna.mission.MissionManager.data(sp).isActive("arauto_amarelo_6"))));
+        // 2) o Altar do Pavor
+        for (int n = 1; n <= 2; n++) { int nn = n;
+            at(20, () -> server(sp -> { var c = com.lanterna.proibido.Provas.lugar(sp.serverLevel(), T, nn);
+                alvo[0] = net.minecraft.world.phys.Vec3.atCenterOf(c); sp.teleportTo(sp.serverLevel(), c.getX() + 16, c.getY() + 14, c.getZ() + 16, 0, 0); glog("provas: lugar" + nn + " em " + c); }));
+            at(120, () -> { olhar.run(); });
+            at(20, () -> { olhar.run(); shot("provas_" + (nn + 1) + "_lugar" + nn); });
+            at(10, () -> server(sp -> { var c = com.lanterna.proibido.Provas.lugar(sp.serverLevel(), T, nn);
+                sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, nn == 1 ? c.getY() + 2.2 : c.getY() - 10.5, c.getZ() + 0.5, 0, 0);
+                if (nn == 2) { sp.getAbilities().flying = false; sp.onUpdateAbilities(); } }));
+            at(60, () -> { if (nn == 2) { look(mc.player.getYRot(), -70); shot("provas_4_fundo_poco"); } });
+            at(10, () -> server(sp -> glog("provas: lugar" + nn + " feito=" + com.lanterna.fonte.FonteDados.chamado(sp, "prova_lugar" + nn + ":amarelo"))));
+        }
+        // 3) volta ao Parallax: a Sombra
+        at(20, () -> server(sp -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); var e = com.lanterna.proibido.EntidadesDimensao.centro(sp.server, T);
+            sp.teleportTo(sp.serverLevel(), e.x + 18, sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) e.x + 18, (int) e.z) + 1, e.z, 90, 0);
+            sp.getAbilities().flying = false; sp.onUpdateAbilities(); }));
+        at(60, () -> server(sp -> { var m = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(60), x -> x.getTags().contains(com.lanterna.proibido.Provas.SOMBRA));
+            glog("provas: sombras=" + m.size()); if (!m.isEmpty()) alvo[0] = m.get(0).position().add(0, 2, 0); }));
+        at(5, () -> { if (alvo[0] != null) olhar.run(); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); });
+        at(40, () -> shot("provas_5_sombra"));
+        at(90, () -> shot("provas_6_sombra_poder"));
+        at(60, () -> shot("provas_7_sombra_poder2"));
+        at(10, () -> server(sp -> { for (var m : sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80), x -> x.getTags().contains(com.lanterna.proibido.Provas.SOMBRA)))
+                m.hurt(sp.damageSources().playerAttack(sp), 5000); }));
+        at(30, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); shot("provas_8_100"); });
+        at(10, () -> server(sp -> glog("provas: pleno=" + com.lanterna.arauto.ArautoDados.get(sp.server).pleno("amarelo"))));
+        // 4) a Forma Verdadeira e os 3 poderes, num grupo de zumbis
+        at(80, () -> server(sp -> { var l = sp.serverLevel();
+            sp.teleportTo(l, sp.getX() + 40, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) sp.getX() + 40, (int) sp.getZ()) + 1, sp.getZ(), -90, 0);
+            for (int i = 0; i < 5; i++) { var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+                z.moveTo(sp.getX() + 8 + i % 3 * 2, sp.getY(), sp.getZ() - 3 + i * 1.5, 90, 0); z.setNoAi(true); l.addFreshEntity(z); }
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp); }));
+        at(40, () -> { look(-90, 5); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); shot("provas_9_verdadeira"); });
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); });
+        at(10, () -> shot("provas_10_verdadeira_frente"));
+        for (int n = 1; n <= 3; n++) { int nn = n;
+            at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); look(-90, 5); server(sp -> { sp.setYRot(-90); com.lanterna.arauto.FormaVerdadeira.poder(sp, "amarelo", nn); }); });
+            at(nn == 2 ? 14 : 8, () -> shot("provas_" + (10 + nn) + "_poder" + nn));
+            at(40, () -> {});
+        }
+        at(10, () -> { glog("FIM provas"); mc.stop(); });
+    }
+
     /** 1.8.4: os companheiros do mesmo hiperespaço aparecem ao lado, dentro do túnel. */
     private static void sceneHiperJuntos() {
         Minecraft mc = Minecraft.getInstance();
@@ -11599,6 +11666,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("arautobarra")) sceneArautoBarra();
         else if (ENABLED && SCENE.equals("sentirarauto")) sceneSentir();
         else if (ENABLED && SCENE.equals("dimentidades")) sceneDimEntidades();
+        else if (ENABLED && SCENE.equals("provas")) sceneProvas();
         else if (ENABLED && SCENE.equals("hiperjuntos")) sceneHiperJuntos();
         else if (ENABLED && SCENE.equals("mogo")) sceneMogo();
         else if (ENABLED && SCENE.equals("perigos")) scenePerigos();

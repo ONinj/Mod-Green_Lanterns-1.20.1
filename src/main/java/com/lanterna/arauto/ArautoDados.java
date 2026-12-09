@@ -48,6 +48,15 @@ public final class ArautoDados extends SavedData {
     /** 1.9.0: marcas do mundo (ex.: os lugares das provas já construídos). */
     public boolean marca(String k) { return t.getCompound("_marcas").getBoolean(k); }
 
+    public int numero(String k) { return t.getCompound("_marcas").getInt(k + "#n"); }
+
+    public void numerar(String k, int v) {
+        CompoundTag m = t.getCompound("_marcas");
+        m.putInt(k + "#n", v);
+        t.put("_marcas", m);
+        setDirty();
+    }
+
     public void marcar(String k) {
         CompoundTag m = t.getCompound("_marcas");
         m.putBoolean(k, true);

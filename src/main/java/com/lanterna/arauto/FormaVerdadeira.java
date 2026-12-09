@@ -52,7 +52,7 @@ public final class FormaVerdadeira {
     }
 
     /** Alt+T. */
-    static void pedir(ServerPlayer p) {
+    public static void pedir(ServerPlayer p) {
         CompoundTag t = Arautos.tag(p);
         String e = PoderesArauto.entidadeDe(p);
         if (ativa(p) != null) { terminar(p); return; }
@@ -134,7 +134,7 @@ public final class FormaVerdadeira {
     // ===================== os três poderes da forma verdadeira =====================
 
     /** Alt+X/C/V transformado. */
-    static void poder(ServerPlayer p, String e, int n) {
+    public static void poder(ServerPlayer p, String e, int n) {
         CompoundTag t = Arautos.tag(p);
         long agora = p.serverLevel().getGameTime();
         long falta = t.getLong("v_espera" + n) - agora;

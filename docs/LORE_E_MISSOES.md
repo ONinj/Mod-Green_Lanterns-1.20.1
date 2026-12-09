@@ -2307,3 +2307,9 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 
 ## 1.8.4 — Juntos no hiperespaço
 - Quem entra no hiperespaço de outro jogador (seguindo pelo mapa ou encostando no rastro) agora vê os companheiros ao lado, dentro do mesmo túnel, com a pele de cada um, deitados como quem voa: o líder no meio, os outros alternando à esquerda e à direita. O servidor manda a lista do grupo a cada segundo.
+
+## 1.9.0: As Provas e a Forma Verdadeira (Parallax)
+- Teto do poder: 75% pela confiança, 45% à força. 100% só pelas Provas na Dimensão das Entidades.
+- Parallax (Ermo do Medo): chegar perto dele abre a missão "As Provas de Parallax": subir ao Altar do Pavor, descer ao fundo do Poço dos Pesadelos e, de volta junto dele, vencer a Sombra do Parallax (chefe de 600 de vida, com o corpo da entidade e os poderes dela).
+- Com 100%: Forma Verdadeira (Alt+T): 60 s, espera de 120 s; +40 de vida, +14 de dano, +14 de armadura; golpes com impacto; poderes Grito do Pavor (Alt+X), Garras do Medo (Alt+C) e Possessão (Alt+V). A forma de energia passa a ter espera de 15 s.
+- As outras 6 entidades ainda não têm provas (dizem que ainda não é a hora).

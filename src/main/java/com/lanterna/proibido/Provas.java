@@ -72,6 +72,9 @@ public final class Provas {
             int xx = (int) (c.x + Math.cos(a) * 70), zz = (int) (c.z + Math.sin(a) * 70);
             if (EntidadesDimensao.bioma(l, xx, zz, chave)) { x = xx; z = zz; break; }
         }
+        ArautoDados d = ArautoDados.get(l.getServer());
+        String k = "prova_" + t.nome + "_" + n;
+        if (d.marca(k)) return new BlockPos(x, d.numero(k), z);
         int y = l.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, l, l.getChunkSource().randomState());
         return new BlockPos(x, Math.max(y, l.getSeaLevel()), z);
     }
@@ -113,7 +116,14 @@ public final class Provas {
             return;
         }
         var ld = MissionManager.data(p);
-        boolean ativa = ld != null && ld.isActive(missao(e));
+        if (ld == null) return;
+        // virou Arauto de novo (perdeu os 100% antes): as provas recomeçam do zero
+        if (ld.isDone(missao(e)) && !ld.isActive(missao(e))) {
+            ld.completed().remove(missao(e));
+            ld.abandon(missao(e));
+            for (String k : new String[]{"prova_lugar1:", "prova_lugar2:", "prova_chefe:"}) FonteDados.chamado(p, k + e, 0);
+        }
+        boolean ativa = ld.isActive(missao(e));
         // 1) perto dela pela primeira vez: ela fala e passa as provas
         if (!ativa) {
             if (!perto) return;
@@ -160,6 +170,7 @@ public final class Provas {
             // a altura certa, agora que o chão existe
             c = new BlockPos(c.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()), c.getZ());
             if (n == 1) altar(l, c); else poco(l, c);
+            d.numerar(k, c.getY());
             d.marcar(k);
             LanternaMod.LOGGER.info("Lanterna: prova {} {} construída em {}", t.nome, n, c);
         }
@@ -319,6 +330,7 @@ public final class Provas {
         FonteDados.chamado(p, "prova_chefe:" + e, 1);
         MissionManager.evaluate(p, MissionManager.data(p));
         Arautos.dados(p).plenar(e);
+        com.lanterna.arauto.EscolhaArauto.escolher(p, e, com.lanterna.arauto.EscolhaArauto.tamanho(p));
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 2));
         p.sendSystemMessage(Component.translatable("prova.lanterna.pleno", Arautos.entidade(e)).withStyle(s -> s.withColor(t.cor).withBold(true)));
         p.sendSystemMessage(Component.translatable("prova.lanterna.pleno_dica").withStyle(ChatFormatting.GOLD));
