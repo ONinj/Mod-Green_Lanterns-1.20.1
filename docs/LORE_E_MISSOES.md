@@ -2358,7 +2358,7 @@ Quando o primeiro jogador divide o Anel da Vida, todos assistem à cena. Quem ai
 - A criatura cósmica é desenhada como os planetas do céu (sem o corte de distância), e a câmera de terceira pessoa se afasta para caber o corpo inteiro.
 - O corpo físico (hitbox e colisão) para de crescer em 48 × 64 blocos, com o peito da criatura no meio: uma caixa do tamanho de planetas travaria o servidor.
 
-## 1.10.0: O Prosélito (Anil) e o Predador (Violeta)
+## 2.0.0: O Prosélito (Anil), o Predador (Violeta) e Íon (Verde): as sete entidades completas
 - Prosélito, provas no Vale da Compaixão: pisar no altar do Templo Índigo (zigurate de três degraus), subir ao alto da Torre do Cajado (com a ponta curva de cristal) e vencer o Lamento do Prosélito.
 - Forma Verdadeira do Prosélito (lore: a Tribo Índigo se teletransporta com os cajados, obriga os outros a sentir compaixão e usa a luz das outras Tropas): Salto Índigo (Alt+X, 6 s: portal aqui e outro até 32 blocos à frente), Compaixão Forçada (Alt+C, 18 s: os inimigos na frente ficam paralisados de remorso por 5 s, esquecem o alvo e levam de volta o dano que causam), Luz Emprestada (Alt+V, 40 s: um poder de outra entidade ao acaso, na cor dela).
 - Predador, provas no Jardim do Amor: entrar até o cristal do Coração de Cristal (câmara em forma de coração), subir ao Trono de Zamaron e vencer o Desejo do Predador.
