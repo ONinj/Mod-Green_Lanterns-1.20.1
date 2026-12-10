@@ -6803,6 +6803,26 @@ public final class DevAutoTest {
         }));
     }
 
+    /** 2.7.3: a posição velha da rede (a da Terra) não pode mandar o jogador de volta; pousar voando continua valendo. */
+    private static void sceneRede() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(60, () -> server(sp -> {
+            sp.teleportTo(sp.server.overworld(), 120, 334, 80, 0, -30);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> { d.setPowerActive(true); d.setFlightEnabled(true); });
+            sp.getAbilities().flying = true; sp.onUpdateAbilities();
+        }));
+        // 5 s depois de chegar ao espaço: chega a "posição velha" (x/z do mundo normal, dentro da Terra no espaço)
+        at(100, () -> server(sp -> { glog("rede: antes dim=" + sp.level().dimension().location() + " pos=" + sp.position());
+ }));
+        at(1, () -> mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(120, 334, 80, false)));
+        at(40, () -> server(sp -> glog("rede: depois do pacote velho dim=" + sp.level().dimension().location() + " pos=" + sp.position())));
+        // agora desce voando de verdade até a Terra, devagar
+        for (int i = 0; i < 40; i++) at(4, () -> { if (mc.level.dimension().equals(com.lanterna.space.SpaceBodies.SPACE)) mc.player.setPos(mc.player.getX(), mc.player.getY() - 12, mc.player.getZ()); });
+        at(40, () -> server(sp -> glog("rede: descendo voando dim=" + sp.level().dimension().location() + " pos=" + sp.position())));
+        at(20, () -> mc.stop());
+    }
+
     /** 2.7.2: Arauto sem anel voa e respira no espaço (Alt+G); formas e entidades vistas de longe. */
     private static void sceneLonge() {
         Minecraft mc = Minecraft.getInstance();
@@ -12698,6 +12718,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("eco")) sceneEco();
         else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
         else if (ENABLED && SCENE.equals("subida")) sceneSubida();
+        else if (ENABLED && SCENE.equals("rede")) sceneRede();
         else if (ENABLED && SCENE.equals("longe")) sceneLonge();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();

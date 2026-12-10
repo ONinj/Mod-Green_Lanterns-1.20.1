@@ -2474,3 +2474,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - **Alt+G ligado = voo e oxigênio** (`RingPowers.vooArauto`): o Arauto com os poderes ligados liga o voo no V e respira no espaço, mesmo sem anel e sem gastar carga (hiperpropulsão incluída). Ao desligar o Alt+G, quem voava só pelo Arauto para de voar.
 - **De longe no espaço** (`client/entidades/Longe`): as formas dos Arautos (energia ou Verdadeira, qualquer tamanho) e as entidades vagando aparecem de qualquer distância: o servidor manda a posição dos transformados a cada meio segundo para todos no espaço (`PoderesArauto.Longe`); de longe elas são puxadas para perto da câmera e encolhidas na mesma proporção, sem a névoa, com um brilho na cor delas. Teste: `-Pscene=longe`.
+
+## 2.7.3 — Servidor: posição velha da rede mandando o jogador de volta à Terra
+
+- No servidor dedicado, às vezes o jogo manda uma posição velha (a do mundo normal, x/z perto de 0), que no espaço fica dentro da Terra, e o jogador "pousava" na Terra logo depois de sair. Agora só pousa num planeta quem atravessou a superfície voando; um pulo de mais de 250 blocos para dentro de um planeta (fora do piloto automático, da hiperpropulsão e do hiperespaço) é tratado como erro de rede: o jogador volta para onde estava e o servidor escreve no log `Lanterna: <nome> apareceu dentro de <planeta> ... posição velha da rede, voltando`. Teste: `-Pscene=rede`.
