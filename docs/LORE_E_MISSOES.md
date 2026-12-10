@@ -2494,3 +2494,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Dentro do túnel do hiperespaço não aparece mais a cúpula do piloto automático: quem voa junto fica lado a lado no buraco de minhoca.
 - Os companheiros no túnel aparecem com o traje, o anel e a aura da Tropa (o servidor manda o id do corpo de verdade de cada um no pacote `Juntos`).
 - Quem sai enquanto outro do grupo continua sai 16 blocos para o lado, fora do tubo de energia, e por 10 s não entra de novo só por encostar num rastro. Teste: `-Pscene=hiperjuntos`.
+
+## 2.7.7 — Gênese revelado para quem já está na etapa dele
+
+- Gênese só aparecia (no mapa, no céu, no piloto automático e no pouso) quando a missão da fusão contava os 14 anéis. Quem chegou a "Ir para Gênese" sem essa contagem ficava sem conseguir entrar. Agora, quem concluiu `main_genese_1` ou está em `main_genese_2/3/4` tem o planeta revelado automaticamente (o servidor confere a cada segundo).

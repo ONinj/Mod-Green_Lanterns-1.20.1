@@ -73,6 +73,11 @@ public final class MissionManager {
             int aff = ring != null && ring.hasRing() ? Affinity.points(EquipmentHelper.ring(player)) : 0;
             data.setAffinity(aff);
             evaluate(player, data);
+            // 2.7.7: quem já está na etapa de Gênese (ou passou dela) tem o planeta revelado. Antes só a missão da fusão
+            // revelava, e quem chegou a "Ir para Gênese" por outro caminho não conseguia pousar lá.
+            if (!data.geneseRevealed() && (data.completed().contains("main_genese_1") || data.active().containsKey("main_genese_2")
+                    || data.active().containsKey("main_genese_3") || data.active().containsKey("main_genese_4")))
+                data.setGeneseRevealed(true);
         }
         if (player.tickCount % 200 == 117) retomarPrincipal(player, data);
         if (data.isDirty() && player.tickCount % 5 == 0) sync(player, data);
