@@ -94,6 +94,24 @@ public final class SpaceTravel {
             return;
         }
 
+        // 2.7.1: quem chega ao espaço sem o voo ligado caía de volta na Terra (a gravidade leve do espaço puxava para
+        // baixo e, depois de ~20 s, ele "pousava" de novo). Agora: quem tem anel com energia já chega voando; quem não
+        // tem fica flutuando parado por 30 s (sem cair) para poder ligar o voo.
+        if (desde < 20 * 30 && !player.getAbilities().flying) {
+            RingData rd = ModCapabilities.get(player).orElse(null);
+            if (rd != null && rd.hasRing() && rd.powerActive() && !rd.flightEnabled() && desde < 80
+                    && !com.lanterna.lore.entity.boss.Controle.semVoo(player)) {
+                rd.setFlightEnabled(true);
+                RingPowers.applyFlightAbility(player, rd);
+                RingPowers.sync(player, rd);
+                player.displayClientMessage(Component.translatable("message.lanterna.flight_on"), true);
+            } else if (rd == null || !rd.flightEnabled()) {
+                Vec3 v = player.getDeltaMovement();
+                if (v.y < 0) { player.setDeltaMovement(v.x, 0, v.z); player.hurtMarked = true; }
+                player.fallDistance = 0;
+            }
+        }
+
         // Dentro do espaço: chegou num planeta (ou na Terra)?
         SpaceBodies.Body body = SpaceBodies.inside(player.position());
         if (body != null && SpaceBodies.isHidden(body.id())

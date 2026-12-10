@@ -6803,6 +6803,29 @@ public final class DevAutoTest {
         }));
     }
 
+    /** Verifica: quem sobe da Terra para o espaço fica no espaço ou volta para a Terra? (com e sem voo) */
+    private static void sceneSubida() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        for (int volta = 0; volta < 3; volta++) {
+            final boolean voando = volta == 0, energia = volta < 2;
+            at(60, () -> server(sp -> {
+                var ow = sp.server.overworld();
+                sp.teleportTo(ow, 120, 334, 80, 0, -30);
+                com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> { d.setPowerActive(energia); d.setFlightEnabled(voando); });
+                sp.getAbilities().flying = voando; sp.onUpdateAbilities();
+                sp.setDeltaMovement(0, 0.6, 0);
+                glog("subida voando=" + voando + " partiu");
+            }));
+            for (int k : new int[]{100, 200, 200, 200}) {
+                at(k, () -> server(sp -> glog("subida voando=" + voando + " energia=" + energia + " dim=" + sp.level().dimension().location()
+                        + " pos=" + (int) sp.getX() + "," + (int) sp.getY() + "," + (int) sp.getZ())));
+            }
+            at(5, () -> shot("subida_" + (voando ? "voando" : "sem_voo")));
+        }
+        at(20, () -> mc.stop());
+    }
+
     /** 2.10.0: o Parallax devora um planeta (cabeça, fumaça, o planeta encolhe e some). */
     private static void sceneDevorar() {
         Minecraft mc = Minecraft.getInstance();
@@ -12629,6 +12652,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("essencias")) sceneEssencias();
         else if (ENABLED && SCENE.equals("eco")) sceneEco();
         else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
+        else if (ENABLED && SCENE.equals("subida")) sceneSubida();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

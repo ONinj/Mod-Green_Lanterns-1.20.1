@@ -2465,3 +2465,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - **Altura dos olhos da aura do Arauto**: botões ▲ ▼ no menu Alt+B.
 - **O Parallax da linha do herói voando** (`TerranoRenderer`): no ar ele voa de verdade (deitado na direção do voo, braço para a frente; parado no ar, flutuando com os braços abertos), em vez de andar.
 - Testes: `-Pscene=dominio`, `essencias`, `eco`, `devorar`, `voo`.
+
+## 2.7.1 — Correção: quem subia ao espaço caía de volta na Terra
+
+- Quem chegava ao espaço sem o voo ligado era puxado pela gravidade leve do espaço, caía em cima da Terra e, ~20 s depois, "pousava" de novo nela (`space/SpaceTravel`). Agora quem tem anel com energia chega já voando; quem não tem fica flutuando parado por 30 s para poder ligar o voo. Teste: `-Pscene=subida`.
