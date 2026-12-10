@@ -2483,3 +2483,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - A 2.7.3 saiu sem a mudança no SpaceTravel (só o teste foi junto). Agora está no código: o servidor guarda o último ponto bom de cada jogador no espaço; se ele aparece dentro de um planeta vindo de mais de 150 blocos da superfície (sem piloto automático, hiperpropulsão ou hiperespaço), volta para esse ponto e o log mostra `posição velha da rede, voltando`.
 - Todo pouso agora fica no log: `Lanterna: <nome> pousou em <planeta> (de <posição> | N s no espaço | voo/piloto/hiper | jogadores online)`, para achar a causa no servidor dedicado.
+
+## 2.7.5 — Sem travar no espaço + teste com dois jogadores de verdade
+
+- A proteção da 2.7.4 podia travar o jogador: se o jogo dele continuava dizendo que ele estava dentro da Terra, o servidor puxava de volta sem parar (o log enchia de avisos). Agora ela recusa no máximo 3 vezes seguidas; depois deixa o pouso normal acontecer.
+- Teste novo com dois jogos de verdade conectados (LAN): `-Pscene=mph` num jogo e `-Pscene=mpj -Pmp=1 -Pnome=Amigo -Pdir=run2` no outro. Os dois subiram da Terra e de Odym e ficaram no espaço (o bug não apareceu sem latência).

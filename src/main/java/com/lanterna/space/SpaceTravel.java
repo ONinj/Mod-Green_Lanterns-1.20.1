@@ -140,7 +140,9 @@ public final class SpaceTravel {
             if (pd.contains(ULT_X) && !rapido) {
                 Vec3 ult = new Vec3(pd.getDouble(ULT_X), pd.getDouble(ULT_Y), pd.getDouble(ULT_Z));
                 double longe = ult.distanceTo(body.center()) - body.radius();
-                if (longe > 150) {
+                int vezes = pd.getInt("lanterna_esp_recusas") + 1;
+                if (longe > 150 && vezes <= 3) {
+                    pd.putInt("lanterna_esp_recusas", vezes);
                     LanternaMod.LOGGER.warn("Lanterna: {} apareceu dentro de {} em {} vindo de {} ({} blocos da superfície): posição velha da rede, voltando",
                             player.getGameProfile().getName(), body.id(), player.position(), ult, (int) longe);
                     player.connection.teleport(ult.x, ult.y, ult.z, player.getYRot(), player.getXRot());
@@ -153,10 +155,12 @@ public final class SpaceTravel {
                     flyer != null && flyer.flightEnabled(), flyer != null && flyer.autopilot(), flyer != null && flyer.hyper(),
                     player.server.getPlayerCount());
             pd.remove(ULT_X);
+            pd.remove("lanterna_esp_recusas");
             land(player, body);
             return;
         }
         pd.putDouble(ULT_X, player.getX()); pd.putDouble(ULT_Y, player.getY()); pd.putDouble(ULT_Z, player.getZ());
+        if (player.tickCount % 100 == 0) pd.remove("lanterna_esp_recusas");
 
         // Limites do espaço: não deixa cair no "fundo do mundo"
         // (o espaço só tem blocos bem lá embaixo, de -512 a -449; acima disso é vazio e leve para o servidor)

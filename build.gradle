@@ -32,7 +32,7 @@ minecraft {
         }
         testClient {
             parent runs.client
-            workingDirectory project.file('run')
+            workingDirectory project.file(project.findProperty('dir') ?: 'run')
             property 'lanterna.autotest', 'true'
             property 'lanterna.autotest.scene', project.findProperty('scene') ?: 'full'
             property 'lanterna.autotest.mundo', project.findProperty('mundo') ?: 'test'
@@ -47,6 +47,7 @@ minecraft {
             if (project.findProperty('forma')) property 'lanterna.forma', project.findProperty('forma')
             if (project.findProperty('dbgbroca')) property 'lanterna.dbgbroca', 'true'
             args(project.findProperty('mp') ? ['--quickPlayMultiplayer', 'localhost:25565'] : ['--quickPlaySingleplayer', (project.findProperty('mundo') ?: 'test')])
+            if (project.findProperty('nome')) args '--username', project.findProperty('nome')
             args '--width', (project.findProperty('largura') ?: '960'), '--height', (project.findProperty('altura') ?: '540')
         }
         server {

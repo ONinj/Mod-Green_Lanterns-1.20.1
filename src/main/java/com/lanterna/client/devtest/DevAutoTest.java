@@ -6869,6 +6869,42 @@ public final class DevAutoTest {
     }
 
     /** Verifica: quem sobe da Terra para o espaço fica no espaço ou volta para a Terra? (com e sem voo) */
+    /** 2.7.5: dois jogadores de verdade (LAN): o host abre o mundo e os dois sobem ao espaço. */
+    private static void sceneMpHost() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> { mc.getSingleplayerServer().setUsesAuthentication(false); boolean ok = mc.getSingleplayerServer().publishServer(net.minecraft.world.level.GameType.SURVIVAL, true, 25565); glog("mp: LAN aberta=" + ok); });
+        waitFor(() -> mc.getSingleplayerServer().getPlayerCount() >= 2, 20 * 240);
+        java.util.function.Consumer<String> todos = rot -> server(sp -> {
+            for (var p : sp.server.getPlayerList().getPlayers())
+                glog("mp " + rot + ": " + p.getGameProfile().getName() + " dim=" + p.level().dimension().location()
+                        + " pos=" + (int) p.getX() + "," + (int) p.getY() + "," + (int) p.getZ()
+                        + " voo=" + com.lanterna.capability.ModCapabilities.get(p).map(d -> d.flightEnabled()).orElse(false) + " flying=" + p.getAbilities().flying);
+        });
+        java.util.function.BiConsumer<String, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> subir = (rot, dimk) -> server(sp -> {
+            int i = 0;
+            for (var p : sp.server.getPlayerList().getPlayers()) {
+                if (!(com.lanterna.power.EquipmentHelper.ring(p).getItem() instanceof com.lanterna.item.PowerRingItem))
+                    com.lanterna.power.EquipmentHelper.equip(p, com.lanterna.capability.RingData.RING_SLOT,
+                            com.lanterna.item.PowerRingItem.create(com.lanterna.corps.BuiltinCorps.GREEN.id(), com.lanterna.corps.BuiltinCorps.GREEN.color(), -1));
+                var dim = sp.server.getLevel(dimk);
+                p.teleportTo(dim, 120 + i * 12, 334, 80, 0, -30);
+                com.lanterna.capability.ModCapabilities.get(p).ifPresent(d -> { d.setPowerActive(true); d.setFlightEnabled(true); });
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                p.setDeltaMovement(0, 0.6, 0); p.hurtMarked = true;
+                i++;
+            }
+            glog("mp " + rot + ": partiram " + i);
+        });
+        at(100, () -> subir.accept("terra", net.minecraft.world.level.Level.OVERWORLD));
+        for (int k = 0; k < 20; k++) at(40, () -> todos.accept("terra"));
+        at(20, () -> shot("mp_terra"));
+        at(40, () -> subir.accept("odym", net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, LanternaMod.id("odym"))));
+        for (int k = 0; k < 20; k++) at(40, () -> todos.accept("odym"));
+        at(20, () -> shot("mp_odym"));
+        at(20, () -> mc.stop());
+    }
+
     private static void sceneSubida() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -12719,6 +12755,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
         else if (ENABLED && SCENE.equals("subida")) sceneSubida();
         else if (ENABLED && SCENE.equals("rede")) sceneRede();
+        else if (ENABLED && SCENE.equals("mph")) sceneMpHost();
+        else if (ENABLED && SCENE.equals("mpj")) { at(20 * 400, () -> Minecraft.getInstance().stop()); }
         else if (ENABLED && SCENE.equals("longe")) sceneLonge();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
