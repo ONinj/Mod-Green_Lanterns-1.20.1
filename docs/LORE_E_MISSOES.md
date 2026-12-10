@@ -2506,3 +2506,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.7.9 — Proteção de pouso retirada (a pedido do dono)
 
 - Saiu a proteção das 2.7.4–2.7.8 (último ponto bom / posição velha). O pouso voltou a ser como na 2.7.3. Ficou só o registro de cada pouso no log (`Lanterna: <nome> pousou em ...`), para entender o bug de voltar para a Terra no servidor.
+
+## 2.8.0 — Comandos de espera dos Arautos (operador)
+- `/lantern arauto resetar [jogador]`: zera na hora todas as esperas do Arauto (Alt+X, Alt+C, forma de energia, Forma Verdadeira e os poderes dela, Sentir, Possessão, Devorar planetas).
+- `/lantern arauto semespera [jogador]`: liga/desliga o modo sem espera. Ligado, as esperas ficam sempre zeradas (a duração das formas não muda). Fica salvo no jogador até desligar.

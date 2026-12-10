@@ -5162,5 +5162,8 @@
   "devorar.lanterna.proibido": "%s cannot be devoured.",
   "devorar.lanterna.comecou": "The smoke wraps around %s...",
   "devorar.lanterna.jogado": "The planet was devoured! You were thrown into space.",
-  "devorar.lanterna.devorou": "%s, the Parallax, devoured the planet %s. It no longer exists."
+  "devorar.lanterna.devorou": "%s, the Parallax, devoured the planet %s. It no longer exists.",
+  "arauto.lanterna.cmd_resetar": "All Herald power cooldowns were reset.",
+  "arauto.lanterna.cmd_sem_espera_on": "No cooldown: ON. Powers and transformations have no cooldown.",
+  "arauto.lanterna.cmd_sem_espera_off": "No cooldown: OFF. Cooldowns are back to normal."
 }

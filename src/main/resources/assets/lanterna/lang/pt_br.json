@@ -5162,5 +5162,8 @@
   "devorar.lanterna.proibido": "%s não pode ser devorado.",
   "devorar.lanterna.comecou": "A fumaça envolve %s...",
   "devorar.lanterna.jogado": "O planeta foi devorado! Você foi jogado no espaço.",
-  "devorar.lanterna.devorou": "%s, o Parallax, devorou o planeta %s. Ele não existe mais."
+  "devorar.lanterna.devorou": "%s, o Parallax, devorou o planeta %s. Ele não existe mais.",
+  "arauto.lanterna.cmd_resetar": "As esperas de todos os poderes do Arauto foram zeradas.",
+  "arauto.lanterna.cmd_sem_espera_on": "Sem espera: LIGADO. Poderes e transformações sem cooldown.",
+  "arauto.lanterna.cmd_sem_espera_off": "Sem espera: DESLIGADO. Os cooldowns voltaram ao normal."
 }

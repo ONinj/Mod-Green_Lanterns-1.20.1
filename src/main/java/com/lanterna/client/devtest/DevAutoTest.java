@@ -6870,6 +6870,24 @@ public final class DevAutoTest {
 
     /** Verifica: quem sobe da Terra para o espaço fica no espaço ou volta para a Terra? (com e sem voo) */
     /** 2.7.8: entrar na Terra voando rápido (pulo grande) pousa; a posição velha (x/z do mundo anterior) não. */
+    private static void sceneSemEspera() {
+        at(60, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withSuppressedOutput().withPermission(4);
+            var t = com.lanterna.arauto.Arautos.tag(sp); long g = sp.serverLevel().getGameTime();
+            t.putLong("espera1", g + 600); t.putLong("espera_verdadeira", g + 2400); t.putLong("v_espera2", g + 300);
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto resetar");
+            glog("semespera: depois de resetar e1=" + t.getLong("espera1") + " ev=" + t.getLong("espera_verdadeira") + " v2=" + t.getLong("v_espera2"));
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto semespera");
+        }));
+        at(80, () -> server(sp -> { var t = com.lanterna.arauto.Arautos.tag(sp); t.putLong("espera2", sp.serverLevel().getGameTime() + 999); }));
+        at(90, () -> server(sp -> glog("semespera: ligado, espera2=" + com.lanterna.arauto.Arautos.tag(sp).getLong("espera2") + " flag=" + com.lanterna.arauto.SemEspera.ativo(sp))));
+        at(100, () -> server(sp -> { var src = sp.createCommandSourceStack().withSuppressedOutput().withPermission(4);
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto semespera");
+            com.lanterna.arauto.Arautos.tag(sp).putLong("espera2", sp.serverLevel().getGameTime() + 999); }));
+        at(120, () -> server(sp -> glog("semespera: desligado, espera2>0=" + (com.lanterna.arauto.Arautos.tag(sp).getLong("espera2") > 0) + " flag=" + com.lanterna.arauto.SemEspera.ativo(sp))));
+        at(140, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneRapido() {
         Minecraft mc = Minecraft.getInstance();
         com.lanterna.client.ia.VozAnel.mudo = true;
@@ -12777,6 +12795,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("rede")) sceneRede();
         else if (ENABLED && SCENE.equals("mph")) sceneMpHost();
         else if (ENABLED && SCENE.equals("rapido")) sceneRapido();
+        else if (ENABLED && SCENE.equals("semespera")) sceneSemEspera();
         else if (ENABLED && SCENE.equals("mpj")) { at(20 * 400, () -> Minecraft.getInstance().stop()); }
         else if (ENABLED && SCENE.equals("longe")) sceneLonge();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
