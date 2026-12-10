@@ -41,7 +41,6 @@ public final class SpaceTravel {
     private static final String SAIU_DE = "lanterna_saiu_de", CHEGOU_EM = "lanterna_chegou_em",
             CHEGOU_X = "lanterna_chegou_x", CHEGOU_Y = "lanterna_chegou_y", CHEGOU_Z = "lanterna_chegou_z";
     private static final String RETURN_TAG = "lanterna_space_return";
-    private static final String ULT_X = "lanterna_esp_x", ULT_Y = "lanterna_esp_y", ULT_Z = "lanterna_esp_z";
     private static final UUID LOW_GRAVITY = UUID.fromString("6f0c5d2a-3c1e-4a8e-9a51-7d7a1e0b1a01");
 
     @SubscribeEvent
@@ -133,40 +132,13 @@ public final class SpaceTravel {
         // 0.50: quem acabou de sair de um planeta não cai nele de novo logo em seguida (a gravidade puxava de volta)
         if (body != null && desde < 20 * 15 && body.id().equals(pd.getString(SAIU_DE))) body = null;
         if (body != null) {
-            // 2.7.4: só pousa quem atravessou a superfície. Se no tick anterior ele estava fora e longe do planeta
-            // (mais de 150 blocos da superfície), a posição nova veio errada (rede/servidor com vários jogadores):
-            // volta para o último ponto bom em vez de mandar para a Terra.
-            boolean rapido = flyer != null && (flyer.autopilot() || flyer.hyper()) || Hiperespaco.ativo(player);
-            if (pd.contains(ULT_X) && !rapido) {
-                Vec3 ult = new Vec3(pd.getDouble(ULT_X), pd.getDouble(ULT_Y), pd.getDouble(ULT_Z));
-                double longe = ult.distanceTo(body.center()) - body.radius();
-                // 2.7.8: só é "posição velha" se o ponto novo é o mesmo x/z de onde ele estava no mundo anterior (Terra ou
-                // planeta). Voando rápido de verdade (o embalo da hiperpropulsão) o pulo também passa de 150 blocos, e a
-                // 2.7.4 recusava esse pouso: não dava mais para entrar na Terra voando.
-                double ax = pd.getDouble("lanterna_ant_x"), az = pd.getDouble("lanterna_ant_z");
-                boolean velha = pd.contains("lanterna_ant_x") && Math.abs(player.getX() - ax) < 24 && Math.abs(player.getZ() - az) < 24;
-                if (!velha) longe = 0;
-                int vezes = pd.getInt("lanterna_esp_recusas") + 1;
-                if (longe > 150 && vezes <= 3) {
-                    pd.putInt("lanterna_esp_recusas", vezes);
-                    LanternaMod.LOGGER.warn("Lanterna: {} apareceu dentro de {} em {} vindo de {} ({} blocos da superfície): posição velha da rede, voltando",
-                            player.getGameProfile().getName(), body.id(), player.position(), ult, (int) longe);
-                    player.connection.teleport(ult.x, ult.y, ult.z, player.getYRot(), player.getXRot());
-                    player.setDeltaMovement(Vec3.ZERO);
-                    return;
-                }
-            }
             LanternaMod.LOGGER.info("Lanterna: {} pousou em {} (de {} | {} s no espaço | voo={} piloto={} hiper={} | jogadores online={})",
                     player.getGameProfile().getName(), body.id(), player.position(), desde / 20,
                     flyer != null && flyer.flightEnabled(), flyer != null && flyer.autopilot(), flyer != null && flyer.hyper(),
                     player.server.getPlayerCount());
-            pd.remove(ULT_X);
-            pd.remove("lanterna_esp_recusas");
             land(player, body);
             return;
         }
-        pd.putDouble(ULT_X, player.getX()); pd.putDouble(ULT_Y, player.getY()); pd.putDouble(ULT_Z, player.getZ());
-        if (player.tickCount % 100 == 0) pd.remove("lanterna_esp_recusas");
 
         // Limites do espaço: não deixa cair no "fundo do mundo"
         // (o espaço só tem blocos bem lá embaixo, de -512 a -449; acima disso é vazio e leve para o servidor)
@@ -283,17 +255,12 @@ public final class SpaceTravel {
         ServerLevel level = player.server.getLevel(dimension);
         if (level == null) return;
         LanternaMod.LOGGER.debug("Lanterna: {} viajou para {} em {}", player.getName().getString(), dimension.location(), pos);
-        if (dimension.equals(SpaceBodies.SPACE) && !player.level().dimension().equals(SpaceBodies.SPACE)) {
-            player.getPersistentData().putDouble("lanterna_ant_x", player.getX());
-            player.getPersistentData().putDouble("lanterna_ant_z", player.getZ());
-        }
         player.teleportTo(level, pos.x, pos.y, pos.z, yaw, pitch);
         player.fallDistance = 0;
         if (dimension.equals(SpaceBodies.SPACE)) {
             CompoundTag pd = player.getPersistentData();
             pd.putLong(CHEGOU_EM, player.server.overworld().getGameTime());
             pd.putDouble(CHEGOU_X, pos.x); pd.putDouble(CHEGOU_Y, pos.y); pd.putDouble(CHEGOU_Z, pos.z);
-            pd.putDouble(ULT_X, pos.x); pd.putDouble(ULT_Y, pos.y); pd.putDouble(ULT_Z, pos.z);
         } else player.getPersistentData().remove(SAIU_DE);
         level.playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.25f, 1.6f);
         SpaceBodies.Body body = SpaceBodies.bodyAt(dimension, pos.x, pos.z);

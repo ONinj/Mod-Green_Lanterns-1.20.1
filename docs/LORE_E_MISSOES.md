@@ -2502,3 +2502,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.7.8 — Voltar a entrar na Terra voando
 
 - A proteção da 2.7.4 recusava qualquer entrada num planeta com um pulo de mais de 150 blocos num tick, e quem chegava voando rápido (o embalo da hiperpropulsão, ou dois pacotes de movimento juntos no servidor) não conseguia mais entrar na Terra, só pela Porta. Agora ela só recusa quando o ponto novo é o mesmo x/z de onde o jogador estava no mundo anterior (a posição velha de verdade). Teste `-Pscene=rapido`: o pulo grande para dentro da Terra pousa.
+
+## 2.7.9 — Proteção de pouso retirada (a pedido do dono)
+
+- Saiu a proteção das 2.7.4–2.7.8 (último ponto bom / posição velha). O pouso voltou a ser como na 2.7.3. Ficou só o registro de cada pouso no log (`Lanterna: <nome> pousou em ...`), para entender o bug de voltar para a Terra no servidor.
