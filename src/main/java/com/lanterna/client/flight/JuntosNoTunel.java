@@ -79,6 +79,8 @@ public final class JuntosNoTunel {
                 corpo = new RemotePlayer(mc.level, new GameProfile(u, grupo.nomes()[i]));
                 CORPOS.put(u, corpo);
             }
+            // 2.7.6: o mesmo id do corpo de verdade: o traje, o anel e a aura da Tropa (guardados pelo id) aparecem nele
+            if (grupo.ents()[i] >= 0 && corpo.getId() != grupo.ents()[i]) corpo.setId(grupo.ents()[i]);
             corpo.setYRot(0); corpo.yRotO = 0; corpo.yBodyRot = 0; corpo.yBodyRotO = 0; corpo.yHeadRot = 0; corpo.yHeadRotO = 0; corpo.setXRot(-70); corpo.xRotO = -70;
             // um balanço leve, cada um no seu ritmo
             double bal = Math.sin(t * 0.08 + i * 1.7) * 0.25;

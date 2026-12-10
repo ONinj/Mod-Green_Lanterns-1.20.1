@@ -2488,3 +2488,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - A proteção da 2.7.4 podia travar o jogador: se o jogo dele continuava dizendo que ele estava dentro da Terra, o servidor puxava de volta sem parar (o log enchia de avisos). Agora ela recusa no máximo 3 vezes seguidas; depois deixa o pouso normal acontecer.
 - Teste novo com dois jogos de verdade conectados (LAN): `-Pscene=mph` num jogo e `-Pscene=mpj -Pmp=1 -Pnome=Amigo -Pdir=run2` no outro. Os dois subiram da Terra e de Odym e ficaram no espaço (o bug não apareceu sem latência).
+
+## 2.7.6 — Juntos no hiperespaço: sem bolha, com o traje, e saída fora do tubo
+
+- Dentro do túnel do hiperespaço não aparece mais a cúpula do piloto automático: quem voa junto fica lado a lado no buraco de minhoca.
+- Os companheiros no túnel aparecem com o traje, o anel e a aura da Tropa (o servidor manda o id do corpo de verdade de cada um no pacote `Juntos`).
+- Quem sai enquanto outro do grupo continua sai 16 blocos para o lado, fora do tubo de energia, e por 10 s não entra de novo só por encostar num rastro. Teste: `-Pscene=hiperjuntos`.

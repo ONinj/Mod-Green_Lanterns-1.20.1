@@ -7498,7 +7498,8 @@ public final class DevAutoTest {
         waitFor(() -> com.lanterna.client.flight.HiperespacoCliente.ativo, 20 * 40);
         java.util.UUID a = java.util.UUID.nameUUIDFromBytes("Lider".getBytes()), c = java.util.UUID.nameUUIDFromBytes("Amigo".getBytes());
         Runnable grupo = () -> com.lanterna.client.flight.JuntosNoTunel.receber(new com.lanterna.space.Hiperespaco.Juntos(
-                new java.util.UUID[]{a, mc.player.getUUID(), c}, new String[]{"Lider", "Dev", "Amigo"}, new int[]{0, 1, 2}, new int[]{0x40FF60, 0x40FF60, 0xFFD040}));
+                new java.util.UUID[]{a, mc.player.getUUID(), c}, new String[]{"Lider", "Dev", "Amigo"}, new int[]{0, 1, 2}, new int[]{0x40FF60, 0x40FF60, 0xFFD040},
+                new int[]{mc.player.getId(), mc.player.getId(), mc.player.getId()}));
         for (int i = 0; i < 12; i++) at(20, grupo);
         at(1, () -> { glog("juntos: no tunel=" + com.lanterna.client.flight.JuntosNoTunel.quantos()); mc.options.hideGui = true; });
         at(5, () -> shot("hiperjuntos_1pessoa"));

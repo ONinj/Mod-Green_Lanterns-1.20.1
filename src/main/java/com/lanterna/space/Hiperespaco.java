@@ -240,6 +240,8 @@ public final class Hiperespaco {
 
     /** Quem segue quem (pelo mapa): seguidor -> líder. */
     static final Map<UUID, UUID> SEGUINDO = new HashMap<>();
+    /** 2.7.6: quando cada um saiu do hiperespaço (por 10 s não entra de novo só por encostar num rastro). */
+    static final Map<UUID, Long> SAIU = new HashMap<>();
 
     /** q entra no hiperespaço de quem está em salto (lider); sai junto, um pouco atrás dele. */
     static boolean juntar(ServerPlayer q, ServerPlayer lider, Salto ls) {
@@ -278,7 +280,7 @@ public final class Hiperespaco {
             if (lider == null) continue;
             Vec3 a = s.inicio, b = s.ponta(l.getGameTime());
             for (ServerPlayer q : l.players()) {
-                if (q == lider || ativo(q)) continue;
+                if (q == lider || ativo(q) || l.getGameTime() - SAIU.getOrDefault(q.getUUID(), -10000L) < 200) continue;
                 Vec3 ab = b.subtract(a), aq = q.position().add(0, 0.9, 0).subtract(a);
                 double t = Math.max(0, Math.min(1, aq.dot(ab) / Math.max(1e-6, ab.lengthSqr())));
                 if (a.add(ab.scale(t)).distanceToSqr(q.position().add(0, 0.9, 0)) < 25) juntar(q, lider, s);
@@ -298,17 +300,18 @@ public final class Hiperespaco {
             int n = g.size();
             UUID[] ids = g.toArray(new UUID[0]);
             String[] nomes = new String[n];
-            int[] filas = new int[n], cores = new int[n];
+            int[] filas = new int[n], cores = new int[n], ents = new int[n];
             for (int i = 0; i < n; i++) {
                 ServerPlayer q = server.getPlayerList().getPlayer(ids[i]);
                 Salto s = SALTOS.get(ids[i]);
                 nomes[i] = q == null ? "" : q.getGameProfile().getName();
                 filas[i] = s == null || s.lider == null ? 0 : s.fila;
                 cores[i] = s == null ? 0xFFFFFF : s.cor;
+                ents[i] = q == null ? -1 : q.getId();
             }
             for (UUID u : g) {
                 ServerPlayer q = server.getPlayerList().getPlayer(u);
-                if (q != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Juntos(ids, nomes, filas, cores));
+                if (q != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> q), new Juntos(ids, nomes, filas, cores, ents));
             }
         }
     }
@@ -374,6 +377,16 @@ public final class Hiperespaco {
         double z = Math.max(borda.getMinZ() + 32, Math.min(borda.getMaxZ() - 32, onde.z));
         double y = Math.max(-480, Math.min(1480, onde.y));
         Vec3 fim = new Vec3(x, y, z);
+        // 2.7.6: saindo enquanto outro do grupo continua no túnel, sai para o lado, fora do tubo de energia dele
+        // (antes saía em cima da linha do outro e o rastro puxava de volta para dentro)
+        boolean outroContinua = s.lider != null && SALTOS.containsKey(s.lider);
+        if (!outroContinua) for (Salto o : SALTOS.values()) if (o != s && p.getUUID().equals(o.lider)) outroContinua = true;
+        if (outroContinua) {
+            Vec3 lado = s.dir.cross(new Vec3(0, 1, 0));
+            if (lado.lengthSqr() < 1e-6) lado = new Vec3(1, 0, 0);
+            fim = fim.add(lado.normalize().scale(16));
+        }
+        SAIU.put(p.getUUID(), l.getGameTime());
         SALTOS.remove(p.getUUID());
         p.setInvisible(false);
         p.teleportTo(l, fim.x, fim.y, fim.z, p.getYRot(), p.getXRot());
@@ -468,16 +481,16 @@ public final class Hiperespaco {
     // ===================== pacotes =====================
 
     /** 1.8.4: servidor → quem voa junto: todos do grupo (uuid, nome, lugar na fila, cor do anel). */
-    public record Juntos(UUID[] ids, String[] nomes, int[] filas, int[] cores) {
+    public record Juntos(UUID[] ids, String[] nomes, int[] filas, int[] cores, int[] ents) {
         public static void encode(Juntos m, FriendlyByteBuf b) {
             b.writeVarInt(m.ids.length);
-            for (int i = 0; i < m.ids.length; i++) { b.writeUUID(m.ids[i]); b.writeUtf(m.nomes[i], 32); b.writeVarInt(m.filas[i]); b.writeInt(m.cores[i]); }
+            for (int i = 0; i < m.ids.length; i++) { b.writeUUID(m.ids[i]); b.writeUtf(m.nomes[i], 32); b.writeVarInt(m.filas[i]); b.writeInt(m.cores[i]); b.writeVarInt(m.ents[i]); }
         }
         public static Juntos decode(FriendlyByteBuf b) {
             int n = Math.min(32, b.readVarInt());
-            UUID[] ids = new UUID[n]; String[] nm = new String[n]; int[] f = new int[n], c = new int[n];
-            for (int i = 0; i < n; i++) { ids[i] = b.readUUID(); nm[i] = b.readUtf(32); f[i] = b.readVarInt(); c[i] = b.readInt(); }
-            return new Juntos(ids, nm, f, c);
+            UUID[] ids = new UUID[n]; String[] nm = new String[n]; int[] f = new int[n], c = new int[n], en = new int[n];
+            for (int i = 0; i < n; i++) { ids[i] = b.readUUID(); nm[i] = b.readUtf(32); f[i] = b.readVarInt(); c[i] = b.readInt(); en[i] = b.readVarInt(); }
+            return new Juntos(ids, nm, f, c, en);
         }
         public static void handle(Juntos m, Supplier<NetworkEvent.Context> ctx) {
             net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,

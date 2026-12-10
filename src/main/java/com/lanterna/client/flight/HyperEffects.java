@@ -98,7 +98,9 @@ public final class HyperEffects {
             double speed = move.length();
             boolean firstPerson = p == mc.player && cam.distanceTo(p.getEyePosition(pt)) < 0.6;
 
-            if (auto) {
+            if (auto && HiperespacoCliente.noTunelDoAnel()) {
+                // 2.7.6: dentro do túnel do hiperespaço não tem cúpula: quem voa junto fica lado a lado no túnel
+            } else if (auto) {
                 // De dentro da cúpula (câmera em primeira pessoa) ela fica bem sutil, para não tingir a tela
                 boolean inside = cam.distanceTo(center) < 1.7 * K;
                 dome(vc, m, cam, center, dir, color, time, inside ? 0.12f : 1f, 1.55f * K);
