@@ -36,4 +36,10 @@ public final class ClientRingData {
     }
 
     private ClientRingData() {}
+
+    /** 2.7.2: pode voar: anel ligado, ou Arauto com os poderes ligados (Alt+G). */
+    public static boolean podeVoar() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return (hasRing && active) || (mc.player != null && com.lanterna.client.aura.AuraArautoLayer.cor(mc.player.getId()) >= 0);
+    }
 }

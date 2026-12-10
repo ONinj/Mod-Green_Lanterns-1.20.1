@@ -118,7 +118,7 @@ public final class ClientFlight {
     // ===================== Física do jogador local =====================
 
     public static void tickLocalPlayer(LocalPlayer player) {
-        boolean flying = ClientRingData.hasRing && ClientRingData.flight && ClientRingData.active
+        boolean flying = ClientRingData.flight && ClientRingData.podeVoar()
                 && !player.isSpectator() && !player.isPassenger();
 
         // Mundo novo ainda carregando: fica parado até o chão chegar (senão a tela de carregamento não fecha)
@@ -137,7 +137,7 @@ public final class ClientFlight {
             } else if (!flying && Autopilot.phase() != Autopilot.Phase.WAIT_FLIGHT) {
                 // desligou o voo (V): o piloto também desliga, e o mouse volta a virar o jogador
                 Autopilot.stop(Component.translatable("autopilot.lanterna.cancelled"));
-            } else if (!ClientRingData.hasRing || !ClientRingData.active || player.isDeadOrDying()) {
+            } else if (!ClientRingData.podeVoar() || player.isDeadOrDying()) {
                 Autopilot.stop(Component.translatable("autopilot.lanterna.cancelled"));
             } else {
                 auto = Autopilot.control(player);
@@ -797,7 +797,7 @@ public final class ClientFlight {
 
     public static boolean isFlying(Player player) {
         Minecraft mc = Minecraft.getInstance();
-        if (player == mc.player) return ClientRingData.hasRing && ClientRingData.flight && ClientRingData.active;
+        if (player == mc.player) return ClientRingData.flight && ClientRingData.podeVoar();
         return ClientVisibleRings.of(player.getId()).flying();
     }
 

@@ -70,6 +70,8 @@ public final class PoderesArauto {
 
     /** A entidade que o jogador usa (1.8.1: a escolhida no Alt+B; senão a primeira de que é Arauto; senão, a da primeira bênção). */
     @Nullable
+    public static String entidade(ServerPlayer p) { return entidadeDe(p); }
+
     static String entidadeDe(ServerPlayer p) {
         String esc = EscolhaArauto.escolhida(p);
         if (esc != null) return esc;
@@ -187,6 +189,14 @@ public final class PoderesArauto {
             p.displayClientMessage(Component.translatable("arauto.lanterna.nao_arauto").withStyle(ChatFormatting.GRAY), true); return; }
         boolean liga = !t.getBoolean("ativo");
         t.putBoolean("ativo", liga);
+        // 2.7.2: desligando, quem voava só pelo Arauto (sem anel ligado) para de voar
+        if (!liga) com.lanterna.capability.ModCapabilities.get(p).ifPresent(d -> {
+            if (d.flightEnabled() && !(d.hasRing() && d.powerActive())) {
+                d.setFlightEnabled(false);
+                com.lanterna.power.RingPowers.applyFlightAbility(p, d);
+                com.lanterna.power.RingPowers.sync(p, d);
+            }
+        });
         Tropa tr = Arautos.tropa(e);
         p.displayClientMessage(Component.translatable(liga ? "arauto.lanterna.ativo_on" : "arauto.lanterna.ativo_off",
                 Component.translatable("prisao.lanterna." + e + ".nome"))
@@ -524,6 +534,7 @@ public final class PoderesArauto {
         if (e.phase != TickEvent.Phase.END) return;
         MinecraftServer s = e.getServer();
         long agora = s.overworld().getGameTime();
+        if (agora % 10 == 0) enviarLonge(s);
         if (agora % 40 != 0) return;
         ArautoDados d = ArautoDados.get(s);
         var espaco = s.getLevel(com.lanterna.space.SpaceBodies.SPACE);
@@ -544,6 +555,41 @@ public final class PoderesArauto {
             var msg = new com.lanterna.fonte.ExibirEntidade.Mostrar(dim, t.ordinal(), v.x, v.y, v.z, -giro, bebe ? 5f : 70f, true, 0);
             for (ServerPlayer q : espaco.players()) ModNetwork.sendTo(q, msg);
             if (bebe) Fusao.bebe(s, t, v, espaco);
+        }
+    }
+
+    /** 2.7.2: no espaço, todos veem onde estão os transformados, de qualquer distância. */
+    private static void enviarLonge(MinecraftServer s) {
+        var espaco = s.getLevel(com.lanterna.space.SpaceBodies.SPACE);
+        if (espaco == null || espaco.players().isEmpty()) return;
+        java.util.List<ServerPlayer> l = new java.util.ArrayList<>();
+        for (ServerPlayer q : espaco.players())
+            if (!Arautos.tag(q).getString("forma").isEmpty() || FormaVerdadeira.ativa(q) != null) l.add(q);
+        int[] ids = new int[l.size()];
+        float[] xyz = new float[l.size() * 4];
+        for (int i = 0; i < l.size(); i++) {
+            ServerPlayer q = l.get(i);
+            ids[i] = q.getId();
+            xyz[i * 4] = (float) q.getX(); xyz[i * 4 + 1] = (float) q.getY(); xyz[i * 4 + 2] = (float) q.getZ(); xyz[i * 4 + 3] = q.yBodyRot;
+        }
+        Longe m = new Longe(ids, xyz);
+        for (ServerPlayer q : espaco.players()) ModNetwork.sendTo(q, m);
+    }
+
+    public record Longe(int[] ids, float[] xyz) {
+        public static void encode(Longe m, FriendlyByteBuf b) {
+            b.writeVarIntArray(m.ids);
+            for (float f : m.xyz) b.writeFloat(f);
+        }
+        public static Longe decode(FriendlyByteBuf b) {
+            int[] ids = b.readVarIntArray(256);
+            float[] xyz = new float[ids.length * 4];
+            for (int i = 0; i < xyz.length; i++) xyz[i] = b.readFloat();
+            return new Longe(ids, xyz);
+        }
+        public static void handle(Longe m, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.client.entidades.FormaArautoCliente.longe(m.ids, m.xyz)));
+            ctx.get().setPacketHandled(true);
         }
     }
 

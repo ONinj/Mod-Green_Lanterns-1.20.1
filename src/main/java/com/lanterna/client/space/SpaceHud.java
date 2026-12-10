@@ -49,7 +49,7 @@ public final class SpaceHud {
             double d = p.centro().distanceTo(pos) - p.raio();
             if (d < perigoDist) { perigoDist = d; perigo = p; }
         }
-        boolean safe = mc.player.isCreative() || (ClientRingData.hasRing && ClientRingData.active);
+        boolean safe = mc.player.isCreative() || (ClientRingData.hasRing && ClientRingData.active) || com.lanterna.client.ClientRingData.podeVoar();
         int h = 20 + rows * 11 + (perigo != null ? 11 : 0) + (safe ? 0 : 12) + 2;
         int accent = ClientRingData.hasRing ? ClientRingData.color : 0x8AB4FF;
         Hud.panel(g, x, y, W, h, accent, 0.82f);

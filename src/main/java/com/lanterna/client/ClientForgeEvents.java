@@ -43,7 +43,7 @@ public final class ClientForgeEvents {
         }
 
         while (KeyBindings.TOGGLE_FLIGHT.consumeClick()) {
-            if (ClientRingData.hasRing) {
+            if (ClientRingData.hasRing || ClientRingData.podeVoar()) {
                 ModNetwork.sendToServer(new ToggleFlightPacket());
             }
         }

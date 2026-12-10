@@ -6803,6 +6803,51 @@ public final class DevAutoTest {
         }));
     }
 
+    /** 2.7.2: Arauto sem anel voa e respira no espaço (Alt+G); formas e entidades vistas de longe. */
+    private static void sceneLonge() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(40, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " azul pleno");
+            sp.server.getCommands().performPrefixedCommand(src, "gamemode survival");
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> { if (d.hasRing()) d.unequip(); d.setFlightEnabled(false);
+                com.lanterna.power.RingPowers.applyFlightAbility(sp, d); com.lanterna.power.RingPowers.sync(sp, d); });
+            com.lanterna.arauto.Arautos.tag(sp).putBoolean("ativo", false);
+            com.lanterna.arauto.PoderesArauto.pedir(sp, 6);   // Alt+G
+            var esp = sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE);
+            sp.teleportTo(esp, 3000, 300, 3000, 0, 0);
+            sp.setHealth(sp.getMaxHealth());
+        }));
+        at(80, () -> server(sp -> {
+            com.lanterna.power.RingPowers.toggleFlight(sp);   // V
+            var d = com.lanterna.capability.ModCapabilities.get(sp).orElse(null);
+            glog("longe: anel=" + d.hasRing() + " arauto_ativo=" + com.lanterna.power.RingPowers.vooArauto(sp) + " voo=" + d.flightEnabled() + " mayfly=" + sp.getAbilities().mayfly);
+        }));
+        at(200, () -> server(sp -> glog("longe: 10s no espaco vida=" + sp.getHealth() + "/" + sp.getMaxHealth() + " y=" + (int) sp.getY())));
+        // uma forma (falsa, só no cliente) a 1500 blocos e outra a 900; e a entidade vagando a 3000
+        at(10, () -> server(sp -> sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), 0, 0)));
+        Runnable fakes = () -> {
+            var p = mc.player.position();
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(900001)) {
+                com.lanterna.client.entidades.FormaArautoCliente.receber(900001, 1, 1f, true);
+                com.lanterna.client.entidades.FormaArautoCliente.receber(900002, 0, 2f, false);
+                com.lanterna.client.entidades.EntidadesBateria.exibir(new com.lanterna.fonte.ExibirEntidade.Mostrar("lanterna:space", 2,
+                        p.x + 900, p.y + 120, p.z + 3000, 0, 70f, true, 0));
+            }
+            com.lanterna.client.entidades.FormaArautoCliente.longe(new int[]{900001, 900002},
+                    new float[]{(float) p.x + 40, (float) p.y, (float) p.z + 1500, 0, (float) p.x - 300, (float) p.y + 80, (float) p.z + 900, 90});
+        };
+        at(20, fakes);
+        for (int i = 0; i < 8; i++) at(5, fakes);
+        at(1, () -> { glog("longe: olhando yaw=" + mc.player.getYRot() + " pos=" + mc.player.position() + " " + com.lanterna.client.entidades.FormaArautoCliente.debug()
+                + " errante: " + com.lanterna.client.entidades.EntidadesBateria.DEBUG); shot("longe_1"); });
+        at(1, () -> server(sp -> sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), 20, -4)));
+        for (int i = 0; i < 4; i++) at(5, fakes);
+        at(1, () -> shot("longe_2"));
+        at(20, () -> mc.stop());
+    }
+
     /** Verifica: quem sobe da Terra para o espaço fica no espaço ou volta para a Terra? (com e sem voo) */
     private static void sceneSubida() {
         Minecraft mc = Minecraft.getInstance();
@@ -12653,6 +12698,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("eco")) sceneEco();
         else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
         else if (ENABLED && SCENE.equals("subida")) sceneSubida();
+        else if (ENABLED && SCENE.equals("longe")) sceneLonge();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();
         else if (ENABLED && SCENE.equals("perfforma")) scenePerfForma();
         else if (ENABLED && SCENE.equals("normais")) scenePoderesNormais();

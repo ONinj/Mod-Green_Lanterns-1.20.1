@@ -1,5 +1,6 @@
 package com.lanterna.client.entidades;
 
+import net.minecraft.world.phys.Vec3;
 import com.lanterna.LanternaMod;
 import com.lanterna.baterias.Tropa;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -132,6 +133,31 @@ public final class FormaArautoCliente {
         desenhar(e.getEntity(), t, e.getPoseStack(), e.getMultiBufferSource(), e.getPartialTick(), false);
     }
 
+    /** 2.7.2: a criatura de alguém que está longe demais para o jogo carregar (só a posição chega do servidor). */
+    private static void desenharSem(int id, Tropa t, float tam, float yaw, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, float agora) {
+        Animador an = ANIM.computeIfAbsent(id, k -> new Animador());
+        ps.pushPose();
+        ps.translate(0, 1.4 * tam, 0);
+        ps.mulPose(Axis.YP.rotationDegrees(180 - yaw));
+        ps.scale(escala * tam, escala * tam, escala * tam);
+        Pele3D.detalhe = 0.45f;
+        Luz3D.detalheLuz = 0.45f;
+        boolean verdadeira = VERDADEIRA.contains(id);
+        try {
+            if (verdadeira) {
+                Pele3D.desenhar(t, ps, buf, an, agora, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                ps.scale(1.06f, 1.06f, 1.06f);
+            }
+            Luz3D.sobrePele = verdadeira;
+            CriaturasLuz.desenharLuz(t, ps, buf, an, agora);
+        } finally {
+            Luz3D.sobrePele = false;
+            Luz3D.detalheLuz = 1f;
+            Pele3D.detalhe = 1f;
+        }
+        ps.popPose();
+    }
+
     /** O corpo da criatura, com a pose já nos pés do jogador. */
     private static void desenhar(net.minecraft.world.entity.player.Player ent, Tropa t, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, float pt, boolean brilhoTodo) {
         var mc = Minecraft.getInstance();
@@ -206,6 +232,74 @@ public final class FormaArautoCliente {
      * desenhadas como os planetas do céu: puxadas para perto da câmera e encolhidas na mesma proporção (o tamanho na
      * tela fica igual ao de verdade).
      */
+    // ===================== 2.7.2: as formas de longe, no espaço =====================
+
+    private record Pos(Vec3 de, Vec3 para, float yaw, long quando) {}
+    private static final Map<Integer, Pos> LONGE = new HashMap<>();
+    public static int DEBUG_LONGE;
+    public static String debug() { return "formas=" + FORMAS.keySet() + " longe=" + LONGE.keySet() + " desenhou=" + DEBUG_LONGE; }
+
+    /** O servidor manda onde estão os transformados no espaço (de qualquer distância). */
+    public static void longe(int[] ids, float[] xyz) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        long agora = mc.level.getGameTime();
+        java.util.Set<Integer> vistos = new java.util.HashSet<>();
+        for (int i = 0; i < ids.length; i++) {
+            Vec3 p = new Vec3(xyz[i * 4], xyz[i * 4 + 1], xyz[i * 4 + 2]);
+            Pos velho = LONGE.get(ids[i]);
+            Vec3 de = velho == null ? p : posLonge(velho, agora);
+            LONGE.put(ids[i], new Pos(de, p, xyz[i * 4 + 3], agora));
+            vistos.add(ids[i]);
+        }
+        LONGE.keySet().retainAll(vistos);
+    }
+
+    private static Vec3 posLonge(Pos p, float agora) {
+        float t = Math.min(1f, (agora - p.quando) / 10f);
+        return p.de.lerp(p.para, t);
+    }
+
+    /** 2.7.2: as formas de longe no espaço (no mesmo momento das entidades vagando, que aparecem certo). */
+    @SubscribeEvent
+    public static void deLonge(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || FORMAS.isEmpty() || LONGE.isEmpty()) return;
+        var cam = e.getCamera().getPosition();
+        float pt = e.getPartialTick();
+        var buf = mc.renderBuffers().bufferSource();
+        if (mc.level.dimension().equals(com.lanterna.space.SpaceBodies.SPACE)) {
+            float agora = mc.level.getGameTime() + pt;
+            for (var en : LONGE.entrySet()) {
+                int id = en.getKey();
+                Tropa t = FORMAS.get(id);
+                if (t == null || (mc.player != null && id == mc.player.getId())) continue;
+                var ent = mc.level.getEntity(id);
+                float tam = SUAVE.getOrDefault(id, tamanho(id));
+                boolean cosm = cosmica(tam);
+                double centro = cosm ? com.lanterna.arauto.CorpoDaForma.centro(tam) : 1.4 * tam;
+                Vec3 pe = ent != null ? ent.getPosition(pt) : posLonge(en.getValue(), agora);
+                double raio = 1.6 * tam * escala * 6;
+                double dist = pe.add(0, centro, 0).distanceTo(cam);
+                float k = Longe.k(dist, raio);
+                Longe.brilho(e.getPoseStack().last().pose(), e.getCamera(), pe.add(0, centro, 0).subtract(cam).scale(k), (float) raio * k, t.cor, agora);
+                DEBUG_LONGE++;
+                if (ent != null || cosm) continue;   // perto ele é desenhado normal (e a cósmica, logo abaixo)
+                PoseStack ps = e.getPoseStack();
+                ps.pushPose();
+                ps.scale(k, k, k);
+                ps.translate(pe.x - cam.x, pe.y - cam.y, pe.z - cam.z);
+                desenharSem(id, t, tam, en.getValue().yaw, ps, buf, agora);
+                ps.popPose();
+            }
+        }
+        float fogIni = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+        buf.endBatch();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogIni);
+    }
+
     @SubscribeEvent
     public static void cosmicas(net.minecraftforge.client.event.RenderLevelStageEvent e) {
         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
@@ -231,11 +325,15 @@ public final class FormaArautoCliente {
             desenhar(p, t, ps, buf, pt, true);
             ps.popPose();
         }
+        // 2.7.2: sem a névoa de distância (no espaço ela é preta e apagava as criaturas puxadas de longe)
+        float fogIni = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         buf.endBatch();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogIni);
     }
 
     @SubscribeEvent
-    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); com.lanterna.client.aura.AuraArautoLayer.limpar(); DevorarCliente.limpar();
+    public static void saiu(ClientPlayerNetworkEvent.LoggingOut e) { FORMAS.clear(); ANIM.clear(); TAMANHO.clear(); SUAVE.clear(); VERDADEIRA.clear(); ArautoHud.limpar(); com.lanterna.client.aura.AuraArautoLayer.limpar(); DevorarCliente.limpar(); LONGE.clear();
         com.lanterna.arauto.CorpoDaForma.CLIENTE.clear(); com.lanterna.arauto.CorpoDaForma.ESCONDIDO_CLIENTE.clear(); }
 
     private FormaArautoCliente() {}

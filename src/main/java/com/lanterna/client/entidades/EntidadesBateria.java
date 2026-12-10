@@ -82,6 +82,8 @@ public final class EntidadesBateria {
     private static final java.util.List<Exibida> EXIBIDAS = new java.util.ArrayList<>();
     private static final String DIM_ENTIDADES = com.lanterna.proibido.SetorProibido.ENTIDADES.location().toString();
 
+    public static String DEBUG = "";
+
     public static void exibir(com.lanterna.fonte.ExibirEntidade.Mostrar m) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         float agora = mc.level == null ? 0 : mc.level.getGameTime();
@@ -134,10 +136,19 @@ public final class EntidadesBateria {
             // 1.9.2: só desenha o que a câmera vê, e com menos detalhe quanto mais longe
             double raio = 9 * x.escala;
             double dist = pos.distanceTo(cam);
-            if (dist > mc.options.getEffectiveRenderDistance() * 16 + raio) continue;
-            if (!e.getFrustum().isVisible(new net.minecraft.world.phys.AABB(pos.x - raio, pos.y - raio, pos.z - raio, pos.x + raio, pos.y + raio * 1.5, pos.z + raio))) continue;
+            // 2.7.2: no espaço ela aparece de qualquer distância (puxada para perto da câmera e encolhida, com brilho)
+            boolean espaco = dim.equals(com.lanterna.space.SpaceBodies.SPACE.location().toString());
+            float k = espaco ? Longe.k(dist, raio) : 1f;
+            if (!espaco && dist > mc.options.getEffectiveRenderDistance() * 16 + raio) continue;
+            DEBUG = "dist=" + (int) dist + " k=" + k + " espaco=" + espaco + " n=" + EXIBIDAS.size();
+            if (espaco) {
+                var rel = pos.subtract(cam).scale(k);
+                Longe.brilho(ps.last().pose(), e.getCamera(), rel, (float) raio * k, x.t.cor, agora);
+            }
+            if (k >= 1f && !e.getFrustum().isVisible(new net.minecraft.world.phys.AABB(pos.x - raio, pos.y - raio, pos.z - raio, pos.x + raio, pos.y + raio * 1.5, pos.z + raio))) continue;
             Pele3D.detalhe = dist > 90 ? 0.45f : dist > 45 ? 0.7f : 1f;
             ps.pushPose();
+            ps.scale(k, k, k);
             ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
             // o corpo vira para quem está perto (olhar 0..1)
             float base = x.giro(agora);
@@ -149,7 +160,11 @@ public final class EntidadesBateria {
             ps.popPose();
             Pele3D.detalhe = 1f;
         }
+        // 2.7.2: sem a névoa de distância (no espaço ela é preta e apagava as criaturas puxadas de longe)
+        float fogIni = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         buf.endBatch();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogIni);
     }
 
     /** Quem chega perto: ela olha, ruge (a cada 30 s no máximo) e, perto demais, dá o bote (a cada 4 s). */

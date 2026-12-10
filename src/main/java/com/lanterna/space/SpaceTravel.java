@@ -77,7 +77,7 @@ public final class SpaceTravel {
         // Voando pelo espaço (vazio) o servidor não precisa calcular colisão com blocos. Sem isso ele
         // pararia esperando carregar cada chunk vazio pelo caminho, travando o jogo em alta velocidade.
         RingData flyer = ModCapabilities.get(player).orElse(null);
-        if (flyer != null && flyer.hasRing() && flyer.flightEnabled()) player.noPhysics = true;
+        if (flyer != null && (flyer.hasRing() || RingPowers.vooArauto(player)) && flyer.flightEnabled()) player.noPhysics = true;
 
         // 0.50: logo depois de chegar ao espaço, o servidor às vezes ainda recebia a posição antiga do jogador (a do
         // planeta de onde ele saiu, perto de x=0 z=0). Desde que a Terra subiu (0.49.4), esse ponto fica DENTRO da
@@ -99,7 +99,7 @@ public final class SpaceTravel {
         // tem fica flutuando parado por 30 s (sem cair) para poder ligar o voo.
         if (desde < 20 * 30 && !player.getAbilities().flying) {
             RingData rd = ModCapabilities.get(player).orElse(null);
-            if (rd != null && rd.hasRing() && rd.powerActive() && !rd.flightEnabled() && desde < 80
+            if (rd != null && (rd.hasRing() && rd.powerActive() || RingPowers.vooArauto(player)) && !rd.flightEnabled() && desde < 80
                     && !com.lanterna.lore.entity.boss.Controle.semVoo(player)) {
                 rd.setFlightEnabled(true);
                 RingPowers.applyFlightAbility(player, rd);
@@ -159,7 +159,9 @@ public final class SpaceTravel {
         if (player.tickCount % 20 == 0 && !player.isCreative()) {
             RingData data = ModCapabilities.get(player).orElse(null);
             boolean protectedByRing = data != null && data.hasRing() && data.powerActive();
-            if (protectedByRing) {
+            if (RingPowers.vooArauto(player)) {
+                // 2.7.2: a energia da entidade protege o Arauto (Alt+G ligado): respira no espaço, sem gastar nada
+            } else if (protectedByRing) {
                 // Manter o escudo de vida gasta um pouco de carga (a primeira viagem para casa é por conta do anel)
                 if (!RingPowers.homing(player)) RingPowers.setCharge(player, data, data.charge() - 1);
                 if (data.charge() <= 0) {

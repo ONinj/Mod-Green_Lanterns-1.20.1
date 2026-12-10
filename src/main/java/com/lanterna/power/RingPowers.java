@@ -96,6 +96,7 @@ public final class RingPowers {
         com.lanterna.lore.entity.boss.Controle.tick(player);
         com.lanterna.vida.Emocoes.tick(player);
         com.lanterna.necron.SagaNecron.tick(player);
+        if (!data.hasRing() && data.flightEnabled() && vooArauto(player)) tickFlight(player, data);   // 2.7.2: voo do Arauto
         if (data.hasRing()) {
             tickFlight(player, data);
             tickSustento(player, data);
@@ -305,16 +306,23 @@ public final class RingPowers {
 
     // ===================== Voo =====================
 
+    /** 2.7.2: o Arauto com os poderes ligados (Alt+G) voa (V) e respira no espaço, mesmo sem anel e sem gastar carga. */
+    public static boolean vooArauto(ServerPlayer p) {
+        return com.lanterna.arauto.Arautos.tag(p).getBoolean("ativo") && com.lanterna.arauto.PoderesArauto.entidade(p) != null;
+    }
+
     public static void toggleFlight(ServerPlayer player) {
         RingData data = ModCapabilities.get(player).orElse(null);
-        if (data == null || !data.hasRing()) return;
+        if (data == null) return;
+        boolean arauto = vooArauto(player);
+        if (!data.hasRing() && !arauto) return;
 
-        if (!data.powerActive()) {
+        if (!arauto && !data.powerActive()) {
             player.displayClientMessage(Component.translatable("message.lanterna.power_needed"), true);
             return;
         }
 
-        if (!data.flightEnabled() && data.charge() <= 0) {
+        if (!arauto && !data.flightEnabled() && data.charge() <= 0) {
             player.displayClientMessage(Component.translatable("message.lanterna.no_charge"), true);
             return;
         }
@@ -343,7 +351,8 @@ public final class RingPowers {
     public static void applyFlightAbility(ServerPlayer player, RingData data) {
         Abilities abilities = player.getAbilities();
         boolean canFlyNaturally = player.isCreative() || player.isSpectator();
-        boolean shouldFly = canFlyNaturally || (data.hasRing() && data.powerActive() && data.flightEnabled());
+        boolean shouldFly = canFlyNaturally || (data.hasRing() && data.powerActive() && data.flightEnabled())
+                || (data.flightEnabled() && vooArauto(player));
 
         if (abilities.mayfly != shouldFly) {
             abilities.mayfly = shouldFly;
@@ -356,7 +365,7 @@ public final class RingPowers {
     public static void setFlightMode(ServerPlayer player, boolean hyper, boolean autopilot) {
         RingData data = ModCapabilities.get(player).orElse(null);
         if (data == null) return;
-        boolean canFly = data.hasRing() && data.powerActive() && data.flightEnabled();
+        boolean canFly = (data.hasRing() && data.powerActive() || vooArauto(player)) && data.flightEnabled();
         boolean inSpace = player.level().dimension().equals(com.lanterna.space.SpaceBodies.SPACE);
         data.setFlightMode(canFly && hyper, canFly && autopilot);
         syncVisibleRing(player, data, false);
@@ -372,7 +381,7 @@ public final class RingPowers {
         // O voo é controlado pelo anel (cliente); aqui só zera a queda e cobra a carga
         player.fallDistance = 0;
         if (!player.onGround() && !player.isCreative() && !player.isSpectator()
-                && data.nextFlightTick() % 20 == 0 && !homing(player)) {
+                && data.nextFlightTick() % 20 == 0 && !homing(player) && data.hasRing() && !vooArauto(player)) {
             CorpsDefinition def = CorpsManager.get(data.corps());
             // Hiperpropulsão gasta o triplo
             setCharge(player, data, data.charge() - com.lanterna.tropa.Nivel.custoComDesconto(player, def.flightDrain() * (data.hyper() ? 3 : 1)));

@@ -17,7 +17,8 @@ public final class HyperRules {
 
     public static boolean isHyper(ServerPlayer player) {
         if (!player.level().dimension().equals(SpaceBodies.SPACE)) return false;
-        return ModCapabilities.get(player).map(d -> d.hasRing() && d.flightEnabled() && d.hyper()).orElse(false);
+        boolean arauto = com.lanterna.power.RingPowers.vooArauto(player);
+        return ModCapabilities.get(player).map(d -> (d.hasRing() || arauto) && d.flightEnabled() && d.hyper()).orElse(false);
     }
 
     /** Quando cada jogador voou com o anel pela última vez (tempo do servidor, em ticks). */
@@ -31,7 +32,8 @@ public final class HyperRules {
      */
     public static boolean voandoComAnel(ServerPlayer player) {
         long agora = player.level().getGameTime();
-        boolean voando = ModCapabilities.get(player).map(d -> d.hasRing() && d.flightEnabled()).orElse(false);
+        boolean arauto = com.lanterna.power.RingPowers.vooArauto(player);
+        boolean voando = ModCapabilities.get(player).map(d -> (d.hasRing() || arauto) && d.flightEnabled()).orElse(false);
         if (voando) {
             ULTIMO_VOO.put(player.getUUID(), agora);
             return true;

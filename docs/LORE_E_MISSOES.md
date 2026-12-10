@@ -2469,3 +2469,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.7.1 — Correção: quem subia ao espaço caía de volta na Terra
 
 - Quem chegava ao espaço sem o voo ligado era puxado pela gravidade leve do espaço, caía em cima da Terra e, ~20 s depois, "pousava" de novo nela (`space/SpaceTravel`). Agora quem tem anel com energia chega já voando; quem não tem fica flutuando parado por 30 s para poder ligar o voo. Teste: `-Pscene=subida`.
+
+## 2.7.2 — Arauto voa e respira no espaço; formas e entidades vistas de longe
+
+- **Alt+G ligado = voo e oxigênio** (`RingPowers.vooArauto`): o Arauto com os poderes ligados liga o voo no V e respira no espaço, mesmo sem anel e sem gastar carga (hiperpropulsão incluída). Ao desligar o Alt+G, quem voava só pelo Arauto para de voar.
+- **De longe no espaço** (`client/entidades/Longe`): as formas dos Arautos (energia ou Verdadeira, qualquer tamanho) e as entidades vagando aparecem de qualquer distância: o servidor manda a posição dos transformados a cada meio segundo para todos no espaço (`PoderesArauto.Longe`); de longe elas são puxadas para perto da câmera e encolhidas na mesma proporção, sem a névoa, com um brilho na cor delas. Teste: `-Pscene=longe`.
