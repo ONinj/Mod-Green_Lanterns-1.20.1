@@ -140,6 +140,12 @@ public final class SpaceTravel {
             if (pd.contains(ULT_X) && !rapido) {
                 Vec3 ult = new Vec3(pd.getDouble(ULT_X), pd.getDouble(ULT_Y), pd.getDouble(ULT_Z));
                 double longe = ult.distanceTo(body.center()) - body.radius();
+                // 2.7.8: só é "posição velha" se o ponto novo é o mesmo x/z de onde ele estava no mundo anterior (Terra ou
+                // planeta). Voando rápido de verdade (o embalo da hiperpropulsão) o pulo também passa de 150 blocos, e a
+                // 2.7.4 recusava esse pouso: não dava mais para entrar na Terra voando.
+                double ax = pd.getDouble("lanterna_ant_x"), az = pd.getDouble("lanterna_ant_z");
+                boolean velha = pd.contains("lanterna_ant_x") && Math.abs(player.getX() - ax) < 24 && Math.abs(player.getZ() - az) < 24;
+                if (!velha) longe = 0;
                 int vezes = pd.getInt("lanterna_esp_recusas") + 1;
                 if (longe > 150 && vezes <= 3) {
                     pd.putInt("lanterna_esp_recusas", vezes);
@@ -277,6 +283,10 @@ public final class SpaceTravel {
         ServerLevel level = player.server.getLevel(dimension);
         if (level == null) return;
         LanternaMod.LOGGER.debug("Lanterna: {} viajou para {} em {}", player.getName().getString(), dimension.location(), pos);
+        if (dimension.equals(SpaceBodies.SPACE) && !player.level().dimension().equals(SpaceBodies.SPACE)) {
+            player.getPersistentData().putDouble("lanterna_ant_x", player.getX());
+            player.getPersistentData().putDouble("lanterna_ant_z", player.getZ());
+        }
         player.teleportTo(level, pos.x, pos.y, pos.z, yaw, pitch);
         player.fallDistance = 0;
         if (dimension.equals(SpaceBodies.SPACE)) {

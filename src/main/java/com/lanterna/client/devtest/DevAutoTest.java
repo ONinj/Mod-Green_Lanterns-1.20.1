@@ -6869,6 +6869,25 @@ public final class DevAutoTest {
     }
 
     /** Verifica: quem sobe da Terra para o espaço fica no espaço ou volta para a Terra? (com e sem voo) */
+    /** 2.7.8: entrar na Terra voando rápido (pulo grande) pousa; a posição velha (x/z do mundo anterior) não. */
+    private static void sceneRapido() {
+        Minecraft mc = Minecraft.getInstance();
+        com.lanterna.client.ia.VozAnel.mudo = true;
+        at(60, () -> server(sp -> {
+            sp.teleportTo(sp.server.overworld(), 120, 334, 80, 0, -30);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> { d.setPowerActive(true); d.setFlightEnabled(true); });
+            sp.getAbilities().flying = true; sp.onUpdateAbilities(); sp.setDeltaMovement(0, 0.6, 0);
+        }));
+        at(140, () -> server(sp -> glog("rapido: no espaço dim=" + sp.level().dimension().location() + " pos=" + sp.position())));
+        // posição velha: o x/z de onde ele estava na Terra, dentro da Terra no espaço
+        at(5, () -> mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(120, 334, 80, false)));
+        at(20, () -> server(sp -> glog("rapido: depois da posição velha dim=" + sp.level().dimension().location() + " pos=" + sp.position())));
+        // pulo grande de verdade para dentro da Terra (embalo da hiperpropulsão)
+        at(300, () -> { mc.player.setPos(300, 400, 300); mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(300, 400, 300, false)); });
+        at(400, () -> server(sp -> glog("rapido: depois do pulo grande dim=" + sp.level().dimension().location() + " pos=" + sp.position())));
+        at(20, () -> mc.stop());
+    }
+
     /** 2.7.5: dois jogadores de verdade (LAN): o host abre o mundo e os dois sobem ao espaço. */
     private static void sceneMpHost() {
         Minecraft mc = Minecraft.getInstance();
@@ -12757,6 +12776,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("subida")) sceneSubida();
         else if (ENABLED && SCENE.equals("rede")) sceneRede();
         else if (ENABLED && SCENE.equals("mph")) sceneMpHost();
+        else if (ENABLED && SCENE.equals("rapido")) sceneRapido();
         else if (ENABLED && SCENE.equals("mpj")) { at(20 * 400, () -> Minecraft.getInstance().stop()); }
         else if (ENABLED && SCENE.equals("longe")) sceneLonge();
         else if (ENABLED && SCENE.equals("fusao")) sceneFusao();

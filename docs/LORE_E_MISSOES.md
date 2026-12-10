@@ -2498,3 +2498,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.7.7 — Gênese revelado para quem já está na etapa dele
 
 - Gênese só aparecia (no mapa, no céu, no piloto automático e no pouso) quando a missão da fusão contava os 14 anéis. Quem chegou a "Ir para Gênese" sem essa contagem ficava sem conseguir entrar. Agora, quem concluiu `main_genese_1` ou está em `main_genese_2/3/4` tem o planeta revelado automaticamente (o servidor confere a cada segundo).
+
+## 2.7.8 — Voltar a entrar na Terra voando
+
+- A proteção da 2.7.4 recusava qualquer entrada num planeta com um pulo de mais de 150 blocos num tick, e quem chegava voando rápido (o embalo da hiperpropulsão, ou dois pacotes de movimento juntos no servidor) não conseguia mais entrar na Terra, só pela Porta. Agora ela só recusa quando o ponto novo é o mesmo x/z de onde o jogador estava no mundo anterior (a posição velha de verdade). Teste `-Pscene=rapido`: o pulo grande para dentro da Terra pousa.
