@@ -2478,3 +2478,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.7.3 — Servidor: posição velha da rede mandando o jogador de volta à Terra
 
 - No servidor dedicado, às vezes o jogo manda uma posição velha (a do mundo normal, x/z perto de 0), que no espaço fica dentro da Terra, e o jogador "pousava" na Terra logo depois de sair. Agora só pousa num planeta quem atravessou a superfície voando; um pulo de mais de 250 blocos para dentro de um planeta (fora do piloto automático, da hiperpropulsão e do hiperespaço) é tratado como erro de rede: o jogador volta para onde estava e o servidor escreve no log `Lanterna: <nome> apareceu dentro de <planeta> ... posição velha da rede, voltando`. Teste: `-Pscene=rede`.
+
+## 2.7.4 — A proteção da 2.7.3 de verdade + log de pouso
+
+- A 2.7.3 saiu sem a mudança no SpaceTravel (só o teste foi junto). Agora está no código: o servidor guarda o último ponto bom de cada jogador no espaço; se ele aparece dentro de um planeta vindo de mais de 150 blocos da superfície (sem piloto automático, hiperpropulsão ou hiperespaço), volta para esse ponto e o log mostra `posição velha da rede, voltando`.
+- Todo pouso agora fica no log: `Lanterna: <nome> pousou em <planeta> (de <posição> | N s no espaço | voo/piloto/hiper | jogadores online)`, para achar a causa no servidor dedicado.
