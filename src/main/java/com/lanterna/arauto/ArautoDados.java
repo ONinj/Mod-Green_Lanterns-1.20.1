@@ -144,6 +144,7 @@ public final class ArautoDados extends SavedData {
     public boolean fundido(String tropa) { return livre(tropa) && de(tropa).getBoolean("fundido"); }
 
     public void fundir(String tropa) { de(tropa).putBoolean("fundido", true); setDirty(); }
+    public void desfundir(String tropa) { de(tropa).remove("fundido"); setDirty(); }
 
     /** A entidade virou um bebê vagando no espaço (o fundido foi morto por outro jogador). */
     public boolean bebe(String tropa) { return errante(tropa) && de(tropa).getBoolean("bebe"); }

@@ -2510,3 +2510,6 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.8.0 — Comandos de espera dos Arautos (operador)
 - `/lantern arauto resetar [jogador]`: zera na hora todas as esperas do Arauto (Alt+X, Alt+C, forma de energia, Forma Verdadeira e os poderes dela, Sentir, Possessão, Devorar planetas).
 - `/lantern arauto semespera [jogador]`: liga/desliga o modo sem espera. Ligado, as esperas ficam sempre zeradas (a duração das formas não muda). Fica salvo no jogador até desligar.
+
+## 2.8.1 — Liberar o Devorar planetas por comando (operador)
+- `/lantern arauto devorar [jogador]`: liga/desliga. Liberado, qualquer Arauto do Parallax na Forma Verdadeira (Alt+T) devora planetas com Alt+Z, sem precisar da fusão nem do domínio. Fica salvo no jogador até desligar.

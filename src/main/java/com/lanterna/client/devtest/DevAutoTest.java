@@ -6964,6 +6964,24 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneDevorarCmd() {
+        at(60, () -> server(sp -> {
+            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto definir " + sp.getGameProfile().getName() + " amarelo pleno");
+            com.lanterna.arauto.Arautos.tag(sp).remove("espera_verdadeira");
+            com.lanterna.arauto.Arautos.dados(sp).desfundir("amarelo");
+            com.lanterna.necron.SagaNecron.tag(sp).remove("medo_final");
+            glog("devorarcmd: fundido=" + com.lanterna.arauto.Fusao.fundido(sp, "amarelo") + " dominante=" + com.lanterna.parallax.Dominio.parallaxDominante(sp));
+            com.lanterna.arauto.FormaVerdadeira.pedir(sp);
+            glog("devorarcmd: forma=" + com.lanterna.arauto.FormaVerdadeira.ativa(sp) + " pode antes=" + com.lanterna.parallax.Devorar.pode(sp));
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto devorar " + sp.getGameProfile().getName());
+            glog("devorarcmd: pode ligado=" + com.lanterna.parallax.Devorar.pode(sp));
+            sp.server.getCommands().performPrefixedCommand(src, "lantern arauto devorar " + sp.getGameProfile().getName());
+            glog("devorarcmd: pode desligado=" + com.lanterna.parallax.Devorar.pode(sp));
+        }));
+        at(40, () -> Minecraft.getInstance().stop());
+    }
+
     /** 2.10.0: o Parallax devora um planeta (cabeça, fumaça, o planeta encolhe e some). */
     private static void sceneDevorar() {
         Minecraft mc = Minecraft.getInstance();
@@ -12791,6 +12809,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("essencias")) sceneEssencias();
         else if (ENABLED && SCENE.equals("eco")) sceneEco();
         else if (ENABLED && SCENE.equals("devorar")) sceneDevorar();
+        else if (ENABLED && SCENE.equals("devorarcmd")) sceneDevorarCmd();
         else if (ENABLED && SCENE.equals("subida")) sceneSubida();
         else if (ENABLED && SCENE.equals("rede")) sceneRede();
         else if (ENABLED && SCENE.equals("mph")) sceneMpHost();

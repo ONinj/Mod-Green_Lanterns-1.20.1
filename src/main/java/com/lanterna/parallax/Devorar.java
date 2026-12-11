@@ -49,7 +49,19 @@ public final class Devorar {
     private static final Map<UUID, Ativo> ATIVOS = new HashMap<>();
 
     public static boolean pode(ServerPlayer p) {
-        return "amarelo".equals(FormaVerdadeira.ativa(p)) && (Fusao.fundido(p, "amarelo") || Dominio.parallaxDominante(p));
+        return "amarelo".equals(FormaVerdadeira.ativa(p))
+                && (Fusao.fundido(p, "amarelo") || Dominio.parallaxDominante(p) || liberado(p));
+    }
+
+    /** 2.8.1: liberado por comando de operador (vale para qualquer Arauto do Parallax na Forma Verdadeira). */
+    public static boolean liberado(ServerPlayer p) { return p.getPersistentData().getBoolean("lanterna_devorar_liberado"); }
+
+    public static int alternar(ServerPlayer p) {
+        boolean novo = !liberado(p);
+        p.getPersistentData().putBoolean("lanterna_devorar_liberado", novo);
+        p.sendSystemMessage(Component.translatable(novo ? "devorar.lanterna.cmd_on" : "devorar.lanterna.cmd_off")
+                .withStyle(novo ? ChatFormatting.GREEN : ChatFormatting.RED));
+        return 1;
     }
 
     /** Alt+Z. */

@@ -5155,7 +5155,7 @@
   "eco.lanterna.quebrando": "Quebrando a Bateria: %s de %s s",
   "eco.lanterna.quebrou_de_novo": "%s, o Parallax, quebrou de novo a Bateria Central da %s.",
   "key.lanterna.arauto_devorar": "Arauto: devorar um planeta (Parallax)",
-  "devorar.lanterna.nao_pode": "Só o Parallax na Forma Verdadeira, fundido com ele ou senhor de tudo, devora planetas.",
+  "devorar.lanterna.nao_pode": "Só o Parallax na Forma Verdadeira (Alt+T), fundido com ele, senhor de tudo ou liberado por comando, devora planetas.",
   "devorar.lanterna.so_espaco": "Planetas se devoram no espaço.",
   "devorar.lanterna.espera": "A fome volta em %s s.",
   "devorar.lanterna.longe": "Nenhum planeta perto o bastante. Chegue mais perto de um.",
@@ -5165,5 +5165,7 @@
   "devorar.lanterna.devorou": "%s, o Parallax, devorou o planeta %s. Ele não existe mais.",
   "arauto.lanterna.cmd_resetar": "As esperas de todos os poderes do Arauto foram zeradas.",
   "arauto.lanterna.cmd_sem_espera_on": "Sem espera: LIGADO. Poderes e transformações sem cooldown.",
-  "arauto.lanterna.cmd_sem_espera_off": "Sem espera: DESLIGADO. Os cooldowns voltaram ao normal."
+  "arauto.lanterna.cmd_sem_espera_off": "Sem espera: DESLIGADO. Os cooldowns voltaram ao normal.",
+  "devorar.lanterna.cmd_on": "Devorar planetas: LIBERADO. Como Arauto do Parallax na Forma Verdadeira (Alt+T), use Alt+Z perto de um planeta.",
+  "devorar.lanterna.cmd_off": "Devorar planetas: BLOQUEADO. Volta a exigir a fusão ou o domínio."
 }
