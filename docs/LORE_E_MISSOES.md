@@ -2513,3 +2513,11 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 ## 2.8.1 — Liberar o Devorar planetas por comando (operador)
 - `/lantern arauto devorar [jogador]`: liga/desliga. Liberado, qualquer Arauto do Parallax na Forma Verdadeira (Alt+T) devora planetas com Alt+Z, sem precisar da fusão nem do domínio. Fica salvo no jogador até desligar.
+
+## 2.9.0 — 27 trajes novos no estilo dos quadrinhos
+- Três trajes novos por Tropa (as 9 cores), na Personalização do anel (aba Visual), gerados por `tools/gerar_trajes_quadrinhos.py`:
+  - **c, clássico**: peito e ombros na cor, laterais pretas, luvas e botas na cor, emblema num círculo claro, máscara dominó;
+  - **d, couraça**: armadura escura em placas, linhas de energia acesas, emblema aceso, visor;
+  - **e, de campo**: túnica com faixas cruzadas, cinto largo, braçadeiras, botas altas, máscara com pontas e um detalhe de cada Tropa (ombros da Guarda de Honra, costelas do Medo, veias da Fúria, aros dourados da Avareza, asas da Esperança, marcas tribais, cristal do Amor, costelas de osso, raios da Vida).
+- Detalhes: luz de cima, volume do peito, abdômen, escápulas, ombros, cotovelos e joelhos, trama de tecido, costuras e frisos nas emendas, dedos da luva, solado e dobras da bota.
+- São pintados na skin (sem peças 3D) e não viram itens de armadura.

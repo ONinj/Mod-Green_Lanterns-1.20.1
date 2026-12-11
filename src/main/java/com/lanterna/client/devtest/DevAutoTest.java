@@ -11510,6 +11510,46 @@ public final class DevAutoTest {
     }
 
 
+    private static void sceneTrajesNovos() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); mc.options.hideGui = true;
+            cmd("gamerule doDaylightCycle false"); cmd("time set 6000"); cmd("execute in minecraft:overworld run weather clear 100000"); cmd("gamemode creative"); cmd("lantern ring green"); });
+        at(10, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0"));
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel();
+            for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) {
+                l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, 199, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                for (int y = 200; y < 214; y++) l.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (r.flightEnabled()) com.lanterna.power.RingPowers.toggleFlight(sp); if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); });
+            sp.teleportTo(l, 0.5, 200, 0.5, 0, 0);
+        }));
+        at(10, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.options.fov().set(40); });
+        float[] giro = {0};
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderPlayerEvent.Pre ev) -> {
+            var pl = ev.getEntity();
+            pl.yBodyRot = pl.yBodyRotO = pl.getYRot() + giro[0];
+            pl.yHeadRot = pl.yHeadRotO = pl.getYRot() + giro[0];
+        });
+        String[] aneis = com.lanterna.client.devtest.DevAutoTest.ANEIS_TRAJES;
+        for (String anel : aneis) {
+            at(10, () -> server(sp -> { sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern ring " + anel);
+                com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); }); }));
+            for (String v : new String[]{"c", "d", "e"}) {
+                at(5, () -> { var sc = new com.lanterna.client.visual.PerfilScreen(com.lanterna.client.visual.PerfilScreen.Aba.VISUAL); mc.setScreen(sc); sc.escolher(v, 0); mc.setScreen(null); });
+                for (int ang : new int[]{0, 180}) {
+                    at(5, () -> giro[0] = ang);
+                    at(25, () -> shot("tn_" + anel + "_" + v + "_" + ang));
+                }
+            }
+        }
+        at(5, () -> { var sc = new com.lanterna.client.visual.PerfilScreen(com.lanterna.client.visual.PerfilScreen.Aba.VISUAL); mc.setScreen(sc); sc.escolher("padrao", 0); mc.setScreen(null); });
+        at(20, () -> mc.stop());
+    }
+
+    static String[] ANEIS_TRAJES = System.getProperty("lanterna.aneis", "green,yellow,red,orange,blue,indigo,violet,black,white").split(",");
+
     private static void scenePele2() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
@@ -12846,6 +12886,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("acoes")) sceneAcoes();
         else if (ENABLED && SCENE.equals("ruptura")) sceneRuptura();
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
+        else if (ENABLED && SCENE.equals("trajesnovos")) sceneTrajesNovos();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();

@@ -31,7 +31,7 @@ import java.util.Locale;
  */
 @Mod.EventBusSubscriber(modid = LanternaMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Visual {
-    public static final List<String> TRAJES = List.of("padrao", "a", "b", "energia", "nenhum");
+    public static final List<String> TRAJES = List.of("padrao", "a", "b", "c", "d", "e", "energia", "nenhum");
     /** Máscara: de -2 a +2 pixels, em passos de 1/4 de pixel. */
     public static final int MASCARA_MAX = 8;
     private static final String TAG = "lanterna_visual";
@@ -43,7 +43,7 @@ public final class Visual {
 
     /** É um dos trajes "segunda pele" (A, B ou de energia)? */
     public static boolean eSegundaPele(String t) {
-        return "a".equals(t) || "b".equals(t) || "energia".equals(t);
+        return "a".equals(t) || "b".equals(t) || "c".equals(t) || "d".equals(t) || "e".equals(t) || "energia".equals(t);
     }
 
     public static String traje(Player p) {
