@@ -11548,6 +11548,26 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneSemArmadura() {
+        Minecraft mc = Minecraft.getInstance();
+        at(60, () -> server(sp -> {
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(com.lanterna.armor.ModArmorItems.pieceFor("verde", net.minecraft.world.entity.EquipmentSlot.CHEST)));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.lanterna.armor.ModTrajes.peca("verde", "a", net.minecraft.world.entity.EquipmentSlot.HEAD)));
+            glog("semarmadura: antes inv=" + conta(sp));
+        }));
+        at(80, () -> server(sp -> glog("semarmadura: depois inv=" + conta(sp))));
+        at(10, () -> { cmd("lantern ring green"); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; });
+        at(10, () -> server(sp -> com.lanterna.capability.ModCapabilities.get(sp).ifPresent(r -> { if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp); })));
+        at(60, () -> shot("semarmadura_uniforme"));
+        at(10, () -> mc.stop());
+    }
+
+    private static int conta(net.minecraft.server.level.ServerPlayer sp) {
+        int n = 0; var inv = sp.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) if (com.lanterna.armor.SemArmadura.peca(inv.getItem(i))) n++;
+        return n;
+    }
+
     static String[] ANEIS_TRAJES = System.getProperty("lanterna.aneis", "green,yellow,red,orange,blue,indigo,violet,black,white").split(",");
 
     private static void scenePele2() {
@@ -12887,6 +12907,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("ruptura")) sceneRuptura();
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
         else if (ENABLED && SCENE.equals("trajesnovos")) sceneTrajesNovos();
+        else if (ENABLED && SCENE.equals("semarmadura")) sceneSemArmadura();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();

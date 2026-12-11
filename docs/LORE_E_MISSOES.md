@@ -2521,3 +2521,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
   - **e, de campo**: túnica com faixas cruzadas, cinto largo, braçadeiras, botas altas, máscara com pontas e um detalhe de cada Tropa (ombros da Guarda de Honra, costelas do Medo, veias da Fúria, aros dourados da Avareza, asas da Esperança, marcas tribais, cristal do Amor, costelas de osso, raios da Vida).
 - Detalhes: luz de cima, volume do peito, abdômen, escápulas, ombros, cotovelos e joelhos, trama de tecido, costuras e frisos nas emendas, dedos da luva, solado e dobras da bota.
 - São pintados na skin (sem peças 3D) e não viram itens de armadura.
+
+## 2.9.1 — Sem itens de armadura de uniforme
+- As peças de uniforme e traje saíram do menu criativo e da troca com os Veltari. Quem tiver alguma (inventário, armadura, segunda mão, baú do Ender) perde a peça; o uniforme agora é só o do anel.
+- Os itens continuam registrados por dentro: o anel usa para desenhar o uniforme e o Dario veste o traje dele (sem deixar cair).

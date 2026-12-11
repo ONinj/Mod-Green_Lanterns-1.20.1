@@ -53,13 +53,6 @@ public final class RaceTrades {
                 t(o, new ItemStack(m, 8), new ItemStack(Items.NETHERITE_INGOT), new ItemStack(LoreItems.ANEL_VAZIO.get()));
                 t(o, new ItemStack(m, 4), ItemStack.EMPTY, new ItemStack(LoreItems.JADE_ESTELAR.get(), 4));
                 t(o, new ItemStack(m, 2), ItemStack.EMPTY, new ItemStack(Items.EMERALD, 8));
-                ItemStack helmet = new ItemStack(ModArmorItems.pieceFor("verde", EquipmentSlot.HEAD));
-                if (!helmet.isEmpty()) {
-                    t(o, new ItemStack(m, 6), ItemStack.EMPTY, helmet);
-                    t(o, new ItemStack(m, 8), ItemStack.EMPTY, new ItemStack(ModArmorItems.pieceFor("verde", EquipmentSlot.CHEST)));
-                    t(o, new ItemStack(m, 7), ItemStack.EMPTY, new ItemStack(ModArmorItems.pieceFor("verde", EquipmentSlot.LEGS)));
-                    t(o, new ItemStack(m, 5), ItemStack.EMPTY, new ItemStack(ModArmorItems.pieceFor("verde", EquipmentSlot.FEET)));
-                }
             }
             case AELINOS -> {
                 t(o, new ItemStack(Items.COD, 12), new ItemStack(Items.SALMON, 6), new ItemStack(LoreItems.PEROLA_DO_AMANHA.get()));
