@@ -61,17 +61,47 @@ public final class PortalEstelar {
         final float yaw;
         final Vec3 porta;
         final int cor;
+        final int juntos;
         int t;
+        ConstructEntity entrada;
 
-        Viagem(String destino, float yaw, Vec3 porta, int cor) {
+        Viagem(String destino, float yaw, Vec3 porta, int cor, int juntos) {
             this.destino = destino;
             this.yaw = yaw;
             this.porta = porta;
             this.cor = cor;
+            this.juntos = juntos;
         }
     }
 
     private static final Map<UUID, Viagem> VIAGENS = new HashMap<>();
+
+    /** 2.9.5: quantos companheiros podem passar pela porta (além de quem abriu) e quanto tempo ela fica aberta. */
+    public static final int MAX_JUNTOS = 10, ABERTA_TICKS = 30 * 20;
+
+    /** Uma porta que ficou aberta para os companheiros: quem entrar nela vai para a chegada. */
+    private static final class Aberta {
+        final ServerLevel de, para;
+        final Vec3 porta, chegada;
+        final float yaw;
+        final UUID dono;
+        final java.util.Set<UUID> passaram = new java.util.HashSet<>();
+        final ConstructEntity entrada, saida;
+        int vagas, falta = ABERTA_TICKS;
+
+        Aberta(ServerLevel de, Vec3 porta, ServerLevel para, Vec3 chegada, float yaw, UUID dono, int vagas, ConstructEntity entrada, ConstructEntity saida) {
+            this.de = de; this.porta = porta; this.para = para; this.chegada = chegada; this.yaw = yaw; this.dono = dono;
+            this.vagas = vagas; this.entrada = entrada; this.saida = saida;
+        }
+
+        void fechar() {
+            if (entrada != null) entrada.discard();
+            if (saida != null) saida.discard();
+        }
+    }
+
+    private static final List<Aberta> ABERTAS = new ArrayList<>();
+    public static String abertas() { return ABERTAS.stream().map(a -> a.vagas + "v/" + a.falta + "t").toList().toString(); }
 
     public static boolean viajando(UUID p) {
         return VIAGENS.containsKey(p);
@@ -164,7 +194,9 @@ public final class PortalEstelar {
         ModNetwork.sendTo(p, new PortalPackets.Lista(destinos(p), p.isCreative() ? 0 : espera, CUSTO, r == null ? 0 : r.charge(), r == null ? 0x2BFF4A : r.color()));
     }
 
-    public static void pedir(ServerPlayer p, String destino) {
+    public static void pedir(ServerPlayer p, String destino) { pedir(p, destino, 0); }
+
+    public static void pedir(ServerPlayer p, String destino, int juntos) {
         LoreData d = LoreCapability.get(p).orElse(null);
         RingData r = ModCapabilities.get(p).orElse(null);
         if (d == null || r == null) return;
@@ -179,7 +211,7 @@ public final class PortalEstelar {
         float yaw = p.getYRot();
         Vec3 fwd = Vec3.directionFromRotation(0, yaw);
         Vec3 porta = p.position().add(fwd.scale(3.6)).add(0, 0.3, 0);
-        Viagem v = new Viagem(destino, yaw, porta, r.color());
+        Viagem v = new Viagem(destino, yaw, porta, r.color(), Math.max(0, Math.min(MAX_JUNTOS, juntos)));
         VIAGENS.put(p.getUUID(), v);
         enviar(p, new PortalPackets.Anim(p.getId(), 0, porta.x, porta.y, porta.z, yaw, v.cor, destino), true);
         p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2f, 1.4f);
@@ -209,7 +241,8 @@ public final class PortalEstelar {
         }
         ServerLevel level = p.serverLevel();
         if (v.t == T_PORTA) {
-            ConstructEntity porta = ConstructEntity.create(p, ConstructEntity.Kind.DOOR, v.cor, T_ATRAVESSA - T_PORTA + 6, 0, 1f);
+            ConstructEntity porta = ConstructEntity.create(p, ConstructEntity.Kind.DOOR, v.cor, T_ATRAVESSA - T_PORTA + 6 + (v.juntos > 0 ? ABERTA_TICKS : 0), 0, 1f);
+            v.entrada = porta;
             porta.setPos(v.porta.x, v.porta.y, v.porta.z);
             porta.setYRot(v.yaw);
             level.addFreshEntity(porta);
@@ -231,10 +264,14 @@ public final class PortalEstelar {
             level.playSound(null, p.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.3f, 1.8f);
             p.teleportTo(alvo, porta.x, porta.y + 0.2, porta.z, v.yaw, 5f);
             p.fallDistance = 0;
-            ConstructEntity saida = ConstructEntity.create(p, ConstructEntity.Kind.DOOR, v.cor, T_FIM - T_ATRAVESSA + 40, 0, 1f);
+            ConstructEntity saida = ConstructEntity.create(p, ConstructEntity.Kind.DOOR, v.cor, T_FIM - T_ATRAVESSA + 40 + (v.juntos > 0 ? ABERTA_TICKS : 0), 0, 1f);
             saida.setPos(porta.x, porta.y, porta.z);
             saida.setYRot(v.yaw);
             alvo.addFreshEntity(saida);
+            if (v.juntos > 0) {
+                ABERTAS.add(new Aberta(level, v.porta, alvo, porta, v.yaw, p.getUUID(), v.juntos, v.entrada, saida));
+                p.displayClientMessage(Component.translatable("portal.lanterna.aberta_juntos", v.juntos, ABERTA_TICKS / 20).withStyle(s -> s.withColor(v.cor)), false);
+            }
             alvo.playSound(null, porta.x, porta.y, porta.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.get(), SoundSource.PLAYERS, 1.2f, 1.3f);
             enviar(p, new PortalPackets.Anim(p.getId(), 1, porta.x, porta.y, porta.z, v.yaw, v.cor, v.destino), false);
             LanternaMod.LOGGER.debug("Lanterna: porta estelar de {} chegou em {} {}", p.getGameProfile().getName(), alvo.dimension().location(), porta);
@@ -246,6 +283,31 @@ public final class PortalEstelar {
         if (v.t >= T_FIM + 40) {
             VIAGENS.remove(p.getUUID());
             enviar(p, new PortalPackets.Anim(p.getId(), 2, 0, 0, 0, v.yaw, v.cor, v.destino), true);
+        }
+    }
+
+    /** 2.9.5: os companheiros que entram na porta aberta vão para a chegada; ela fecha cheia ou depois de 30 s. */
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ABERTAS.isEmpty()) return;
+        for (var it = ABERTAS.iterator(); it.hasNext(); ) {
+            Aberta a = it.next();
+            if (--a.falta <= 0 || a.vagas <= 0) { a.fechar(); it.remove(); continue; }
+            for (ServerPlayer q : List.copyOf(a.de.players())) {
+                if (q.getUUID().equals(a.dono) || a.passaram.contains(q.getUUID()) || q.isSpectator() || q.isPassenger()) continue;
+                Vec3 d = q.position().subtract(a.porta);
+                if (d.x * d.x + d.z * d.z > 2.4 || d.y < -1.5 || d.y > 2.5) continue;
+                a.passaram.add(q.getUUID());
+                a.vagas--;
+                Vec3 lado = Vec3.directionFromRotation(0, a.yaw + 90).scale((a.passaram.size() % 2 == 0 ? 1 : -1) * (1.2 + a.passaram.size() * 0.4));
+                Vec3 c = a.chegada.add(lado).add(Vec3.directionFromRotation(0, a.yaw).scale(1.5));
+                a.de.playSound(null, q.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.3f, 1.8f);
+                q.teleportTo(a.para, c.x, c.y + 0.2, c.z, a.yaw, 5f);
+                q.fallDistance = 0;
+                a.para.playSound(null, c.x, c.y, c.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.get(), SoundSource.PLAYERS, 1f, 1.4f);
+                q.displayClientMessage(Component.translatable("portal.lanterna.passou_juntos", a.vagas), true);
+                if (a.vagas <= 0) break;
+            }
         }
     }
 

@@ -1,5 +1,7 @@
 package com.lanterna.client.portal;
 
+import com.lanterna.portal.PortalEstelar;
+
 import com.lanterna.client.hud.Hud;
 import com.lanterna.network.ModNetwork;
 import com.lanterna.portal.PortalPackets;
@@ -27,6 +29,8 @@ public class PortalScreen extends Screen {
     private final List<String> filtrados = new ArrayList<>();
     private String escolhido;
     private int rolagem;
+    /** 2.9.5: quantos companheiros podem passar junto (quem abre não conta). */
+    public static int juntos;
     private EditBox busca;
     private Button abrir;
     private final long aberto = System.currentTimeMillis();
@@ -57,7 +61,11 @@ public class PortalScreen extends Screen {
     @Override
     protected void init() {
         int l = left(), t = top();
-        busca = new EditBox(font, l + 10, t + 26, W - 20, 14, Component.translatable("starmap.lanterna.search"));
+        busca = new EditBox(font, l + 10, t + 26, W - 96, 14, Component.translatable("starmap.lanterna.search"));
+        addRenderableWidget(Button.builder(Component.literal("▲"), b -> juntos = Math.min(PortalEstelar.MAX_JUNTOS, juntos + 1))
+                .bounds(l + W - 24, t + 24, 14, 9).build());
+        addRenderableWidget(Button.builder(Component.literal("▼"), b -> juntos = Math.max(0, juntos - 1))
+                .bounds(l + W - 24, t + 33, 14, 9).build());
         busca.setHint(Component.translatable("starmap.lanterna.search").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         busca.setResponder(q -> {
             filtrados.clear();
@@ -69,7 +77,7 @@ public class PortalScreen extends Screen {
         int by = t + 46 + LINHAS * ROW + 6;
         abrir = Button.builder(Component.translatable("portal.lanterna.abrir"), b -> {
             if (escolhido == null) return;
-            ModNetwork.sendToServer(new PortalPackets.Pedido(escolhido));
+            ModNetwork.sendToServer(new PortalPackets.Pedido(escolhido, juntos));
             onClose();
         }).bounds(l + W / 2 - 100, by, 120, 20).build();
         addRenderableWidget(abrir);
@@ -100,6 +108,7 @@ public class PortalScreen extends Screen {
         g.drawString(font, Hud.title(getTitle()), l + 10, t + 8, Hud.argb(cor, 255), false);
         Component info = Hud.body(Component.translatable("portal.lanterna.custo", dados.custo(), dados.carga()));
         Hud.textRight(g, info, l + W - 10, t + 9, dados.carga() >= dados.custo() ? 0xFFB8C4CC : 0xFFE07060);
+        Hud.textRight(g, Hud.body(Component.translatable("portal.lanterna.juntos", juntos)), l + W - 28, t + 29, juntos > 0 ? Hud.argb(cor, 255) : 0xFF8A98A4);
         int y0 = t + 46;
         for (int i = 0; i < LINHAS; i++) {
             int idx = i + rolagem;

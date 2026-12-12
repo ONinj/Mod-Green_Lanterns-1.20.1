@@ -49,6 +49,8 @@ public final class VisaoLonge {
         List<Visto> vistos = new ArrayList<>();
         for (ServerPlayer p : todos) {
             if (p.isSpectator()) continue;
+            // 2.9.5: transformado, ele já aparece de longe como a criatura (sem a luz e o rastro de jogador comum)
+            if (!com.lanterna.arauto.Arautos.tag(p).getString("forma").isEmpty() || com.lanterna.arauto.FormaVerdadeira.ativa(p) != null) continue;
             var quem = p.getVehicle() != null ? p.getVehicle() : p;
             Vec3 pos = quem.position();
             Vec3 antes = ANTES.put(p.getUUID(), pos);

@@ -5173,5 +5173,8 @@
   "bau.lanterna.pagina": "Pg. %s/%s · %s/%s",
   "bau.lanterna.trancado": "Locked: raise your level or ring affinity",
   "bau.lanterna.sem_anel": "Wear a ring to open the Ring Vault.",
-  "key.lanterna.bau_anel": "Ring Vault"
+  "key.lanterna.bau_anel": "Ring Vault",
+  "portal.lanterna.juntos": "+%s players",
+  "portal.lanterna.aberta_juntos": "The door stays open for %s more players for %s seconds.",
+  "portal.lanterna.passou_juntos": "You went through the door. Spots left: %s"
 }

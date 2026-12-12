@@ -2538,3 +2538,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.9.4 — Baú do Anel
 - Alt+E abre o Baú do Anel (precisa estar com um anel). É pessoal: fica no jogador, não some ao morrer nem ao trocar de anel.
 - 5 páginas de 54 espaços (5 baús duplos, 270 no total). Começa com 1 fileira; ganha 1 fileira a cada 12,5 níveis (até o 250, 20 fileiras) e até 9 fileiras pela afinidade do anel (0 a 5). Espaços trancados ficam escuros e não aceitam itens.
+
+## 2.9.5 — Porta para o grupo, formas de longe
+- Porta Estelar: setas ▲▼ escolhem quantos jogadores passam junto (0 a 10, sem contar quem abre). A porta fica aberta até esse número passar ou 30 segundos; quem entra nela chega ao lado de quem abriu.
+- Transformado no espaço, o jogador não aparece mais de longe como a luz de jogador comum com rastro (só a criatura e o brilho na cor dela).
+- Forma Cósmica: aparece inteira mesmo de quem está longe demais para o jogo carregar; quem chega perto não fica mais dentro dela (ela é empurrada para trás, inteira na frente da câmera).

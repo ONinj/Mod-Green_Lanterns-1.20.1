@@ -11548,6 +11548,41 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void scenePorta5() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
+        at(40, () -> server(sp -> { var d = com.lanterna.mission.LoreCapability.get(sp).orElse(null); d.setPortal(true); d.visitar("oa"); d.setPortalCd(0);
+            var r = com.lanterna.capability.ModCapabilities.get(sp).orElse(null); if (!r.powerActive()) com.lanterna.power.RingPowers.togglePower(sp);
+            com.lanterna.power.RingPowers.setCharge(sp, r, r.maxCharge()); }));
+        at(20, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.portal.PortalPackets.Pedido("")));
+        at(20, () -> { com.lanterna.client.portal.PortalScreen.juntos = 4; if (mc.screen instanceof com.lanterna.client.portal.PortalScreen ps) ps.escolher("oa"); });
+        at(10, () -> shot("porta5_tela"));
+        at(5, () -> { mc.setScreen(null); com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.portal.PortalPackets.Pedido("oa", 4)); });
+        at(80, () -> server(sp -> glog("porta5: em " + sp.level().dimension().location() + " abertas=" + com.lanterna.portal.PortalEstelar.abertas())));
+        at(300, () -> server(sp -> glog("porta5: 15s depois abertas=" + com.lanterna.portal.PortalEstelar.abertas())));
+        at(400, () -> server(sp -> glog("porta5: 35s depois abertas=" + com.lanterna.portal.PortalEstelar.abertas())));
+        at(20, () -> mc.stop());
+    }
+
+    private static void sceneCosmicaLonge() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); });
+        at(20, () -> server(sp -> { sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), 3000, 300, 3000, 0, 0); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        double[] dist = {6000};
+        Runnable fake = () -> {
+            var p = mc.player.position();
+            if (!com.lanterna.client.entidades.FormaArautoCliente.transformado(900001)) com.lanterna.client.entidades.FormaArautoCliente.receber(900001, 1, 400f, true);
+            com.lanterna.client.entidades.FormaArautoCliente.longe(new int[]{900001}, new float[]{(float) p.x, (float) p.y - 200, (float) (p.z + dist[0]), 180});
+        };
+        at(60, fake);
+        for (int i = 0; i < 6; i++) at(5, fake);
+        at(1, () -> shot("cosm_longe_6000"));
+        at(1, () -> dist[0] = 150);
+        for (int i = 0; i < 6; i++) at(5, fake);
+        at(1, () -> shot("cosm_perto_150"));
+        at(20, () -> mc.stop());
+    }
+
     private static void sceneBauAnel() {
         at(40, () -> { cmd("time set 6000"); cmd("gamemode survival"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
         at(40, () -> server(sp -> {
@@ -12968,6 +13003,8 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("holoLegenda")) sceneHoloLegenda();
         else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
         else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
+        else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
+        else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();

@@ -14,15 +14,16 @@ import java.util.function.Supplier;
 public final class PortalPackets {
 
     /** Cliente -> servidor: "" = pedir a lista (abrir a tela); id = abrir a porta para esse planeta. */
-    public record Pedido(String destino) {
-        public static void encode(Pedido m, FriendlyByteBuf b) { b.writeUtf(m.destino, 64); }
-        public static Pedido decode(FriendlyByteBuf b) { return new Pedido(b.readUtf(64)); }
+    public record Pedido(String destino, int juntos) {
+        public Pedido(String destino) { this(destino, 0); }
+        public static void encode(Pedido m, FriendlyByteBuf b) { b.writeUtf(m.destino, 64); b.writeVarInt(m.juntos); }
+        public static Pedido decode(FriendlyByteBuf b) { return new Pedido(b.readUtf(64), b.readVarInt()); }
         public static void handle(Pedido m, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p == null) return;
                 if (m.destino.isEmpty()) PortalEstelar.abrirLista(p);
-                else PortalEstelar.pedir(p, m.destino);
+                else PortalEstelar.pedir(p, m.destino, m.juntos);
             });
             ctx.get().setPacketHandled(true);
         }

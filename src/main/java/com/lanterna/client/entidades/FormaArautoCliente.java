@@ -300,6 +300,21 @@ public final class FormaArautoCliente {
         com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogIni);
     }
 
+    /**
+     * 2.9.5: quem chega perto de uma forma cósmica (de outro jogador) ficava dentro do corpo dela. A criatura é empurrada
+     * para trás, na linha de visão, até ficar inteira na frente da câmera.
+     */
+    private static Vec3 afastar(Vec3 pe, float tam, Vec3 cam, boolean propria) {
+        if (propria) return pe;
+        double alt = com.lanterna.arauto.CorpoDaForma.ALTURA * tam;
+        Vec3 meio = pe.add(0, alt * 0.5, 0);
+        Vec3 dir = meio.subtract(cam);
+        double d = dir.length(), min = alt * 0.9;
+        if (d >= min) return pe;
+        if (d < 1) dir = new Vec3(0, 0, 1); else dir = dir.scale(1 / d);
+        return pe.add(dir.scale(min - d));
+    }
+
     @SubscribeEvent
     public static void cosmicas(net.minecraftforge.client.event.RenderLevelStageEvent e) {
         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
@@ -314,7 +329,7 @@ public final class FormaArautoCliente {
             if (p == mc.player && !e.getCamera().isDetached()) continue;
             if (PossessaoCliente.escondido(p.getId())) continue;
             float tam = SUAVE.getOrDefault(p.getId(), tamanho(p.getId()));
-            var pe = p.getPosition(pt);
+            var pe = afastar(p.getPosition(pt), tam, cam, p == mc.player);
             double raio = 1.6 * tam;
             double dist = pe.add(0, com.lanterna.arauto.CorpoDaForma.centro(tam), 0).distanceTo(cam);
             float k = (float) Math.min(1.0, 180.0 / (dist + raio));
@@ -324,6 +339,26 @@ public final class FormaArautoCliente {
             ps.translate(pe.x - cam.x, pe.y - cam.y, pe.z - cam.z);
             desenhar(p, t, ps, buf, pt, true);
             ps.popPose();
+        }
+        // 2.9.5: a cósmica de quem está longe demais para o jogo carregar também aparece inteira
+        if (mc.level.dimension().equals(com.lanterna.space.SpaceBodies.SPACE)) {
+            float agora = mc.level.getGameTime() + pt;
+            for (var en : LONGE.entrySet()) {
+                int id = en.getKey();
+                Tropa t = FORMAS.get(id);
+                if (t == null || mc.level.getEntity(id) != null || (mc.player != null && id == mc.player.getId())) continue;
+                float tam = SUAVE.getOrDefault(id, tamanho(id));
+                if (!cosmica(tam)) continue;
+                var pe = afastar(posLonge(en.getValue(), agora), tam, cam, false);
+                double dist = pe.add(0, com.lanterna.arauto.CorpoDaForma.centro(tam), 0).distanceTo(cam);
+                float k = (float) Math.min(1.0, 180.0 / (dist + 1.6 * tam));
+                PoseStack ps = e.getPoseStack();
+                ps.pushPose();
+                ps.scale(k, k, k);
+                ps.translate(pe.x - cam.x, pe.y - cam.y, pe.z - cam.z);
+                desenharSem(id, t, tam, en.getValue().yaw, ps, buf, agora);
+                ps.popPose();
+            }
         }
         // 2.7.2: sem a névoa de distância (no espaço ela é preta e apagava as criaturas puxadas de longe)
         float fogIni = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();

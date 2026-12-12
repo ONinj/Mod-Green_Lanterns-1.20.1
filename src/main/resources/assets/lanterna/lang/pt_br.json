@@ -5173,5 +5173,8 @@
   "bau.lanterna.pagina": "Pág. %s/%s · %s/%s",
   "bau.lanterna.trancado": "Trancado: suba de nível ou a afinidade do anel",
   "bau.lanterna.sem_anel": "Coloque um anel para abrir o Baú do Anel.",
-  "key.lanterna.bau_anel": "Baú do Anel"
+  "key.lanterna.bau_anel": "Baú do Anel",
+  "portal.lanterna.juntos": "+%s jogadores",
+  "portal.lanterna.aberta_juntos": "A porta fica aberta para mais %s jogadores por %s segundos.",
+  "portal.lanterna.passou_juntos": "Você atravessou a porta. Vagas restantes: %s"
 }
