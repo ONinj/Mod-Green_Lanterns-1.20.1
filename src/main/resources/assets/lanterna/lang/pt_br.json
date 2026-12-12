@@ -5167,5 +5167,6 @@
   "arauto.lanterna.cmd_sem_espera_on": "Sem espera: LIGADO. Poderes e transformações sem cooldown.",
   "arauto.lanterna.cmd_sem_espera_off": "Sem espera: DESLIGADO. Os cooldowns voltaram ao normal.",
   "devorar.lanterna.cmd_on": "Devorar planetas: LIBERADO. Como Arauto do Parallax na Forma Verdadeira (Alt+T), use Alt+Z perto de um planeta.",
-  "devorar.lanterna.cmd_off": "Devorar planetas: BLOQUEADO. Volta a exigir a fusão ou o domínio."
+  "devorar.lanterna.cmd_off": "Devorar planetas: BLOQUEADO. Volta a exigir a fusão ou o domínio.",
+  "arauto.lanterna.antes_parallax": "%s não te escuta. Ainda não é a hora: as entidades só se deixam tomar depois da saga do Necron, quando o Parallax desperta."
 }

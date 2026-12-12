@@ -100,8 +100,23 @@ public final class ArautoMissoes {
         return a != null && a.equals("arauto_" + tropa + "_5");
     }
 
+    /**
+     * 2.9.3: as entidades só podem ser tomadas a partir da saga do Parallax (quem já terminou a saga do Necron,
+     * como herói ou corrompido). Vale no mundo sozinho e no servidor.
+     */
+    public static boolean liberado(ServerPlayer p) {
+        return !com.lanterna.necron.ProximaSaga.caminho(p).isEmpty();
+    }
+
+    public static boolean bloqueado(ServerPlayer p, String tropa) {
+        if (liberado(p)) return false;
+        p.sendSystemMessage(Component.translatable("arauto.lanterna.antes_parallax", Arautos.entidade(tropa)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        return true;
+    }
+
     /** As escolhas (texto clicável) depois de falar com a entidade presa. */
     public static void opcoes(ServerPlayer p, String tropa) {
+        if (bloqueado(p, tropa)) return;
         String a = ativa(p);
         boolean selado = Selo.forca(p.server, tropa) > 0;
         // 1.6.4: no caminho da confiança dá para romper o selo sem esperar
@@ -126,6 +141,7 @@ public final class ArautoMissoes {
             p.sendSystemMessage(Component.translatable("arauto.lanterna.caminho_fora").withStyle(ChatFormatting.GRAY));
             return 0;
         }
+        if (bloqueado(p, tropa)) return 0;
         if (qual.equals("romper")) return Ruptura.comecar(p, tropa);
         String a = ativa(p);
         if (a != null) {
@@ -184,6 +200,7 @@ public final class ArautoMissoes {
             return true;
         }
         if (!p.isShiftKeyDown()) return false;
+        if (bloqueado(p, tropa)) return true;
         if (a != null) {
             p.sendSystemMessage(Component.translatable(tropaDe(a).equals(tropa) ? "arauto.lanterna.forca_ja" : "arauto.lanterna.forca_outra",
                     Arautos.entidade(tropaDe(a))).withStyle(ChatFormatting.GRAY));

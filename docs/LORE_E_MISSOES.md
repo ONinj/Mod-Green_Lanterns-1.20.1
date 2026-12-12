@@ -2530,3 +2530,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Os 27 trajes "estilo dos quadrinhos" da 2.9.0 saíram (o dono não gostou). Quem estava com um volta ao uniforme padrão.
 - Com o Tradutor 1.4.0: o que cada um fala numa ligação do F4 aparece em cima do holograma dele, já traduzido, de qualquer distância (até 3 falas, somem em 7 s). O holograma ficou um pouco menor (primeira pessoa 0,24; terceira 0,55).
 - Servidor: `Ligacoes.parceiros(UUID)`; jogo: `Holograma.legenda(UUID, texto, cor)` (o Tradutor chama por reflexão).
+
+## 2.9.3 — Entidades só a partir da saga do Parallax
+- Só quem terminou a saga do Necron (herói ou corrompido) consegue tomar uma entidade. Antes disso, na prisão da Fonte a entidade responde que ainda não é a hora: sem confiança, força, libertar ou romper, e as missões que já estavam em andamento não terminam na libertação. O bebê errante também não pode ser pego.
+- Vale no mundo sozinho e no servidor. Quem já era Arauto continua. O comando de operador `/lantern arauto definir` continua funcionando.

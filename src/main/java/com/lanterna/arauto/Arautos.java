@@ -185,6 +185,7 @@ public final class Arautos {
     public static void libertar(ServerPlayer p, String tropa, String modo, float pct, float teto) {
         ArautoDados d = dados(p);
         if (d.livre(tropa)) return;
+        if (ArautoMissoes.bloqueado(p, tropa)) return;   // 2.9.3: só a partir da saga do Parallax
         d.libertar(tropa, p.getUUID(), p.getGameProfile().getName(), modo, pct, teto, p.server.overworld().getGameTime());
         // as missões à força de todos para esta entidade acabam
         for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {

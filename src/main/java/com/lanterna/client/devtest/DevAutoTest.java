@@ -11548,6 +11548,22 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneAntesParallax() {
+        at(60, () -> server(sp -> {
+            var t = com.lanterna.necron.SagaNecron.tag(sp); String antes = t.getString("proxima_saga");
+            var d = com.lanterna.arauto.Arautos.dados(sp);
+            d.prender("azul");
+            t.remove("proxima_saga");
+            com.lanterna.arauto.Arautos.libertar(sp, "azul", com.lanterna.arauto.ArautoDados.FORCA, 45, 45);
+            glog("antesParallax: sem saga liberado=" + com.lanterna.arauto.ArautoMissoes.liberado(sp) + " virou arauto=" + com.lanterna.arauto.PoderesArauto.arautoDe(sp, "azul"));
+            t.putString("proxima_saga", "heroi");
+            com.lanterna.arauto.Arautos.libertar(sp, "azul", com.lanterna.arauto.ArautoDados.FORCA, 45, 45);
+            glog("antesParallax: com saga liberado=" + com.lanterna.arauto.ArautoMissoes.liberado(sp) + " virou arauto=" + com.lanterna.arauto.PoderesArauto.arautoDe(sp, "azul"));
+            if (antes.isEmpty()) t.remove("proxima_saga"); else t.putString("proxima_saga", antes);
+        }));
+        at(20, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneHoloLegenda() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
@@ -12926,6 +12942,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("trajesnovos")) sceneTrajesNovos();
         else if (ENABLED && SCENE.equals("semarmadura")) sceneSemArmadura();
         else if (ENABLED && SCENE.equals("holoLegenda")) sceneHoloLegenda();
+        else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();

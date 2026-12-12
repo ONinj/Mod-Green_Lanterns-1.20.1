@@ -178,7 +178,7 @@ public final class Fusao {
         for (ServerPlayer q : espaco.players()) {
             CompoundTag t = Arautos.tag(q);
             String k = "bebe_perto_" + tr.nome;
-            if (q.isSpectator() || q.position().distanceTo(v) > 40) { t.remove(k); continue; }
+            if (q.isSpectator() || q.position().distanceTo(v) > 40 || !ArautoMissoes.liberado(q)) { t.remove(k); continue; }
             int n = t.getInt(k) + 2;
             t.putInt(k, n);
             q.displayClientMessage(Component.translatable("fusao.lanterna.bebe_perto", Arautos.entidade(tr.nome)).withStyle(st -> st.withColor(tr.cor)), true);
