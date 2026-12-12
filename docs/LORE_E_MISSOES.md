@@ -2534,3 +2534,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.9.3 — Entidades só a partir da saga do Parallax
 - Só quem terminou a saga do Necron (herói ou corrompido) consegue tomar uma entidade. Antes disso, na prisão da Fonte a entidade responde que ainda não é a hora: sem confiança, força, libertar ou romper, e as missões que já estavam em andamento não terminam na libertação. O bebê errante também não pode ser pego.
 - Vale no mundo sozinho e no servidor. Quem já era Arauto continua. O comando de operador `/lantern arauto definir` continua funcionando.
+
+## 2.9.4 — Baú do Anel
+- Alt+E abre o Baú do Anel (precisa estar com um anel). É pessoal: fica no jogador, não some ao morrer nem ao trocar de anel.
+- 5 páginas de 54 espaços (5 baús duplos, 270 no total). Começa com 1 fileira; ganha 1 fileira a cada 12,5 níveis (até o 250, 20 fileiras) e até 9 fileiras pela afinidade do anel (0 a 5). Espaços trancados ficam escuros e não aceitam itens.

@@ -129,6 +129,10 @@ public final class KeyBindings {
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, CATEGORY);
 
     /** 2.1.0: liga/desliga os poderes do Arauto (aura, olhos brilhando, energia vazando): Alt+G. */
+    /** 2.9.4: o Baú do Anel. */
+    public static final KeyMapping BAU_ANEL = new KeyMapping("key.lanterna.bau_anel", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, CATEGORY);
+
     public static final KeyMapping ARAUTO_ATIVAR = new KeyMapping("key.lanterna.arauto_ativar", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 

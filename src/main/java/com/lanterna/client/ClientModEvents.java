@@ -56,6 +56,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.ARAUTO_ESCOLHER);
         event.register(KeyBindings.ARAUTO_SENTIR);
         event.register(KeyBindings.ARAUTO_ATIVAR);
+        event.register(KeyBindings.BAU_ANEL);
         event.register(KeyBindings.ARAUTO_VERDADEIRA);
         event.register(KeyBindings.ARAUTO_DEVORAR);
         event.register(KeyBindings.JOURNAL);
@@ -76,6 +77,7 @@ public final class ClientModEvents {
         com.lanterna.client.naves.ClientNaves.init();
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.LANTERN.get(), LanternScreen::new);
+            MenuScreens.register(ModMenus.BAU_ANEL.get(), com.lanterna.client.bau.BauScreen::new);
             // Modelo do anel e da bateria de cada Tropa (overrides "lanterna:corps" nos modelos de item)
             net.minecraft.client.renderer.item.ItemProperties.register(ModItems.POWER_RING.get(), com.lanterna.LanternaMod.id("corps"),
                     (stack, level, entity, seed) -> corpsIndex(com.lanterna.item.PowerRingItem.getCorpsVisual(stack)));

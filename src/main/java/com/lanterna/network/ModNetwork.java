@@ -433,6 +433,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.parallax.Devorar.Cena.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.parallax.Devorar.Cena::encode).decoder(com.lanterna.parallax.Devorar.Cena::decode)
                 .consumerMainThread(com.lanterna.parallax.Devorar.Cena::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.bau.BauAnel.Abrir.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.bau.BauAnel.Abrir::encode).decoder(com.lanterna.bau.BauAnel.Abrir::decode)
+                .consumerMainThread(com.lanterna.bau.BauAnel.Abrir::handle).add();
         CHANNEL.messageBuilder(com.lanterna.arauto.Sentir.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.Sentir.Rastro::encode).decoder(com.lanterna.arauto.Sentir.Rastro::decode)
                 .consumerMainThread(com.lanterna.arauto.Sentir.Rastro::handle).add();

@@ -15,5 +15,8 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<LanternMenu>> LANTERN = MENUS.register("lantern",
             () -> IForgeMenuType.create((id, inventory, buf) -> new LanternMenu(id, inventory)));
 
+    public static final RegistryObject<MenuType<com.lanterna.bau.BauMenu>> BAU_ANEL = MENUS.register("bau_anel",
+            () -> IForgeMenuType.create(com.lanterna.bau.BauMenu::new));
+
     private ModMenus() {}
 }

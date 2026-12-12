@@ -5168,5 +5168,10 @@
   "arauto.lanterna.cmd_sem_espera_off": "No cooldown: OFF. Cooldowns are back to normal.",
   "devorar.lanterna.cmd_on": "Devour planets: ENABLED. As Parallax's Herald in True Form (Alt+T), press Alt+Z near a planet.",
   "devorar.lanterna.cmd_off": "Devour planets: LOCKED. It again requires the fusion or the dominion.",
-  "arauto.lanterna.antes_parallax": "%s doesn't listen to you. It is not time yet: the entities can only be taken after the Necron saga, when Parallax awakens."
+  "arauto.lanterna.antes_parallax": "%s doesn't listen to you. It is not time yet: the entities can only be taken after the Necron saga, when Parallax awakens.",
+  "bau.lanterna.titulo": "Ring Vault",
+  "bau.lanterna.pagina": "Pg. %s/%s · %s/%s",
+  "bau.lanterna.trancado": "Locked: raise your level or ring affinity",
+  "bau.lanterna.sem_anel": "Wear a ring to open the Ring Vault.",
+  "key.lanterna.bau_anel": "Ring Vault"
 }

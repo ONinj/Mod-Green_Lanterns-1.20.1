@@ -11548,6 +11548,30 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneBauAnel() {
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode survival"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
+        at(40, () -> server(sp -> {
+            glog("bau: nivel=" + com.lanterna.tropa.Nivel.nivel(sp) + " liberados=" + com.lanterna.bau.BauAnel.liberados(sp));
+            com.lanterna.bau.BauAnel.abrir(sp);
+            if (sp.containerMenu instanceof com.lanterna.bau.BauMenu m) {
+                m.slots.get(0).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 12));
+                m.slots.get(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 5));
+                m.broadcastChanges();
+            }
+        }));
+        at(30, () -> shot("bau_anel_p1"));
+        at(5, () -> server(sp -> { if (sp.containerMenu instanceof com.lanterna.bau.BauMenu m) { m.clickMenuButton(sp, 13); m.broadcastChanges(); } }));
+        at(20, () -> shot("bau_anel_p4"));
+        at(5, () -> server(sp -> { sp.closeContainer(); }));
+        at(20, () -> server(sp -> {
+            com.lanterna.bau.BauAnel.abrir(sp);
+            if (sp.containerMenu instanceof com.lanterna.bau.BauMenu m)
+                glog("bau: reaberto slot0=" + m.slots.get(0).getItem() + " slot1=" + m.slots.get(1).getItem() + " pode por no 53=" + m.slots.get(53).mayPlace(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)));
+            sp.closeContainer();
+        }));
+        at(20, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneAntesParallax() {
         at(60, () -> server(sp -> {
             var t = com.lanterna.necron.SagaNecron.tag(sp); String antes = t.getString("proxima_saga");
@@ -12943,6 +12967,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("semarmadura")) sceneSemArmadura();
         else if (ENABLED && SCENE.equals("holoLegenda")) sceneHoloLegenda();
         else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
+        else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();
