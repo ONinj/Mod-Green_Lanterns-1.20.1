@@ -38,7 +38,6 @@ public final class UniformeBraco {
         boolean traje = com.lanterna.visual.Visual.eSegundaPele(var);
         net.minecraft.world.item.ItemStack peca = PECAS.computeIfAbsent(tropa + "|" + var, k -> {
             var it = traje ? com.lanterna.armor.ModTrajes.peca(tropa, var, EquipmentSlot.CHEST) : com.lanterna.armor.ModArmorItems.pieceFor(tropa, EquipmentSlot.CHEST);
-            if (it == null && traje) it = com.lanterna.armor.ModArmorItems.pieceFor(tropa, EquipmentSlot.CHEST);
             return it == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(it);
         });
         if (!(peca.getItem() instanceof com.lanterna.armor.UniformeTropaItem item)) return;

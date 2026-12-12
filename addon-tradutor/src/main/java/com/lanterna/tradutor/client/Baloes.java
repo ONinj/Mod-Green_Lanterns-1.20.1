@@ -47,6 +47,20 @@ public final class Baloes {
         while (l.size() > MAX_FALAS) l.remove(0);
     }
 
+    private static java.lang.reflect.Method legendaHolo;
+    private static boolean tentouHolo;
+
+    /** A fala de quem está na ligação do comunicador (F4): vai para cima do holograma dele (New Lanterns). */
+    public static void legenda(Rede.Legenda l) {
+        if (!com.lanterna.tradutor.Config.ATIVO.get()) return;
+        if (!tentouHolo) {
+            tentouHolo = true;
+            try { legendaHolo = Class.forName("com.lanterna.client.voz.Holograma").getMethod("legenda", java.util.UUID.class, String.class, int.class); }
+            catch (Throwable ignored) {}
+        }
+        if (legendaHolo != null) try { legendaHolo.invoke(null, l.quem(), l.texto(), l.cor()); } catch (Throwable ignored) {}
+    }
+
     /** O que o anel entendeu da SUA fala e a tradução (aparece no chat, só para você). */
     public static void retorno(Rede.Retorno r) {
         Minecraft mc = Minecraft.getInstance();

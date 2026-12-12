@@ -51,6 +51,15 @@ public final class Ligacoes {
     /** Último momento em que cada jogador falou no Voice Chat (thread do Voice Chat escreve). */
     static final Map<UUID, Long> FALOU = new ConcurrentHashMap<>();
 
+    /** 2.9.2: quem está na mesma ligação (já atendida) que este jogador, fora ele. Usado pelo Tradutor. */
+    public static java.util.List<UUID> parceiros(UUID p) {
+        Ligacao l = DE.get(p);
+        if (l == null || !l.membros.contains(p)) return java.util.List.of();
+        java.util.List<UUID> r = new java.util.ArrayList<>();
+        for (UUID u : l.membros) if (!u.equals(p)) r.add(u);
+        return r;
+    }
+
     public static boolean svc() {
         return ModList.get().isLoaded("voicechat");
     }

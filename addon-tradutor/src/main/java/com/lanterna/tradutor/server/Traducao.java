@@ -46,7 +46,15 @@ public final class Traducao {
             if (p.distanceToSqr(quem) > alcance * alcance) continue;
             porIdioma.computeIfAbsent(LEITURA.getOrDefault(p.getUUID(), Idiomas.EN), k -> new ArrayList<>()).add(p);
         }
+        // 2.0 (com o New Lanterns): quem está na mesma ligação do comunicador (F4) recebe a fala no holograma, de qualquer distância
+        Map<String, List<ServerPlayer>> naLigacao = new HashMap<>();
+        for (UUID u : Ligacao.parceiros(quem)) {
+            ServerPlayer p = quem.server.getPlayerList().getPlayer(u);
+            if (p != null) naLigacao.computeIfAbsent(LEITURA.getOrDefault(u, Idiomas.EN), k -> new ArrayList<>()).add(p);
+        }
+        for (String k : naLigacao.keySet()) porIdioma.computeIfAbsent(k, x -> new ArrayList<>());
         MinecraftServer server = quem.server;
+        UUID uuid = quem.getUUID();
         int id = quem.getId();
         final String original = texto;
         String outro = Idiomas.PT.equals(idioma) ? Idiomas.EN : Idiomas.PT;
@@ -54,20 +62,23 @@ public final class Traducao {
         for (Map.Entry<String, List<ServerPlayer>> e : porIdioma.entrySet()) {
             String alvo = e.getKey();
             List<ServerPlayer> leitores = e.getValue();
+            List<ServerPlayer> ouvintes = naLigacao.getOrDefault(alvo, List.of());
             if (alvo.equals(idioma)) {
                 enviar(leitores, new Rede.Balao(id, original, cor, idioma, false));
+                enviar(ouvintes, new Rede.Legenda(uuid, original, cor));
                 continue;
             }
             DeepL.traduzir(original, idioma, alvo).whenComplete((t, erro) -> server.execute(() -> {
                 boolean ok = erro == null && t != null && !t.isBlank();
                 enviar(leitores, new Rede.Balao(id, ok ? t : original, cor, idioma, ok));
+                enviar(ouvintes, new Rede.Legenda(uuid, ok ? t : original, cor));
                 if (alvo.equals(outro) && !quem.hasDisconnected())
                     Rede.paraJogador(quem, new Rede.Retorno(original, idioma, ok ? t : "", ok ? "" : DeepL.motivoFalha()));
             }));
         }
     }
 
-    private static void enviar(List<ServerPlayer> ps, Rede.Balao b) {
+    private static void enviar(List<ServerPlayer> ps, Object b) {
         for (ServerPlayer p : ps) if (!p.hasDisconnected()) Rede.paraJogador(p, b);
     }
 

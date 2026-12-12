@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * normalmente (só não vê os balões).
  */
 public final class Rede {
-    private static final String VERSAO = "1";
+    private static final String VERSAO = "2";
     public static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(TradutorMod.MODID, "main"), () -> VERSAO,
             NetworkRegistry.acceptMissingOr(VERSAO), NetworkRegistry.acceptMissingOr(VERSAO));
@@ -31,6 +31,7 @@ public final class Rede {
         CANAL.registerMessage(i++, Leitura.class, Leitura::escrever, Leitura::ler, Leitura::tratar, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CANAL.registerMessage(i++, Balao.class, Balao::escrever, Balao::ler, Balao::tratar, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CANAL.registerMessage(i++, Retorno.class, Retorno::escrever, Retorno::ler, Retorno::tratar, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CANAL.registerMessage(i++, Legenda.class, Legenda::escrever, Legenda::ler, Legenda::tratar, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void paraJogador(ServerPlayer p, Object msg) {
@@ -83,6 +84,16 @@ public final class Rede {
         static Retorno ler(FriendlyByteBuf b) { return new Retorno(b.readUtf(1000), b.readUtf(8), b.readUtf(1000), b.readUtf(300)); }
         void tratar(Supplier<NetworkEvent.Context> c) {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.tradutor.client.Baloes.retorno(this)));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> jogador: a fala de alguém que está na mesma ligação do comunicador (F4), para o holograma. */
+    public record Legenda(java.util.UUID quem, String texto, int cor) {
+        void escrever(FriendlyByteBuf b) { b.writeUUID(quem); b.writeUtf(texto, 1000); b.writeInt(cor); }
+        static Legenda ler(FriendlyByteBuf b) { return new Legenda(b.readUUID(), b.readUtf(1000), b.readInt()); }
+        void tratar(Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.lanterna.tradutor.client.Baloes.legenda(this)));
             c.get().setPacketHandled(true);
         }
     }

@@ -232,7 +232,7 @@ public class PerfilScreen extends Screen {
             g.fill(bx, by, bx + cw, by + ch, sel ? Hud.argb(c, 70) : hov ? 0x40FFFFFF : 0x50000000);
             g.fill(bx, by, bx + 2, by + ch, sel ? Hud.argb(c, 255) : 0x40FFFFFF);
             g.drawString(font, Hud.bold(nomeTraje(t)), bx + 7, by + 3, sel ? 0xFFFFFFFF : 0xFFD8E0E4, false);
-            g.drawString(font, Hud.body(Component.translatable("perfil.lanterna.traje_desc." + ("cde".contains(t) && t.length() == 1 ? "quadrinhos" : t.length() == 1 ? "segunda_pele" : t))), bx + 7, by + 12, 0xFF8A98A4, false);
+            g.drawString(font, Hud.body(Component.translatable("perfil.lanterna.traje_desc." + (t.length() == 1 ? "segunda_pele" : t))), bx + 7, by + 12, 0xFF8A98A4, false);
         }
         y += linhas() * (ch + 4) + 6;
 

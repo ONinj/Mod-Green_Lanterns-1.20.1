@@ -41,6 +41,19 @@ public final class Holograma {
     private static PlayerModel<Player> largo, fino;
     /** Teste: mostra o holograma mesmo sem ligação, com este nome/uuid. */
     public static UUID testeId;
+
+    // 2.9.2: legendas do Tradutor em cima do holograma (o que a pessoa falou, já traduzido)
+    private record Legenda(String texto, int cor, long ate) {}
+    private static final java.util.Map<UUID, java.util.List<Legenda>> LEGENDAS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAX_LEGENDAS = 3;
+    private static final long DURA_MS = 7000;
+
+    /** Chamado pelo Tradutor (por reflexão): uma fala de quem está na ligação. */
+    public static void legenda(UUID quem, String texto, int cor) {
+        var l = LEGENDAS.computeIfAbsent(quem, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
+        l.add(new Legenda(texto, cor, System.currentTimeMillis() + DURA_MS));
+        while (l.size() > MAX_LEGENDAS) l.remove(0);
+    }
     public static String testeNome;
 
     private static PlayerModel<Player> modelo(UUID id) {
@@ -84,7 +97,7 @@ public final class Holograma {
             float escala;
             if (primeira) {
                 // à frente-esquerda da visão (acompanha para onde se olha), cada um um pouco mais para a direita
-                escala = 0.3f;
+                escala = 0.24f;
                 Vec3 fv = new Vec3(f.x(), f.y(), f.z()), lv = new Vec3(l.x(), l.y(), l.z()), uv = new Vec3(u.x(), u.y(), u.z());
                 base = cp.add(fv.scale(1.5)).add(lv.scale(0.78 - i * 0.42)).add(uv.scale(0.1)).add(0, -0.95 * escala, 0);
             } else {
@@ -92,8 +105,8 @@ public final class Holograma {
                 Vec3 pe = p.getPosition(pt);
                 Vec3 lh = new Vec3(l.x(), 0, l.z()).normalize();
                 Vec3 fh = new Vec3(f.x(), 0, f.z()).normalize();
-                base = pe.add(lh.scale(1.25 + i * 0.85)).add(fh.scale(0.9)).add(0, 0.75 + Math.sin(t * 1.3 + i) * 0.04, 0);
-                escala = 0.68f;
+                base = pe.add(lh.scale(1.2 + i * 0.75)).add(fh.scale(0.9)).add(0, 0.75 + Math.sin(t * 1.3 + i) * 0.04, 0);
+                escala = 0.55f;
                 feixe(ps, buf, cp, p.getPosition(pt).add(0, 0.9, 0).add(lh.scale(0.35)), base, cor, t);
             }
             desenhar(ps, buf, cp, base, escala, outros.get(i), cor, t + i * 1.7f, mc.font);
@@ -144,6 +157,28 @@ public final class Holograma {
         int w = font.width(nome);
         font.drawInBatch(nome, -w / 2f, 0, 0xFF000000 | (pessoa.falando() ? 0x7CF5A0 : cor), false, ps.last().pose(), buf,
                 Font.DisplayMode.NORMAL, 0x50000000, LightTexture.FULL_BRIGHT);
+        // legendas do Tradutor, como os balões em cima da cabeça: a mais nova embaixo, as antigas sobem e somem
+        var lista = LEGENDAS.get(pessoa.id());
+        if (lista != null) {
+            if (s > 0.4f) ps.scale(1.35f, 1.35f, 1.35f);   // terceira pessoa: o holograma fica mais longe da câmera
+            long agora = System.currentTimeMillis();
+            lista.removeIf(x -> x.ate() < agora);
+            float y = -3;
+            for (int k = lista.size() - 1; k >= 0; k--) {
+                Legenda lg = lista.get(k);
+                float a = Math.min(1f, (lg.ate() - agora) / 1200f);
+                var linhas = font.split(Component.literal(lg.texto()), 150);
+                for (int j = linhas.size() - 1; j >= 0; j--) {
+                    y -= 10;
+                    var ln = linhas.get(j);
+                    int lw = font.width(ln);
+                    int alfa = Math.max(26, (int) (a * 255));
+                    font.drawInBatch(ln, -lw / 2f, y, (alfa << 24) | (k == lista.size() - 1 ? 0xFFFFFF : 0xC8D0D6), false, ps.last().pose(), buf,
+                            Font.DisplayMode.NORMAL, ((int) (a * 0xA0) << 24) | (lg.cor() & 0x101010), LightTexture.FULL_BRIGHT);
+                }
+                y -= 3;
+            }
+        }
         ps.popPose();
         ps.popPose();
     }

@@ -11548,6 +11548,23 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneHoloLegenda() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+            cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 200 0 0 10"); });
+        at(40, () -> {
+            com.lanterna.client.voz.Holograma.testeId = java.util.UUID.fromString("853c80ef-3c37-49fd-aa49-938b674adae6");
+            com.lanterna.client.voz.Holograma.testeNome = "Kaykezudo";
+            com.lanterna.client.voz.Holograma.legenda(com.lanterna.client.voz.Holograma.testeId, "Hey, where are you? I'm near the yellow planet.", 0x43E06A);
+        });
+        at(30, () -> com.lanterna.client.voz.Holograma.legenda(com.lanterna.client.voz.Holograma.testeId, "Ei, cadê você? Estou perto do planeta amarelo, vem rápido que tem piratas aqui.", 0x43E06A));
+        at(30, () -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+        at(20, () -> shot("holo_legenda_primeira"));
+        at(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        at(25, () -> shot("holo_legenda_terceira"));
+        at(10, () -> mc.stop());
+    }
+
     private static void sceneSemArmadura() {
         Minecraft mc = Minecraft.getInstance();
         at(60, () -> server(sp -> {
@@ -12908,6 +12925,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("pelebraco")) scenePeleBraco();
         else if (ENABLED && SCENE.equals("trajesnovos")) sceneTrajesNovos();
         else if (ENABLED && SCENE.equals("semarmadura")) sceneSemArmadura();
+        else if (ENABLED && SCENE.equals("holoLegenda")) sceneHoloLegenda();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();
         else if (ENABLED && SCENE.equals("frenesi")) sceneFrenesi();

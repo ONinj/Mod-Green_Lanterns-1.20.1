@@ -2525,3 +2525,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.9.1 — Sem itens de armadura de uniforme
 - As peças de uniforme e traje saíram do menu criativo e da troca com os Veltari. Quem tiver alguma (inventário, armadura, segunda mão, baú do Ender) perde a peça; o uniforme agora é só o do anel.
 - Os itens continuam registrados por dentro: o anel usa para desenhar o uniforme e o Dario veste o traje dele (sem deixar cair).
+
+## 2.9.2 — Tradutor na ligação do comunicador (F4); trajes da 2.9.0 removidos
+- Os 27 trajes "estilo dos quadrinhos" da 2.9.0 saíram (o dono não gostou). Quem estava com um volta ao uniforme padrão.
+- Com o Tradutor 1.4.0: o que cada um fala numa ligação do F4 aparece em cima do holograma dele, já traduzido, de qualquer distância (até 3 falas, somem em 7 s). O holograma ficou um pouco menor (primeira pessoa 0,24; terceira 0,55).
+- Servidor: `Ligacoes.parceiros(UUID)`; jogo: `Holograma.legenda(UUID, texto, cor)` (o Tradutor chama por reflexão).
