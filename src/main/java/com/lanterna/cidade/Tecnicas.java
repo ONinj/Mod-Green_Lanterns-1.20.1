@@ -129,6 +129,11 @@ public final class Tecnicas {
             p.displayClientMessage(Component.translatable("message.lanterna.power_needed"), true);
             return;
         }
+        // 2.9.6: a Tropa da Morte não usa as técnicas dos Capitães de Oa
+        if (com.lanterna.lore.Factions.playerCorps(p) == com.lanterna.corps.BuiltinCorps.BLACK) {
+            p.displayClientMessage(Component.translatable("tecnica.lanterna.morte").withStyle(net.minecraft.ChatFormatting.DARK_GRAY), true);
+            return;
+        }
         Info info = INFO.get(tec);
         long now = p.level().getGameTime();
         Map<String, Long> cds = ESPERA.computeIfAbsent(p.getUUID(), k -> new HashMap<>());

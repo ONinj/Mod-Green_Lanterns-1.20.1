@@ -49,6 +49,8 @@ public final class EcoParallax {
         public String skin = "", assinatura = "";
         /** Derrotado por um herói enquanto estava fora (avisar quando entrar). */
         public String derrotadoPor = "";
+        /** 2.9.6: quem libertou o Parallax em Korugar (linha 2), até escolher a redenção. */
+        public String liberto = "";
 
         static Dono get(MinecraftServer s) {
             return s.overworld().getDataStorage().computeIfAbsent(Dono::load, Dono::new, "lanterna_parallax_dono");
@@ -61,6 +63,7 @@ public final class EcoParallax {
             d.skin = t.getString("skin");
             d.assinatura = t.getString("assinatura");
             d.derrotadoPor = t.getString("derrotado");
+            d.liberto = t.getString("liberto");
             return d;
         }
 
@@ -71,8 +74,22 @@ public final class EcoParallax {
             t.putString("skin", skin);
             t.putString("assinatura", assinatura);
             t.putString("derrotado", derrotadoPor);
+            t.putString("liberto", liberto);
             return t;
         }
+    }
+
+    /** 2.9.6: o nome do jogador que é o Parallax do servidor ("" = ainda é o Dario). */
+    public static String nomeParallax(MinecraftServer s) {
+        Dono d = Dono.get(s);
+        return d.id != null ? d.nome : d.liberto;
+    }
+
+    public static void liberto(MinecraftServer s, String nome) {
+        Dono d = Dono.get(s);
+        d.liberto = nome;
+        d.setDirty();
+        Dominio.sync(s, null);
     }
 
     @Nullable

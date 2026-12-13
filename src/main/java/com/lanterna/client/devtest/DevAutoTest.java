@@ -11548,6 +11548,27 @@ public final class DevAutoTest {
         at(20, () -> mc.stop());
     }
 
+    private static void sceneV296() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("time set 6000"); cmd("lantern ring green"); });
+        at(40, () -> server(sp -> {
+            var d = com.lanterna.mission.LoreCapability.get(sp).orElse(null);
+            d.finish("main_genese_4");
+            glog("v296: genese4 feito=" + d.isDone("main_genese_4") + " arvore ativa antes=" + d.isActive("main_arvore"));
+        }));
+        at(260, () -> server(sp -> {
+            var d = com.lanterna.mission.LoreCapability.get(sp).orElse(null);
+            glog("v296: arvore ativa=" + d.isActive("main_arvore") + " progresso=" + com.lanterna.mission.MissionManager.arvore(sp));
+            com.lanterna.parallax.EcoParallax.liberto(sp.server, "Kaykezudo");
+        }));
+        at(20, () -> glog("v296: nome cliente=" + com.lanterna.client.NomeParallax.nome()
+                + " | " + net.minecraft.network.chat.Component.translatable("mission.lanterna.parallax_21.desc").getString()
+                + " | fica: " + net.minecraft.network.chat.Component.translatable("parallax.lanterna.busca_4").getString()));
+        at(5, () -> server(sp -> com.lanterna.parallax.EcoParallax.liberto(sp.server, "")));
+        at(20, () -> glog("v296: depois de limpar: " + net.minecraft.network.chat.Component.translatable("mission.lanterna.parallax_21.desc").getString()));
+        at(5, () -> mc.stop());
+    }
+
     private static void scenePorta5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
@@ -13004,6 +13025,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
         else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
         else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
+        else if (ENABLED && SCENE.equals("v296")) sceneV296();
         else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();
         else if (ENABLED && SCENE.equals("mogo2")) sceneMogo2();

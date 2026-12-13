@@ -164,9 +164,14 @@ public final class PortalEstelar {
 
     // ===================== Pedidos =====================
 
+    /** 2.9.6: a Tropa da Morte já nasce com a Porta (os Guardiões nunca a ensinariam a ela). */
+    public static boolean liberada(ServerPlayer p, LoreData d) {
+        return d.portal() || com.lanterna.lore.Factions.playerCorps(p) == com.lanterna.corps.BuiltinCorps.BLACK;
+    }
+
     @Nullable
     private static Component bloqueio(ServerPlayer p, LoreData d, RingData r) {
-        if (!d.portal()) return Component.translatable("portal.lanterna.erro.bloqueado", NIVEL);
+        if (!liberada(p, d)) return Component.translatable("portal.lanterna.erro.bloqueado", NIVEL);
         if (r == null || !r.hasRing() || !r.powerActive()) return Component.translatable("message.lanterna.power_needed");
         if (p.level().dimension().equals(NaveInterior.DIM) || p.isPassenger()) return Component.translatable("portal.lanterna.erro.lugar");
         if (VIAGENS.containsKey(p.getUUID())) return Component.translatable("portal.lanterna.erro.viajando");
@@ -186,7 +191,7 @@ public final class PortalEstelar {
             p.displayClientMessage(Component.translatable("portal.lanterna.erro.hiper").withStyle(ChatFormatting.RED), true);
             return;
         }
-        if (!d.portal()) {
+        if (!liberada(p, d)) {
             p.displayClientMessage(Component.translatable("portal.lanterna.erro.bloqueado", NIVEL).withStyle(ChatFormatting.GRAY), true);
             return;
         }

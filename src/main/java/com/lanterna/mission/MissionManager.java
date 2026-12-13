@@ -194,7 +194,7 @@ public final class MissionManager {
             case AFFINITY -> Affinity.level(data.affinity()) >= o.count() ? o.count() : Affinity.level(data.affinity());
             case LEVEL -> Math.min(o.count(), com.lanterna.tropa.Nivel.nivel(data.xp()));
             case EMOCAO -> Math.min(o.count(), data.emocao());
-            case FONTE -> { String[] k = o.target().split(":"); yield com.lanterna.fonte.FonteDados.chamado(player, o.target()) >= 1 ? 1 : 0; }
+            case FONTE -> { if (o.target().equals("vida:arvore")) yield arvore(player); String[] k = o.target().split(":"); yield com.lanterna.fonte.FonteDados.chamado(player, o.target()) >= 1 ? 1 : 0; }
             case PONTO -> {
                 if (current >= 1) yield 1;
                 if (o.pos() == null || o.planet() == null) yield 0;
@@ -470,4 +470,12 @@ public final class MissionManager {
     }
 
     private MissionManager() {}
+
+    /** 2.9.6: quantos aspectos da Árvore das Emoções já estão no nível 6 (a Vida dominada conta todos). */
+    public static int arvore(net.minecraft.world.entity.player.Player p) {
+        if (com.lanterna.vida.Emocoes.dominada(p)) return 7;
+        int n = 0;
+        for (String a : com.lanterna.vida.Emocoes.ASPECTOS) if (com.lanterna.vida.Emocoes.nivel(p, a) >= 6) n++;
+        return n;
+    }
 }

@@ -268,6 +268,7 @@ public final class NoiteFinal {
         MinecraftServer s = p.server;
         if (opcao.equals("redencao")) {
             SagaNecron.tag(p).putString("medo_final", "redencao");
+            if (p.getGameProfile().getName().equals(EcoParallax.nomeParallax(p.server))) EcoParallax.liberto(p.server, "");
             EscolhaArauto.remover(p, "amarelo");
             String tropa = SagaNecron.tag(p).getString("origem");
             CorpsDefinition def = CorpsManager.get(LanternaMod.id(tropa.isEmpty() ? "green" : tropa));

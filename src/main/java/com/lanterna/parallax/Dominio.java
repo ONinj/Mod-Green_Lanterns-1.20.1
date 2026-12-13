@@ -106,27 +106,29 @@ public final class Dominio {
 
     static void sync(MinecraftServer s, ServerPlayer so) {
         var d = EcoParallax.dono(s);
-        Pacote m = new Pacote(quebradas(s), d == null ? "" : d.id.toString(), d == null ? "" : d.nome, d == null ? "" : d.skin, d == null ? "" : d.assinatura);
+        Pacote m = new Pacote(quebradas(s), d == null ? "" : d.id.toString(), d == null ? "" : d.nome, d == null ? "" : d.skin, d == null ? "" : d.assinatura,
+                EcoParallax.nomeParallax(s));
         if (so != null) ModNetwork.sendTo(so, m);
         else if (ModNetwork.CHANNEL != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), m);
     }
 
-    public record Pacote(List<String> tropas, String dono, String nome, String skin, String assinatura) {
+    public record Pacote(List<String> tropas, String dono, String nome, String skin, String assinatura, String parallax) {
         public static void encode(Pacote m, FriendlyByteBuf b) {
             b.writeVarInt(m.tropas.size());
             for (String t : m.tropas) b.writeUtf(t, 16);
-            b.writeUtf(m.dono); b.writeUtf(m.nome); b.writeUtf(m.skin, 32767); b.writeUtf(m.assinatura, 32767);
+            b.writeUtf(m.dono); b.writeUtf(m.nome); b.writeUtf(m.skin, 32767); b.writeUtf(m.assinatura, 32767); b.writeUtf(m.parallax);
         }
 
         public static Pacote decode(FriendlyByteBuf b) {
             int n = b.readVarInt();
             List<String> l = new ArrayList<>();
             for (int i = 0; i < n; i++) l.add(b.readUtf(16));
-            return new Pacote(l, b.readUtf(), b.readUtf(), b.readUtf(32767), b.readUtf(32767));
+            return new Pacote(l, b.readUtf(), b.readUtf(), b.readUtf(32767), b.readUtf(32767), b.readUtf());
         }
 
         public static void handle(Pacote m, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> { CLIENTE.clear(); CLIENTE.addAll(m.tropas); DONO_CLIENTE = new String[]{m.dono, m.nome, m.skin, m.assinatura}; });
+            ctx.get().enqueueWork(() -> { CLIENTE.clear(); CLIENTE.addAll(m.tropas); DONO_CLIENTE = new String[]{m.dono, m.nome, m.skin, m.assinatura};
+                net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> com.lanterna.client.NomeParallax.definir(m.parallax)); });
             ctx.get().setPacketHandled(true);
         }
     }

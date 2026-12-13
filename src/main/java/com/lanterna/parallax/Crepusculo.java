@@ -175,6 +175,7 @@ public final class Crepusculo {
         for (ServerPlayer q : p.server.getPlayerList().getPlayers())
             if (q != p) q.sendSystemMessage(Component.translatable("medo.lanterna.virou_todos", p.getName()).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         LanternaMod.LOGGER.info("Lanterna: {} virou o Parallax (linha 2)", p.getGameProfile().getName());
+        EcoParallax.liberto(p.server, p.getGameProfile().getName());
     }
 
     // ===================== Crepúsculo =====================

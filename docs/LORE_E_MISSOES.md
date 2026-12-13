@@ -2543,3 +2543,10 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Porta Estelar: setas ▲▼ escolhem quantos jogadores passam junto (0 a 10, sem contar quem abre). A porta fica aberta até esse número passar ou 30 segundos; quem entra nela chega ao lado de quem abriu.
 - Transformado no espaço, o jogador não aparece mais de longe como a luz de jogador comum com rastro (só a criatura e o brilho na cor dela).
 - Forma Cósmica: aparece inteira mesmo de quem está longe demais para o jogo carregar; quem chega perto não fica mais dentro dela (ela é empurrada para trás, inteira na frente da câmera).
+
+## 2.9.6 — A Árvore das Emoções, o nome do Parallax, a Tropa da Morte
+- Missão "A Árvore das Emoções" depois do Nulo: explica despertar os aspectos com as insígnias dos lendários e subir até o nível 6 com Fragmentos Lendários (lendários: 3 ao vencer, 1 por duelo; chefes dos mundos das Tropas: 2). Conta quantos aspectos já estão no 6. Quem já tinha vencido o Nulo recebe a missão.
+- Insígnia de Malachar Dusk: só troféu. As outras insígnias dizem que servem para a Árvore.
+- Quando um jogador vira o Parallax (Libertação, ou quem escolheu Dominar Tudo), a linha do herói chama o Arauto do Parallax pelo nome dele em vez de Dario (Porto Celeste antes da queda continua com o Dario). Volta ao Dario se ele escolher a Redenção.
+- Corrompidos (Tropa da Morte e quem terminou a saga do Necron corrompido) não recebem "O Chamado de Oa".
+- Tropa da Morte: a Porta Estelar já vem liberada; as técnicas dos Capitães de Oa ficam bloqueadas.

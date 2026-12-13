@@ -113,7 +113,10 @@ public final class Missions {
         add("main_genese_3", "principal", white, List.of(Objective.of(Type.RING, "white", 1, "genese", PlanetLore.HUB)),
                 items(), 1000, "main_genese_4");
         add("main_genese_4", "principal", white, List.of(Objective.of(Type.BOSS, "nulo", 1, "genese", PlanetLore.arena(PlanetLore.GENESE))),
-                items(() -> new ItemStack(LoreItems.FRAGMENTO_PRIMORDIAL.get())), 3000, null);
+                items(() -> new ItemStack(LoreItems.FRAGMENTO_PRIMORDIAL.get())), 3000, "main_arvore");
+        // 2.9.6: depois do Nulo, a Árvore das Emoções do Anel da Vida (os 7 aspectos no nível 6 abrem a saga do Necron)
+        add("main_arvore", "principal", white, List.of(Objective.of(Type.FONTE, "vida:arvore", 7, null, null)),
+                items(), 2000, null);
 
         // ---------------- Ryut (opcional) ----------------
         PlanetLore ryut = PlanetLore.RYUT;

@@ -461,12 +461,18 @@ public final class CidadeMissoes {
         if (d == null) return;
         if (p.tickCount % 200 == 23 && Nivel.nivel(d.xp()) >= 30 && !d.isActive("pal_chamado") && !d.isDone("pal_chamado")
                 && Factions.playerCorps(p) != null
+                // 2.9.6: corrompidos (Tropa da Morte e quem saiu da saga do Necron corrompido) não são chamados
+                && Factions.playerCorps(p) != com.lanterna.corps.BuiltinCorps.BLACK && !com.lanterna.necron.ProximaSaga.destinoParallax(p)
                 // 2.7.0: quem está na linha do medo (ou virou o Parallax) não é chamado pelos Guardiões
                 && !com.lanterna.necron.SagaNecron.tag(p).getBoolean("medo_comecou") && !com.lanterna.arauto.PoderesArauto.arautoDe(p, "amarelo")) {
             MissionManager.start(p, "pal_chamado");
             p.sendSystemMessage(Component.translatable("cidade.lanterna.chamado").withStyle(s -> s.withColor(0x46E66E).withBold(true)));
         }
         alvos(p, d);
+        // 2.9.6: quem já tinha vencido o Nulo recebe a missão da Árvore das Emoções
+        if (p.tickCount % 200 == 23 && d.isDone("main_genese_4") && !d.isActive("main_arvore") && !d.isDone("main_arvore")
+                && !com.lanterna.vida.Emocoes.dominada(p))
+            MissionManager.start(p, "main_arvore");
     }
 
     // ===================== Alvos das missões (aparecem perto do lugar; reforços se faltar) =====================
