@@ -277,6 +277,25 @@ public final class LanternaCommand {
                                             Component.literal("comando"));
                                     return 1;
                                 })))
+                .then(Commands.literal("nivel").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("definir")
+                                .then(Commands.argument("alvo", EntityArgument.player())
+                                        .then(Commands.argument("nivel", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
+                                                .executes(c -> {
+                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "alvo");
+                                                    com.lanterna.tropa.Nivel.definir(alvo, IntegerArgumentType.getInteger(c, "nivel"));
+                                                    c.getSource().sendSuccess(() -> Component.literal(alvo.getGameProfile().getName() + ": nível " + com.lanterna.tropa.Nivel.nivel(alvo)), true);
+                                                    return 1;
+                                                }))))
+                        .then(Commands.literal("remover")
+                                .then(Commands.argument("alvo", EntityArgument.player())
+                                        .then(Commands.argument("quantos", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
+                                                .executes(c -> {
+                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "alvo");
+                                                    com.lanterna.tropa.Nivel.definir(alvo, com.lanterna.tropa.Nivel.nivel(alvo) - IntegerArgumentType.getInteger(c, "quantos"));
+                                                    c.getSource().sendSuccess(() -> Component.literal(alvo.getGameProfile().getName() + ": nível " + com.lanterna.tropa.Nivel.nivel(alvo)), true);
+                                                    return 1;
+                                                })))))
                 .then(Commands.literal("encounter").requires(src -> src.hasPermission(2))
                         .then(Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Ingles.en(new String[]{"pirata", "capitania", "patrulha", "inimiga", "cargueiro", "destrocos"}), b))

@@ -2599,3 +2599,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - **Roteador e Receptor de Luz** em forma de cabo (Roteador maior), com braço até cada bloco de energia ou antena encostado.
 - **Redes do servidor com senha** para Roteador, Receptor e Baú Interligado: criar, conectar, desligar, apagar (só o dono). Rede sem senha é aberta.
 - **Baú Interligado** com modelo e textura novos (metal escuro, energia violeta, runa no tampo).
+
+## 2.13.1 — Comando de nível
+
+- `/lantern nivel definir <jogador> <nível>` põe o jogador exatamente naquele nível (sobe ou desce).
+- `/lantern nivel remover <jogador> <quantos>` tira níveis (mínimo 1). Só operador. Vida e defesa extras são recalculadas.

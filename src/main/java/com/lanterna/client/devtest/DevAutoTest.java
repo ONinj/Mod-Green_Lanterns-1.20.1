@@ -11691,6 +11691,18 @@ public final class DevAutoTest {
     }
 
     /** 2.13.0: melhorar a base da guilda (proteção, obra, guardas, NPCs presos). */
+    private static void sceneNivelCmd() {
+        at(60, () -> server(sp -> glog("nivelcmd: antes=" + com.lanterna.tropa.Nivel.nivel(sp))));
+        at(80, () -> cmd("lantern nivel definir @s 80"));
+        at(120, () -> server(sp -> glog("nivelcmd: definir80=" + com.lanterna.tropa.Nivel.nivel(sp))));
+        at(140, () -> cmd("lantern nivel remover @s 30"));
+        at(180, () -> server(sp -> glog("nivelcmd: remover30=" + com.lanterna.tropa.Nivel.nivel(sp) + " vida_max=" + sp.getMaxHealth())));
+        at(200, () -> cmd("lantern nivel definir @s 1"));
+        at(240, () -> server(sp -> glog("nivelcmd: definir1=" + com.lanterna.tropa.Nivel.nivel(sp) + " vida_max=" + sp.getMaxHealth())));
+        at(260, () -> shot("nivelcmd"));
+        at(300, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneBaseNivel() {
         Minecraft mc = Minecraft.getInstance();
         BlockPos[] F = new BlockPos[1];
@@ -13357,6 +13369,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("luzagua")) sceneLuzAgua();
         else if (ENABLED && SCENE.equals("guia")) sceneGuia();
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
+        else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();
         else if (ENABLED && SCENE.equals("conversao")) sceneConversao();
         else if (ENABLED && SCENE.equals("pvpnivel")) scenePvpNivel();

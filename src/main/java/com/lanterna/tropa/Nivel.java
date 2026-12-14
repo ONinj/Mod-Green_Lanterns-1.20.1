@@ -101,6 +101,20 @@ public final class Nivel {
         MissionManager.sync(p, d);
     }
 
+    /** 2.13.1: comando de operador: põe o jogador exatamente no nível n (sobe ou desce). */
+    public static void definir(ServerPlayer p, int n) {
+        LoreData d = LoreCapability.get(p).orElse(null);
+        if (d == null) return;
+        n = Math.max(1, Math.min(MAX, n));
+        int antes = nivel(d.xp());
+        d.setXp(total(n));
+        aplicar(p);
+        if (n > antes) promover(p, d, n);
+        ModNetwork.sendTo(p, new TropaSyncPacket(0, ""));
+        MissionManager.sync(p, d);
+        p.sendSystemMessage(Component.translatable("nivel.lanterna.definido", antes, n).withStyle(ChatFormatting.GOLD));
+    }
+
     /** Desconto de carga dos construtos e do voo (0 a 0,4). */
     public static float desconto(Player p) {
         return Math.min(0.4f, 0.01f * nivel(p));
