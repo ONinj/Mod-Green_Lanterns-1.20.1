@@ -38,6 +38,10 @@ public final class GuildaItems {
     public static final RegistryObject<Item> ESSENCIA = ModItems.ITEMS.register("essencia_poder", () -> new Desc(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> ANEL_RECRUTA = ModItems.ITEMS.register("anel_recruta", () -> new Desc(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
+    /** 2.10.1: o Localizador de Bandeira (botão direito num planeta: aponta a bandeira da guilda ou Tropa dona dele). */
+    public static final RegistryObject<Item> LOCALIZADOR = ModItems.ITEMS.register("localizador_bandeira",
+            () -> new Localizador(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
     public static class Desc extends Item {
         public Desc(Properties p) {
             super(p);

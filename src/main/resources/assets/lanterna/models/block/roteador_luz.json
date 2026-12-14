@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "lanterna:block/roteador_luz_lado",
+    "end": "lanterna:block/roteador_luz_topo"
+  }
+}

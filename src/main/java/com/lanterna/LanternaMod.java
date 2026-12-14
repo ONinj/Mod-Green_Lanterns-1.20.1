@@ -40,6 +40,7 @@ public class LanternaMod {
         com.lanterna.tropa.TropaItems.init();
         com.lanterna.naves.bloco.NaveBlocks.init();
         com.lanterna.guilda.GuildaItems.init();
+        com.lanterna.rede.RedeLuz.init();
         com.lanterna.energia.EnergiaRegistro.init(modBus);
         com.lanterna.mogo.JadeViva.init();
         com.lanterna.mogo.MogoBlocos.init();
@@ -74,6 +75,7 @@ public class LanternaMod {
         // (num servidor, se nascessem depois, os marcadores ficariam nos lugares velhos)
         event.enqueueWork(() -> com.lanterna.mission.Missions.all().size());
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(com.lanterna.rede.RedeLuz::setup);
     }
 
     public static ResourceLocation id(String path) {

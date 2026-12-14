@@ -2556,3 +2556,12 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Ranking (aba ou /guild ranking, para todos): pontos de poder de cada guilda e quantos membros estão online. Pontos: planeta conquistado 50 mil; Conversor de Luz 15 mil, Gerador Emocional 40 mil e Mineradora 30 mil nos planetas da guilda; cada tropa de defesa ou de ataque 2 mil. As máquinas ficam registradas no mundo (contam mesmo longe de todos).
 - Tropas de ataque: 15 por planeta conquistado (configuração max_ataque_planeta). Na invasão vão todas as guardadas.
 - Mapa estelar: os planetas da sua guilda aparecem sempre.
+
+## 2.10.1: Localizador de Bandeira e Rede de Luz
+
+- **Localizador de Bandeira** (receita: redstone em cima; ferro, bússola, ferro; ferro, painel de vidro, ferro). Clique direito num planeta conquistado (por guilda ou Tropa): por 60 s aparece um feixe na cor do dono no lugar da bandeira e uma seta no alto da tela com a distância. Espera de 5 s.
+- **Roteador de Luz**: encoste nas baterias ou geradores. Guarda até 4M FE (entra até 1M FE/t) e deixa a energia para os Receptores da mesma rede, em qualquer dimensão.
+- **Receptor de Luz**: puxa dos Roteadores da rede e solta até 1M FE/t nas máquinas encostadas nele.
+- **Baú Interligado**: clique abre os 27 espaços; agachado + clique abre a configuração. Papel Central (recebe) ou Ponto (manda tudo para o Central). Uma rede tem um só Central; os Pontos não conversam entre si. Aceita cabos (Mekanism etc.).
+- As redes têm nome e são da guilda do dono (ou do jogador sem guilda). Só a guilda mexe nos blocos.
+- Os três têm a opção "Manter chunk carregado": o chunk fica ativo sem ninguém por perto.

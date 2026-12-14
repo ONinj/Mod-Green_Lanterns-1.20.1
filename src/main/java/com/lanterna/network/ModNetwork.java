@@ -439,6 +439,15 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.guilda.GuildaMenu.Pacote.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.guilda.GuildaMenu.Pacote::encode).decoder(com.lanterna.guilda.GuildaMenu.Pacote::decode)
                 .consumerMainThread(com.lanterna.guilda.GuildaMenu.Pacote::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.guilda.Localizador.Alvo.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.guilda.Localizador.Alvo::encode).decoder(com.lanterna.guilda.Localizador.Alvo::decode)
+                .consumerMainThread(com.lanterna.guilda.Localizador.Alvo::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.rede.RedePackets.Abrir.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.rede.RedePackets.Abrir::encode).decoder(com.lanterna.rede.RedePackets.Abrir::decode)
+                .consumerMainThread(com.lanterna.rede.RedePackets.Abrir::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.rede.RedePackets.Salvar.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.rede.RedePackets.Salvar::encode).decoder(com.lanterna.rede.RedePackets.Salvar::decode)
+                .consumerMainThread(com.lanterna.rede.RedePackets.Salvar::handle).add();
         CHANNEL.messageBuilder(com.lanterna.bau.BauAnel.Abrir.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.bau.BauAnel.Abrir::encode).decoder(com.lanterna.bau.BauAnel.Abrir::decode)
                 .consumerMainThread(com.lanterna.bau.BauAnel.Abrir::handle).add();

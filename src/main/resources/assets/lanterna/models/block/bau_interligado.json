@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "lanterna:block/bau_interligado_lado",
+    "end": "lanterna:block/bau_interligado_topo"
+  }
+}

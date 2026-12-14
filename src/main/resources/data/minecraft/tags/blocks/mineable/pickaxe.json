@@ -39,6 +39,9 @@
     "lanterna:gerador_emocional",
     "lanterna:refinaria_emocional",
     "lanterna:conversor_luz",
-    "lanterna:mineradora_planetaria"
+    "lanterna:mineradora_planetaria",
+    "lanterna:roteador_luz",
+    "lanterna:receptor_luz",
+    "lanterna:bau_interligado"
   ]
 }

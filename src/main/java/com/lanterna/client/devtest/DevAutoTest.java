@@ -11588,6 +11588,76 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+    private static void sceneRedeLuz() {
+        Minecraft mc = Minecraft.getInstance();
+        net.minecraft.core.BlockPos[] P = new net.minecraft.core.BlockPos[6];
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 100 120 100 0 10"); });
+        at(60, () -> server(sp -> {
+            var R = com.lanterna.rede.RedeLuz.class;
+            var ow = sp.server.overworld();
+            var lv = sp.serverLevel();
+            P[0] = new net.minecraft.core.BlockPos(3000, 200, 3000);
+            P[1] = sp.blockPosition().offset(2, 0, 0); P[2] = P[1].offset(1, 0, 0);
+            P[3] = sp.blockPosition().offset(-2, 0, 1); P[4] = new net.minecraft.core.BlockPos(3000, 200, 3002);
+            ow.setBlock(P[0], com.lanterna.rede.RedeLuz.ROTEADOR.get().defaultBlockState(), 3);
+            ow.setBlock(P[4], com.lanterna.rede.RedeLuz.BAU.get().defaultBlockState(), 3);
+            lv.setBlock(P[1], com.lanterna.rede.RedeLuz.RECEPTOR.get().defaultBlockState(), 3);
+            lv.setBlock(P[2], com.lanterna.energia.EnergiaRegistro.MINERADORA.get().defaultBlockState(), 3);
+            lv.setBlock(P[3], com.lanterna.rede.RedeLuz.BAU.get().defaultBlockState(), 3);
+            var rot = (com.lanterna.rede.LigacaoBE) ow.getBlockEntity(P[0]);
+            var rec = (com.lanterna.rede.LigacaoBE) lv.getBlockEntity(P[1]);
+            var cen = (com.lanterna.rede.BauLigadoBE) ow.getBlockEntity(P[4]);
+            var pon = (com.lanterna.rede.BauLigadoBE) lv.getBlockEntity(P[3]);
+            for (var b : new com.lanterna.rede.LigacaoBE[]{rot, rec, cen, pon}) b.dono = sp.getUUID();
+            rot.aplicar(sp, "energia", false, true); rec.aplicar(sp, "energia", false, false);
+            cen.aplicar(sp, "itens", true, true); pon.aplicar(sp, "itens", false, false);
+            var erro = pon.aplicar(sp, "itens", true, false);
+            glog("rede: segundo central recusado=" + (erro != null) + " central=" + pon.central);
+            rot.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).ifPresent(e -> glog("rede: roteador recebeu " + e.receiveEnergy(2_000_000, false)));
+            pon.inv.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 32));
+            glog("rede: chunks forçados ow=" + ow.getForcedChunks().size());
+        }));
+        at(60, () -> server(sp -> {
+            var ow = sp.server.overworld(); var lv = sp.serverLevel();
+            var m = lv.getBlockEntity(P[2]);
+            int e = m.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).map(x -> x.getEnergyStored()).orElse(-1);
+            var cen = (com.lanterna.rede.BauLigadoBE) ow.getBlockEntity(P[4]);
+            var pon = (com.lanterna.rede.BauLigadoBE) lv.getBlockEntity(P[3]);
+            glog("rede: mineradora=" + e + " central diamantes=" + cen.inv.countItem(net.minecraft.world.item.Items.DIAMOND) + " ponto=" + pon.inv.countItem(net.minecraft.world.item.Items.DIAMOND));
+            glog("rede: info receptor=" + ((com.lanterna.rede.LigacaoBE) lv.getBlockEntity(P[1])).info().getString() + " | ponto=" + pon.info().getString());
+            com.lanterna.rede.LigacaoBlock.abrirConfig(sp, (com.lanterna.rede.LigacaoBE) lv.getBlockEntity(P[3]), null);
+        }));
+        at(20, () -> { shot("rede_config"); mc.setScreen(null); });
+        at(5, () -> server(sp -> sp.server.overworld().setBlock(new net.minecraft.core.BlockPos(6000, 200, 6000), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3)));
+        at(900, () -> server(sp -> {
+            var cs = sp.server.overworld().getChunkSource();
+            glog("rede: 45s depois, chunk do roteador carregado=" + cs.hasChunk(3000 >> 4, 3000 >> 4) + " chunk sem antena=" + cs.hasChunk(6000 >> 4, 6000 >> 4)
+                    + " roteadores vivos=" + com.lanterna.rede.RedeLuz.daRede(((com.lanterna.rede.LigacaoBE) sp.server.overworld().getBlockEntity(P[0])).chave(), com.lanterna.rede.RoteadorBE.class).size());
+        }));
+        at(5, () -> server(sp -> {
+            var ow = sp.server.overworld();
+            ow.removeBlock(P[0], false);
+            glog("rede: depois de quebrar o roteador, chunks forçados ow=" + ow.getForcedChunks().size());
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            for (var c : gs.conquistas.values()) {
+                if (c.mundo == null || c.mundo.equals(net.minecraft.world.level.Level.OVERWORLD)) continue;
+                var l = sp.server.getLevel(c.mundo); if (l == null) continue;
+                glog("rede: localizador em " + c.mundo.location() + " bandeira=" + c.bandeira);
+                sp.teleportTo(l, c.bandeira.getX() + 60, 160, c.bandeira.getZ() + 60, 135, 10);
+                sp.getAbilities().flying = true; sp.onUpdateAbilities();
+                break;
+            }
+        }));
+        at(100, () -> server(sp -> {
+            var st = new net.minecraft.world.item.ItemStack(com.lanterna.guilda.GuildaItems.LOCALIZADOR.get());
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, st);
+            var r = st.getItem().use(sp.level(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            glog("rede: localizador usado=" + r.getResult());
+        }));
+        at(40, () -> shot("rede_localizador"));
+        at(10, () -> mc.stop());
+    }
+
     private static void scenePorta5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
@@ -13044,6 +13114,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
         else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
         else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
+        else if (ENABLED && SCENE.equals("redeluz")) sceneRedeLuz();
         else if (ENABLED && SCENE.equals("guildaMenu")) sceneGuildaMenu();
         else if (ENABLED && SCENE.equals("v296")) sceneV296();
         else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();

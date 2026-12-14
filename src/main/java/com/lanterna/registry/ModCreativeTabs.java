@@ -79,6 +79,10 @@ public final class ModCreativeTabs {
                         output.accept(com.lanterna.energia.EnergiaRegistro.NUCLEO.get());
                         output.accept(com.lanterna.mogo.JadeViva.ITEM.get());
                         output.accept(com.lanterna.guilda.GuildaItems.ANEL_RECRUTA.get());
+                        output.accept(com.lanterna.guilda.GuildaItems.LOCALIZADOR.get());
+                        output.accept(com.lanterna.rede.RedeLuz.ROTEADOR_ITEM.get());
+                        output.accept(com.lanterna.rede.RedeLuz.RECEPTOR_ITEM.get());
+                        output.accept(com.lanterna.rede.RedeLuz.BAU_ITEM.get());
                         output.accept(com.lanterna.especies.EspeciesEntities.OVO.get());
                     })
                     .build());

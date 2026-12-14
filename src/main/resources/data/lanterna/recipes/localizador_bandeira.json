@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" R ", "ICI", "IGI"],
+  "key": {
+    "R": {"item": "minecraft:redstone"},
+    "I": {"item": "minecraft:iron_ingot"},
+    "C": {"item": "minecraft:compass"},
+    "G": {"item": "minecraft:glass_pane"}
+  },
+  "result": {"item": "lanterna:localizador_bandeira"}
+}
