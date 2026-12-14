@@ -72,6 +72,14 @@ public class LanternaJei implements IModPlugin {
     }
 
     @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime rt) {
+        // 2.12.1: as peças de uniforme saíram do jogo (o uniforme vem do anel): some com elas da lista
+        List<ItemStack> pecas = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues().stream()
+                .map(ItemStack::new).filter(com.lanterna.armor.SemArmadura::peca).toList();
+        if (!pecas.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, pecas);
+    }
+
+    @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration r) {
         r.addRecipeCatalyst(new ItemStack(EnergiaRegistro.REFINARIA_ITEM.get()), REFINO);
         r.addRecipeCatalyst(new ItemStack(EnergiaRegistro.CONVERSOR_ITEM.get()), QUEIMA);

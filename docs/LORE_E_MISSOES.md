@@ -2582,3 +2582,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - A bolha não some nem desaparece com o tempo, não leva dano e não cai no vazio.
 - Só o dono abre (encostando ou clicando), ou quem estiver carregando o anel dele.
 - Se o anel estava fraco demais para voltar (menos de 50%), ele fica girando do lado de fora da bolha: qualquer um pode pegá-lo e, com ele, abrir a bolha.
+
+## 2.12.1 — Guia atualizado e JEI limpo
+- Guia (F9): no capítulo "O Anel e a Bateria", páginas novas do Baú do Anel (Alt+E) e da bolha ao morrer.
+- Guia (F9): capítulo novo "Guildas e Logística": menu da guilda (Alt+U), pontos de poder e ranking, baú da guilda e tropas de ataque, Localizador de Bandeira, Rede de Luz (Roteador e Receptor) e Baú Interligado, com receitas.
+- JEI: as peças de uniforme e traje (que só existem por dentro, para o anel desenhar o uniforme) não aparecem mais na lista.

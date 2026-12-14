@@ -1,1162 +1,1290 @@
 {
- "capitulos": [
-  {
-   "id": "inicio",
-   "icone": "anel:green",
-   "titulo": {
-    "pt": "Bem-vindo, Portador",
-    "en": "Welcome, Bearer"
-   },
-   "resumo": {
-    "pt": "O que é o mod e como usar este guia.",
-    "en": "What the mod is and how to use this guide."
-   },
-   "paginas": [
+  "capitulos": [
     {
-     "titulo": {
-      "pt": "Uma luz para cada emoção",
-      "en": "A light for every emotion"
-     },
-     "texto": {
-      "pt": "Este mod coloca no seu mundo **nove Tropas**, cada uma movida por uma emoção: **vontade, medo, fúria, avareza, esperança, compaixão, amor, morte e vida**.\n\nCada Tropa tem um **planeta** no espaço, com cidade, povo, quartel, minério, chefe e uma **Bateria Central**. O anel te leva até lá voando.\n\nVocê começa na Terra, sem anel. O caminho é: **ganhar um anel**, fazer o **Juramento**, subir de **nível**, forjar os anéis dos outros planetas e, um dia, fundir todos no **Anel Branco**.",
-      "en": "This mod brings **nine Corps** to your world, each driven by an emotion: **will, fear, rage, avarice, hope, compassion, love, death and life**.\n\nEach Corps has a **planet** in space, with a city, a people, a barracks, an ore, a boss and a **Central Battery**. The ring flies you there.\n\nYou start on Earth without a ring. The path: **earn a ring**, take the **Oath**, level up, forge the rings of the other planets and, one day, fuse them all into the **White Ring**."
-     },
-     "itens": [
-      "anel:green",
-      "anel:yellow",
-      "anel:red",
-      "anel:orange",
-      "anel:blue",
-      "anel:indigo",
-      "anel:violet",
-      "anel:black",
-      "anel:white"
-     ]
+      "id": "inicio",
+      "icone": "anel:green",
+      "titulo": {
+        "pt": "Bem-vindo, Portador",
+        "en": "Welcome, Bearer"
+      },
+      "resumo": {
+        "pt": "O que é o mod e como usar este guia.",
+        "en": "What the mod is and how to use this guide."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Uma luz para cada emoção",
+            "en": "A light for every emotion"
+          },
+          "texto": {
+            "pt": "Este mod coloca no seu mundo **nove Tropas**, cada uma movida por uma emoção: **vontade, medo, fúria, avareza, esperança, compaixão, amor, morte e vida**.\n\nCada Tropa tem um **planeta** no espaço, com cidade, povo, quartel, minério, chefe e uma **Bateria Central**. O anel te leva até lá voando.\n\nVocê começa na Terra, sem anel. O caminho é: **ganhar um anel**, fazer o **Juramento**, subir de **nível**, forjar os anéis dos outros planetas e, um dia, fundir todos no **Anel Branco**.",
+            "en": "This mod brings **nine Corps** to your world, each driven by an emotion: **will, fear, rage, avarice, hope, compassion, love, death and life**.\n\nEach Corps has a **planet** in space, with a city, a people, a barracks, an ore, a boss and a **Central Battery**. The ring flies you there.\n\nYou start on Earth without a ring. The path: **earn a ring**, take the **Oath**, level up, forge the rings of the other planets and, one day, fuse them all into the **White Ring**."
+          },
+          "itens": [
+            "anel:green",
+            "anel:yellow",
+            "anel:red",
+            "anel:orange",
+            "anel:blue",
+            "anel:indigo",
+            "anel:violet",
+            "anel:black",
+            "anel:white"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Como usar este guia",
+            "en": "How to use this guide"
+          },
+          "texto": {
+            "pt": "Use as **setas** (ou A/D) para virar a página e **W/S** para trocar de capítulo. A **rodinha do mouse** rola o texto quando ele é longo.\n\nPasse o mouse em cima de itens e ingredientes para ver o nome. As receitas são as **de verdade** do jogo: se um ingrediente aceita várias opções, ele vai trocando.\n\nCapítulo lido ganha um **✔**. Abra o guia quando quiser com {tecla:key.lanterna.guia} ou com o comando **/guide**.",
+            "en": "Use the **arrows** (or A/D) to turn pages and **W/S** to switch chapters. The **mouse wheel** scrolls long text.\n\nHover items and ingredients to see their names. Recipes are the game's **real** ones: if an ingredient accepts several options, it cycles.\n\nRead chapters get a **✔**. Open the guide anytime with {tecla:key.lanterna.guia} or the **/guide** command."
+          },
+          "teclas": [
+            "key.lanterna.guia",
+            "key.lanterna.journal"
+          ],
+          "dica": {
+            "pt": "Também dá para escrever no chat começando com **anel,** e perguntar: \"anel, como faço a bateria?\"",
+            "en": "You can also type in chat starting with **ring,** and ask: \"ring, how do I make the battery?\""
+          }
+        },
+        {
+          "titulo": {
+            "pt": "O primeiro anel",
+            "en": "Your first ring"
+          },
+          "texto": {
+            "pt": "Há três jeitos de ser escolhido:\n\n**1. A história da Terra:** vá até a **Cidade Aurora** (300 a 500 blocos do spawn), fale com o **Sgt. Rui** e siga a **Dra. Lívia** até o Anel Apagado e o Ritual da Bateria.\n\n**2. O ritual de cada Tropa:** cada anel tem um teste da sua emoção. Ex.: o Verde chega em sonho depois de várias noites dormidas; o Vermelho, quando a fúria transborda matando muitos monstros.\n\n**3. O Chamado:** a cada 3 conquistas grandes (diamante, Nether, Dragão...), um anel aleatório te escolhe.",
+            "en": "There are three ways to be chosen:\n\n**1. Earth's story:** go to **Aurora City** (300 to 500 blocks from spawn), talk to **Sgt. Rui** and follow **Dr. Lívia** to the Dormant Ring and the Battery Ritual.\n\n**2. Each Corps' ritual:** every ring tests its emotion. E.g.: Green arrives in a dream after many nights of sleep; Red, when rage overflows from killing many monsters.\n\n**3. The Calling:** every 3 big achievements (diamond, Nether, Dragon...), a random ring picks you."
+          },
+          "itens": [
+            "lanterna:anel_apagado",
+            "minecraft:red_bed",
+            "minecraft:diamond",
+            "minecraft:ender_eye"
+          ],
+          "dica": {
+            "pt": "Pergunte ao anel \"como consigo o anel amarelo\" (ou outra cor) para ver o ritual de cada Tropa.",
+            "en": "Ask the ring \"how do I get the yellow ring\" (or another color) to see each Corps' ritual."
+          }
+        }
+      ]
     },
     {
-     "titulo": {
-      "pt": "Como usar este guia",
-      "en": "How to use this guide"
-     },
-     "texto": {
-      "pt": "Use as **setas** (ou A/D) para virar a página e **W/S** para trocar de capítulo. A **rodinha do mouse** rola o texto quando ele é longo.\n\nPasse o mouse em cima de itens e ingredientes para ver o nome. As receitas são as **de verdade** do jogo: se um ingrediente aceita várias opções, ele vai trocando.\n\nCapítulo lido ganha um **✔**. Abra o guia quando quiser com {tecla:key.lanterna.guia} ou com o comando **/guide**.",
-      "en": "Use the **arrows** (or A/D) to turn pages and **W/S** to switch chapters. The **mouse wheel** scrolls long text.\n\nHover items and ingredients to see their names. Recipes are the game's **real** ones: if an ingredient accepts several options, it cycles.\n\nRead chapters get a **✔**. Open the guide anytime with {tecla:key.lanterna.guia} or the **/guide** command."
-     },
-     "teclas": [
-      "key.lanterna.guia",
-      "key.lanterna.journal"
-     ],
-     "dica": {
-      "pt": "Também dá para escrever no chat começando com **anel,** e perguntar: \"anel, como faço a bateria?\"",
-      "en": "You can also type in chat starting with **ring,** and ask: \"ring, how do I make the battery?\""
-     }
+      "id": "anel",
+      "icone": "bateria:green",
+      "titulo": {
+        "pt": "O Anel e a Bateria",
+        "en": "The Ring and the Battery"
+      },
+      "resumo": {
+        "pt": "Ligar, carga, recarga, Juramento e o que acontece ao morrer.",
+        "en": "Power, charge, recharge, the Oath and what happens on death."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Ligar e cuidar da carga",
+            "en": "Power and charge"
+          },
+          "texto": {
+            "pt": "Com o anel no dedo, {tecla:key.lanterna.toggle_power} liga e desliga o poder. Ligado, ele dá **armadura igual à netherite**, mantém a **fome cheia**, deixa **respirar no espaço e debaixo d'água** e libera voo e construtos.\n\nTudo gasta **carga** (a barra no canto da tela). Sem carga, o anel apaga.\n\nA aba **Lanterna** ({tecla:key.lanterna.open_lantern}) mostra o anel, a bateria e as suas estatísticas.",
+            "en": "With the ring on, {tecla:key.lanterna.toggle_power} turns the power on and off. Powered, it gives **netherite-level armor**, keeps **hunger full**, lets you **breathe in space and underwater** and unlocks flight and constructs.\n\nEverything spends **charge** (the bar in the corner). Out of charge, the ring goes dark.\n\nThe **Lantern** tab ({tecla:key.lanterna.open_lantern}) shows the ring, the battery and your stats."
+          },
+          "teclas": [
+            "key.lanterna.toggle_power",
+            "key.lanterna.open_lantern",
+            "key.lanterna.pocket_recharge"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Recarregar",
+            "en": "Recharging"
+          },
+          "texto": {
+            "pt": "Coloque a **bateria da sua Tropa** no espaço da aba Lanterna e aperte {tecla:key.lanterna.pocket_recharge}.\n\nTambém recarrega: clicar com o anel numa **bateria no chão**, a **Estação de Recarga** dentro da nave ou a **Bateria Central** do seu planeta.\n\nA bateria **só recarrega anéis da mesma Tropa**. As receitas de cada uma estão no capítulo **Receitas**.",
+            "en": "Put your **Corps' battery** in the Lantern tab slot and press {tecla:key.lanterna.pocket_recharge}.\n\nAlso recharges: clicking a **placed battery** with the ring, the **Recharge Station** inside your ship, or your planet's **Central Battery**.\n\nA battery **only recharges rings of the same Corps**. Each recipe is in the **Recipes** chapter."
+          },
+          "receitas": [
+            "lanterna:bateria_green",
+            "lanterna:bateria_cinzelada"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "O Juramento",
+            "en": "The Oath"
+          },
+          "texto": {
+            "pt": "A primeira missão de todo anel: vá até a **Bateria Central** da sua Tropa e clique nela com o anel.\n\nRecite os versos (cada palavra acende quando é reconhecida), aperte **TAB** para digitar, ou segure **Espaço** se não tiver microfone.\n\nO Juramento abre a linha de missões do seu planeta.",
+            "en": "Every ring's first mission: go to your Corps' **Central Battery** and click it with the ring.\n\nRecite the verses (each word lights up when recognized), press **TAB** to type, or hold **Space** if you have no microphone.\n\nThe Oath opens your planet's mission line."
+          },
+          "itens": [
+            "lanterna:bateria_central_verde",
+            "lanterna:bateria_central_amarelo",
+            "lanterna:bateria_central_vermelho"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Se você cair",
+            "en": "If you fall"
+          },
+          "texto": {
+            "pt": "Ao morrer, a bateria fica no lugar e o chat mostra as coordenadas.\n\nCom **50% de carga ou mais**, o anel volta sozinho para a sua mão gastando 25%. Com menos, ele fica no chão junto com a bateria: volte para buscar.\n\nO **Anel Branco** sempre volta.",
+            "en": "When you die, the battery stays where it was and chat shows the coordinates.\n\nWith **50% charge or more**, the ring returns to your hand spending 25%. With less, it stays on the ground with the battery: go back for it.\n\nThe **White Ring** always returns."
+          },
+          "dica": {
+            "pt": "Antes de uma luta grande, encha a carga. Anel cheio volta para você mesmo se a luta der errado.",
+            "en": "Before a big fight, top up your charge. A full ring comes back to you even if the fight goes wrong."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "O Baú do Anel",
+            "en": "The Ring Chest"
+          },
+          "texto": {
+            "pt": "Com qualquer anel de poder, aperte {tecla:key.lanterna.bau_anel} para abrir o **Baú do Anel**: um baú só seu, que nenhum outro jogador abre.\n\n- Os itens ficam guardados **em você**, não no anel: trocar de anel ou morrer não perde nada.\n- São **5 páginas** do tamanho de um baú duplo (até **270 espaços**).\n- Os espaços abrem de fileira em fileira: **1 fileira** no começo, mais 1 a cada **12,5 níveis** e mais até **9 fileiras** pela **afinidade** do anel.\n- Espaços escuros estão trancados: suba de nível ou a afinidade.",
+            "en": "With any power ring, press {tecla:key.lanterna.bau_anel} to open the **Ring Chest**: a chest of your own that no other player can open.\n\n- Items are stored **on you**, not on the ring: swapping rings or dying loses nothing.\n- It has **5 pages**, each the size of a double chest (up to **270 slots**).\n- Slots unlock row by row: **1 row** at the start, 1 more every **12.5 levels**, and up to **9 more rows** from the ring's **affinity**.\n- Dark slots are locked: raise your level or affinity."
+          },
+          "teclas": [
+            "key.lanterna.bau_anel"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A bolha ao morrer",
+            "en": "The bubble on death"
+          },
+          "texto": {
+            "pt": "Quando você morre, seus itens não ficam no chão: o anel os guarda numa **bolha de construto** na cor da sua Tropa, no lugar onde você caiu. O chat mostra as coordenadas.\n\n- A bolha **nunca some**, não leva dano e não cai no vazio.\n- Só **você** abre, ou quem estiver **carregando o seu anel**. Encoste ou clique nela para pegar tudo de volta.\n- Se o anel estava com **menos de 50%** de carga, ele não volta com você e fica girando **do lado de fora** da bolha: qualquer jogador pode pegá-lo e, com ele, abrir a bolha.",
+            "en": "When you die, your items don't stay on the ground: the ring keeps them in a **construct bubble** in your Corps' colour, where you fell. The chat shows the coordinates.\n\n- The bubble **never disappears**, takes no damage and doesn't fall into the void.\n- Only **you** can open it, or whoever is **carrying your ring**. Touch or click it to get everything back.\n- If the ring had **less than 50%** charge, it doesn't come back with you and orbits **outside** the bubble: any player can take it and, with it, open the bubble."
+          },
+          "dica": {
+            "pt": "Volte com o anel carregado: assim ninguém mais consegue abrir a sua bolha.",
+            "en": "Keep your ring charged: then nobody else can open your bubble."
+          }
+        }
+      ]
     },
     {
-     "titulo": {
-      "pt": "O primeiro anel",
-      "en": "Your first ring"
-     },
-     "texto": {
-      "pt": "Há três jeitos de ser escolhido:\n\n**1. A história da Terra:** vá até a **Cidade Aurora** (300 a 500 blocos do spawn), fale com o **Sgt. Rui** e siga a **Dra. Lívia** até o Anel Apagado e o Ritual da Bateria.\n\n**2. O ritual de cada Tropa:** cada anel tem um teste da sua emoção. Ex.: o Verde chega em sonho depois de várias noites dormidas; o Vermelho, quando a fúria transborda matando muitos monstros.\n\n**3. O Chamado:** a cada 3 conquistas grandes (diamante, Nether, Dragão...), um anel aleatório te escolhe.",
-      "en": "There are three ways to be chosen:\n\n**1. Earth's story:** go to **Aurora City** (300 to 500 blocks from spawn), talk to **Sgt. Rui** and follow **Dr. Lívia** to the Dormant Ring and the Battery Ritual.\n\n**2. Each Corps' ritual:** every ring tests its emotion. E.g.: Green arrives in a dream after many nights of sleep; Red, when rage overflows from killing many monsters.\n\n**3. The Calling:** every 3 big achievements (diamond, Nether, Dragon...), a random ring picks you."
-     },
-     "itens": [
-      "lanterna:anel_apagado",
-      "minecraft:red_bed",
-      "minecraft:diamond",
-      "minecraft:ender_eye"
-     ],
-     "dica": {
-      "pt": "Pergunte ao anel \"como consigo o anel amarelo\" (ou outra cor) para ver o ritual de cada Tropa.",
-      "en": "Ask the ring \"how do I get the yellow ring\" (or another color) to see each Corps' ritual."
-     }
+      "id": "voo",
+      "icone": "minecraft:feather",
+      "titulo": {
+        "pt": "Voo, Espaço e Planetas",
+        "en": "Flight, Space and Planets"
+      },
+      "resumo": {
+        "pt": "Voar, sair da Terra, o mapa estelar e os perigos do espaço.",
+        "en": "Flying, leaving Earth, the star map and space hazards."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Voar",
+            "en": "Flying"
+          },
+          "texto": {
+            "pt": "Com o anel ligado, {tecla:key.lanterna.toggle_flight} liga o voo; **Shift** pousa. **Ctrl** acelera.\n\nNo espaço e nos planetas existe a **hiperpropulsão**, muito rápida, que freia sozinha perto de perigos. No espaço ela vai de **1.800 blocos/s** (nível 1) a **3.000** (nível 75); o anel Preto chega a **4.000** e o Branco a **4.500**.\n\nDebaixo d'água o anel também voa (e você respira), mas a água freia um pouco.",
+            "en": "With the ring powered, {tecla:key.lanterna.toggle_flight} toggles flight; **Shift** lands. **Ctrl** boosts.\n\nIn space and on planets there's **hyperpropulsion**, very fast, which brakes by itself near hazards. In space it goes from **1,800 blocks/s** (level 1) to **3,000** (level 75); the Black ring reaches **4,000** and the White **4,500**.\n\nUnderwater the ring also flies (and you breathe), but water slows you a little."
+          },
+          "teclas": [
+            "key.lanterna.toggle_flight",
+            "key.lanterna.camera",
+            "key.lanterna.ombro",
+            "key.lanterna.travar_mira"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Para o espaço",
+            "en": "Into space"
+          },
+          "texto": {
+            "pt": "Voe bem alto para sair da Terra. No espaço **não há ar**: só o anel deixa você respirar, gastando carga.\n\n{tecla:key.lanterna.star_map} abre o **mapa estelar**: escolha um planeta e o anel te leva. Ou peça no chat: \"anel, me leve para Zamaron\".\n\nCada planeta das Tropas tem uma **cidade** com o marco do povo no centro, o **quartel** com a Bateria Central e, na borda, a **arena** do chefe.",
+            "en": "Fly very high to leave Earth. In space there's **no air**: only the ring lets you breathe, spending charge.\n\n{tecla:key.lanterna.star_map} opens the **star map**: pick a planet and the ring takes you. Or ask in chat: \"ring, take me to Zamaron\".\n\nEach Corps planet has a **city** with its people's landmark in the center, the **barracks** with the Central Battery and, at the edge, the boss **arena**."
+          },
+          "teclas": [
+            "key.lanterna.star_map",
+            "key.lanterna.portal"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Perigos",
+            "en": "Hazards"
+          },
+          "texto": {
+            "pt": "**Sóis** puxam forte e queimam de perto; entrar num é morte.\n\n**Buracos negros** puxam cada vez mais forte; passar do horizonte mata.\n\n**Piratas** atacam em naves e a pé. Os **cargueiros mercadores** são pacíficos: clique na nave para entrar e negociar lá dentro.\n\nO painel do espaço sempre mostra o perigo mais perto.",
+            "en": "**Suns** pull hard and burn up close; entering one is death.\n\n**Black holes** pull harder and harder; crossing the horizon kills.\n\n**Pirates** attack in ships and on foot. **Merchant freighters** are peaceful: click the ship to board and trade inside.\n\nThe space panel always shows the nearest hazard."
+          },
+          "itens": [
+            "lanterna:blaster_pirata",
+            "lanterna:nave_pirata",
+            "lanterna:nave_cargueiro"
+          ],
+          "dica": {
+            "pt": "A Porta Estelar ({tecla:key.lanterna.portal}) libera no nível 32 com afinidade Confiável e leva você a planetas já visitados.",
+            "en": "The Star Gate ({tecla:key.lanterna.portal}) unlocks at level 32 with Trusted affinity and takes you to planets you've visited."
+          }
+        }
+      ]
+    },
+    {
+      "id": "construtos",
+      "icone": "lanterna:essencia_poder",
+      "titulo": {
+        "pt": "Construtos",
+        "en": "Constructs"
+      },
+      "resumo": {
+        "pt": "A roda, os atalhos, a Oficina e a Árvore da Luz.",
+        "en": "The wheel, shortcuts, the Workshop and the Tree of Light."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "A roda de construtos",
+            "en": "The construct wheel"
+          },
+          "texto": {
+            "pt": "Segure {tecla:key.lanterna.construct_wheel} para abrir a roda, escolha um construto e use com {tecla:key.lanterna.construct_use}.\n\nNa roda, passe o mouse num construto e aperte **1 a 4** para gravar nos atalhos **Alt+1 a Alt+4**.\n\nO anel interno tem os construtos de todos; o externo, os **da sua Tropa**.\n\n**Defesa**: com a mão vazia, **segure o botão direito** para levantar o escudo do anel. Cada golpe gasta carga em vez de vida; soltou, ele some. Os arremessáveis são **teleguiados**, e jaulas e correntes pegam quem estiver perto da mira (a corrente puxa e derruba quem voa).",
+            "en": "Hold {tecla:key.lanterna.construct_wheel} to open the wheel, pick a construct and use it with {tecla:key.lanterna.construct_use}.\n\nIn the wheel, hover a construct and press **1 to 4** to save it to **Alt+1 to Alt+4**.\n\nThe inner ring has everyone's constructs; the outer ring, **your Corps'**.\n\n**Guard**: with an empty hand, **hold right click** to raise the ring's shield. Every hit drains charge instead of health; let go and it fades. Thrown constructs are **homing**, and cages and chains grab whoever is near your aim (chains pull targets in and knock flyers out of the air)."
+          },
+          "teclas": [
+            "key.lanterna.construct_wheel",
+            "key.lanterna.construct_use",
+            "key.lanterna.preset_1",
+            "key.lanterna.oficina"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Afinidade",
+            "en": "Affinity"
+          },
+          "texto": {
+            "pt": "Afinidade é o quanto o anel **aceita você**: Desconfiado, Tolerante, Aceito, Confiável, Vinculado e Uno com o anel.\n\nEla cresce com o tempo de anel ligado, usando construtos e fazendo missões. Mais afinidade libera **construtos melhores**, mais cura e soco mais forte.",
+            "en": "Affinity is how much the ring **accepts you**: Distrustful, Tolerant, Accepted, Trusted, Bonded and One with the ring.\n\nIt grows with time powered on, using constructs and doing missions. More affinity unlocks **better constructs**, more healing and stronger punches."
+          },
+          "dica": {
+            "pt": "Com afinidade Vinculado e nível 20, começa o Chamado da Fonte, que abre a Árvore da Luz.",
+            "en": "With Bonded affinity and level 20, the Calling of the Source begins, which opens the Tree of Light."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Oficina e Árvore da Luz",
+            "en": "Workshop and Tree of Light"
+          },
+          "texto": {
+            "pt": "**Oficina** ({tecla:key.lanterna.oficina}): desenhe o seu próprio construto, cubinho por cubinho, e escolha o comportamento: arma, escudo, disparo, queda do céu, veículo ou estrutura.\n\n**Árvore da Luz** ({tecla:key.lanterna.arvore}): três ramos por Tropa (Ataque, Proteção e Domínio). Os nós custam **Essência da Fonte** e liberam **10 construtos novos** por Tropa e bônus passivos.",
+            "en": "**Workshop** ({tecla:key.lanterna.oficina}): design your own construct, cube by cube, and choose its behavior: weapon, shield, shot, sky drop, vehicle or structure.\n\n**Tree of Light** ({tecla:key.lanterna.arvore}): three branches per Corps (Attack, Protection and Dominion). Nodes cost **Source Essence** and unlock **10 new constructs** per Corps plus passive bonuses."
+          },
+          "teclas": [
+            "key.lanterna.oficina",
+            "key.lanterna.arvore"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tropas",
+      "icone": "anel:violet",
+      "titulo": {
+        "pt": "As Nove Tropas",
+        "en": "The Nine Corps"
+      },
+      "resumo": {
+        "pt": "Emoções, planetas, alianças e inimizades.",
+        "en": "Emotions, planets, alliances and rivalries."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Emoções e planetas",
+            "en": "Emotions and planets"
+          },
+          "texto": {
+            "pt": "**Verde** · vontade · Oa\n**Amarela** · medo · Korugar\n**Vermelha** · fúria · Ysmault\n**Laranja** · avareza · Okaara\n**Azul** · esperança · Odym\n**Índigo** · compaixão · Nok\n**Violeta** · amor · Zamaron\n**Negra** · morte · Ryut\n**Branca** · vida · Gênese (escondido)",
+            "en": "**Green** · will · Oa\n**Yellow** · fear · Korugar\n**Red** · rage · Ysmault\n**Orange** · avarice · Okaara\n**Blue** · hope · Odym\n**Indigo** · compassion · Nok\n**Violet** · love · Zamaron\n**Black** · death · Ryut\n**White** · life · Genesis (hidden)"
+          },
+          "itens": [
+            "lanterna:jade_estelar",
+            "lanterna:fragmento_de_pavor",
+            "lanterna:ira_bruta",
+            "lanterna:ambar_da_posse",
+            "lanterna:perola_do_amanha",
+            "lanterna:lagrima_indigo",
+            "lanterna:cristal_devoto",
+            "lanterna:obsidiana_do_fim"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Amigos e inimigos",
+            "en": "Friends and foes"
+          },
+          "texto": {
+            "pt": "Os povos tomam o lado da Tropa do seu planeta. A **Verde** é inimiga da Amarela, Vermelha, Laranja e Negra; a **Laranja** e a **Negra** são inimigas de quase todos.\n\nLanternas de Tropas inimigas **atacam você**, e ninguém de um povo inimigo troca com você até ganhar o **respeito** dele.\n\nPara trocar com um morador: **Shift + clique direito**. Respeito sobe com missões, favores, trocas e elogios.",
+            "en": "Peoples side with their planet's Corps. **Green** is enemy of Yellow, Red, Orange and Black; **Orange** and **Black** are enemies of almost everyone.\n\nEnemy Corps Lanterns **attack you**, and no one from an enemy people trades with you until you earn their **respect**.\n\nTo trade with a resident: **Shift + right click**. Respect grows with missions, favors, trades and compliments."
+          }
+        }
+      ]
+    },
+    {
+      "id": "missoes",
+      "icone": "minecraft:writable_book",
+      "titulo": {
+        "pt": "Missões, Nível e Contratos",
+        "en": "Missions, Levels and Contracts"
+      },
+      "resumo": {
+        "pt": "Diário, XP, postos, naves de presente e contratos.",
+        "en": "Journal, XP, ranks, gift ships and contracts."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "O diário",
+            "en": "The journal"
+          },
+          "texto": {
+            "pt": "{tecla:key.lanterna.journal} abre o diário com as suas missões. A linha principal começa no planeta da sua Tropa; depois, fale com o **Guardião** ou o líder de qualquer planeta.\n\nA missão acompanhada aparece no canto da tela com a **distância e a direção** do alvo.",
+            "en": "{tecla:key.lanterna.journal} opens the journal with your missions. The main line starts on your Corps' planet; after that, talk to the **Guardian** or the leader of any planet.\n\nThe tracked mission shows in the corner with the target's **distance and direction**."
+          },
+          "teclas": [
+            "key.lanterna.journal",
+            "key.lanterna.perfil",
+            "key.lanterna.tecnicas",
+            "key.lanterna.comunicador"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Nível e postos",
+            "en": "Levels and ranks"
+          },
+          "texto": {
+            "pt": "XP vem de piratas, capitães, Lanternas inimigos, chefes, Ecos, naves destruídas, missões, contratos e da **primeira visita** a cada planeta. O nível vai até **250** (do 150 ao 250 é a saga do Necron, e cada nível custa bem mais).\n\n**Nível 10:** Patrulheiro + nave Lanceira\n**Nível 20:** Oficial + nave Patrulha\n**Nível 30:** Veterano · **40:** Guarda de Honra\n\nA cada 5 níveis você ganha mais um coração, e a defesa sobe até cortar 60% do dano.",
+            "en": "XP comes from pirates, captains, enemy Lanterns, bosses, Echoes, destroyed ships, missions, contracts and your **first visit** to each planet. Level caps at **250** (150 to 250 is the Necron saga, and each level costs much more).\n\n**Level 10:** Patroller + Lancer ship\n**Level 20:** Officer + Patrol ship\n**Level 30:** Veteran · **40:** Honor Guard\n\nEvery 5 levels you gain a heart, and defense grows up to 60% damage reduction."
+          },
+          "itens": [
+            "lanterna:insignia_recruta",
+            "lanterna:insignia_patrulheiro",
+            "lanterna:insignia_oficial",
+            "lanterna:insignia_veterano",
+            "lanterna:insignia_guarda_honra"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Contratos",
+            "en": "Contracts"
+          },
+          "texto": {
+            "pt": "Pegue contratos no **Quadro de Contratos** do quartel ou no console da sua nave. Saem **4 novos por dia**, até **3 ativos**: caçar piratas, derrubar capitães, escoltar, entregar...\n\nContratos pagam XP, Méritos e itens.",
+            "en": "Take contracts at the barracks' **Contract Board** or your ship's console. **4 new ones a day**, up to **3 active**: hunt pirates, take down captains, escort, deliver...\n\nContracts pay XP, Merits and items."
+          },
+          "receitas": [
+            "lanterna:quadro_contratos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chefes",
+      "icone": "lanterna:coracao_de_vorgath",
+      "titulo": {
+        "pt": "Chefes e a Forja",
+        "en": "Bosses and the Forge"
+      },
+      "resumo": {
+        "pt": "Arenas, os poderes dos chefes e como forjar anéis.",
+        "en": "Arenas, boss powers and forging rings."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "O Altar do Desafio",
+            "en": "The Challenge Altar"
+          },
+          "texto": {
+            "pt": "Cada planeta tem um **chefe** na arena (com muro em volta), chamado no **Altar do Desafio**. Vencer dá **2 drops**: um para **forjar o anel** daquele planeta e outro para o **Altar da Vida**.\n\nDepois, o mesmo altar chama o **Chefe da Tropa**: agachado (Shift + usar), com 8 minérios do planeta e nível do planeta + 5.",
+            "en": "Each planet has a **boss** in its (walled) arena, summoned at the **Challenge Altar**. Winning gives **2 drops**: one to **forge that planet's ring** and one for the **Altar of Life**.\n\nThen the same altar summons the **Corps Boss**: crouching (Shift + use), with 8 planet ores and planet level + 5."
+          },
+          "itens": [
+            "lanterna:altar_desafio",
+            "lanterna:nucleo_de_vontade",
+            "lanterna:lagrima_de_aurora",
+            "lanterna:coroa_de_pavor",
+            "lanterna:coracao_de_vorgath",
+            "lanterna:nucleo_do_fim"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Os poderes dos chefes",
+            "en": "Boss powers"
+          },
+          "texto": {
+            "pt": "Os chefes não ficam parados apanhando. A cada poucos segundos, com um **brilho e um som de aviso**, usam um de três poderes:\n\n**Silêncio** · o anel fica abafado: sem construtos por alguns segundos.\n**Prisão** · correntes de luz te prendem no lugar, sem voo.\n**Queda** · o voo apaga e você cai; volta sozinho depois.\n\nQuando vir o aviso, **afaste-se** ou **pouse** antes: cair de alto é o que mais mata.",
+            "en": "Bosses don't just stand there. Every few seconds, with a **glow and a warning sound**, they use one of three powers:\n\n**Silence** · your ring is smothered: no constructs for a few seconds.\n**Prison** · chains of light hold you in place, no flight.\n**Fall** · your flight goes out and you drop; it comes back after.\n\nWhen you see the warning, **back off** or **land** first: falling from high up is the real killer."
+          },
+          "dica": {
+            "pt": "Morrow, em Odym, só sente dano com os 5 faróis acesos: reacenda cada um com uma Pérola do Amanhã.",
+            "en": "Morrow, on Odym, only takes damage with all 5 beacons lit: relight each one with a Pearl of Tomorrow."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "A Forja do Espectro",
+            "en": "The Spectrum Forge"
+          },
+          "texto": {
+            "pt": "Na **Forja do Espectro** de cada planeta: use o **Anel Vazio**, o drop do chefe e **4 minérios** do planeta, e cumpra o ritual da emoção perto da forja por 10 segundos.\n\nNível mínimo: Odym 5 · Oa 8 · Okaara 12 · Ysmault 16 · Zamaron 20 · Korugar 25 · Nok 30 · Ryut 32.\n\nO Anel Vazio sai na bancada:",
+            "en": "At each planet's **Spectrum Forge**: use the **Empty Ring**, the boss drop and **4 planet ores**, and complete the emotion ritual near the forge for 10 seconds.\n\nMinimum level: Odym 5 · Oa 8 · Okaara 12 · Ysmault 16 · Zamaron 20 · Korugar 25 · Nok 30 · Ryut 32.\n\nThe Empty Ring is crafted:"
+          },
+          "itens": [
+            "lanterna:forja_espectral",
+            "lanterna:merito"
+          ],
+          "receitas": [
+            "lanterna:anel_vazio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lendarios",
+      "icone": "lanterna:fragmento_lendario",
+      "titulo": {
+        "pt": "Os Lendários",
+        "en": "The Legendaries"
+      },
+      "resumo": {
+        "pt": "Oito Lanternas lendários, nível 60, só a partir do 50.",
+        "en": "Eight legendary Lanterns, level 60, only from level 50."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Nos confins",
+            "en": "At the edge"
+          },
+          "texto": {
+            "pt": "Os **8 Lanternas lendários** vivem em planetas fixos a **50 mil blocos** do centro (veja no mapa estelar).\n\nEles lutam sempre no **nível 60**, usam muitos construtos (martelos, rajadas de punhos, chuva de disparos, prisões) e ficam mais fortes com mais jogadores.\n\n**De Tropa inimiga:** luta de verdade; dá **Insígnia** e **Fragmentos Lendários**.\n**Da sua Tropa ou aliada:** clique para um **duelo de treino**.",
+            "en": "The **8 legendary Lanterns** live on fixed planets **50 thousand blocks** from the center (see the star map).\n\nThey always fight at **level 60**, use many constructs (hammers, fist volleys, bolt rain, prisons) and grow stronger with more players.\n\n**Enemy Corps:** a real fight; drops an **Insignia** and **Legendary Fragments**.\n**Your Corps or ally:** click for a **training duel**."
+          },
+          "itens": [
+            "lanterna:fragmento_lendario",
+            "lanterna:insignia_hal_jordan",
+            "lanterna:insignia_sinestro",
+            "lanterna:insignia_atrocitus",
+            "lanterna:insignia_mao_negra"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Ainda não é a hora",
+            "en": "Not yet"
+          },
+          "texto": {
+            "pt": "Abaixo do **nível 50**, os lendários não lutam com você:\n\n· Se ele for de **Tropa inimiga**, derruba você num golpe e te **arremessa para fora do planeta**, com pouca vida. Não é morte de verdade, mas vai doer.\n· Se for **aliado**, ele só diz que ainda não é hora de treinar.\n\nSuba de nível, forje anéis e volte preparado.",
+            "en": "Below **level 50**, legendaries won't fight you:\n\n· If he's from an **enemy Corps**, he knocks you down in one blow and **hurls you off the planet** with low health. Not a real death, but it hurts.\n· If he's an **ally**, he just says it's not time to train yet.\n\nLevel up, forge rings and come back ready."
+          },
+          "dica": {
+            "pt": "Leve carga cheia: ser arremessado no espaço sem carga é a pior parte.",
+            "en": "Bring a full charge: being thrown into space without charge is the worst part."
+          }
+        }
+      ]
+    },
+    {
+      "id": "receitas",
+      "icone": "minecraft:crafting_table",
+      "titulo": {
+        "pt": "Receitas",
+        "en": "Recipes"
+      },
+      "resumo": {
+        "pt": "Todas as receitas de bancada do mod.",
+        "en": "Every crafting recipe in the mod."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Baterias das Tropas",
+            "en": "Corps batteries"
+          },
+          "texto": {
+            "pt": "Cada bateria só recarrega anéis da sua Tropa. A Índigo não tem bateria: ela usa o **Cajado da Compaixão**.",
+            "en": "Each battery only recharges its own Corps' rings. Indigo has no battery: it uses the **Compassion Staff**."
+          },
+          "receitas": [
+            "lanterna:bateria_green",
+            "lanterna:bateria_yellow",
+            "lanterna:bateria_red",
+            "lanterna:bateria_orange",
+            "lanterna:bateria_blue",
+            "lanterna:bateria_violet",
+            "lanterna:bateria_black",
+            "lanterna:cajado_compaixao"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Anel e rituais",
+            "en": "Ring and rituals"
+          },
+          "texto": {
+            "pt": "O **Anel Vazio** é a base de todo anel forjado. A **Bateria Cinzelada** é usada no Ritual da Bateria: de noite e a céu aberto. **Fragmentos Estelares** vêm das estrelas que caem à noite (quebre a Rocha Estelar com picareta de ferro).",
+            "en": "The **Empty Ring** is the base of every forged ring. The **Chiseled Battery** is used in the Battery Ritual: at night, under open sky. **Star Fragments** come from stars that fall at night (break the Star Rock with an iron pickaxe)."
+          },
+          "itens": [
+            "lanterna:fragmento_estelar",
+            "lanterna:rocha_estelar",
+            "lanterna:merito"
+          ],
+          "receitas": [
+            "lanterna:anel_vazio",
+            "lanterna:bateria_cinzelada"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Naves",
+            "en": "Ships"
+          },
+          "texto": {
+            "pt": "**Fragmentos de Casco** saem de naves destruídas. Com eles você monta o núcleo, o cargueiro e as peças para mobiliar a sua nave.",
+            "en": "**Hull Fragments** drop from destroyed ships. With them you build the core, the freighter and the parts to furnish your ship."
+          },
+          "itens": [
+            "lanterna:fragmento_casco",
+            "lanterna:chave_nave"
+          ],
+          "receitas": [
+            "lanterna:nucleo_propulsor",
+            "lanterna:nave_cargueiro",
+            "lanterna:nave_console",
+            "lanterna:nave_recarga",
+            "lanterna:nave_placa",
+            "lanterna:nave_porta"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Guilda e energia",
+            "en": "Guild and energy"
+          },
+          "texto": {
+            "pt": "A **Bandeira da Guilda** finca a posse de um planeta gerado sem dono. As máquinas de energia transformam emoção em FE para a **Mineradora Planetária**.",
+            "en": "The **Guild Banner** claims an unowned generated planet. The energy machines turn emotion into FE for the **Planetary Miner**."
+          },
+          "receitas": [
+            "lanterna:bandeira_guilda",
+            "lanterna:energia/gerador_emocional",
+            "lanterna:energia/refinaria_emocional",
+            "lanterna:energia/conversor_luz",
+            "lanterna:energia/mineradora_planetaria"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naves",
+      "icone": "lanterna:nave_lanceira",
+      "titulo": {
+        "pt": "Naves e Comércio",
+        "en": "Ships and Trade"
+      },
+      "resumo": {
+        "pt": "Pilotar, o hangar e os mercadores do espaço.",
+        "en": "Piloting, the hangar and space merchants."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Pilotar",
+            "en": "Piloting"
+          },
+          "texto": {
+            "pt": "Naves chegam com os postos (Lanceira no 10, Patrulha no 20), no **Estaleiro** do hangar, ou tomando uma nave sem dono (monte nela).\n\n**W A S D** e mouse · **Espaço** sobe · {tecla:key.lanterna.nave_descer} desce · **Ctrl** turbo · **X** atira · {tecla:key.lanterna.nave_porta} abre a porta.\n\n**Shift + clique** entra no interior. A **Chave da Nave** chama a nave até você.",
+            "en": "Ships come with ranks (Lancer at 10, Patrol at 20), from the hangar's **Shipyard**, or by taking an unowned ship (mount it).\n\n**W A S D** and mouse · **Space** up · {tecla:key.lanterna.nave_descer} down · **Ctrl** boost · **X** fires · {tecla:key.lanterna.nave_porta} opens the door.\n\n**Shift + click** enters the interior. The **Ship Key** calls the ship to you."
+          },
+          "teclas": [
+            "key.lanterna.nave_descer",
+            "key.lanterna.nave_porta",
+            "key.lanterna.nave_hangar"
+          ],
+          "itens": [
+            "lanterna:nave_lanceira",
+            "lanterna:nave_patrulha",
+            "lanterna:chave_nave"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Mercadores",
+            "en": "Merchants"
+          },
+          "texto": {
+            "pt": "No espaço passam **cargueiros mercadores**. Clique na nave para entrar: o mercador espera no porão e negocia com **Shift + clique direito**. Enquanto alguém está a bordo, o cargueiro espera até 10 minutos.",
+            "en": "**Merchant freighters** pass through space. Click the ship to board: the merchant waits in the hold and trades with **Shift + right click**. While someone's aboard, the freighter waits up to 10 minutes."
+          },
+          "dica": {
+            "pt": "Guarde Méritos: eles são a moeda dos Veltari e servem para o Anel Vazio.",
+            "en": "Save Merits: they're the Veltari currency and go into the Empty Ring."
+          }
+        }
+      ]
+    },
+    {
+      "id": "guildas",
+      "icone": "lanterna:localizador_bandeira",
+      "titulo": {
+        "pt": "Guildas e Logística",
+        "en": "Guilds and Logistics"
+      },
+      "resumo": {
+        "pt": "O menu da guilda, o ranking, o baú compartilhado, a invasão, a rede de energia e o Baú Interligado.",
+        "en": "The guild menu, the ranking, the shared chest, invasions, the energy network and the Linked Chest."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "O menu da guilda",
+            "en": "The guild menu"
+          },
+          "texto": {
+            "pt": "Aperte {tecla:key.lanterna.guilda_menu} (ou use **/guild menu**) para abrir o menu da sua guilda.\n\n- **Membros:** quem está online aparece com há quanto tempo e o **planeta atual** (no espaço ou no hiperespaço, fica indefinido). Quem está offline mostra quando foi visto.\n- **Ranking:** a posição e os **pontos de poder** de todas as guildas do servidor. Qualquer jogador vê o ranking com **/guild ranking**, sem precisar ser operador.\n- Os planetas conquistados pela sua guilda aparecem no **mapa estelar**.",
+            "en": "Press {tecla:key.lanterna.guilda_menu} (or use **/guild menu**) to open your guild's menu.\n\n- **Members:** online members show for how long and their **current planet** (in space or hyperspace it's undefined). Offline members show when they were last seen.\n- **Ranking:** the position and **power points** of every guild on the server. Any player can see it with **/guild ranking**, no op needed.\n- Planets your guild has conquered appear on the **star map**."
+          },
+          "teclas": [
+            "key.lanterna.guilda_menu"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Os pontos de poder",
+            "en": "Power points"
+          },
+          "texto": {
+            "pt": "O poder de uma guilda soma, em todos os planetas dela:\n\n- os **conversores de luz** e **geradores emocionais**;\n- as **mineradoras**;\n- os **planetas** conquistados e as **tropas** de defesa e de ataque de cada um.\n\nO ranking mostra só o total em pontos, nunca o que cada guilda tem.",
+            "en": "A guild's power adds up, across all its planets:\n\n- **light converters** and **emotional generators**;\n- **miners**;\n- conquered **planets** and the defence and attack **troops** on each.\n\nThe ranking only shows the total in points, never what each guild owns."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Baú da guilda e tropas de ataque",
+            "en": "Guild chest and attack troops"
+          },
+          "texto": {
+            "pt": "No menu da guilda há um **baú compartilhado**: tudo o que um membro guarda, qualquer membro (admin ou não) pode tirar.\n\nAs **tropas de ataque** se acumulam por planeta: cada planeta da guilda junta até **15**. Com dois planetas cheios, uma invasão leva **30** tropas.\n\nPara invadir, **não precisa ter tropa**: basta ter guilda e entrar no território de um planeta sem escudo. As tropas e os membros que estiverem no planeta ajudam.",
+            "en": "The guild menu has a **shared chest**: anything one member stores, any member (admin or not) can take.\n\n**Attack troops** pile up per planet: each guild planet gathers up to **15**. With two full planets, an invasion brings **30** troops.\n\nTo invade you **don't need troops**: just a guild and entering the territory of an unshielded planet. Troops and members on the planet will help."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "O Localizador de Bandeira",
+            "en": "The Flag Locator"
+          },
+          "texto": {
+            "pt": "Clique com o botão direito com o **Localizador** num planeta conquistado: ele aponta onde fica a **bandeira** (a base) daquele planeta e a distância até ela.\n\nNos planetas das Tropas, a base costuma ficar a uns 70 blocos a sudeste do ponto de chegada.",
+            "en": "Right-click with the **Locator** on a conquered planet: it points to where that planet's **flag** (the base) is and how far away.\n\nOn Corps planets, the base is usually about 70 blocks southeast of the landing point."
+          },
+          "itens": [
+            "lanterna:localizador_bandeira"
+          ],
+          "receitas": [
+            "lanterna:localizador_bandeira"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Rede de Luz: energia sem fio",
+            "en": "Light Network: wireless energy"
+          },
+          "texto": {
+            "pt": "O **Roteador de Luz** fica encostado nas baterias ou geradores e recebe a energia. O **Receptor de Luz** fica encostado nas máquinas, em **qualquer planeta**, e entrega essa energia.\n\n1. Clique no bloco para abrir a tela.\n2. Dê **o mesmo nome de rede** ao Roteador e aos Receptores.\n3. Ligue **Manter o chunk carregado** para que tudo funcione mesmo sem ninguém por perto.\n\nAs redes são da guilda de quem colocou o bloco: só os membros mexem nelas.",
+            "en": "The **Light Router** sits against batteries or generators and takes in their energy. The **Light Receiver** sits against machines, on **any planet**, and delivers that energy.\n\n1. Click the block to open its screen.\n2. Give the Router and Receivers **the same network name**.\n3. Turn on **Keep chunk loaded** so everything works with nobody nearby.\n\nNetworks belong to the guild of whoever placed the block: only its members can change them."
+          },
+          "itens": [
+            "lanterna:roteador_luz",
+            "lanterna:receptor_luz"
+          ],
+          "receitas": [
+            "lanterna:roteador_luz",
+            "lanterna:receptor_luz"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "O Baú Interligado",
+            "en": "The Linked Chest"
+          },
+          "texto": {
+            "pt": "Leva itens de um planeta para outro.\n\n- Clique para abrir os itens; **agachado + clique** abre a configuração.\n- Escolha o nome da rede e o papel: **Central** (recebe) ou **Ponto** (envia).\n- Tudo o que entra num **Ponto** vai sozinho para o **Central** da mesma rede. Uma rede tem **um só Central**, e os Pontos não trocam itens entre si.\n- Funciona com os cabos do Mekanism, e também tem a opção de manter o chunk carregado.",
+            "en": "Moves items from one planet to another.\n\n- Click to open its items; **sneak + click** opens the settings.\n- Pick the network name and the role: **Central** (receives) or **Point** (sends).\n- Anything that enters a **Point** goes by itself to the **Central** of the same network. A network has **only one Central**, and Points don't exchange items with each other.\n- Works with Mekanism cables, and also has the keep-chunk-loaded option."
+          },
+          "itens": [
+            "lanterna:bau_interligado"
+          ],
+          "receitas": [
+            "lanterna:bau_interligado"
+          ],
+          "dica": {
+            "pt": "O Central precisa estar com o chunk carregado para receber.",
+            "en": "The Central needs its chunk loaded to receive."
+          }
+        }
+      ]
+    },
+    {
+      "id": "branco",
+      "icone": "anel:white",
+      "titulo": {
+        "pt": "O Anel Branco",
+        "en": "The White Ring"
+      },
+      "resumo": {
+        "pt": "Sete anéis, sete drops, Gênese e o poder da vida.",
+        "en": "Seven rings, seven drops, Genesis and the power of life."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "A fusão",
+            "en": "The fusion"
+          },
+          "texto": {
+            "pt": "Junte os **sete anéis forjados** e os **sete drops dos chefes**. Qualquer Guardião ou líder de planeta diz o que falta.\n\nCom tudo, **Gênese** aparece no mapa: lá fica o **Altar da Vida**, onde os sete se fundem no Anel Branco, e a rachadura do **Nulo**, o chefe final da linha principal.\n\nA **afinidade dos sete anéis é somada** e passa para o Anel Branco, que tem **todos os construtos de todas as Tropas** (menos os da Morte), já liberados, e o dom **Purificar**: aponte o anel para um jogador corrompido e a luz branca o devolve ao normal (recarga de 10 minutos).\n\nO **Nulo** é gigante e tem **cinco fases**: copia os chefes, puxa quem voa, fecha a rachadura, come a luz dos anéis e, no fim, ataca sem parar. Só o Anel Branco o fere.",
+            "en": "Gather the **seven forged rings** and the **seven boss drops**. Any Guardian or planet leader tells you what's missing.\n\nWith everything, **Genesis** appears on the map: there's the **Altar of Life**, where the seven fuse into the White Ring, and the rift of the **Void**, the main line's final boss.\n\nThe **affinity of the seven rings is added up** and carried into the White Ring, which has **every construct of every Corps** (except Death's), already unlocked, and the **Purify** gift: point the ring at a corrupted player and the white light returns them to normal (10-minute cooldown).\n\nThe **Null** is a giant with **five phases**: it copies the bosses, pulls down flyers, closes the rift, devours the rings' light and, at the end, attacks nonstop. Only the White Ring can hurt it."
+          },
+          "itens": [
+            "lanterna:altar_vida",
+            "lanterna:rachadura_nulo",
+            "lanterna:terra_branca"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Todas as luzes",
+            "en": "Every light"
+          },
+          "texto": {
+            "pt": "O Anel Branco faz **os construtos de todas as Tropas**, menos os da Tropa da Morte, inclusive os da Árvore da Luz, sem comprar os nós.\n\nNa roda ({tecla:key.lanterna.construct_wheel}), cada Tropa é uma **página**: a rodinha do mouse ou as setas trocam.\n\nE ele **sempre volta** para você.",
+            "en": "The White Ring makes **every Corps' constructs** except the Death Corps', including Tree of Light ones, without buying the nodes.\n\nIn the wheel ({tecla:key.lanterna.construct_wheel}), each Corps is a **page**: the mouse wheel or arrows switch.\n\nAnd it **always comes back** to you."
+          },
+          "teclas": [
+            "key.lanterna.construct_wheel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morte",
+      "icone": "anel:black",
+      "titulo": {
+        "pt": "A Tropa da Morte",
+        "en": "The Death Corps"
+      },
+      "resumo": {
+        "pt": "Ryut, os Silentes e o arsenal da Morte.",
+        "en": "Ryut, the Silent Ones and Death's arsenal."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Ryut",
+            "en": "Ryut"
+          },
+          "texto": {
+            "pt": "**Ryut** é o planeta da Tropa Negra. Povo: os **Silentes** e o **Coletor**. Chefe: o **Devorador de Ecos**. Minério: **Obsidiana do Fim**.\n\nO anel Negro chega a quem morre sob o efeito **Wither**, ou corrompe um anel de outra Tropa na morte. O ritual da Morte se faz à beira dela: com 2 corações ou menos.\n\nO **Anel Preto é um só por mundo**: quem o forja vira o **Arauto da Morte**. A corrupção tem **três estágios**: 1) anel rachado e manchas cinzas; 2) anel escuro com manchas pretas, traje mais cinza que colorido; 3) **Portador Negro**. Corrompido, começa a **linha da Purificação** (Odym → Oa → **Ritual da Purificação** no altar dos Guardiões), com **prazo de 30 minutos de jogo** (na metade, o estágio 2): se não terminar, a Morte toma você. **Morto pelo Arauto**, o anel se corrompe **na hora**, mas ainda dá para se purificar. O **Portador Negro** mantém os poderes da própria Tropa, mas anel, traje e construtos ficam **pretos**, e ganha só **Farejar** e **Drenar Vida** da Morte.",
+            "en": "**Ryut** is the Black Corps' planet. People: the **Silent Ones** and the **Collector**. Boss: the **Echo Devourer**. Ore: **End Obsidian**.\n\nThe Black ring comes to those who die under **Wither**, or corrupts another Corps' ring on death. The Death ritual is done at its edge: with 2 hearts or less.\n\nThere is **only one Black Ring per world**: whoever forges it becomes the **Herald of Death**. Corruption has **three stages**: 1) cracked ring and gray stains; 2) dark ring with black stains, suit more gray than colored; 3) **Black Bearer**. Once corrupted, the **Purification line** begins (Odym → Oa → the **Rite of Purification** at the Guardians' altar) with a **30-minute play deadline** (stage 2 at the halfway point): if you don't finish, Death takes you. **Killed by the Herald**, the ring is corrupted **at once**, but you can still purify yourself. A **Black Bearer** keeps their own Corps' powers, but ring, suit and constructs turn **black**, and they get only **Scent** and **Drain Life** from Death."
+          },
+          "itens": [
+            "lanterna:obsidiana_do_fim",
+            "lanterna:nucleo_do_fim",
+            "lanterna:silente_spawn_egg",
+            "lanterna:devorador_de_ecos_spawn_egg"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "O arsenal da Morte",
+            "en": "Death's arsenal"
+          },
+          "texto": {
+            "pt": "Só o Anel Preto (o Arauto) faz todos (os Portadores Negros têm só Farejar e Drenar Vida):\n\n**Farejar** · sente quem carrega um anel até 400 blocos: distância, direção, rastro de fumaça. Mostra até quem está em outros mundos.\n**Drenar Vida** · suga o alvo e cura você.\n**Mortalha** · nuvem que cega, seca e abafa anéis.\n**Túmulo** · cripta de luz negra que prende o alvo.\n**Ceifa** · a colheita.\n**Forma do Necron** · você vira o Necron por 60 s: Grito da Morte, foice que corta em arco e bebe vida, aura que seca os inimigos, e os outros dons mais fortes.",
+            "en": "Only the Black Ring (the Herald) makes all of them (Black Bearers get only Scent and Drain Life):\n\n**Scent** · smells ring bearers up to 400 blocks: distance, direction, smoke trail. Even shows those in other worlds.\n**Drain Life** · drains the target and heals you.\n**Shroud** · a cloud that blinds, withers and smothers rings.\n**Tomb** · a crypt of black light that traps the target.\n**Reap** · the harvest.\n**Necron Form** · you become the Necron for 60 s: Death Scream, a scythe that cuts in an arc and drinks life, an aura that withers enemies, and stronger gifts."
+          },
+          "dica": {
+            "pt": "O **Arauto da Morte** é o mais forte do jogo: mais vida, dano, armadura e voo. Nenhum portador o fere, só o **Anel Branco** ou quem tem **nível igual ou maior** que o dele. Os Portadores Negros são bem mais fracos que ele.",
+            "en": "The **Herald of Death** is the strongest in the game: more health, damage, armor and flight. No bearer can hurt him, only the **White Ring** or someone of **equal or higher level**. Black Bearers are far weaker than him."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "icone": "lanterna:pergaminho_segredo",
+      "titulo": {
+        "pt": "Prepare-se",
+        "en": "Get Ready"
+      },
+      "resumo": {
+        "pt": "O que vale preparar para a saga do Necron.",
+        "en": "What's worth preparing for the Necron saga."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Antes da Morte",
+            "en": "Before Death"
+          },
+          "texto": {
+            "pt": "A saga do Necron começa quando os 7 aspectos da Árvore das Emoções chegam ao nível 6, e cobra tudo o que você construiu:\n\n**Os anéis forjados** · você vai precisar de um **segundo anel** no punho para ferir os servos da Morte.\n**Nível** · ao perder o Anel da Vida o nível cai para no máximo 90; o máximo vai a **250**, e o Necron só sente golpes de verdade a partir do **200**.\n**As Tropas** · quanto mais Tropas você ajudar e chamar, mais Lanternas lutam com você no fim.\n**Insígnias e Fragmentos Lendários** · não jogue nada fora.",
+            "en": "The Necron saga begins when the 7 aspects of the Tree of Emotions reach level 6, and it calls on everything you've built:\n\n**Your forged rings** · you'll need a **second ring** on your wrist to hurt Death's servants.\n**Level** · losing the Ring of Life drops your level to at most 90; the cap goes up to **250**, and the Necron only really feels blows from **200** on.\n**The Corps** · the more Corps you help and call, the more Lanterns fight beside you at the end.\n**Insignias and Legendary Fragments** · don't throw anything away."
+          },
+          "itens": [
+            "anel:white",
+            "lanterna:nucleo_bateria",
+            "lanterna:fragmento_lendario",
+            "lanterna:essencia_poder"
+          ]
+        }
+      ],
+      "cor": "B8A060"
+    },
+    {
+      "id": "noite",
+      "icone": "anel:yellow",
+      "titulo": {
+        "pt": "Transmissão Interceptada",
+        "en": "Intercepted Transmission"
+      },
+      "resumo": {
+        "pt": "...",
+        "en": "..."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "[sinal fraco]",
+            "en": "[weak signal]"
+          },
+          "texto": {
+            "pt": "...a Bateria Central de Korugar ||tremeu|| durante a guerra contra a Morte.\n\nNo fundo dela, alguma coisa feita de ||puro medo|| abriu os olhos. Ela sentiu a Morte cair... ou vencer. Para ela, ||tanto faz||.\n\nQuem caiu na escuridão do Necron vai ser trazido de volta à luz.\nMas nem toda alma purificada volta ||vazia||.\n\n**— O Medo Desperta —**\n||em breve||",
+            "en": "...Korugar's Central Battery ||trembled|| during the war against Death.\n\nDeep inside it, something made of ||pure fear|| opened its eyes. It felt Death fall... or win. To it, ||it makes no difference||.\n\nWhoever fell into the Necron's darkness will be brought back to the light.\nBut not every purified soul comes back ||empty||.\n\n**— Fear Awakens —**\n||coming soon||"
+          }
+        }
+      ],
+      "cor": "C9A227",
+      "spoiler": true
+    },
+    {
+      "id": "necron",
+      "icone": "lanterna:nucleo_bateria",
+      "titulo": {
+        "pt": "A Saga do Necron",
+        "en": "The Necron Saga"
+      },
+      "resumo": {
+        "pt": "O caminho inteiro, do chamado à purificação.",
+        "en": "The whole path, from the call to the purification."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "O chamado e as duas luzes",
+            "en": "The call and the two lights"
+          },
+          "texto": {
+            "pt": "Quando os 7 aspectos da Árvore das Emoções chegam ao nível 6, o Embrião da Vida escurece, o Anel da Vida se divide e o **Necron** cai na Terra. A luz de **um anel só** não fere os servos dele.\n\nForje um **segundo anel** de outra Tropa e coloque-o no **punho** (aba Lanterna). Com os dois:\n**· os servos sentem os golpes**\n**· o laser sai das duas mãos**, um feixe de cada cor\n**· a roda de construtos ganha uma aba** com os construtos do segundo anel (rodinha, setas ou Tab).",
+            "en": "When the 7 aspects of the Tree of Emotions reach level 6, the Embryo of Life darkens, the Ring of Life splits and the **Necron** falls on Earth. The light of **a single ring** can't hurt his servants.\n\nForge a **second ring** of another Corps and wear it on your **wrist** (Lantern tab). With both:\n**· servants feel your blows**\n**· the laser fires from both hands**, one beam of each color\n**· the construct wheel gets a tab** with the second ring's constructs (wheel, arrows or Tab)."
+          },
+          "dica": {
+            "pt": "Durante a guerra contra o Necron, os Lanternas de todas as Tropas fazem trégua e atacam os servos com você.",
+            "en": "During the war against the Necron, Lanterns of every Corps call a truce and fight the servants with you."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Defender as Tropas",
+            "en": "Defending the Corps"
+          },
+          "texto": {
+            "pt": "**Âncoras:** antes da defesa da sua Tropa, destrua as três âncoras da Morte (derrote os 5 guardas, quebre o núcleo).\n\n**A defesa:** uma fenda abre sobre a Bateria Central; aguente 3 ondas sem deixar os servos sugarem a bateria.\n\n**Os pedidos:** outras Tropas pedem socorro. Antes de cada defesa há uma missão própria: **soltar presos** das jaulas, **caçar os ladrões** de fragmentos da bateria ou **resgatar moradores** cercados numa bolha de luz.",
+            "en": "**Anchors:** before your Corps' defense, destroy the three anchors of Death (defeat the 5 guards, break the core).\n\n**The defense:** a rift opens above the Central Battery; hold 3 waves without letting the servants drain the battery.\n\n**The calls:** other Corps ask for help. Before each defense there's a mission of its own: **free prisoners** from cages, **hunt the thieves** of battery fragments or **rescue residents** surrounded, in a bubble of light."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "As quedas e as ruínas",
+            "en": "The falls and the ruins"
+          },
+          "texto": {
+            "pt": "O Amor, o Índigo e a Esperança **caem** (menos a sua Tropa). A forja continua, mas a terra morre e os servos rondam.\n\nNo planeta caído: **cave os montes de escombros** para soltar 3 Lanternas feridos, derrote o **Carcereiro** (Velkara, Ossuth ou Grenmor) e leve o **Núcleo da Bateria** até a Bateria Central da sua Tropa. Ele fica guardado lá até a purificação.",
+            "en": "Love, Indigo and Hope **fall** (except your own Corps). The forge still works, but the land dies and servants roam.\n\nOn the fallen world: **dig through the rubble mounds** to free 3 wounded Lanterns, defeat the **Jailer** (Velkara, Ossuth or Grenmor) and carry the **Battery Core** to your Corps' Central Battery. It is kept there until the purification."
+          },
+          "itens": [
+            "lanterna:nucleo_bateria",
+            "lanterna:fragmento_bateria"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A Terra escurece",
+            "en": "Earth darkens"
+          },
+          "texto": {
+            "pt": "Cada etapa é uma missão, e a cada uma a terra morta cresce:\n\n**1.** Feche as **três fendas** sobre a Terra (6 servos cada).\n**2.** Defenda o **escudo de luz de Aurora** em 3 ondas (se cair, recomeça).\n**3.** Siga o **Pulso da Vida**: fique perto dos canteiros de flores até o anel escutar, e desça o poço até o **Santuário**.\n**4.** Proteja o **Embrião da Vida** dos servos que saem das paredes.",
+            "en": "Each stage is a mission, and with each one the dead land grows:\n\n**1.** Close the **three rifts** over Earth (6 servants each).\n**2.** Defend **Aurora's shield of light** through 3 waves (if it falls, it starts over).\n**3.** Follow the **Pulse of Life**: stay near the flower patches until the ring hears it, then go down the shaft to the **Sanctuary**.\n**4.** Protect the **Embryo of Life** from the servants coming out of the walls."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "A Última Luz",
+            "en": "The Last Light"
+          },
+          "texto": {
+            "pt": "Antes da batalha, **chame as Tropas que resistem**: fique perto da Bateria Central de cada planeta até ela responder. **Três bastam**, mas cada Tropa a mais traz **3 Lanternas** para a luta (e as Tropas caídas cujo núcleo você salvou mandam mais 2).\n\nNa cratera, o Necron luta em **quatro fases**: Amor, Índigo, Esperança e Morte. Quem cai na batalha não morre: os Lanternas puxam você para a borda. Ele só sente golpes de verdade a partir do **nível 200**.",
+            "en": "Before the battle, **call the Corps still standing**: stay near each planet's Central Battery until it answers. **Three are enough**, but every extra Corps brings **3 Lanterns** to the fight (and fallen Corps whose core you saved send 2 more).\n\nAt the crater, the Necron fights in **four phases**: Love, Indigo, Hope and Death. Falling in the battle doesn't kill you: the Lanterns pull you to the rim. He only really feels blows from **level 200** on."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "A Purificação",
+            "en": "The Purification"
+          },
+          "texto": {
+            "pt": "Com o Necron derrotado:\n\n**O Despertar:** volte ao Santuário. O Embrião acorda, voa até o céu da cratera e uma **onda de luz** cura a Terra; a bateria da Morte vira a **Bateria Branca**.\n**Os corrompidos:** nos planetas caídos, derrote os 6 Lanternas corrompidos (eles são purificados, não morrem) e o líder (**Aelira**, **Tovrek** ou **Irmã Calyx**). A Tropa volta e o núcleo guardado reacende a bateria.\n**O Ritual da Terra:** na Bateria Branca, as sete luzes libertam o Embrião.",
+            "en": "With the Necron defeated:\n\n**The Awakening:** return to the Sanctuary. The Embryo wakes, flies to the sky over the crater and a **wave of light** heals the Earth; the Battery of Death becomes the **White Battery**.\n**The corrupted:** on the fallen worlds, defeat the 6 corrupted Lanterns (they are purified, not killed) and the leader (**Aelira**, **Tovrek** or **Sister Calyx**). The Corps returns and the kept core rekindles the battery.\n**The Ritual of Earth:** at the White Battery, the seven lights set the Embryo free."
+          },
+          "dica": {
+            "pt": "Tudo da saga é do mundo: no multiplayer, o que um jogador faz conta para todos.",
+            "en": "Everything in the saga belongs to the world: in multiplayer, what one player does counts for everyone."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "A Tentação",
+            "en": "The Temptation"
+          },
+          "texto": {
+            "pt": "Durante a guerra, quem morre para a Morte (o Necron, os servos, um Lanterna Negro) às vezes ouve a voz dela; na batalha final, quem cai também. Aparece a pergunta:\n\n**Não. Eu luto.** Os seus anéis ficam presos onde você caiu (fora da Terra, na borda da cratera; uma coluna roxa mostra o lugar). Vá embora, volte, pegue-os e enfrente o **seu Espectro**: você mesmo, de traje negro e Anel da Morte. Vencendo, a Morte te deixa em paz por 3 mortes.\n\n**Sim. Eu aceito a Morte.** O anel fica negro e começa a **linha corrompida**: o Juramento diante do Necron, apagar três Baterias Centrais (cada uma derruba a Tropa), a **Caçada** aos fugitivos, **Aurora Apagada**, prender o Embrião na escuridão, **A Última Resistência** (as Tropas descem do céu, com os três líderes) e a **Noite Eterna**, em que o Necron vence e todas as Tropas caem.",
+            "en": "During the war, whoever dies to Death (the Necron, his servants, a Black Lantern) sometimes hears its voice; in the final battle, whoever falls may too. A question appears:\n\n**No. I fight.** Your rings are left trapped where you fell (outside Earth, at the crater's rim; a purple column marks the spot). Walk away, come back, take them and face **your Specter**: yourself, in the black suit with the Ring of Death. Win, and Death leaves you alone for 3 deaths.\n\n**Yes. I accept Death.** Your ring turns black and the **corrupted line** begins: the Oath before the Necron, putting out three Central Batteries (each one brings its Corps down), the **Hunt** for the fugitives, **Aurora Darkened**, trapping the Embryo in darkness, **The Last Resistance** (the Corps descend from the sky, with their three leaders) and the **Eternal Night**, when the Necron wins and every Corps falls."
+          },
+          "dica": {
+            "pt": "A escolha vale para o mundo: se alguém completar a linha corrompida, o Necron vence para todos.",
+            "en": "The choice affects the world: if someone completes the corrupted line, the Necron wins for everyone."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Os dois finais",
+            "en": "The two endings"
+          },
+          "texto": {
+            "pt": "**Herói:** depois do Ritual da Terra, volte a Aurora (**O Dia Seguinte**): a vila comemora com fogos nas cores das sete Tropas, o Sgt. Rui e a Dra. Lívia falam com você e você recebe a **Medalha da Última Luz**.\n\n**Corrompido:** no fim da Noite Eterna fica na sua mão o **Fragmento da Noite Eterna**, o que sobrou da luz da Vida.\n\nOs grandes momentos da saga têm cutscene: a queda do Necron, o Despertar do Embrião, o Juramento, a Noite Eterna, o Espectro e a visão de Korugar.",
+            "en": "**Hero:** after the Ritual of Earth, return to Aurora (**The Day After**): the village celebrates with fireworks in the seven Corps' colors, Sgt. Rui and Dr. Lívia talk to you and you receive the **Medal of the Last Light**.\n\n**Corrupted:** at the end of the Eternal Night, the **Shard of the Eternal Night** remains in your hand, what was left of Life's light.\n\nThe saga's great moments have cutscenes: the Necron's fall, the Embryo's Awakening, the Oath, the Eternal Night, the Specter and the vision of Korugar."
+          },
+          "itens": [
+            "lanterna:medalha_ultima_luz",
+            "lanterna:fragmento_noite"
+          ]
+        }
+      ],
+      "cor": "5A4A7A",
+      "spoiler": true
+    },
+    {
+      "id": "arautos",
+      "icone": "minecraft:nether_star",
+      "titulo": {
+        "pt": "Entidades e Arautos",
+        "en": "Entities and Heralds"
+      },
+      "resumo": {
+        "pt": "Virar Arauto, os poderes (Alt+G), as provas, a Forma Verdadeira, a Forma Cósmica, o Sentir e os comandos.",
+        "en": "Becoming a Herald, the powers (Alt+G), the trials, the True Form, the Cosmic Form, Sense and the commands."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "As sete entidades",
+            "en": "The seven entities"
+          },
+          "texto": {
+            "pt": "Cada emoção tem uma **entidade**, presa dentro da Bateria Central da sua Tropa (entre na **Fonte** para vê-la):\n\n**Íon** (vontade) · **Parallax** (medo) · **O Açougueiro** (fúria) · **Ofidiano** (avareza) · **Adara** (esperança) · **O Prosélito** (compaixão) · **O Predador** (amor).\n\nFale com ela na Fonte e escolha um caminho:\n**· Confiança:** a vigília de 15 minutos (e as tarefas da Fonte, se você for de outra cor). Dá **tudo**.\n**· À força:** a linha de 4 missões (enfraquecer o selo, a Lâmina Quebra-Selo, o Carcereiro, romper). Dá menos.\n**· Só libertar:** ela vai embora vagar pelo espaço e deixa uma **bênção**.",
+            "en": "Each emotion has an **entity**, imprisoned inside its Corps' Central Battery (enter the **Source** to see it):\n\n**Ion** (will) · **Parallax** (fear) · **The Butcher** (rage) · **Ophidian** (avarice) · **Adara** (hope) · **The Proselyte** (compassion) · **The Predator** (love).\n\nTalk to it in the Source and pick a path:\n**· Trust:** the 15-minute vigil (plus the Source tasks if you're of another color). Gives **everything**.\n**· By force:** the 4-mission line (weaken the seal, the Seal-Breaker Blade, the Jailer, break it). Gives less.\n**· Just free it:** it leaves to roam space and grants a **blessing**."
+          },
+          "itens": [
+            "minecraft:emerald",
+            "minecraft:glowstone_dust",
+            "minecraft:blaze_powder",
+            "minecraft:gold_ingot",
+            "minecraft:heart_of_the_sea",
+            "minecraft:amethyst_shard",
+            "minecraft:pink_petals"
+          ],
+          "dica": {
+            "pt": "Cansou de esperar o selo ceder? Use **[Romper o selo]**: por 4 minutos o laser nas correntes quebra o selo, mas Guardiões do Selo aparecem.",
+            "en": "Tired of waiting for the seal to give way? Use **[Break the seal]**: for 4 minutes your laser on the chains breaks it, but Seal Guardians appear."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "O que o Arauto ganha",
+            "en": "What a Herald gets"
+          },
+          "texto": {
+            "pt": "**· Energia infinita:** o anel nunca descarrega.\n**· Dois poderes da entidade** ({tecla:key.lanterna.arauto_1} e {tecla:key.lanterna.arauto_2}). Pela confiança, os dois; à força, só o primeiro; a bênção dá o primeiro com espera 3x maior.\n**· A transformação** ({tecla:key.lanterna.arauto_forma}): você vira a forma de energia da entidade por 2 minutos. Só pela confiança: à força ela recusa e, se insistir, **abandona** você.\n\nOs poderes: Íon **Muralha / Égide**, Parallax **Onda de Pavor / Pesadelo**, Açougueiro **Fúria Sangrenta / Sangue Ardente**, Ofidiano **Fome sem Fim / Devorar Vida**, Adara **Luz da Esperança / Renascer**, Prosélito **Salto da Compaixão / Paz**, Predador **Caçada / Laço do Amor**.",
+            "en": "**· Infinite energy:** the ring never runs out.\n**· Two entity powers** ({tecla:key.lanterna.arauto_1} and {tecla:key.lanterna.arauto_2}). By trust, both; by force, only the first; the blessing gives the first with a 3x longer cooldown.\n**· The transformation** ({tecla:key.lanterna.arauto_forma}): you become the entity's energy form for 2 minutes. Trust only: forced, it refuses and, if you insist, **abandons** you.\n\nPowers: Ion **Wall / Aegis**, Parallax **Wave of Dread / Nightmare**, Butcher **Blood Fury / Burning Blood**, Ophidian **Endless Hunger / Devour Life**, Adara **Light of Hope / Rebirth**, Proselyte **Leap of Compassion / Peace**, Predator **The Hunt / Bond of Love**."
+          },
+          "teclas": [
+            "key.lanterna.arauto_1",
+            "key.lanterna.arauto_2",
+            "key.lanterna.arauto_forma"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A barra das entidades",
+            "en": "The entity bar"
+          },
+          "texto": {
+            "pt": "Antes de tudo, ligue os poderes com {tecla:key.lanterna.arauto_ativar}. Desligados, a barra não funciona.\n\nÀ **direita** da barra de itens aparece a barra das entidades (a do anel continua à esquerda):\n\n**[entidade]** {tecla:key.lanterna.arauto_escolher} · **[poder 1]** {tecla:key.lanterna.arauto_1} · **[poder 2]** {tecla:key.lanterna.arauto_2} · **[transformação]** {tecla:key.lanterna.arauto_forma} · **[Sentir]** {tecla:key.lanterna.arauto_sentir}\n\nA espera aparece enchendo o slot; o que a sua entidade não dá fica com um **×**.\n\nTem mais de uma entidade? {tecla:key.lanterna.arauto_escolher} abre **Suas Entidades**: clique numa para usar os poderes e a forma dela. Ali também fica o **tamanho da forma**, de **0,25x a 8x** (todos os jogadores veem igual, e a câmera do F5 se afasta junto).",
+            "en": "First, turn your powers on with {tecla:key.lanterna.arauto_ativar}. While they are off, the bar does nothing.\n\nTo the **right** of the hotbar sits the entity bar (the ring's stays on the left):\n\n**[entity]** {tecla:key.lanterna.arauto_escolher} · **[power 1]** {tecla:key.lanterna.arauto_1} · **[power 2]** {tecla:key.lanterna.arauto_2} · **[transformation]** {tecla:key.lanterna.arauto_forma} · **[Sense]** {tecla:key.lanterna.arauto_sentir}\n\nCooldowns fill the slot; what your entity doesn't grant shows an **×**.\n\nHave more than one entity? {tecla:key.lanterna.arauto_escolher} opens **Your Entities**: click one to use its powers and form. The **form size** is there too, from **0.25x to 8x** (every player sees the same, and the F5 camera pulls back with it)."
+          },
+          "teclas": [
+            "key.lanterna.arauto_escolher",
+            "key.lanterna.arauto_1",
+            "key.lanterna.arauto_2",
+            "key.lanterna.arauto_forma",
+            "key.lanterna.arauto_sentir"
+          ],
+          "itens": [
+            "minecraft:nether_star",
+            "minecraft:ender_eye"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Sentir",
+            "en": "Sense"
+          },
+          "texto": {
+            "pt": "Só para Arautos: {tecla:key.lanterna.arauto_sentir} faz você **sentir** onde estão as sete entidades e os outros Arautos por **1 minuto**. Abra o mapa estelar ({tecla:key.lanterna.star_map}) para vê-los andando ao vivo:\n\n**· presa:** na Fonte, no planeta da Tropa dela\n**· com um Arauto:** onde o Arauto está\n**· vagando:** nadando pelo espaço\n**· outros Arautos:** com o nome em cima\n\nDepois, **3 minutos** de espera.",
+            "en": "Heralds only: {tecla:key.lanterna.arauto_sentir} lets you **sense** where the seven entities and the other Heralds are for **1 minute**. Open the star map ({tecla:key.lanterna.star_map}) to watch them move live:\n\n**· imprisoned:** in the Source, on its Corps' planet\n**· with a Herald:** wherever the Herald is\n**· roaming:** swimming through space\n**· other Heralds:** with their name above\n\nThen a **3-minute** cooldown."
+          },
+          "teclas": [
+            "key.lanterna.arauto_sentir",
+            "key.lanterna.star_map"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "O Setor Proibido",
+            "en": "The Forbidden Sector"
+          },
+          "texto": {
+            "pt": "Além de todos os planetas fica o **Setor Proibido**, o centro do universo: uma galáxia de poeira com estrelas e mini sóis, e no meio o **Portão das Entidades**.\n\nSó **Arautos** veem o setor no mapa estelar e passam pelo portão; os outros são empurrados para longe. Escolha o setor no mapa e ligue o piloto automático: o salto no hiperespaço leva uns **35 segundos**.\n\nAtravesse o portão para chegar à **Dimensão das Entidades**: morros e vales sob um céu estrelado, com sete biomas, um por entidade (Campos da Fúria, Desfiladeiro da Cobiça, Ermo do Medo, Selva da Vontade, Bosque da Esperança, Vale da Compaixão, Jardim do Amor). As **sete entidades** passeiam gigantes, cada uma no seu bioma. Voe bem alto para voltar ao espaço.",
+            "en": "Beyond every planet lies the **Forbidden Sector**, the center of the universe: a dust galaxy with stars and mini suns and, in the middle, the **Gate of the Entities**.\n\nOnly **Heralds** see the sector on the star map and pass the gate; everyone else is pushed away. Pick the sector on the map and turn on the autopilot: the hyperspace jump takes about **35 seconds**.\n\nCross the gate to reach the **Entities' Dimension**: hills and valleys under a starry sky, with seven biomes, one per entity (Fields of Rage, Canyon of Greed, Wastes of Fear, Jungle of Will, Grove of Hope, Vale of Compassion, Garden of Love). The **seven entities** roam, gigantic, each in its own biome. Fly very high to return to space."
+          },
+          "teclas": [
+            "key.lanterna.star_map"
+          ],
+          "dica": {
+            "pt": "Chegue perto e ela olha para você, ruge e, perto demais, dá o bote (só um susto).",
+            "en": "Get close and it looks at you, roars and, too close, lunges (just a scare)."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Poderes ligados",
+            "en": "Powers on"
+          },
+          "texto": {
+            "pt": "Como o anel, os poderes do Arauto se ligam e desligam: {tecla:key.lanterna.arauto_ativar}.\n\nLigados, todo mundo vê:\n- o **contorno** em volta do corpo, na cor da entidade;\n- os **olhos acesos** na cor dela;\n- a **energia vazando**: riscos de luz que saem da pele e sobem ondulando.\n\nCom o anel ligado junto, você fica com o uniforme da Tropa e a energia da entidade por cima.\n\nDesligados, nada aparece e os poderes (X, C, V e T) não funcionam.",
+            "en": "Like the ring, a Herald's powers turn on and off: {tecla:key.lanterna.arauto_ativar}.\n\nWhen on, everyone sees:\n- the **outline** around your body, in the entity's colour;\n- your **eyes glowing** in its colour;\n- the **energy leaking**: streaks of light leaving your skin and rising in waves.\n\nWith the ring on as well, you keep the Corps uniform with the entity's energy on top.\n\nWhen off, nothing shows and the powers (X, C, V and T) do not work."
+          },
+          "teclas": [
+            "key.lanterna.arauto_ativar"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "As provas e os 100%",
+            "en": "The trials and 100%"
+          },
+          "texto": {
+            "pt": "O Arauto tira só parte do poder da entidade:\n- **pela confiança**: até **75%**;\n- **à força**: até **45%**.\n\nPara chegar a **100%**, vá à **Dimensão das Entidades** e chegue perto da sua entidade ({tecla:key.lanterna.arauto_sentir} mostra onde ela está). Ela fala com você e passa as provas:\n1. ir a **dois lugares** do bioma dela (o chat dá as coordenadas);\n2. voltar até ela e vencer o **chefe**, o eco da entidade.\n\nVencendo, o poder vai a 100% e a **Forma Verdadeira** fica liberada.",
+            "en": "A Herald draws only part of the entity's power:\n- **by trust**: up to **75%**;\n- **by force**: up to **45%**.\n\nTo reach **100%**, go to the **Entity Dimension** and get close to your entity ({tecla:key.lanterna.arauto_sentir} shows where it is). It speaks to you and sets the trials:\n1. reach **two places** in its biome (the chat gives the coordinates);\n2. come back to it and defeat the **boss**, the entity's echo.\n\nWin, and the power goes to 100% and the **True Form** is unlocked."
+          },
+          "teclas": [
+            "key.lanterna.arauto_sentir"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A Forma Verdadeira",
+            "en": "The True Form"
+          },
+          "texto": {
+            "pt": "Com 100%, {tecla:key.lanterna.arauto_verdadeira} transforma você na **própria entidade**, com pele, golpes e o corpo dela.\n\n- Dura **60 segundos** e espera **120 segundos** para usar de novo. Aperte de novo para desfazer antes.\n- Ganha **+40 de vida, +14 de dano e +14 de armadura**; cada golpe causa impacto em volta.\n- O corpo é o da criatura: a **hitbox** fica no peito dela, ela **colide** com paredes e o alcance cresce com o tamanho.\n- Tem **três poderes só dela** em {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} e {tecla:key.lanterna.arauto_forma}, tirados dos quadrinhos (a Possessão do Parallax, o Vômito de Sangue do Açougueiro, a Luz da Esperança de Adara...).\n\nA forma de energia continua existindo, com espera de só **15 segundos**.",
+            "en": "At 100%, {tecla:key.lanterna.arauto_verdadeira} turns you into **the entity itself**, with its skin, strikes and body.\n\n- It lasts **60 seconds** and has a **120 second** wait before you can use it again. Press it again to undo it sooner.\n- You gain **+40 health, +14 damage and +14 armour**; every strike hits around you.\n- The body is the creature's: the **hitbox** sits at its chest, it **collides** with walls and its reach grows with its size.\n- It has **three powers of its own** on {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} and {tecla:key.lanterna.arauto_forma}, taken from the comics (Parallax's Possession, the Butcher's Blood Vomit, Adara's Light of Hope...).\n\nThe energy form still exists, with a wait of only **15 seconds**."
+          },
+          "teclas": [
+            "key.lanterna.arauto_verdadeira"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A Forma Cósmica",
+            "en": "The Cosmic Form"
+          },
+          "texto": {
+            "pt": "No espaço, a entidade pode mostrar o tamanho que tem de verdade.\n\nAbra {tecla:key.lanterna.arauto_escolher} e ligue o botão **Forma Cósmica no espaço**, embaixo da barra de tamanho. Transformado no espaço, você cresce até ficar **maior que os planetas**:\n- **4 planetas de altura**: Íon, Parallax e Ofidiano, as mais antigas;\n- **3 planetas de altura**: as outras.\n\nAo entrar num planeta ou sair do espaço, volta sozinho ao tamanho da barra.\n\nPara o jogo não travar, o corpo que bate e leva golpe para de crescer num tamanho máximo, com o peito da criatura no meio.",
+            "en": "In space, the entity can show its true size.\n\nOpen {tecla:key.lanterna.arauto_escolher} and turn on **Cosmic Form in space**, below the size bar. Transformed in space, you grow until you are **bigger than the planets**:\n- **4 planets tall**: Ion, Parallax and Ophidian, the oldest;\n- **3 planets tall**: the others.\n\nWhen you enter a planet or leave space, you return to the bar's size on your own.\n\nSo the game does not freeze, the body that collides and takes hits stops growing at a maximum size, centred on the creature's chest."
+          },
+          "teclas": [
+            "key.lanterna.arauto_escolher"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Um sussurro",
+            "en": "A whisper"
+          },
+          "texto": {
+            "pt": "Dizem que há Arautos que deixaram de ser portadores.\n\nQue vestiram a forma da entidade tantas vezes que, um dia, algo dentro deles **se partiu**, e a entidade os chamou.\n\nE dizem também que, quando um desses cai pelas mãos de outro, a entidade não morre com ele. Ela se solta, **pequena e quase apagada**, e vaga pelo espaço esperando alguém que a acolha.",
+            "en": "They say some Heralds stopped being bearers.\n\nThat they wore the entity's form so many times that, one day, something inside them **broke**, and the entity called them.\n\nAnd they also say that when one of them falls at another's hands, the entity does not die with them. It tears loose, **small and nearly dark**, and drifts through space waiting for someone to take it in."
+          },
+          "dica": {
+            "pt": "Nada neste guia diz como. Descubra.",
+            "en": "Nothing in this guide says how. Find out."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Comandos",
+            "en": "Commands"
+          },
+          "texto": {
+            "pt": "**/lantern arauto** · mostra quem é Arauto de cada entidade.\n**/lantern arauto tamanho <vezes>** · muda o tamanho da sua forma (0,25 a 8).\n\nSó operadores:\n**/lantern arauto definir <jogador> <entidade> [confianca|forca]** · faz o jogador Arauto da entidade (se ela era de outro, passa para este).\n**/lantern arauto remover <jogador> <entidade>** · tira o vínculo; a entidade volta para a prisão.\n**/lantern arauto prender <entidade>** · prende a entidade de novo na Bateria.\n\nEntidades: verde, amarelo, vermelho, laranja, azul, indigo, violeta.",
+            "en": "**/lantern arauto** · shows who is the Herald of each entity.\n**/lantern arauto tamanho <times>** · changes your form size (0.25 to 8).\n\nOperators only:\n**/lantern arauto definir <player> <entity> [confianca|forca]** · makes the player the entity's Herald (if it belonged to someone else, it moves over).\n**/lantern arauto remover <player> <entity>** · removes the bond; the entity goes back to its prison.\n**/lantern arauto prender <entity>** · imprisons the entity in the Battery again.\n\nEntities: verde, amarelo, vermelho, laranja, azul, indigo, violeta."
+          }
+        }
+      ]
+    },
+    {
+      "id": "duvidas",
+      "icone": "anel:white",
+      "titulo": {
+        "pt": "Dúvidas Frequentes",
+        "en": "Frequent Questions"
+      },
+      "resumo": {
+        "pt": "O segundo anel, a saga, o hangar, o caixão das entidades e Ryut.",
+        "en": "The second ring, the saga, the hangar, the entities' coffin and Ryut."
+      },
+      "paginas": [
+        {
+          "titulo": {
+            "pt": "Dois anéis: como ter",
+            "en": "Two rings: how to get them"
+          },
+          "texto": {
+            "pt": "Hoje, a **única forma de usar dois anéis** é passar pelo **Anel Branco (Anel da Vida)**.\n\n1. Forje o Anel Branco (capítulo *O Anel Branco*).\n2. Na aba **Lanterna** ({tecla:key.lanterna.open_lantern}), botão **Emoções**: desperte os **sete aspectos** com a Insígnia de cada lendário.\n3. Ainda na Árvore das Emoções, use **Preparar Dois Anéis** (custa 20 Fragmentos Lendários).\n\nAí aparece o slot do **segundo anel**, ao lado do seu anel, na aba Lanterna. Depois que a saga do Necron começa, esse slot continua valendo mesmo sem o Anel da Vida.",
+            "en": "Right now, the **only way to wear two rings** is to go through the **White Ring (Ring of Life)**.\n\n1. Forge the White Ring (chapter *The White Ring*).\n2. In the **Lantern** tab ({tecla:key.lanterna.open_lantern}), **Emotions** button: awaken the **seven aspects** with each legend's Insignia.\n3. Still in the Tree of Emotions, use **Prepare Two Rings** (costs 20 Legendary Fragments).\n\nThen the **2nd ring** slot appears next to your ring in the Lantern tab. Once the Necron saga begins, that slot keeps working even without the Ring of Life."
+          },
+          "teclas": [
+            "key.lanterna.open_lantern"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Os poderes do segundo anel",
+            "en": "The second ring's powers"
+          },
+          "texto": {
+            "pt": "O anel do **dedo** guarda os ataques. O anel do **punho** (o segundo anel) **não ataca**: ele empresta os construtos de **defesa, cura e ajuda** da Tropa dele e tinge metade do seu traje.\n\nAbra a roda de construtos ({tecla:key.lanterna.construct_wheel}): os construtos do segundo anel ficam **numa aba própria** da roda. Escolha um e use como qualquer construto ({tecla:key.lanterna.construct_use}).\n\nCom os dois anéis, o **laser** sai das duas mãos, cada feixe na cor do seu anel. Contra os servos do Necron, só quem usa dois anéis ao mesmo tempo consegue feri-los.",
+            "en": "The **finger** ring keeps the attacks. The **wrist** ring (the 2nd ring) **does not attack**: it lends its Corps' **defense, healing and support** constructs and dyes half of your suit.\n\nOpen the construct wheel ({tecla:key.lanterna.construct_wheel}): the second ring's constructs are in **their own tab** of the wheel. Pick one and use it like any construct ({tecla:key.lanterna.construct_use}).\n\nWith both rings, the **laser** fires from both hands, each beam in its ring's color. Against the Necron's servants, only someone wearing two rings at once can hurt them."
+          },
+          "teclas": [
+            "key.lanterna.construct_wheel",
+            "key.lanterna.construct_use"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "Começar a saga do Necron",
+            "en": "Starting the Necron saga"
+          },
+          "texto": {
+            "pt": "Com o **Anel Branco** no dedo, a saga começa quando a **Vida é dominada**: os **sete aspectos no nível máximo (6)** na Árvore das Emoções (aba Lanterna, botão **Emoções**).\n\nCada aspecto é **despertado** com a Insígnia do lendário daquela Tropa e **fortalecido** com Fragmentos Lendários. A árvore mostra o nível de cada um e quantos fragmentos faltam.\n\nQuando o último chegar ao 6, aparece **\"A Vida responde a todas as emoções\"**. Pouco depois, o anel é chamado para Ryut (o piloto automático leva você) e a saga começa.",
+            "en": "With the **White Ring** on, the saga begins when **Life is mastered**: all **seven aspects at max level (6)** in the Tree of Emotions (Lantern tab, **Emotions** button).\n\nEach aspect is **awakened** with that Corps' legend Insignia and **strengthened** with Legendary Fragments. The tree shows each level and how many fragments are missing.\n\nWhen the last one reaches 6, **\"Life answers every emotion\"** appears. Soon after, the ring is called to Ryut (the autopilot takes you) and the saga begins."
+          },
+          "teclas": [
+            "key.lanterna.open_lantern"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "A tecla do hangar (nave pirata)",
+            "en": "The hangar key (pirate ship)"
+          },
+          "texto": {
+            "pt": "A **Capitânia Pirata** tem um hangar. **Pilotando** essa nave, aperte {tecla:key.lanterna.nave_hangar} para **abrir** o hangar e de novo para **fechar**.\n\nA tecla só funciona para quem está no assento do piloto e só na Capitânia (as outras naves usam a porta normal, com B).",
+            "en": "The **Pirate Flagship** has a hangar. While **piloting** that ship, press {tecla:key.lanterna.nave_hangar} to **open** the hangar and again to **close** it.\n\nThe key only works for whoever is in the pilot's seat and only on the Flagship (other ships use the normal door, with B)."
+          },
+          "teclas": [
+            "key.lanterna.nave_hangar"
+          ]
+        },
+        {
+          "titulo": {
+            "pt": "O caixão das entidades (Adara e as outras)",
+            "en": "The entities' coffin (Adara and the others)"
+          },
+          "texto": {
+            "pt": "Dentro de cada Bateria Central, na Fonte, a entidade da Tropa (Íon, Parallax, Açougueiro, Ofidiano, **Adara**, Prosélito, Predador) está **presa num caixão gigante**. Ele **não abre**: é uma prisão, e o selo é para continuar fechado.\n\nO que dá para fazer:\n- **clique direito nas correntes** para ouvir a entidade;\n- reforçar o **selo** com o **laser** do anel daquela Tropa (dá Essência). Com dois anéis, o laser enfraquece o selo, e depois de 3 avisos a Bateria te expulsa por 10 minutos.\n\nAs entidades só saem dali numa **próxima saga**.",
+            "en": "Inside each Central Battery, in the Source, the Corps' entity (Ion, Parallax, the Butcher, Ophidian, **Adara**, the Proselyte, the Predator) is **locked in a giant coffin**. It **does not open**: it is a prison, and the seal is meant to stay shut.\n\nWhat you can do:\n- **right-click the chains** to hear the entity;\n- reinforce the **seal** with that Corps' ring **laser** (gives Essence). With two rings, the laser weakens the seal, and after 3 warnings the Battery throws you out for 10 minutes.\n\nThe entities only come out in a **future saga**."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Os Guardiões em Ryut",
+            "en": "The Guardians on Ryut"
+          },
+          "texto": {
+            "pt": "**Ryut não tem Guardião.** Em Ryut, quem fala pelos Guardiões é o **Coletor**, o líder dos Silentes, perto da base do planeta. As missões que pedem \"fale com o Guardião em Ryut\" se completam falando com ele (o marcador da missão aponta para ele).\n\nSe Ryut já se partiu no seu mundo (a saga do Necron de outro jogador), quem ainda tem missão lá continua podendo pousar.",
+            "en": "**Ryut has no Guardian.** On Ryut, the one who speaks for the Guardians is the **Collector**, leader of the Silent, near the planet's base. Missions that ask you to \"talk to the Guardian on Ryut\" are completed by talking to him (the mission marker points to him).\n\nIf Ryut has already split in your world (another player's Necron saga), anyone who still has a mission there can still land."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Esconder as missões da tela",
+            "en": "Hiding missions from the screen"
+          },
+          "texto": {
+            "pt": "Quer jogar sem o painel e o marcador da missão na tela? Aperte {tecla:key.lanterna.esconder_missoes} (ou o botão **Esconder da tela** no diário, {tecla:key.lanterna.journal}). As missões continuam no diário e continuam contando; aperte de novo para mostrar.\n\nA escolha fica guardada para você, neste computador.",
+            "en": "Want to play without the mission panel and marker on screen? Press {tecla:key.lanterna.esconder_missoes} (or the **Hide from screen** button in the journal, {tecla:key.lanterna.journal}). Missions stay in the journal and keep counting; press again to show them.\n\nThe choice is saved for you, on this computer."
+          },
+          "teclas": [
+            "key.lanterna.esconder_missoes",
+            "key.lanterna.journal"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "anel",
-   "icone": "bateria:green",
-   "titulo": {
-    "pt": "O Anel e a Bateria",
-    "en": "The Ring and the Battery"
-   },
-   "resumo": {
-    "pt": "Ligar, carga, recarga, Juramento e o que acontece ao morrer.",
-    "en": "Power, charge, recharge, the Oath and what happens on death."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Ligar e cuidar da carga",
-      "en": "Power and charge"
-     },
-     "texto": {
-      "pt": "Com o anel no dedo, {tecla:key.lanterna.toggle_power} liga e desliga o poder. Ligado, ele dá **armadura igual à netherite**, mantém a **fome cheia**, deixa **respirar no espaço e debaixo d'água** e libera voo e construtos.\n\nTudo gasta **carga** (a barra no canto da tela). Sem carga, o anel apaga.\n\nA aba **Lanterna** ({tecla:key.lanterna.open_lantern}) mostra o anel, a bateria e as suas estatísticas.",
-      "en": "With the ring on, {tecla:key.lanterna.toggle_power} turns the power on and off. Powered, it gives **netherite-level armor**, keeps **hunger full**, lets you **breathe in space and underwater** and unlocks flight and constructs.\n\nEverything spends **charge** (the bar in the corner). Out of charge, the ring goes dark.\n\nThe **Lantern** tab ({tecla:key.lanterna.open_lantern}) shows the ring, the battery and your stats."
-     },
-     "teclas": [
-      "key.lanterna.toggle_power",
-      "key.lanterna.open_lantern",
-      "key.lanterna.pocket_recharge"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Recarregar",
-      "en": "Recharging"
-     },
-     "texto": {
-      "pt": "Coloque a **bateria da sua Tropa** no espaço da aba Lanterna e aperte {tecla:key.lanterna.pocket_recharge}.\n\nTambém recarrega: clicar com o anel numa **bateria no chão**, a **Estação de Recarga** dentro da nave ou a **Bateria Central** do seu planeta.\n\nA bateria **só recarrega anéis da mesma Tropa**. As receitas de cada uma estão no capítulo **Receitas**.",
-      "en": "Put your **Corps' battery** in the Lantern tab slot and press {tecla:key.lanterna.pocket_recharge}.\n\nAlso recharges: clicking a **placed battery** with the ring, the **Recharge Station** inside your ship, or your planet's **Central Battery**.\n\nA battery **only recharges rings of the same Corps**. Each recipe is in the **Recipes** chapter."
-     },
-     "receitas": [
-      "lanterna:bateria_green",
-      "lanterna:bateria_cinzelada"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "O Juramento",
-      "en": "The Oath"
-     },
-     "texto": {
-      "pt": "A primeira missão de todo anel: vá até a **Bateria Central** da sua Tropa e clique nela com o anel.\n\nRecite os versos (cada palavra acende quando é reconhecida), aperte **TAB** para digitar, ou segure **Espaço** se não tiver microfone.\n\nO Juramento abre a linha de missões do seu planeta.",
-      "en": "Every ring's first mission: go to your Corps' **Central Battery** and click it with the ring.\n\nRecite the verses (each word lights up when recognized), press **TAB** to type, or hold **Space** if you have no microphone.\n\nThe Oath opens your planet's mission line."
-     },
-     "itens": [
-      "lanterna:bateria_central_verde",
-      "lanterna:bateria_central_amarelo",
-      "lanterna:bateria_central_vermelho"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Se você cair",
-      "en": "If you fall"
-     },
-     "texto": {
-      "pt": "Ao morrer, a bateria fica no lugar e o chat mostra as coordenadas.\n\nCom **50% de carga ou mais**, o anel volta sozinho para a sua mão gastando 25%. Com menos, ele fica no chão junto com a bateria: volte para buscar.\n\nO **Anel Branco** sempre volta.",
-      "en": "When you die, the battery stays where it was and chat shows the coordinates.\n\nWith **50% charge or more**, the ring returns to your hand spending 25%. With less, it stays on the ground with the battery: go back for it.\n\nThe **White Ring** always returns."
-     },
-     "dica": {
-      "pt": "Antes de uma luta grande, encha a carga. Anel cheio volta para você mesmo se a luta der errado.",
-      "en": "Before a big fight, top up your charge. A full ring comes back to you even if the fight goes wrong."
-     }
-    }
-   ]
-  },
-  {
-   "id": "voo",
-   "icone": "minecraft:feather",
-   "titulo": {
-    "pt": "Voo, Espaço e Planetas",
-    "en": "Flight, Space and Planets"
-   },
-   "resumo": {
-    "pt": "Voar, sair da Terra, o mapa estelar e os perigos do espaço.",
-    "en": "Flying, leaving Earth, the star map and space hazards."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Voar",
-      "en": "Flying"
-     },
-     "texto": {
-      "pt": "Com o anel ligado, {tecla:key.lanterna.toggle_flight} liga o voo; **Shift** pousa. **Ctrl** acelera.\n\nNo espaço e nos planetas existe a **hiperpropulsão**, muito rápida, que freia sozinha perto de perigos. No espaço ela vai de **1.800 blocos/s** (nível 1) a **3.000** (nível 75); o anel Preto chega a **4.000** e o Branco a **4.500**.\n\nDebaixo d'água o anel também voa (e você respira), mas a água freia um pouco.",
-      "en": "With the ring powered, {tecla:key.lanterna.toggle_flight} toggles flight; **Shift** lands. **Ctrl** boosts.\n\nIn space and on planets there's **hyperpropulsion**, very fast, which brakes by itself near hazards. In space it goes from **1,800 blocks/s** (level 1) to **3,000** (level 75); the Black ring reaches **4,000** and the White **4,500**.\n\nUnderwater the ring also flies (and you breathe), but water slows you a little."
-     },
-     "teclas": [
-      "key.lanterna.toggle_flight",
-      "key.lanterna.camera",
-      "key.lanterna.ombro",
-      "key.lanterna.travar_mira"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Para o espaço",
-      "en": "Into space"
-     },
-     "texto": {
-      "pt": "Voe bem alto para sair da Terra. No espaço **não há ar**: só o anel deixa você respirar, gastando carga.\n\n{tecla:key.lanterna.star_map} abre o **mapa estelar**: escolha um planeta e o anel te leva. Ou peça no chat: \"anel, me leve para Zamaron\".\n\nCada planeta das Tropas tem uma **cidade** com o marco do povo no centro, o **quartel** com a Bateria Central e, na borda, a **arena** do chefe.",
-      "en": "Fly very high to leave Earth. In space there's **no air**: only the ring lets you breathe, spending charge.\n\n{tecla:key.lanterna.star_map} opens the **star map**: pick a planet and the ring takes you. Or ask in chat: \"ring, take me to Zamaron\".\n\nEach Corps planet has a **city** with its people's landmark in the center, the **barracks** with the Central Battery and, at the edge, the boss **arena**."
-     },
-     "teclas": [
-      "key.lanterna.star_map",
-      "key.lanterna.portal"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Perigos",
-      "en": "Hazards"
-     },
-     "texto": {
-      "pt": "**Sóis** puxam forte e queimam de perto; entrar num é morte.\n\n**Buracos negros** puxam cada vez mais forte; passar do horizonte mata.\n\n**Piratas** atacam em naves e a pé. Os **cargueiros mercadores** são pacíficos: clique na nave para entrar e negociar lá dentro.\n\nO painel do espaço sempre mostra o perigo mais perto.",
-      "en": "**Suns** pull hard and burn up close; entering one is death.\n\n**Black holes** pull harder and harder; crossing the horizon kills.\n\n**Pirates** attack in ships and on foot. **Merchant freighters** are peaceful: click the ship to board and trade inside.\n\nThe space panel always shows the nearest hazard."
-     },
-     "itens": [
-      "lanterna:blaster_pirata",
-      "lanterna:nave_pirata",
-      "lanterna:nave_cargueiro"
-     ],
-     "dica": {
-      "pt": "A Porta Estelar ({tecla:key.lanterna.portal}) libera no nível 32 com afinidade Confiável e leva você a planetas já visitados.",
-      "en": "The Star Gate ({tecla:key.lanterna.portal}) unlocks at level 32 with Trusted affinity and takes you to planets you've visited."
-     }
-    }
-   ]
-  },
-  {
-   "id": "construtos",
-   "icone": "lanterna:essencia_poder",
-   "titulo": {
-    "pt": "Construtos",
-    "en": "Constructs"
-   },
-   "resumo": {
-    "pt": "A roda, os atalhos, a Oficina e a Árvore da Luz.",
-    "en": "The wheel, shortcuts, the Workshop and the Tree of Light."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "A roda de construtos",
-      "en": "The construct wheel"
-     },
-     "texto": {
-      "pt": "Segure {tecla:key.lanterna.construct_wheel} para abrir a roda, escolha um construto e use com {tecla:key.lanterna.construct_use}.\n\nNa roda, passe o mouse num construto e aperte **1 a 4** para gravar nos atalhos **Alt+1 a Alt+4**.\n\nO anel interno tem os construtos de todos; o externo, os **da sua Tropa**.\n\n**Defesa**: com a mão vazia, **segure o botão direito** para levantar o escudo do anel. Cada golpe gasta carga em vez de vida; soltou, ele some. Os arremessáveis são **teleguiados**, e jaulas e correntes pegam quem estiver perto da mira (a corrente puxa e derruba quem voa).",
-      "en": "Hold {tecla:key.lanterna.construct_wheel} to open the wheel, pick a construct and use it with {tecla:key.lanterna.construct_use}.\n\nIn the wheel, hover a construct and press **1 to 4** to save it to **Alt+1 to Alt+4**.\n\nThe inner ring has everyone's constructs; the outer ring, **your Corps'**.\n\n**Guard**: with an empty hand, **hold right click** to raise the ring's shield. Every hit drains charge instead of health; let go and it fades. Thrown constructs are **homing**, and cages and chains grab whoever is near your aim (chains pull targets in and knock flyers out of the air)."
-     },
-     "teclas": [
-      "key.lanterna.construct_wheel",
-      "key.lanterna.construct_use",
-      "key.lanterna.preset_1",
-      "key.lanterna.oficina"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Afinidade",
-      "en": "Affinity"
-     },
-     "texto": {
-      "pt": "Afinidade é o quanto o anel **aceita você**: Desconfiado, Tolerante, Aceito, Confiável, Vinculado e Uno com o anel.\n\nEla cresce com o tempo de anel ligado, usando construtos e fazendo missões. Mais afinidade libera **construtos melhores**, mais cura e soco mais forte.",
-      "en": "Affinity is how much the ring **accepts you**: Distrustful, Tolerant, Accepted, Trusted, Bonded and One with the ring.\n\nIt grows with time powered on, using constructs and doing missions. More affinity unlocks **better constructs**, more healing and stronger punches."
-     },
-     "dica": {
-      "pt": "Com afinidade Vinculado e nível 20, começa o Chamado da Fonte, que abre a Árvore da Luz.",
-      "en": "With Bonded affinity and level 20, the Calling of the Source begins, which opens the Tree of Light."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Oficina e Árvore da Luz",
-      "en": "Workshop and Tree of Light"
-     },
-     "texto": {
-      "pt": "**Oficina** ({tecla:key.lanterna.oficina}): desenhe o seu próprio construto, cubinho por cubinho, e escolha o comportamento: arma, escudo, disparo, queda do céu, veículo ou estrutura.\n\n**Árvore da Luz** ({tecla:key.lanterna.arvore}): três ramos por Tropa (Ataque, Proteção e Domínio). Os nós custam **Essência da Fonte** e liberam **10 construtos novos** por Tropa e bônus passivos.",
-      "en": "**Workshop** ({tecla:key.lanterna.oficina}): design your own construct, cube by cube, and choose its behavior: weapon, shield, shot, sky drop, vehicle or structure.\n\n**Tree of Light** ({tecla:key.lanterna.arvore}): three branches per Corps (Attack, Protection and Dominion). Nodes cost **Source Essence** and unlock **10 new constructs** per Corps plus passive bonuses."
-     },
-     "teclas": [
-      "key.lanterna.oficina",
-      "key.lanterna.arvore"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "tropas",
-   "icone": "anel:violet",
-   "titulo": {
-    "pt": "As Nove Tropas",
-    "en": "The Nine Corps"
-   },
-   "resumo": {
-    "pt": "Emoções, planetas, alianças e inimizades.",
-    "en": "Emotions, planets, alliances and rivalries."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Emoções e planetas",
-      "en": "Emotions and planets"
-     },
-     "texto": {
-      "pt": "**Verde** · vontade · Oa\n**Amarela** · medo · Korugar\n**Vermelha** · fúria · Ysmault\n**Laranja** · avareza · Okaara\n**Azul** · esperança · Odym\n**Índigo** · compaixão · Nok\n**Violeta** · amor · Zamaron\n**Negra** · morte · Ryut\n**Branca** · vida · Gênese (escondido)",
-      "en": "**Green** · will · Oa\n**Yellow** · fear · Korugar\n**Red** · rage · Ysmault\n**Orange** · avarice · Okaara\n**Blue** · hope · Odym\n**Indigo** · compassion · Nok\n**Violet** · love · Zamaron\n**Black** · death · Ryut\n**White** · life · Genesis (hidden)"
-     },
-     "itens": [
-      "lanterna:jade_estelar",
-      "lanterna:fragmento_de_pavor",
-      "lanterna:ira_bruta",
-      "lanterna:ambar_da_posse",
-      "lanterna:perola_do_amanha",
-      "lanterna:lagrima_indigo",
-      "lanterna:cristal_devoto",
-      "lanterna:obsidiana_do_fim"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Amigos e inimigos",
-      "en": "Friends and foes"
-     },
-     "texto": {
-      "pt": "Os povos tomam o lado da Tropa do seu planeta. A **Verde** é inimiga da Amarela, Vermelha, Laranja e Negra; a **Laranja** e a **Negra** são inimigas de quase todos.\n\nLanternas de Tropas inimigas **atacam você**, e ninguém de um povo inimigo troca com você até ganhar o **respeito** dele.\n\nPara trocar com um morador: **Shift + clique direito**. Respeito sobe com missões, favores, trocas e elogios.",
-      "en": "Peoples side with their planet's Corps. **Green** is enemy of Yellow, Red, Orange and Black; **Orange** and **Black** are enemies of almost everyone.\n\nEnemy Corps Lanterns **attack you**, and no one from an enemy people trades with you until you earn their **respect**.\n\nTo trade with a resident: **Shift + right click**. Respect grows with missions, favors, trades and compliments."
-     }
-    }
-   ]
-  },
-  {
-   "id": "missoes",
-   "icone": "minecraft:writable_book",
-   "titulo": {
-    "pt": "Missões, Nível e Contratos",
-    "en": "Missions, Levels and Contracts"
-   },
-   "resumo": {
-    "pt": "Diário, XP, postos, naves de presente e contratos.",
-    "en": "Journal, XP, ranks, gift ships and contracts."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "O diário",
-      "en": "The journal"
-     },
-     "texto": {
-      "pt": "{tecla:key.lanterna.journal} abre o diário com as suas missões. A linha principal começa no planeta da sua Tropa; depois, fale com o **Guardião** ou o líder de qualquer planeta.\n\nA missão acompanhada aparece no canto da tela com a **distância e a direção** do alvo.",
-      "en": "{tecla:key.lanterna.journal} opens the journal with your missions. The main line starts on your Corps' planet; after that, talk to the **Guardian** or the leader of any planet.\n\nThe tracked mission shows in the corner with the target's **distance and direction**."
-     },
-     "teclas": [
-      "key.lanterna.journal",
-      "key.lanterna.perfil",
-      "key.lanterna.tecnicas",
-      "key.lanterna.comunicador"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Nível e postos",
-      "en": "Levels and ranks"
-     },
-     "texto": {
-      "pt": "XP vem de piratas, capitães, Lanternas inimigos, chefes, Ecos, naves destruídas, missões, contratos e da **primeira visita** a cada planeta. O nível vai até **250** (do 150 ao 250 é a saga do Necron, e cada nível custa bem mais).\n\n**Nível 10:** Patrulheiro + nave Lanceira\n**Nível 20:** Oficial + nave Patrulha\n**Nível 30:** Veterano · **40:** Guarda de Honra\n\nA cada 5 níveis você ganha mais um coração, e a defesa sobe até cortar 60% do dano.",
-      "en": "XP comes from pirates, captains, enemy Lanterns, bosses, Echoes, destroyed ships, missions, contracts and your **first visit** to each planet. Level caps at **250** (150 to 250 is the Necron saga, and each level costs much more).\n\n**Level 10:** Patroller + Lancer ship\n**Level 20:** Officer + Patrol ship\n**Level 30:** Veteran · **40:** Honor Guard\n\nEvery 5 levels you gain a heart, and defense grows up to 60% damage reduction."
-     },
-     "itens": [
-      "lanterna:insignia_recruta",
-      "lanterna:insignia_patrulheiro",
-      "lanterna:insignia_oficial",
-      "lanterna:insignia_veterano",
-      "lanterna:insignia_guarda_honra"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Contratos",
-      "en": "Contracts"
-     },
-     "texto": {
-      "pt": "Pegue contratos no **Quadro de Contratos** do quartel ou no console da sua nave. Saem **4 novos por dia**, até **3 ativos**: caçar piratas, derrubar capitães, escoltar, entregar...\n\nContratos pagam XP, Méritos e itens.",
-      "en": "Take contracts at the barracks' **Contract Board** or your ship's console. **4 new ones a day**, up to **3 active**: hunt pirates, take down captains, escort, deliver...\n\nContracts pay XP, Merits and items."
-     },
-     "receitas": [
-      "lanterna:quadro_contratos"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "chefes",
-   "icone": "lanterna:coracao_de_vorgath",
-   "titulo": {
-    "pt": "Chefes e a Forja",
-    "en": "Bosses and the Forge"
-   },
-   "resumo": {
-    "pt": "Arenas, os poderes dos chefes e como forjar anéis.",
-    "en": "Arenas, boss powers and forging rings."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "O Altar do Desafio",
-      "en": "The Challenge Altar"
-     },
-     "texto": {
-      "pt": "Cada planeta tem um **chefe** na arena (com muro em volta), chamado no **Altar do Desafio**. Vencer dá **2 drops**: um para **forjar o anel** daquele planeta e outro para o **Altar da Vida**.\n\nDepois, o mesmo altar chama o **Chefe da Tropa**: agachado (Shift + usar), com 8 minérios do planeta e nível do planeta + 5.",
-      "en": "Each planet has a **boss** in its (walled) arena, summoned at the **Challenge Altar**. Winning gives **2 drops**: one to **forge that planet's ring** and one for the **Altar of Life**.\n\nThen the same altar summons the **Corps Boss**: crouching (Shift + use), with 8 planet ores and planet level + 5."
-     },
-     "itens": [
-      "lanterna:altar_desafio",
-      "lanterna:nucleo_de_vontade",
-      "lanterna:lagrima_de_aurora",
-      "lanterna:coroa_de_pavor",
-      "lanterna:coracao_de_vorgath",
-      "lanterna:nucleo_do_fim"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Os poderes dos chefes",
-      "en": "Boss powers"
-     },
-     "texto": {
-      "pt": "Os chefes não ficam parados apanhando. A cada poucos segundos, com um **brilho e um som de aviso**, usam um de três poderes:\n\n**Silêncio** · o anel fica abafado: sem construtos por alguns segundos.\n**Prisão** · correntes de luz te prendem no lugar, sem voo.\n**Queda** · o voo apaga e você cai; volta sozinho depois.\n\nQuando vir o aviso, **afaste-se** ou **pouse** antes: cair de alto é o que mais mata.",
-      "en": "Bosses don't just stand there. Every few seconds, with a **glow and a warning sound**, they use one of three powers:\n\n**Silence** · your ring is smothered: no constructs for a few seconds.\n**Prison** · chains of light hold you in place, no flight.\n**Fall** · your flight goes out and you drop; it comes back after.\n\nWhen you see the warning, **back off** or **land** first: falling from high up is the real killer."
-     },
-     "dica": {
-      "pt": "Morrow, em Odym, só sente dano com os 5 faróis acesos: reacenda cada um com uma Pérola do Amanhã.",
-      "en": "Morrow, on Odym, only takes damage with all 5 beacons lit: relight each one with a Pearl of Tomorrow."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "A Forja do Espectro",
-      "en": "The Spectrum Forge"
-     },
-     "texto": {
-      "pt": "Na **Forja do Espectro** de cada planeta: use o **Anel Vazio**, o drop do chefe e **4 minérios** do planeta, e cumpra o ritual da emoção perto da forja por 10 segundos.\n\nNível mínimo: Odym 5 · Oa 8 · Okaara 12 · Ysmault 16 · Zamaron 20 · Korugar 25 · Nok 30 · Ryut 32.\n\nO Anel Vazio sai na bancada:",
-      "en": "At each planet's **Spectrum Forge**: use the **Empty Ring**, the boss drop and **4 planet ores**, and complete the emotion ritual near the forge for 10 seconds.\n\nMinimum level: Odym 5 · Oa 8 · Okaara 12 · Ysmault 16 · Zamaron 20 · Korugar 25 · Nok 30 · Ryut 32.\n\nThe Empty Ring is crafted:"
-     },
-     "itens": [
-      "lanterna:forja_espectral",
-      "lanterna:merito"
-     ],
-     "receitas": [
-      "lanterna:anel_vazio"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "lendarios",
-   "icone": "lanterna:fragmento_lendario",
-   "titulo": {
-    "pt": "Os Lendários",
-    "en": "The Legendaries"
-   },
-   "resumo": {
-    "pt": "Oito Lanternas lendários, nível 60, só a partir do 50.",
-    "en": "Eight legendary Lanterns, level 60, only from level 50."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Nos confins",
-      "en": "At the edge"
-     },
-     "texto": {
-      "pt": "Os **8 Lanternas lendários** vivem em planetas fixos a **50 mil blocos** do centro (veja no mapa estelar).\n\nEles lutam sempre no **nível 60**, usam muitos construtos (martelos, rajadas de punhos, chuva de disparos, prisões) e ficam mais fortes com mais jogadores.\n\n**De Tropa inimiga:** luta de verdade; dá **Insígnia** e **Fragmentos Lendários**.\n**Da sua Tropa ou aliada:** clique para um **duelo de treino**.",
-      "en": "The **8 legendary Lanterns** live on fixed planets **50 thousand blocks** from the center (see the star map).\n\nThey always fight at **level 60**, use many constructs (hammers, fist volleys, bolt rain, prisons) and grow stronger with more players.\n\n**Enemy Corps:** a real fight; drops an **Insignia** and **Legendary Fragments**.\n**Your Corps or ally:** click for a **training duel**."
-     },
-     "itens": [
-      "lanterna:fragmento_lendario",
-      "lanterna:insignia_hal_jordan",
-      "lanterna:insignia_sinestro",
-      "lanterna:insignia_atrocitus",
-      "lanterna:insignia_mao_negra"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Ainda não é a hora",
-      "en": "Not yet"
-     },
-     "texto": {
-      "pt": "Abaixo do **nível 50**, os lendários não lutam com você:\n\n· Se ele for de **Tropa inimiga**, derruba você num golpe e te **arremessa para fora do planeta**, com pouca vida. Não é morte de verdade, mas vai doer.\n· Se for **aliado**, ele só diz que ainda não é hora de treinar.\n\nSuba de nível, forje anéis e volte preparado.",
-      "en": "Below **level 50**, legendaries won't fight you:\n\n· If he's from an **enemy Corps**, he knocks you down in one blow and **hurls you off the planet** with low health. Not a real death, but it hurts.\n· If he's an **ally**, he just says it's not time to train yet.\n\nLevel up, forge rings and come back ready."
-     },
-     "dica": {
-      "pt": "Leve carga cheia: ser arremessado no espaço sem carga é a pior parte.",
-      "en": "Bring a full charge: being thrown into space without charge is the worst part."
-     }
-    }
-   ]
-  },
-  {
-   "id": "receitas",
-   "icone": "minecraft:crafting_table",
-   "titulo": {
-    "pt": "Receitas",
-    "en": "Recipes"
-   },
-   "resumo": {
-    "pt": "Todas as receitas de bancada do mod.",
-    "en": "Every crafting recipe in the mod."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Baterias das Tropas",
-      "en": "Corps batteries"
-     },
-     "texto": {
-      "pt": "Cada bateria só recarrega anéis da sua Tropa. A Índigo não tem bateria: ela usa o **Cajado da Compaixão**.",
-      "en": "Each battery only recharges its own Corps' rings. Indigo has no battery: it uses the **Compassion Staff**."
-     },
-     "receitas": [
-      "lanterna:bateria_green",
-      "lanterna:bateria_yellow",
-      "lanterna:bateria_red",
-      "lanterna:bateria_orange",
-      "lanterna:bateria_blue",
-      "lanterna:bateria_violet",
-      "lanterna:bateria_black",
-      "lanterna:cajado_compaixao"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Anel e rituais",
-      "en": "Ring and rituals"
-     },
-     "texto": {
-      "pt": "O **Anel Vazio** é a base de todo anel forjado. A **Bateria Cinzelada** é usada no Ritual da Bateria: de noite e a céu aberto. **Fragmentos Estelares** vêm das estrelas que caem à noite (quebre a Rocha Estelar com picareta de ferro).",
-      "en": "The **Empty Ring** is the base of every forged ring. The **Chiseled Battery** is used in the Battery Ritual: at night, under open sky. **Star Fragments** come from stars that fall at night (break the Star Rock with an iron pickaxe)."
-     },
-     "itens": [
-      "lanterna:fragmento_estelar",
-      "lanterna:rocha_estelar",
-      "lanterna:merito"
-     ],
-     "receitas": [
-      "lanterna:anel_vazio",
-      "lanterna:bateria_cinzelada"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Naves",
-      "en": "Ships"
-     },
-     "texto": {
-      "pt": "**Fragmentos de Casco** saem de naves destruídas. Com eles você monta o núcleo, o cargueiro e as peças para mobiliar a sua nave.",
-      "en": "**Hull Fragments** drop from destroyed ships. With them you build the core, the freighter and the parts to furnish your ship."
-     },
-     "itens": [
-      "lanterna:fragmento_casco",
-      "lanterna:chave_nave"
-     ],
-     "receitas": [
-      "lanterna:nucleo_propulsor",
-      "lanterna:nave_cargueiro",
-      "lanterna:nave_console",
-      "lanterna:nave_recarga",
-      "lanterna:nave_placa",
-      "lanterna:nave_porta"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Guilda e energia",
-      "en": "Guild and energy"
-     },
-     "texto": {
-      "pt": "A **Bandeira da Guilda** finca a posse de um planeta gerado sem dono. As máquinas de energia transformam emoção em FE para a **Mineradora Planetária**.",
-      "en": "The **Guild Banner** claims an unowned generated planet. The energy machines turn emotion into FE for the **Planetary Miner**."
-     },
-     "receitas": [
-      "lanterna:bandeira_guilda",
-      "lanterna:energia/gerador_emocional",
-      "lanterna:energia/refinaria_emocional",
-      "lanterna:energia/conversor_luz",
-      "lanterna:energia/mineradora_planetaria"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "naves",
-   "icone": "lanterna:nave_lanceira",
-   "titulo": {
-    "pt": "Naves e Comércio",
-    "en": "Ships and Trade"
-   },
-   "resumo": {
-    "pt": "Pilotar, o hangar e os mercadores do espaço.",
-    "en": "Piloting, the hangar and space merchants."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Pilotar",
-      "en": "Piloting"
-     },
-     "texto": {
-      "pt": "Naves chegam com os postos (Lanceira no 10, Patrulha no 20), no **Estaleiro** do hangar, ou tomando uma nave sem dono (monte nela).\n\n**W A S D** e mouse · **Espaço** sobe · {tecla:key.lanterna.nave_descer} desce · **Ctrl** turbo · **X** atira · {tecla:key.lanterna.nave_porta} abre a porta.\n\n**Shift + clique** entra no interior. A **Chave da Nave** chama a nave até você.",
-      "en": "Ships come with ranks (Lancer at 10, Patrol at 20), from the hangar's **Shipyard**, or by taking an unowned ship (mount it).\n\n**W A S D** and mouse · **Space** up · {tecla:key.lanterna.nave_descer} down · **Ctrl** boost · **X** fires · {tecla:key.lanterna.nave_porta} opens the door.\n\n**Shift + click** enters the interior. The **Ship Key** calls the ship to you."
-     },
-     "teclas": [
-      "key.lanterna.nave_descer",
-      "key.lanterna.nave_porta",
-      "key.lanterna.nave_hangar"
-     ],
-     "itens": [
-      "lanterna:nave_lanceira",
-      "lanterna:nave_patrulha",
-      "lanterna:chave_nave"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Mercadores",
-      "en": "Merchants"
-     },
-     "texto": {
-      "pt": "No espaço passam **cargueiros mercadores**. Clique na nave para entrar: o mercador espera no porão e negocia com **Shift + clique direito**. Enquanto alguém está a bordo, o cargueiro espera até 10 minutos.",
-      "en": "**Merchant freighters** pass through space. Click the ship to board: the merchant waits in the hold and trades with **Shift + right click**. While someone's aboard, the freighter waits up to 10 minutes."
-     },
-     "dica": {
-      "pt": "Guarde Méritos: eles são a moeda dos Veltari e servem para o Anel Vazio.",
-      "en": "Save Merits: they're the Veltari currency and go into the Empty Ring."
-     }
-    }
-   ]
-  },
-  {
-   "id": "branco",
-   "icone": "anel:white",
-   "titulo": {
-    "pt": "O Anel Branco",
-    "en": "The White Ring"
-   },
-   "resumo": {
-    "pt": "Sete anéis, sete drops, Gênese e o poder da vida.",
-    "en": "Seven rings, seven drops, Genesis and the power of life."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "A fusão",
-      "en": "The fusion"
-     },
-     "texto": {
-      "pt": "Junte os **sete anéis forjados** e os **sete drops dos chefes**. Qualquer Guardião ou líder de planeta diz o que falta.\n\nCom tudo, **Gênese** aparece no mapa: lá fica o **Altar da Vida**, onde os sete se fundem no Anel Branco, e a rachadura do **Nulo**, o chefe final da linha principal.\n\nA **afinidade dos sete anéis é somada** e passa para o Anel Branco, que tem **todos os construtos de todas as Tropas** (menos os da Morte), já liberados, e o dom **Purificar**: aponte o anel para um jogador corrompido e a luz branca o devolve ao normal (recarga de 10 minutos).\n\nO **Nulo** é gigante e tem **cinco fases**: copia os chefes, puxa quem voa, fecha a rachadura, come a luz dos anéis e, no fim, ataca sem parar. Só o Anel Branco o fere.",
-      "en": "Gather the **seven forged rings** and the **seven boss drops**. Any Guardian or planet leader tells you what's missing.\n\nWith everything, **Genesis** appears on the map: there's the **Altar of Life**, where the seven fuse into the White Ring, and the rift of the **Void**, the main line's final boss.\n\nThe **affinity of the seven rings is added up** and carried into the White Ring, which has **every construct of every Corps** (except Death's), already unlocked, and the **Purify** gift: point the ring at a corrupted player and the white light returns them to normal (10-minute cooldown).\n\nThe **Null** is a giant with **five phases**: it copies the bosses, pulls down flyers, closes the rift, devours the rings' light and, at the end, attacks nonstop. Only the White Ring can hurt it."
-     },
-     "itens": [
-      "lanterna:altar_vida",
-      "lanterna:rachadura_nulo",
-      "lanterna:terra_branca"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Todas as luzes",
-      "en": "Every light"
-     },
-     "texto": {
-      "pt": "O Anel Branco faz **os construtos de todas as Tropas**, menos os da Tropa da Morte, inclusive os da Árvore da Luz, sem comprar os nós.\n\nNa roda ({tecla:key.lanterna.construct_wheel}), cada Tropa é uma **página**: a rodinha do mouse ou as setas trocam.\n\nE ele **sempre volta** para você.",
-      "en": "The White Ring makes **every Corps' constructs** except the Death Corps', including Tree of Light ones, without buying the nodes.\n\nIn the wheel ({tecla:key.lanterna.construct_wheel}), each Corps is a **page**: the mouse wheel or arrows switch.\n\nAnd it **always comes back** to you."
-     },
-     "teclas": [
-      "key.lanterna.construct_wheel"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "morte",
-   "icone": "anel:black",
-   "titulo": {
-    "pt": "A Tropa da Morte",
-    "en": "The Death Corps"
-   },
-   "resumo": {
-    "pt": "Ryut, os Silentes e o arsenal da Morte.",
-    "en": "Ryut, the Silent Ones and Death's arsenal."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Ryut",
-      "en": "Ryut"
-     },
-     "texto": {
-      "pt": "**Ryut** é o planeta da Tropa Negra. Povo: os **Silentes** e o **Coletor**. Chefe: o **Devorador de Ecos**. Minério: **Obsidiana do Fim**.\n\nO anel Negro chega a quem morre sob o efeito **Wither**, ou corrompe um anel de outra Tropa na morte. O ritual da Morte se faz à beira dela: com 2 corações ou menos.\n\nO **Anel Preto é um só por mundo**: quem o forja vira o **Arauto da Morte**. A corrupção tem **três estágios**: 1) anel rachado e manchas cinzas; 2) anel escuro com manchas pretas, traje mais cinza que colorido; 3) **Portador Negro**. Corrompido, começa a **linha da Purificação** (Odym → Oa → **Ritual da Purificação** no altar dos Guardiões), com **prazo de 30 minutos de jogo** (na metade, o estágio 2): se não terminar, a Morte toma você. **Morto pelo Arauto**, o anel se corrompe **na hora**, mas ainda dá para se purificar. O **Portador Negro** mantém os poderes da própria Tropa, mas anel, traje e construtos ficam **pretos**, e ganha só **Farejar** e **Drenar Vida** da Morte.",
-      "en": "**Ryut** is the Black Corps' planet. People: the **Silent Ones** and the **Collector**. Boss: the **Echo Devourer**. Ore: **End Obsidian**.\n\nThe Black ring comes to those who die under **Wither**, or corrupts another Corps' ring on death. The Death ritual is done at its edge: with 2 hearts or less.\n\nThere is **only one Black Ring per world**: whoever forges it becomes the **Herald of Death**. Corruption has **three stages**: 1) cracked ring and gray stains; 2) dark ring with black stains, suit more gray than colored; 3) **Black Bearer**. Once corrupted, the **Purification line** begins (Odym → Oa → the **Rite of Purification** at the Guardians' altar) with a **30-minute play deadline** (stage 2 at the halfway point): if you don't finish, Death takes you. **Killed by the Herald**, the ring is corrupted **at once**, but you can still purify yourself. A **Black Bearer** keeps their own Corps' powers, but ring, suit and constructs turn **black**, and they get only **Scent** and **Drain Life** from Death."
-     },
-     "itens": [
-      "lanterna:obsidiana_do_fim",
-      "lanterna:nucleo_do_fim",
-      "lanterna:silente_spawn_egg",
-      "lanterna:devorador_de_ecos_spawn_egg"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "O arsenal da Morte",
-      "en": "Death's arsenal"
-     },
-     "texto": {
-      "pt": "Só o Anel Preto (o Arauto) faz todos (os Portadores Negros têm só Farejar e Drenar Vida):\n\n**Farejar** · sente quem carrega um anel até 400 blocos: distância, direção, rastro de fumaça. Mostra até quem está em outros mundos.\n**Drenar Vida** · suga o alvo e cura você.\n**Mortalha** · nuvem que cega, seca e abafa anéis.\n**Túmulo** · cripta de luz negra que prende o alvo.\n**Ceifa** · a colheita.\n**Forma do Necron** · você vira o Necron por 60 s: Grito da Morte, foice que corta em arco e bebe vida, aura que seca os inimigos, e os outros dons mais fortes.",
-      "en": "Only the Black Ring (the Herald) makes all of them (Black Bearers get only Scent and Drain Life):\n\n**Scent** · smells ring bearers up to 400 blocks: distance, direction, smoke trail. Even shows those in other worlds.\n**Drain Life** · drains the target and heals you.\n**Shroud** · a cloud that blinds, withers and smothers rings.\n**Tomb** · a crypt of black light that traps the target.\n**Reap** · the harvest.\n**Necron Form** · you become the Necron for 60 s: Death Scream, a scythe that cuts in an arc and drinks life, an aura that withers enemies, and stronger gifts."
-     },
-     "dica": {
-      "pt": "O **Arauto da Morte** é o mais forte do jogo: mais vida, dano, armadura e voo. Nenhum portador o fere, só o **Anel Branco** ou quem tem **nível igual ou maior** que o dele. Os Portadores Negros são bem mais fracos que ele.",
-      "en": "The **Herald of Death** is the strongest in the game: more health, damage, armor and flight. No bearer can hurt him, only the **White Ring** or someone of **equal or higher level**. Black Bearers are far weaker than him."
-     }
-    }
-   ]
-  },
-  {
-   "id": "prepare",
-   "icone": "lanterna:pergaminho_segredo",
-   "titulo": {
-    "pt": "Prepare-se",
-    "en": "Get Ready"
-   },
-   "resumo": {
-    "pt": "O que vale preparar para a saga do Necron.",
-    "en": "What's worth preparing for the Necron saga."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Antes da Morte",
-      "en": "Before Death"
-     },
-     "texto": {
-      "pt": "A saga do Necron começa quando os 7 aspectos da Árvore das Emoções chegam ao nível 6, e cobra tudo o que você construiu:\n\n**Os anéis forjados** · você vai precisar de um **segundo anel** no punho para ferir os servos da Morte.\n**Nível** · ao perder o Anel da Vida o nível cai para no máximo 90; o máximo vai a **250**, e o Necron só sente golpes de verdade a partir do **200**.\n**As Tropas** · quanto mais Tropas você ajudar e chamar, mais Lanternas lutam com você no fim.\n**Insígnias e Fragmentos Lendários** · não jogue nada fora.",
-      "en": "The Necron saga begins when the 7 aspects of the Tree of Emotions reach level 6, and it calls on everything you've built:\n\n**Your forged rings** · you'll need a **second ring** on your wrist to hurt Death's servants.\n**Level** · losing the Ring of Life drops your level to at most 90; the cap goes up to **250**, and the Necron only really feels blows from **200** on.\n**The Corps** · the more Corps you help and call, the more Lanterns fight beside you at the end.\n**Insignias and Legendary Fragments** · don't throw anything away."
-     },
-     "itens": [
-      "anel:white",
-      "lanterna:nucleo_bateria",
-      "lanterna:fragmento_lendario",
-      "lanterna:essencia_poder"
-     ]
-    }
-   ],
-   "cor": "B8A060"
-  },
-  {
-   "id": "noite",
-   "icone": "anel:yellow",
-   "titulo": {
-    "pt": "Transmissão Interceptada",
-    "en": "Intercepted Transmission"
-   },
-   "resumo": {
-    "pt": "...",
-    "en": "..."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "[sinal fraco]",
-      "en": "[weak signal]"
-     },
-     "texto": {
-      "pt": "...a Bateria Central de Korugar ||tremeu|| durante a guerra contra a Morte.\n\nNo fundo dela, alguma coisa feita de ||puro medo|| abriu os olhos. Ela sentiu a Morte cair... ou vencer. Para ela, ||tanto faz||.\n\nQuem caiu na escuridão do Necron vai ser trazido de volta à luz.\nMas nem toda alma purificada volta ||vazia||.\n\n**— O Medo Desperta —**\n||em breve||",
-      "en": "...Korugar's Central Battery ||trembled|| during the war against Death.\n\nDeep inside it, something made of ||pure fear|| opened its eyes. It felt Death fall... or win. To it, ||it makes no difference||.\n\nWhoever fell into the Necron's darkness will be brought back to the light.\nBut not every purified soul comes back ||empty||.\n\n**— Fear Awakens —**\n||coming soon||"
-     }
-    }
-   ],
-   "cor": "C9A227",
-   "spoiler": true
-  },
-  {
-   "id": "necron",
-   "icone": "lanterna:nucleo_bateria",
-   "titulo": {
-    "pt": "A Saga do Necron",
-    "en": "The Necron Saga"
-   },
-   "resumo": {
-    "pt": "O caminho inteiro, do chamado à purificação.",
-    "en": "The whole path, from the call to the purification."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "O chamado e as duas luzes",
-      "en": "The call and the two lights"
-     },
-     "texto": {
-      "pt": "Quando os 7 aspectos da Árvore das Emoções chegam ao nível 6, o Embrião da Vida escurece, o Anel da Vida se divide e o **Necron** cai na Terra. A luz de **um anel só** não fere os servos dele.\n\nForje um **segundo anel** de outra Tropa e coloque-o no **punho** (aba Lanterna). Com os dois:\n**· os servos sentem os golpes**\n**· o laser sai das duas mãos**, um feixe de cada cor\n**· a roda de construtos ganha uma aba** com os construtos do segundo anel (rodinha, setas ou Tab).",
-      "en": "When the 7 aspects of the Tree of Emotions reach level 6, the Embryo of Life darkens, the Ring of Life splits and the **Necron** falls on Earth. The light of **a single ring** can't hurt his servants.\n\nForge a **second ring** of another Corps and wear it on your **wrist** (Lantern tab). With both:\n**· servants feel your blows**\n**· the laser fires from both hands**, one beam of each color\n**· the construct wheel gets a tab** with the second ring's constructs (wheel, arrows or Tab)."
-     },
-     "dica": {
-      "pt": "Durante a guerra contra o Necron, os Lanternas de todas as Tropas fazem trégua e atacam os servos com você.",
-      "en": "During the war against the Necron, Lanterns of every Corps call a truce and fight the servants with you."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Defender as Tropas",
-      "en": "Defending the Corps"
-     },
-     "texto": {
-      "pt": "**Âncoras:** antes da defesa da sua Tropa, destrua as três âncoras da Morte (derrote os 5 guardas, quebre o núcleo).\n\n**A defesa:** uma fenda abre sobre a Bateria Central; aguente 3 ondas sem deixar os servos sugarem a bateria.\n\n**Os pedidos:** outras Tropas pedem socorro. Antes de cada defesa há uma missão própria: **soltar presos** das jaulas, **caçar os ladrões** de fragmentos da bateria ou **resgatar moradores** cercados numa bolha de luz.",
-      "en": "**Anchors:** before your Corps' defense, destroy the three anchors of Death (defeat the 5 guards, break the core).\n\n**The defense:** a rift opens above the Central Battery; hold 3 waves without letting the servants drain the battery.\n\n**The calls:** other Corps ask for help. Before each defense there's a mission of its own: **free prisoners** from cages, **hunt the thieves** of battery fragments or **rescue residents** surrounded, in a bubble of light."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "As quedas e as ruínas",
-      "en": "The falls and the ruins"
-     },
-     "texto": {
-      "pt": "O Amor, o Índigo e a Esperança **caem** (menos a sua Tropa). A forja continua, mas a terra morre e os servos rondam.\n\nNo planeta caído: **cave os montes de escombros** para soltar 3 Lanternas feridos, derrote o **Carcereiro** (Velkara, Ossuth ou Grenmor) e leve o **Núcleo da Bateria** até a Bateria Central da sua Tropa. Ele fica guardado lá até a purificação.",
-      "en": "Love, Indigo and Hope **fall** (except your own Corps). The forge still works, but the land dies and servants roam.\n\nOn the fallen world: **dig through the rubble mounds** to free 3 wounded Lanterns, defeat the **Jailer** (Velkara, Ossuth or Grenmor) and carry the **Battery Core** to your Corps' Central Battery. It is kept there until the purification."
-     },
-     "itens": [
-      "lanterna:nucleo_bateria",
-      "lanterna:fragmento_bateria"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "A Terra escurece",
-      "en": "Earth darkens"
-     },
-     "texto": {
-      "pt": "Cada etapa é uma missão, e a cada uma a terra morta cresce:\n\n**1.** Feche as **três fendas** sobre a Terra (6 servos cada).\n**2.** Defenda o **escudo de luz de Aurora** em 3 ondas (se cair, recomeça).\n**3.** Siga o **Pulso da Vida**: fique perto dos canteiros de flores até o anel escutar, e desça o poço até o **Santuário**.\n**4.** Proteja o **Embrião da Vida** dos servos que saem das paredes.",
-      "en": "Each stage is a mission, and with each one the dead land grows:\n\n**1.** Close the **three rifts** over Earth (6 servants each).\n**2.** Defend **Aurora's shield of light** through 3 waves (if it falls, it starts over).\n**3.** Follow the **Pulse of Life**: stay near the flower patches until the ring hears it, then go down the shaft to the **Sanctuary**.\n**4.** Protect the **Embryo of Life** from the servants coming out of the walls."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "A Última Luz",
-      "en": "The Last Light"
-     },
-     "texto": {
-      "pt": "Antes da batalha, **chame as Tropas que resistem**: fique perto da Bateria Central de cada planeta até ela responder. **Três bastam**, mas cada Tropa a mais traz **3 Lanternas** para a luta (e as Tropas caídas cujo núcleo você salvou mandam mais 2).\n\nNa cratera, o Necron luta em **quatro fases**: Amor, Índigo, Esperança e Morte. Quem cai na batalha não morre: os Lanternas puxam você para a borda. Ele só sente golpes de verdade a partir do **nível 200**.",
-      "en": "Before the battle, **call the Corps still standing**: stay near each planet's Central Battery until it answers. **Three are enough**, but every extra Corps brings **3 Lanterns** to the fight (and fallen Corps whose core you saved send 2 more).\n\nAt the crater, the Necron fights in **four phases**: Love, Indigo, Hope and Death. Falling in the battle doesn't kill you: the Lanterns pull you to the rim. He only really feels blows from **level 200** on."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "A Purificação",
-      "en": "The Purification"
-     },
-     "texto": {
-      "pt": "Com o Necron derrotado:\n\n**O Despertar:** volte ao Santuário. O Embrião acorda, voa até o céu da cratera e uma **onda de luz** cura a Terra; a bateria da Morte vira a **Bateria Branca**.\n**Os corrompidos:** nos planetas caídos, derrote os 6 Lanternas corrompidos (eles são purificados, não morrem) e o líder (**Aelira**, **Tovrek** ou **Irmã Calyx**). A Tropa volta e o núcleo guardado reacende a bateria.\n**O Ritual da Terra:** na Bateria Branca, as sete luzes libertam o Embrião.",
-      "en": "With the Necron defeated:\n\n**The Awakening:** return to the Sanctuary. The Embryo wakes, flies to the sky over the crater and a **wave of light** heals the Earth; the Battery of Death becomes the **White Battery**.\n**The corrupted:** on the fallen worlds, defeat the 6 corrupted Lanterns (they are purified, not killed) and the leader (**Aelira**, **Tovrek** or **Sister Calyx**). The Corps returns and the kept core rekindles the battery.\n**The Ritual of Earth:** at the White Battery, the seven lights set the Embryo free."
-     },
-     "dica": {
-      "pt": "Tudo da saga é do mundo: no multiplayer, o que um jogador faz conta para todos.",
-      "en": "Everything in the saga belongs to the world: in multiplayer, what one player does counts for everyone."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "A Tentação",
-      "en": "The Temptation"
-     },
-     "texto": {
-      "pt": "Durante a guerra, quem morre para a Morte (o Necron, os servos, um Lanterna Negro) às vezes ouve a voz dela; na batalha final, quem cai também. Aparece a pergunta:\n\n**Não. Eu luto.** Os seus anéis ficam presos onde você caiu (fora da Terra, na borda da cratera; uma coluna roxa mostra o lugar). Vá embora, volte, pegue-os e enfrente o **seu Espectro**: você mesmo, de traje negro e Anel da Morte. Vencendo, a Morte te deixa em paz por 3 mortes.\n\n**Sim. Eu aceito a Morte.** O anel fica negro e começa a **linha corrompida**: o Juramento diante do Necron, apagar três Baterias Centrais (cada uma derruba a Tropa), a **Caçada** aos fugitivos, **Aurora Apagada**, prender o Embrião na escuridão, **A Última Resistência** (as Tropas descem do céu, com os três líderes) e a **Noite Eterna**, em que o Necron vence e todas as Tropas caem.",
-      "en": "During the war, whoever dies to Death (the Necron, his servants, a Black Lantern) sometimes hears its voice; in the final battle, whoever falls may too. A question appears:\n\n**No. I fight.** Your rings are left trapped where you fell (outside Earth, at the crater's rim; a purple column marks the spot). Walk away, come back, take them and face **your Specter**: yourself, in the black suit with the Ring of Death. Win, and Death leaves you alone for 3 deaths.\n\n**Yes. I accept Death.** Your ring turns black and the **corrupted line** begins: the Oath before the Necron, putting out three Central Batteries (each one brings its Corps down), the **Hunt** for the fugitives, **Aurora Darkened**, trapping the Embryo in darkness, **The Last Resistance** (the Corps descend from the sky, with their three leaders) and the **Eternal Night**, when the Necron wins and every Corps falls."
-     },
-     "dica": {
-      "pt": "A escolha vale para o mundo: se alguém completar a linha corrompida, o Necron vence para todos.",
-      "en": "The choice affects the world: if someone completes the corrupted line, the Necron wins for everyone."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Os dois finais",
-      "en": "The two endings"
-     },
-     "texto": {
-      "pt": "**Herói:** depois do Ritual da Terra, volte a Aurora (**O Dia Seguinte**): a vila comemora com fogos nas cores das sete Tropas, o Sgt. Rui e a Dra. Lívia falam com você e você recebe a **Medalha da Última Luz**.\n\n**Corrompido:** no fim da Noite Eterna fica na sua mão o **Fragmento da Noite Eterna**, o que sobrou da luz da Vida.\n\nOs grandes momentos da saga têm cutscene: a queda do Necron, o Despertar do Embrião, o Juramento, a Noite Eterna, o Espectro e a visão de Korugar.",
-      "en": "**Hero:** after the Ritual of Earth, return to Aurora (**The Day After**): the village celebrates with fireworks in the seven Corps' colors, Sgt. Rui and Dr. Lívia talk to you and you receive the **Medal of the Last Light**.\n\n**Corrupted:** at the end of the Eternal Night, the **Shard of the Eternal Night** remains in your hand, what was left of Life's light.\n\nThe saga's great moments have cutscenes: the Necron's fall, the Embryo's Awakening, the Oath, the Eternal Night, the Specter and the vision of Korugar."
-     },
-     "itens": [
-      "lanterna:medalha_ultima_luz",
-      "lanterna:fragmento_noite"
-     ]
-    }
-   ],
-   "cor": "5A4A7A",
-   "spoiler": true
-  },
-  {
-   "id": "arautos",
-   "icone": "minecraft:nether_star",
-   "titulo": {
-    "pt": "Entidades e Arautos",
-    "en": "Entities and Heralds"
-   },
-   "resumo": {
-    "pt": "Virar Arauto, os poderes (Alt+G), as provas, a Forma Verdadeira, a Forma Cósmica, o Sentir e os comandos.",
-    "en": "Becoming a Herald, the powers (Alt+G), the trials, the True Form, the Cosmic Form, Sense and the commands."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "As sete entidades",
-      "en": "The seven entities"
-     },
-     "texto": {
-      "pt": "Cada emoção tem uma **entidade**, presa dentro da Bateria Central da sua Tropa (entre na **Fonte** para vê-la):\n\n**Íon** (vontade) · **Parallax** (medo) · **O Açougueiro** (fúria) · **Ofidiano** (avareza) · **Adara** (esperança) · **O Prosélito** (compaixão) · **O Predador** (amor).\n\nFale com ela na Fonte e escolha um caminho:\n**· Confiança:** a vigília de 15 minutos (e as tarefas da Fonte, se você for de outra cor). Dá **tudo**.\n**· À força:** a linha de 4 missões (enfraquecer o selo, a Lâmina Quebra-Selo, o Carcereiro, romper). Dá menos.\n**· Só libertar:** ela vai embora vagar pelo espaço e deixa uma **bênção**.",
-      "en": "Each emotion has an **entity**, imprisoned inside its Corps' Central Battery (enter the **Source** to see it):\n\n**Ion** (will) · **Parallax** (fear) · **The Butcher** (rage) · **Ophidian** (avarice) · **Adara** (hope) · **The Proselyte** (compassion) · **The Predator** (love).\n\nTalk to it in the Source and pick a path:\n**· Trust:** the 15-minute vigil (plus the Source tasks if you're of another color). Gives **everything**.\n**· By force:** the 4-mission line (weaken the seal, the Seal-Breaker Blade, the Jailer, break it). Gives less.\n**· Just free it:** it leaves to roam space and grants a **blessing**."
-     },
-     "itens": [
-      "minecraft:emerald",
-      "minecraft:glowstone_dust",
-      "minecraft:blaze_powder",
-      "minecraft:gold_ingot",
-      "minecraft:heart_of_the_sea",
-      "minecraft:amethyst_shard",
-      "minecraft:pink_petals"
-     ],
-     "dica": {
-      "pt": "Cansou de esperar o selo ceder? Use **[Romper o selo]**: por 4 minutos o laser nas correntes quebra o selo, mas Guardiões do Selo aparecem.",
-      "en": "Tired of waiting for the seal to give way? Use **[Break the seal]**: for 4 minutes your laser on the chains breaks it, but Seal Guardians appear."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "O que o Arauto ganha",
-      "en": "What a Herald gets"
-     },
-     "texto": {
-      "pt": "**· Energia infinita:** o anel nunca descarrega.\n**· Dois poderes da entidade** ({tecla:key.lanterna.arauto_1} e {tecla:key.lanterna.arauto_2}). Pela confiança, os dois; à força, só o primeiro; a bênção dá o primeiro com espera 3x maior.\n**· A transformação** ({tecla:key.lanterna.arauto_forma}): você vira a forma de energia da entidade por 2 minutos. Só pela confiança: à força ela recusa e, se insistir, **abandona** você.\n\nOs poderes: Íon **Muralha / Égide**, Parallax **Onda de Pavor / Pesadelo**, Açougueiro **Fúria Sangrenta / Sangue Ardente**, Ofidiano **Fome sem Fim / Devorar Vida**, Adara **Luz da Esperança / Renascer**, Prosélito **Salto da Compaixão / Paz**, Predador **Caçada / Laço do Amor**.",
-      "en": "**· Infinite energy:** the ring never runs out.\n**· Two entity powers** ({tecla:key.lanterna.arauto_1} and {tecla:key.lanterna.arauto_2}). By trust, both; by force, only the first; the blessing gives the first with a 3x longer cooldown.\n**· The transformation** ({tecla:key.lanterna.arauto_forma}): you become the entity's energy form for 2 minutes. Trust only: forced, it refuses and, if you insist, **abandons** you.\n\nPowers: Ion **Wall / Aegis**, Parallax **Wave of Dread / Nightmare**, Butcher **Blood Fury / Burning Blood**, Ophidian **Endless Hunger / Devour Life**, Adara **Light of Hope / Rebirth**, Proselyte **Leap of Compassion / Peace**, Predator **The Hunt / Bond of Love**."
-     },
-     "teclas": [
-      "key.lanterna.arauto_1",
-      "key.lanterna.arauto_2",
-      "key.lanterna.arauto_forma"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "A barra das entidades",
-      "en": "The entity bar"
-     },
-     "texto": {
-      "pt": "Antes de tudo, ligue os poderes com {tecla:key.lanterna.arauto_ativar}. Desligados, a barra não funciona.\n\nÀ **direita** da barra de itens aparece a barra das entidades (a do anel continua à esquerda):\n\n**[entidade]** {tecla:key.lanterna.arauto_escolher} · **[poder 1]** {tecla:key.lanterna.arauto_1} · **[poder 2]** {tecla:key.lanterna.arauto_2} · **[transformação]** {tecla:key.lanterna.arauto_forma} · **[Sentir]** {tecla:key.lanterna.arauto_sentir}\n\nA espera aparece enchendo o slot; o que a sua entidade não dá fica com um **×**.\n\nTem mais de uma entidade? {tecla:key.lanterna.arauto_escolher} abre **Suas Entidades**: clique numa para usar os poderes e a forma dela. Ali também fica o **tamanho da forma**, de **0,25x a 8x** (todos os jogadores veem igual, e a câmera do F5 se afasta junto).",
-      "en": "First, turn your powers on with {tecla:key.lanterna.arauto_ativar}. While they are off, the bar does nothing.\n\nTo the **right** of the hotbar sits the entity bar (the ring's stays on the left):\n\n**[entity]** {tecla:key.lanterna.arauto_escolher} · **[power 1]** {tecla:key.lanterna.arauto_1} · **[power 2]** {tecla:key.lanterna.arauto_2} · **[transformation]** {tecla:key.lanterna.arauto_forma} · **[Sense]** {tecla:key.lanterna.arauto_sentir}\n\nCooldowns fill the slot; what your entity doesn't grant shows an **×**.\n\nHave more than one entity? {tecla:key.lanterna.arauto_escolher} opens **Your Entities**: click one to use its powers and form. The **form size** is there too, from **0.25x to 8x** (every player sees the same, and the F5 camera pulls back with it)."
-     },
-     "teclas": [
-      "key.lanterna.arauto_escolher",
-      "key.lanterna.arauto_1",
-      "key.lanterna.arauto_2",
-      "key.lanterna.arauto_forma",
-      "key.lanterna.arauto_sentir"
-     ],
-     "itens": [
-      "minecraft:nether_star",
-      "minecraft:ender_eye"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Sentir",
-      "en": "Sense"
-     },
-     "texto": {
-      "pt": "Só para Arautos: {tecla:key.lanterna.arauto_sentir} faz você **sentir** onde estão as sete entidades e os outros Arautos por **1 minuto**. Abra o mapa estelar ({tecla:key.lanterna.star_map}) para vê-los andando ao vivo:\n\n**· presa:** na Fonte, no planeta da Tropa dela\n**· com um Arauto:** onde o Arauto está\n**· vagando:** nadando pelo espaço\n**· outros Arautos:** com o nome em cima\n\nDepois, **3 minutos** de espera.",
-      "en": "Heralds only: {tecla:key.lanterna.arauto_sentir} lets you **sense** where the seven entities and the other Heralds are for **1 minute**. Open the star map ({tecla:key.lanterna.star_map}) to watch them move live:\n\n**· imprisoned:** in the Source, on its Corps' planet\n**· with a Herald:** wherever the Herald is\n**· roaming:** swimming through space\n**· other Heralds:** with their name above\n\nThen a **3-minute** cooldown."
-     },
-     "teclas": [
-      "key.lanterna.arauto_sentir",
-      "key.lanterna.star_map"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "O Setor Proibido",
-      "en": "The Forbidden Sector"
-     },
-     "texto": {
-      "pt": "Além de todos os planetas fica o **Setor Proibido**, o centro do universo: uma galáxia de poeira com estrelas e mini sóis, e no meio o **Portão das Entidades**.\n\nSó **Arautos** veem o setor no mapa estelar e passam pelo portão; os outros são empurrados para longe. Escolha o setor no mapa e ligue o piloto automático: o salto no hiperespaço leva uns **35 segundos**.\n\nAtravesse o portão para chegar à **Dimensão das Entidades**: morros e vales sob um céu estrelado, com sete biomas, um por entidade (Campos da Fúria, Desfiladeiro da Cobiça, Ermo do Medo, Selva da Vontade, Bosque da Esperança, Vale da Compaixão, Jardim do Amor). As **sete entidades** passeiam gigantes, cada uma no seu bioma. Voe bem alto para voltar ao espaço.",
-      "en": "Beyond every planet lies the **Forbidden Sector**, the center of the universe: a dust galaxy with stars and mini suns and, in the middle, the **Gate of the Entities**.\n\nOnly **Heralds** see the sector on the star map and pass the gate; everyone else is pushed away. Pick the sector on the map and turn on the autopilot: the hyperspace jump takes about **35 seconds**.\n\nCross the gate to reach the **Entities' Dimension**: hills and valleys under a starry sky, with seven biomes, one per entity (Fields of Rage, Canyon of Greed, Wastes of Fear, Jungle of Will, Grove of Hope, Vale of Compassion, Garden of Love). The **seven entities** roam, gigantic, each in its own biome. Fly very high to return to space."
-     },
-     "teclas": [
-      "key.lanterna.star_map"
-     ],
-     "dica": {
-      "pt": "Chegue perto e ela olha para você, ruge e, perto demais, dá o bote (só um susto).",
-      "en": "Get close and it looks at you, roars and, too close, lunges (just a scare)."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Poderes ligados",
-      "en": "Powers on"
-     },
-     "texto": {
-      "pt": "Como o anel, os poderes do Arauto se ligam e desligam: {tecla:key.lanterna.arauto_ativar}.\n\nLigados, todo mundo vê:\n- o **contorno** em volta do corpo, na cor da entidade;\n- os **olhos acesos** na cor dela;\n- a **energia vazando**: riscos de luz que saem da pele e sobem ondulando.\n\nCom o anel ligado junto, você fica com o uniforme da Tropa e a energia da entidade por cima.\n\nDesligados, nada aparece e os poderes (X, C, V e T) não funcionam.",
-      "en": "Like the ring, a Herald's powers turn on and off: {tecla:key.lanterna.arauto_ativar}.\n\nWhen on, everyone sees:\n- the **outline** around your body, in the entity's colour;\n- your **eyes glowing** in its colour;\n- the **energy leaking**: streaks of light leaving your skin and rising in waves.\n\nWith the ring on as well, you keep the Corps uniform with the entity's energy on top.\n\nWhen off, nothing shows and the powers (X, C, V and T) do not work."
-     },
-     "teclas": [
-      "key.lanterna.arauto_ativar"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "As provas e os 100%",
-      "en": "The trials and 100%"
-     },
-     "texto": {
-      "pt": "O Arauto tira só parte do poder da entidade:\n- **pela confiança**: até **75%**;\n- **à força**: até **45%**.\n\nPara chegar a **100%**, vá à **Dimensão das Entidades** e chegue perto da sua entidade ({tecla:key.lanterna.arauto_sentir} mostra onde ela está). Ela fala com você e passa as provas:\n1. ir a **dois lugares** do bioma dela (o chat dá as coordenadas);\n2. voltar até ela e vencer o **chefe**, o eco da entidade.\n\nVencendo, o poder vai a 100% e a **Forma Verdadeira** fica liberada.",
-      "en": "A Herald draws only part of the entity's power:\n- **by trust**: up to **75%**;\n- **by force**: up to **45%**.\n\nTo reach **100%**, go to the **Entity Dimension** and get close to your entity ({tecla:key.lanterna.arauto_sentir} shows where it is). It speaks to you and sets the trials:\n1. reach **two places** in its biome (the chat gives the coordinates);\n2. come back to it and defeat the **boss**, the entity's echo.\n\nWin, and the power goes to 100% and the **True Form** is unlocked."
-     },
-     "teclas": [
-      "key.lanterna.arauto_sentir"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "A Forma Verdadeira",
-      "en": "The True Form"
-     },
-     "texto": {
-      "pt": "Com 100%, {tecla:key.lanterna.arauto_verdadeira} transforma você na **própria entidade**, com pele, golpes e o corpo dela.\n\n- Dura **60 segundos** e espera **120 segundos** para usar de novo. Aperte de novo para desfazer antes.\n- Ganha **+40 de vida, +14 de dano e +14 de armadura**; cada golpe causa impacto em volta.\n- O corpo é o da criatura: a **hitbox** fica no peito dela, ela **colide** com paredes e o alcance cresce com o tamanho.\n- Tem **três poderes só dela** em {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} e {tecla:key.lanterna.arauto_forma}, tirados dos quadrinhos (a Possessão do Parallax, o Vômito de Sangue do Açougueiro, a Luz da Esperança de Adara...).\n\nA forma de energia continua existindo, com espera de só **15 segundos**.",
-      "en": "At 100%, {tecla:key.lanterna.arauto_verdadeira} turns you into **the entity itself**, with its skin, strikes and body.\n\n- It lasts **60 seconds** and has a **120 second** wait before you can use it again. Press it again to undo it sooner.\n- You gain **+40 health, +14 damage and +14 armour**; every strike hits around you.\n- The body is the creature's: the **hitbox** sits at its chest, it **collides** with walls and its reach grows with its size.\n- It has **three powers of its own** on {tecla:key.lanterna.arauto_1}, {tecla:key.lanterna.arauto_2} and {tecla:key.lanterna.arauto_forma}, taken from the comics (Parallax's Possession, the Butcher's Blood Vomit, Adara's Light of Hope...).\n\nThe energy form still exists, with a wait of only **15 seconds**."
-     },
-     "teclas": [
-      "key.lanterna.arauto_verdadeira"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "A Forma Cósmica",
-      "en": "The Cosmic Form"
-     },
-     "texto": {
-      "pt": "No espaço, a entidade pode mostrar o tamanho que tem de verdade.\n\nAbra {tecla:key.lanterna.arauto_escolher} e ligue o botão **Forma Cósmica no espaço**, embaixo da barra de tamanho. Transformado no espaço, você cresce até ficar **maior que os planetas**:\n- **4 planetas de altura**: Íon, Parallax e Ofidiano, as mais antigas;\n- **3 planetas de altura**: as outras.\n\nAo entrar num planeta ou sair do espaço, volta sozinho ao tamanho da barra.\n\nPara o jogo não travar, o corpo que bate e leva golpe para de crescer num tamanho máximo, com o peito da criatura no meio.",
-      "en": "In space, the entity can show its true size.\n\nOpen {tecla:key.lanterna.arauto_escolher} and turn on **Cosmic Form in space**, below the size bar. Transformed in space, you grow until you are **bigger than the planets**:\n- **4 planets tall**: Ion, Parallax and Ophidian, the oldest;\n- **3 planets tall**: the others.\n\nWhen you enter a planet or leave space, you return to the bar's size on your own.\n\nSo the game does not freeze, the body that collides and takes hits stops growing at a maximum size, centred on the creature's chest."
-     },
-     "teclas": [
-      "key.lanterna.arauto_escolher"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Um sussurro",
-      "en": "A whisper"
-     },
-     "texto": {
-      "pt": "Dizem que há Arautos que deixaram de ser portadores.\n\nQue vestiram a forma da entidade tantas vezes que, um dia, algo dentro deles **se partiu**, e a entidade os chamou.\n\nE dizem também que, quando um desses cai pelas mãos de outro, a entidade não morre com ele. Ela se solta, **pequena e quase apagada**, e vaga pelo espaço esperando alguém que a acolha.",
-      "en": "They say some Heralds stopped being bearers.\n\nThat they wore the entity's form so many times that, one day, something inside them **broke**, and the entity called them.\n\nAnd they also say that when one of them falls at another's hands, the entity does not die with them. It tears loose, **small and nearly dark**, and drifts through space waiting for someone to take it in."
-     },
-     "dica": {
-      "pt": "Nada neste guia diz como. Descubra.",
-      "en": "Nothing in this guide says how. Find out."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Comandos",
-      "en": "Commands"
-     },
-     "texto": {
-      "pt": "**/lantern arauto** · mostra quem é Arauto de cada entidade.\n**/lantern arauto tamanho <vezes>** · muda o tamanho da sua forma (0,25 a 8).\n\nSó operadores:\n**/lantern arauto definir <jogador> <entidade> [confianca|forca]** · faz o jogador Arauto da entidade (se ela era de outro, passa para este).\n**/lantern arauto remover <jogador> <entidade>** · tira o vínculo; a entidade volta para a prisão.\n**/lantern arauto prender <entidade>** · prende a entidade de novo na Bateria.\n\nEntidades: verde, amarelo, vermelho, laranja, azul, indigo, violeta.",
-      "en": "**/lantern arauto** · shows who is the Herald of each entity.\n**/lantern arauto tamanho <times>** · changes your form size (0.25 to 8).\n\nOperators only:\n**/lantern arauto definir <player> <entity> [confianca|forca]** · makes the player the entity's Herald (if it belonged to someone else, it moves over).\n**/lantern arauto remover <player> <entity>** · removes the bond; the entity goes back to its prison.\n**/lantern arauto prender <entity>** · imprisons the entity in the Battery again.\n\nEntities: verde, amarelo, vermelho, laranja, azul, indigo, violeta."
-     }
-    }
-   ]
-  },
-  {
-   "id": "duvidas",
-   "icone": "anel:white",
-   "titulo": {
-    "pt": "Dúvidas Frequentes",
-    "en": "Frequent Questions"
-   },
-   "resumo": {
-    "pt": "O segundo anel, a saga, o hangar, o caixão das entidades e Ryut.",
-    "en": "The second ring, the saga, the hangar, the entities' coffin and Ryut."
-   },
-   "paginas": [
-    {
-     "titulo": {
-      "pt": "Dois anéis: como ter",
-      "en": "Two rings: how to get them"
-     },
-     "texto": {
-      "pt": "Hoje, a **única forma de usar dois anéis** é passar pelo **Anel Branco (Anel da Vida)**.\n\n1. Forje o Anel Branco (capítulo *O Anel Branco*).\n2. Na aba **Lanterna** ({tecla:key.lanterna.open_lantern}), botão **Emoções**: desperte os **sete aspectos** com a Insígnia de cada lendário.\n3. Ainda na Árvore das Emoções, use **Preparar Dois Anéis** (custa 20 Fragmentos Lendários).\n\nAí aparece o slot do **segundo anel**, ao lado do seu anel, na aba Lanterna. Depois que a saga do Necron começa, esse slot continua valendo mesmo sem o Anel da Vida.",
-      "en": "Right now, the **only way to wear two rings** is to go through the **White Ring (Ring of Life)**.\n\n1. Forge the White Ring (chapter *The White Ring*).\n2. In the **Lantern** tab ({tecla:key.lanterna.open_lantern}), **Emotions** button: awaken the **seven aspects** with each legend's Insignia.\n3. Still in the Tree of Emotions, use **Prepare Two Rings** (costs 20 Legendary Fragments).\n\nThen the **2nd ring** slot appears next to your ring in the Lantern tab. Once the Necron saga begins, that slot keeps working even without the Ring of Life."
-     },
-     "teclas": [
-      "key.lanterna.open_lantern"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Os poderes do segundo anel",
-      "en": "The second ring's powers"
-     },
-     "texto": {
-      "pt": "O anel do **dedo** guarda os ataques. O anel do **punho** (o segundo anel) **não ataca**: ele empresta os construtos de **defesa, cura e ajuda** da Tropa dele e tinge metade do seu traje.\n\nAbra a roda de construtos ({tecla:key.lanterna.construct_wheel}): os construtos do segundo anel ficam **numa aba própria** da roda. Escolha um e use como qualquer construto ({tecla:key.lanterna.construct_use}).\n\nCom os dois anéis, o **laser** sai das duas mãos, cada feixe na cor do seu anel. Contra os servos do Necron, só quem usa dois anéis ao mesmo tempo consegue feri-los.",
-      "en": "The **finger** ring keeps the attacks. The **wrist** ring (the 2nd ring) **does not attack**: it lends its Corps' **defense, healing and support** constructs and dyes half of your suit.\n\nOpen the construct wheel ({tecla:key.lanterna.construct_wheel}): the second ring's constructs are in **their own tab** of the wheel. Pick one and use it like any construct ({tecla:key.lanterna.construct_use}).\n\nWith both rings, the **laser** fires from both hands, each beam in its ring's color. Against the Necron's servants, only someone wearing two rings at once can hurt them."
-     },
-     "teclas": [
-      "key.lanterna.construct_wheel",
-      "key.lanterna.construct_use"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "Começar a saga do Necron",
-      "en": "Starting the Necron saga"
-     },
-     "texto": {
-      "pt": "Com o **Anel Branco** no dedo, a saga começa quando a **Vida é dominada**: os **sete aspectos no nível máximo (6)** na Árvore das Emoções (aba Lanterna, botão **Emoções**).\n\nCada aspecto é **despertado** com a Insígnia do lendário daquela Tropa e **fortalecido** com Fragmentos Lendários. A árvore mostra o nível de cada um e quantos fragmentos faltam.\n\nQuando o último chegar ao 6, aparece **\"A Vida responde a todas as emoções\"**. Pouco depois, o anel é chamado para Ryut (o piloto automático leva você) e a saga começa.",
-      "en": "With the **White Ring** on, the saga begins when **Life is mastered**: all **seven aspects at max level (6)** in the Tree of Emotions (Lantern tab, **Emotions** button).\n\nEach aspect is **awakened** with that Corps' legend Insignia and **strengthened** with Legendary Fragments. The tree shows each level and how many fragments are missing.\n\nWhen the last one reaches 6, **\"Life answers every emotion\"** appears. Soon after, the ring is called to Ryut (the autopilot takes you) and the saga begins."
-     },
-     "teclas": [
-      "key.lanterna.open_lantern"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "A tecla do hangar (nave pirata)",
-      "en": "The hangar key (pirate ship)"
-     },
-     "texto": {
-      "pt": "A **Capitânia Pirata** tem um hangar. **Pilotando** essa nave, aperte {tecla:key.lanterna.nave_hangar} para **abrir** o hangar e de novo para **fechar**.\n\nA tecla só funciona para quem está no assento do piloto e só na Capitânia (as outras naves usam a porta normal, com B).",
-      "en": "The **Pirate Flagship** has a hangar. While **piloting** that ship, press {tecla:key.lanterna.nave_hangar} to **open** the hangar and again to **close** it.\n\nThe key only works for whoever is in the pilot's seat and only on the Flagship (other ships use the normal door, with B)."
-     },
-     "teclas": [
-      "key.lanterna.nave_hangar"
-     ]
-    },
-    {
-     "titulo": {
-      "pt": "O caixão das entidades (Adara e as outras)",
-      "en": "The entities' coffin (Adara and the others)"
-     },
-     "texto": {
-      "pt": "Dentro de cada Bateria Central, na Fonte, a entidade da Tropa (Íon, Parallax, Açougueiro, Ofidiano, **Adara**, Prosélito, Predador) está **presa num caixão gigante**. Ele **não abre**: é uma prisão, e o selo é para continuar fechado.\n\nO que dá para fazer:\n- **clique direito nas correntes** para ouvir a entidade;\n- reforçar o **selo** com o **laser** do anel daquela Tropa (dá Essência). Com dois anéis, o laser enfraquece o selo, e depois de 3 avisos a Bateria te expulsa por 10 minutos.\n\nAs entidades só saem dali numa **próxima saga**.",
-      "en": "Inside each Central Battery, in the Source, the Corps' entity (Ion, Parallax, the Butcher, Ophidian, **Adara**, the Proselyte, the Predator) is **locked in a giant coffin**. It **does not open**: it is a prison, and the seal is meant to stay shut.\n\nWhat you can do:\n- **right-click the chains** to hear the entity;\n- reinforce the **seal** with that Corps' ring **laser** (gives Essence). With two rings, the laser weakens the seal, and after 3 warnings the Battery throws you out for 10 minutes.\n\nThe entities only come out in a **future saga**."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Os Guardiões em Ryut",
-      "en": "The Guardians on Ryut"
-     },
-     "texto": {
-      "pt": "**Ryut não tem Guardião.** Em Ryut, quem fala pelos Guardiões é o **Coletor**, o líder dos Silentes, perto da base do planeta. As missões que pedem \"fale com o Guardião em Ryut\" se completam falando com ele (o marcador da missão aponta para ele).\n\nSe Ryut já se partiu no seu mundo (a saga do Necron de outro jogador), quem ainda tem missão lá continua podendo pousar.",
-      "en": "**Ryut has no Guardian.** On Ryut, the one who speaks for the Guardians is the **Collector**, leader of the Silent, near the planet's base. Missions that ask you to \"talk to the Guardian on Ryut\" are completed by talking to him (the mission marker points to him).\n\nIf Ryut has already split in your world (another player's Necron saga), anyone who still has a mission there can still land."
-     }
-    },
-    {
-     "titulo": {
-      "pt": "Esconder as missões da tela",
-      "en": "Hiding missions from the screen"
-     },
-     "texto": {
-      "pt": "Quer jogar sem o painel e o marcador da missão na tela? Aperte {tecla:key.lanterna.esconder_missoes} (ou o botão **Esconder da tela** no diário, {tecla:key.lanterna.journal}). As missões continuam no diário e continuam contando; aperte de novo para mostrar.\n\nA escolha fica guardada para você, neste computador.",
-      "en": "Want to play without the mission panel and marker on screen? Press {tecla:key.lanterna.esconder_missoes} (or the **Hide from screen** button in the journal, {tecla:key.lanterna.journal}). Missions stay in the journal and keep counting; press again to show them.\n\nThe choice is saved for you, on this computer."
-     },
-     "teclas": [
-      "key.lanterna.esconder_missoes",
-      "key.lanterna.journal"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
