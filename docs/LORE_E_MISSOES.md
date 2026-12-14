@@ -2628,3 +2628,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Agachado + clique no topo do Compactador troca o ponto de parada: Núcleo, Coração ou bloco maciço (padrão). Clique de mão vazia (e funis por baixo) tiram o que está pronto nesse nível, até 64 por vez.
 - Antes só saía o bloco maciço, e não havia como pegar Núcleos e Corações para melhorar a base.
 - Página nova no guia: "Essências e o Compactador".
+
+## 2.13.6 — Receptor liga nos cabos de outros mods
+
+- O Receptor de Luz agora expõe energia (só saída, puxada dos Roteadores da rede), então cabos como o Universal Cable do Mekanism se conectam nele. Ele continua empurrando energia para os blocos encostados.

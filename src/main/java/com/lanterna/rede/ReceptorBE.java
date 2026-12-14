@@ -6,8 +6,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -15,6 +19,8 @@ import java.util.List;
 public class ReceptorBE extends LigacaoBE {
     public static final int SAIDA = 1_000_000;
     private long ultimo;
+    /** 2.13.6: o Receptor aparece como fonte de energia (só sai), para os cabos do Mekanism e de outros mods se ligarem nele. */
+    private final LazyOptional<IEnergyStorage> cap = LazyOptional.of(() -> new Saida(this));
 
     public ReceptorBE(BlockPos pos, BlockState s) {
         super(RedeLuz.RECEPTOR_BE.get(), pos, s);
@@ -50,6 +56,49 @@ public class ReceptorBE extends LigacaoBE {
     @Override
     public int tipo() {
         return 1;
+    }
+
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> c, @Nullable Direction side) {
+        if (c == ForgeCapabilities.ENERGY) return cap.cast();
+        return super.getCapability(c, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        cap.invalidate();
+    }
+
+    private List<RoteadorBE> roteadores() {
+        String k = chave();
+        return k == null ? List.of() : RedeLuz.daRede(k, RoteadorBE.class);
+    }
+
+    /** O lado de fora: quem puxa tira dos Roteadores da rede; não aceita energia. */
+    private record Saida(ReceptorBE r) implements IEnergyStorage {
+        public int receiveEnergy(int max, boolean sim) { return 0; }
+        public int extractEnergy(int max, boolean sim) {
+            int falta = Math.min(max, SAIDA), foi = 0;
+            for (RoteadorBE x : r.roteadores()) {
+                if (foi >= falta) break;
+                foi += x.tirar(falta - foi, sim);
+            }
+            if (!sim) r.ultimo += foi;
+            return foi;
+        }
+        public int getEnergyStored() {
+            long e = 0;
+            for (RoteadorBE x : r.roteadores()) e += x.energia.getEnergyStored();
+            return (int) Math.min(Integer.MAX_VALUE, e);
+        }
+        public int getMaxEnergyStored() {
+            long e = 0;
+            for (RoteadorBE x : r.roteadores()) e += RoteadorBE.CAPACIDADE;
+            return (int) Math.min(Integer.MAX_VALUE, Math.max(e, 1));
+        }
+        public boolean canExtract() { return true; }
+        public boolean canReceive() { return false; }
     }
 
     @Override

@@ -11729,6 +11729,30 @@ public final class DevAutoTest {
         at(260, () -> Minecraft.getInstance().stop());
     }
 
+    private static void sceneReceptorCap() {
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel();
+            var a = sp.blockPosition().offset(3, 0, 3);
+            var b = sp.blockPosition().offset(-3, 0, 3);
+            l.setBlockAndUpdate(a, com.lanterna.rede.RedeLuz.ROTEADOR.get().defaultBlockState());
+            l.setBlockAndUpdate(b, com.lanterna.rede.RedeLuz.RECEPTOR.get().defaultBlockState());
+            var rs = com.lanterna.rede.Redes.get(sp.server);
+            String nome = "Cabo " + (System.currentTimeMillis() / 1000 % 100000);
+            rs.criar(sp, nome, "", com.lanterna.rede.Redes.TIPO_ENERGIA);
+            var ra = (com.lanterna.rede.RoteadorBE) l.getBlockEntity(a);
+            var rb = (com.lanterna.rede.ReceptorBE) l.getBlockEntity(b);
+            glog("receptorcap: conectar=" + ra.conectar(sp, nome, "", false, false) + "/" + rb.conectar(sp, nome, "", false, false));
+            ra.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, null).ifPresent(e -> e.receiveEnergy(500_000, false));
+            var cap = rb.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, net.minecraft.core.Direction.NORTH).orElse(null);
+            if (cap == null) { glog("receptorcap: SEM capability"); return; }
+            int guardada = cap.getEnergyStored();
+            int tirou = cap.extractEnergy(200_000, false);
+            int recebeu = cap.receiveEnergy(1000, false);
+            glog("receptorcap: guardada=" + guardada + " tirou=" + tirou + " sobrou=" + cap.getEnergyStored() + " aceita_entrar=" + recebeu + " canExtract=" + cap.canExtract());
+        }));
+        at(100, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneJunta4() {
         final net.minecraft.core.BlockPos[] cp = new net.minecraft.core.BlockPos[1];
         at(60, () -> server(sp -> {
@@ -13445,6 +13469,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
         else if (ENABLED && SCENE.equals("junta4")) sceneJunta4();
+        else if (ENABLED && SCENE.equals("receptorCap")) sceneReceptorCap();
         else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();
         else if (ENABLED && SCENE.equals("conversao")) sceneConversao();
