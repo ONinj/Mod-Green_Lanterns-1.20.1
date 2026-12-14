@@ -649,7 +649,7 @@ public final class PoderesArauto {
     /** O texto clicável com os caminhos, mostrado quando o jogador fala com a entidade presa. */
     public static Component opcao(String chave, String caminho, ChatFormatting cor) {
         return Component.translatable(chave).withStyle(s -> s.withColor(cor).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern arauto caminho " + caminho))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern herald path " + com.lanterna.command.Ingles.en(caminho)))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(chave + ".dica"))));
     }
 

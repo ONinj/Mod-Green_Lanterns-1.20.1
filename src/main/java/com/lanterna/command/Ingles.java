@@ -43,6 +43,11 @@ public final class Ingles {
         par("nave_lanceira", "lancer_ship"); par("nave_pirata", "pirate_ship"); par("nave_patrulha", "patrol_ship");
         par("nave_cargueiro", "freighter_ship"); par("nave_pirata_capitania", "pirate_flagship");
         // 0.50.3: chefes em inglês no /lantern summon (o nome na barra do chefe segue a língua do jogo)
+        // 2.13.2: comandos do Arauto / Parallax em inglês
+        par("confianca", "trust"); par("forca", "force"); par("libertar", "free"); par("romper", "break"); par("pleno", "full");
+        par("redencao", "redemption"); par("dominar", "dominate");
+        par("verde", "green"); par("amarelo", "yellow"); par("vermelho", "red"); par("laranja", "orange");
+        par("azul", "blue"); par("indigo", "indigo"); par("violeta", "violet");
         par("boss_vigia_partido", "boss_broken_sentinel");
         par("boss_penitente", "boss_faceless_penitent");
         par("boss_devorador_de_ecos", "boss_echo_devourer");

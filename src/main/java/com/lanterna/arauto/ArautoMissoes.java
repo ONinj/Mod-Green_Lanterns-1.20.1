@@ -31,7 +31,7 @@ import java.util.List;
  * </pre>
  * 1.6.1: e o caminho da confiança também é uma missão (arauto_&lt;tropa&gt;_5): a vigília de 15 minutos, as tarefas da
  * Fonte (só para quem é de outra cor) e o selo cedendo sozinho. Começa pelo texto clicável que aparece ao falar com a
- * entidade (ou /lantern arauto caminho confianca, dentro da Fonte).
+ * entidade (ou /lantern herald path confianca, dentro da Fonte).
  */
 public final class ArautoMissoes {
     public static final String LINHA = "arauto";
@@ -134,7 +134,7 @@ public final class ArautoMissoes {
         p.sendSystemMessage(linha);
     }
 
-    /** /lantern arauto caminho &lt;confianca|forca|libertar&gt;: dentro da Fonte da entidade presa. */
+    /** /lantern herald path &lt;confianca|forca|libertar&gt;: dentro da Fonte da entidade presa. */
     public static int caminho(ServerPlayer p, String qual) {
         String tropa = com.lanterna.fonte.Fonte.fonteDe(p.level());
         if (tropa == null || Arautos.dados(p).livre(tropa)) {

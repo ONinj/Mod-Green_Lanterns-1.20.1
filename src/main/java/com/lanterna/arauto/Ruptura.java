@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * 1.6.4: a Ruptura do Selo: romper as correntes agora, sem esperar o selo ceder sozinho (1% a cada 2 minutos).
  * Serve para o caminho da confiança e para "só libertar" (não para o caminho à força, que tem o seu).
  * <ul>
- *  <li>Começa pelo texto clicável [Romper o selo] ao falar com a entidade (ou /lantern arauto caminho romper).</li>
+ *  <li>Começa pelo texto clicável [Romper o selo] ao falar com a entidade (ou /lantern herald path romper).</li>
  *  <li>Por 4 minutos, o laser de qualquer anel nas correntes quebra o selo: −1% a cada meio segundo, −2% no caminho
  *      da confiança (ela ajuda por dentro). Sem castigo dos dois anéis e sem zerar a vigília.</li>
  *  <li>A Bateria Central defende a prisão: a cada 20 segundos surgem Guardiões do Selo (vexes que brilham).</li>

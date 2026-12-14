@@ -2604,3 +2604,10 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - `/lantern nivel definir <jogador> <nível>` põe o jogador exatamente naquele nível (sobe ou desce).
 - `/lantern nivel remover <jogador> <quantos>` tira níveis (mínimo 1). Só operador. Vida e defesa extras são recalculadas.
+
+## 2.13.2 — Comandos em inglês
+
+- `/lantern arauto ...` → `/lantern herald ...` (`reset`, `nocooldown`, `devour`, `path`, `imprison`, `set`, `remove`, `size`). Entidades e modos em inglês (green…violet; trust, force, full); os nomes antigos em português ainda são aceitos como valor.
+- `/lantern nivel definir|remover` → `/lantern level set|remove`.
+- `/lantern hiper sair` → `/lantern hyper exit`; `/lantern seguir` → `/lantern follow`; `/lantern saga pular` → `/lantern saga skip`; `/lantern parallax escolher redencao|dominar` → `/lantern parallax choose redemption|dominate`.
+- `/lantern entity <name> <size> skin|energy`. Nomes dos argumentos em inglês. Textos clicáveis e guia atualizados.

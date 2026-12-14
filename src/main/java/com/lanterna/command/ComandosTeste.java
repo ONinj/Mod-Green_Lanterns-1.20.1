@@ -113,10 +113,10 @@ public final class ComandosTeste {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(TROPAS, b))
                         .executes(c -> anel(c, Ingles.pt(StringArgumentType.getString(c, "corps"))))))
                 // ---------- 2.6.0: a escolha no fim da linha 2 (qualquer jogador; só vale para quem acendeu o Sol) ----------
-                .then(Commands.literal("parallax").then(Commands.literal("escolher")
-                        .then(Commands.argument("opcao", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"redencao", "dominar"}, b))
-                                .executes(c -> com.lanterna.parallax.NoiteFinal.escolher(eu(c), StringArgumentType.getString(c, "opcao"))))))
+                .then(Commands.literal("parallax").then(Commands.literal("choose")
+                        .then(Commands.argument("option", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"redemption", "dominate"}, b))
+                                .executes(c -> com.lanterna.parallax.NoiteFinal.escolher(eu(c), Ingles.pt(StringArgumentType.getString(c, "option")))))))
                 // ---------- saga do Necron ----------
                 .then(Commands.literal("saga")
                         .then(Commands.literal("replay").executes(c -> {

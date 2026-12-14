@@ -52,80 +52,80 @@ public final class LanternaCommand {
                 .then(Commands.literal("rituals")
                         .executes(LanternaCommand::rituals))
                 // 1.4.2: operador: pula para uma saga/capítulo, contando o que vem antes como concluído
-                .then(Commands.literal("saga").requires(src -> src.hasPermission(2)).then(Commands.literal("pular")
-                        .then(Commands.argument("destino", com.mojang.brigadier.arguments.StringArgumentType.word())
+                .then(Commands.literal("saga").requires(src -> src.hasPermission(2)).then(Commands.literal("skip")
+                        .then(Commands.argument("destination", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(com.lanterna.saga.PularSaga.DESTINOS, b))
-                                .executes(c -> pularSaga(c.getSource(), c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destino")))
-                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .executes(c -> pularSaga(c.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
-                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destino")))))))
+                                .executes(c -> pularSaga(c.getSource(), c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destination")))
+                                .then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(c -> pularSaga(c.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player"),
+                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "destination")))))))
                 // 1.3.1: qualquer jogador: sai do hiperespaço na hora (socorro para o túnel preso)
-                .then(Commands.literal("hiper").then(Commands.literal("sair").executes(c -> {
+                .then(Commands.literal("hyper").then(Commands.literal("exit").executes(c -> {
                     net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
                     com.lanterna.space.Hiperespaco.cancelar(p, "comando");
                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("hiper.lanterna.cmd_sair"), false);
                     return 1;
                 })))
                 // 1.6.0: quem é o Arauto de cada entidade (qualquer jogador); prender de volta (operador)
-                .then(Commands.literal("arauto")
+                .then(Commands.literal("herald")
                         // 2.8.0: operador — zerar as esperas dos poderes; ligar/desligar "sem espera"
-                        .then(Commands.literal("resetar").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("reset").requires(src -> src.hasPermission(2))
                                 .executes(c -> com.lanterna.arauto.SemEspera.resetar(c.getSource().getPlayerOrException()))
-                                .then(Commands.argument("alvo", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .executes(c -> com.lanterna.arauto.SemEspera.resetar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "alvo")))))
-                        .then(Commands.literal("devorar").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(c -> com.lanterna.arauto.SemEspera.resetar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "target")))))
+                        .then(Commands.literal("devour").requires(src -> src.hasPermission(2))
                                 .executes(c -> com.lanterna.parallax.Devorar.alternar(c.getSource().getPlayerOrException()))
-                                .then(Commands.argument("alvo", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .executes(c -> com.lanterna.parallax.Devorar.alternar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "alvo")))))
-                        .then(Commands.literal("semespera").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(c -> com.lanterna.parallax.Devorar.alternar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "target")))))
+                        .then(Commands.literal("nocooldown").requires(src -> src.hasPermission(2))
                                 .executes(c -> com.lanterna.arauto.SemEspera.alternar(c.getSource().getPlayerOrException()))
-                                .then(Commands.argument("alvo", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .executes(c -> com.lanterna.arauto.SemEspera.alternar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "alvo")))))
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(c -> com.lanterna.arauto.SemEspera.alternar(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "target")))))
                         .executes(c -> { arautos(c.getSource()); return 1; })
                         // 1.6.1: qualquer jogador, dentro da Fonte: escolher o caminho (o texto clicável da prisão usa isto)
-                        .then(Commands.literal("caminho").then(Commands.argument("qual", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "libertar", "romper"}, b))
+                        .then(Commands.literal("path").then(Commands.argument("which", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"trust", "force", "free", "break"}, b))
                                 .executes(c -> com.lanterna.arauto.ArautoMissoes.caminho(c.getSource().getPlayerOrException(),
-                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "qual")))))
-                        .then(Commands.literal("prender").requires(src -> src.hasPermission(2))
-                                .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "which"))))))
+                        .then(Commands.literal("imprison").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("entity", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                                java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
+                                                java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> Ingles.en(t.nome)), b))
                                         .executes(c -> {
-                                            String t = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa");
+                                            String t = Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "entity"));
                                             if (com.lanterna.arauto.Arautos.tropa(t) == null) return 0;
                                             com.lanterna.arauto.Arautos.prender(c.getSource().getServer(), t);
                                             c.getSource().sendSuccess(() -> Component.translatable("arauto.lanterna.preso", com.lanterna.arauto.Arautos.entidade(t)), true);
                                             return 1;
                                         })))
                         // 1.8.1: operador: fazer um jogador Arauto de uma entidade (ou tirar)
-                        .then(Commands.literal("definir").requires(src -> src.hasPermission(2))
-                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
-                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
-                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"), "confianca"))
-                                                .then(Commands.argument("modo", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"confianca", "forca", "pleno"}, b))
-                                                        .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
-                                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"),
-                                                                com.mojang.brigadier.arguments.StringArgumentType.getString(c, "modo")))))))
-                        .then(Commands.literal("remover").requires(src -> src.hasPermission(2))
-                                .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player())
-                                        .then(Commands.argument("tropa", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> t.nome), b))
-                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.remover(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador"),
-                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "tropa"))))))
+                        .then(Commands.literal("set").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .then(Commands.argument("entity", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> Ingles.en(t.nome)), b))
+                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player"),
+                                                        Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "entity")), "confianca"))
+                                                .then(Commands.argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"trust", "force", "full"}, b))
+                                                        .executes(c -> com.lanterna.arauto.EscolhaArauto.definir(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player"),
+                                                                Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "entity")),
+                                                                Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "mode"))))))))
+                        .then(Commands.literal("remove").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .then(Commands.argument("entity", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.lanterna.baterias.Tropa.values()).map(t -> Ingles.en(t.nome)), b))
+                                                .executes(c -> com.lanterna.arauto.EscolhaArauto.remover(net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player"),
+                                                        Ingles.pt(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "entity")))))))
                         // 1.8.1: qualquer jogador: escolher a entidade e o tamanho da forma (a tela do Alt+B usa isto também)
-                        .then(Commands.literal("tamanho").then(Commands.argument("vezes", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.25f, 8f))
+                        .then(Commands.literal("size").then(Commands.argument("scale", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.25f, 8f))
                                 .executes(c -> { com.lanterna.arauto.EscolhaArauto.escolher(c.getSource().getPlayerOrException(), "",
-                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "vezes")); return 1; }))))
+                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "scale")); return 1; }))))
                 // 1.3.1: qualquer jogador: seguir outro no hiperespaço (sem nome = parar)
-                .then(Commands.literal("seguir")
+                .then(Commands.literal("follow")
                         .executes(c -> { com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(), ""); return 1; })
-                        .then(Commands.argument("jogador", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
+                        .then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
                             com.lanterna.space.Hiperespaco.seguir(c.getSource().getPlayerOrException(),
-                                    net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jogador").getGameProfile().getName());
+                                    net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player").getGameProfile().getName());
                             return 1;
                         })))
 
@@ -277,22 +277,22 @@ public final class LanternaCommand {
                                             Component.literal("comando"));
                                     return 1;
                                 })))
-                .then(Commands.literal("nivel").requires(src -> src.hasPermission(2))
-                        .then(Commands.literal("definir")
-                                .then(Commands.argument("alvo", EntityArgument.player())
-                                        .then(Commands.argument("nivel", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
+                .then(Commands.literal("level").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .then(Commands.argument("level", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
                                                 .executes(c -> {
-                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "alvo");
-                                                    com.lanterna.tropa.Nivel.definir(alvo, IntegerArgumentType.getInteger(c, "nivel"));
+                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "target");
+                                                    com.lanterna.tropa.Nivel.definir(alvo, IntegerArgumentType.getInteger(c, "level"));
                                                     c.getSource().sendSuccess(() -> Component.literal(alvo.getGameProfile().getName() + ": nível " + com.lanterna.tropa.Nivel.nivel(alvo)), true);
                                                     return 1;
                                                 }))))
-                        .then(Commands.literal("remover")
-                                .then(Commands.argument("alvo", EntityArgument.player())
-                                        .then(Commands.argument("quantos", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, com.lanterna.tropa.Nivel.MAX))
                                                 .executes(c -> {
-                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "alvo");
-                                                    com.lanterna.tropa.Nivel.definir(alvo, com.lanterna.tropa.Nivel.nivel(alvo) - IntegerArgumentType.getInteger(c, "quantos"));
+                                                    ServerPlayer alvo = EntityArgument.getPlayer(c, "target");
+                                                    com.lanterna.tropa.Nivel.definir(alvo, com.lanterna.tropa.Nivel.nivel(alvo) - IntegerArgumentType.getInteger(c, "amount"));
                                                     c.getSource().sendSuccess(() -> Component.literal(alvo.getGameProfile().getName() + ": nível " + com.lanterna.tropa.Nivel.nivel(alvo)), true);
                                                     return 1;
                                                 })))))

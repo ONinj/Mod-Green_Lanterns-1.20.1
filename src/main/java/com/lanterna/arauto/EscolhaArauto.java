@@ -186,7 +186,7 @@ public final class EscolhaArauto {
 
     // ===================== o comando =====================
 
-    /** /lantern arauto definir <jogador> <entidade> [confianca|forca]: faz o jogador Arauto da entidade (operador). */
+    /** /lantern herald set <jogador> <entidade> [confianca|forca]: faz o jogador Arauto da entidade (operador). */
     public static int definir(ServerPlayer p, String tropa, String modo) {
         Tropa tr = Arautos.tropa(tropa);
         if (tr == null) return 0;
@@ -205,7 +205,7 @@ public final class EscolhaArauto {
         return 1;
     }
 
-    /** /lantern arauto remover <jogador> <entidade>: tira o vínculo (a entidade volta para a prisão). */
+    /** /lantern herald remove <jogador> <entidade>: tira o vínculo (a entidade volta para a prisão). */
     public static int remover(ServerPlayer p, String tropa) {
         if (Arautos.tropa(tropa) == null || !PoderesArauto.arautoDe(p, tropa)) return 0;
         CompoundTag t = Arautos.tag(p);

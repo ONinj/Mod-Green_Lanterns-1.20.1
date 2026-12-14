@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 1.4.2: o comando /lantern saga pular: pula para o começo de uma saga (ou capítulo) contando tudo o que vem antes como
+ * 1.4.2: o comando /lantern saga skip: pula para o começo de uma saga (ou capítulo) contando tudo o que vem antes como
  * concluído (com a XP e a afinidade das missões, sem dar de novo os itens de recompensa).
  *
  *  necron          a saga do Necron inteira, pela linha do herói (o Parallax acorda e o Capítulo 1 começa sozinho)

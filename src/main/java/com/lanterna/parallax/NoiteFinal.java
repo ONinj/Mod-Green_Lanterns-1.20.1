@@ -250,15 +250,15 @@ public final class NoiteFinal {
         SagaNecron.tag(p).putBoolean("medo_escolha", true);
         p.sendSystemMessage(Component.translatable("medo.lanterna.escolha").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         Component red = Component.translatable("medo.lanterna.escolha_redencao").withStyle(st -> st.withColor(0x7FD8FF).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern parallax escolher redencao"))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern parallax choose redemption"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("medo.lanterna.escolha_redencao_dica"))));
         Component dom = Component.translatable("medo.lanterna.escolha_dominar").withStyle(st -> st.withColor(0xFFC020).withBold(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern parallax escolher dominar"))
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lantern parallax choose dominate"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("medo.lanterna.escolha_dominar_dica"))));
         p.sendSystemMessage(Component.literal("   ").append(red).append(Component.literal("      ")).append(dom));
     }
 
-    /** /lantern parallax escolher redencao|dominar (só vale para quem acendeu o Sol e ainda não escolheu). */
+    /** /lantern parallax choose redencao|dominar (só vale para quem acendeu o Sol e ainda não escolheu). */
     public static int escolher(ServerPlayer p, String opcao) {
         if (!SagaNecron.tag(p).getBoolean("medo_escolha")) {
             p.sendSystemMessage(Component.translatable("medo.lanterna.escolha_nao").withStyle(ChatFormatting.GRAY));

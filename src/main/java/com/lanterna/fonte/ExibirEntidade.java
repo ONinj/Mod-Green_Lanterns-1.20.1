@@ -32,18 +32,18 @@ public final class ExibirEntidade {
 
     public static LiteralArgumentBuilder<CommandSourceStack> comando() {
         return Commands.literal("entity").requires(s -> s.hasPermission(2))
-                .then(Commands.argument("nome", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(NOMES.stream(), java.util.stream.Stream.of("all", "clear", "roar", "attack")), b))
                         .executes(c -> exec(c, 1f, true))
-                        .then(Commands.argument("tamanho", FloatArgumentType.floatArg(0.2f, 200f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), true))
+                        .then(Commands.argument("size", FloatArgumentType.floatArg(0.2f, 200f)).executes(c -> exec(c, FloatArgumentType.getFloat(c, "size"), true))
                                 // 1.6.2: em carne (pele, o padrão) ou em energia
-                                .then(Commands.literal("pele").executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), true)))
-                                .then(Commands.literal("energia").executes(c -> exec(c, FloatArgumentType.getFloat(c, "tamanho"), false)))));
+                                .then(Commands.literal("skin").executes(c -> exec(c, FloatArgumentType.getFloat(c, "size"), true)))
+                                .then(Commands.literal("energy").executes(c -> exec(c, FloatArgumentType.getFloat(c, "size"), false)))));
     }
 
     private static int exec(CommandContext<CommandSourceStack> c, float tam, boolean pele) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        String nome = StringArgumentType.getString(c, "nome").toLowerCase();
+        String nome = StringArgumentType.getString(c, "name").toLowerCase();
         String dim = p.level().dimension().location().toString();
         var para = PacketDistributor.DIMENSION.with(() -> p.level().dimension());
         // 1.6.3: /lantern entity roar|attack: todas as entidades mostradas nesta dimensão rugem ou dão o bote
