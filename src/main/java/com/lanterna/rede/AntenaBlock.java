@@ -60,6 +60,7 @@ public class AntenaBlock extends LigacaoBlock {
     }
 
     private static boolean energia(BlockGetter level, BlockPos pos, Direction d) {
+        if (level.getBlockState(pos.relative(d)).getBlock() instanceof AntenaBlock) return true;
         BlockEntity be = level.getBlockEntity(pos.relative(d));
         return be != null && be.getCapability(ForgeCapabilities.ENERGY, d.getOpposite()).isPresent();
     }

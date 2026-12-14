@@ -119,14 +119,14 @@ public class LigacaoScreen extends Screen {
             addRenderableWidget(Button.builder(Component.translatable(central ? "rede.lanterna.papel.central" : "rede.lanterna.papel.ponto"), b -> {
                 central = !central;
                 enviar("salvar");
-            }).bounds(bx, by, 120, 20).build());
-            bx += 124;
+            }).bounds(bx, by, 118, 20).build());
+            bx += 121;
         }
         addRenderableWidget(Button.builder(Component.translatable(carregar ? "rede.lanterna.chunk.sim" : "rede.lanterna.chunk.nao"), b -> {
             carregar = !carregar;
             enviar("salvar");
-        }).bounds(bx, by, dados.tipo() == 2 ? 120 : 244, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(x + W - 76, by, 66, 20).build());
+        }).bounds(bx, by, dados.tipo() == 2 ? 118 : 239, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(x + W - 78, by, 68, 20).build());
     }
 
     @Override

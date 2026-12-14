@@ -712,8 +712,8 @@
             "en": "Light Network: wireless energy"
           },
           "texto": {
-            "pt": "O **Roteador de Luz** fica encostado nas baterias ou geradores e recebe a energia. O **Receptor de Luz** fica encostado nas máquinas, em **qualquer planeta**, e entrega essa energia.\n\n1. Clique no bloco para abrir a tela.\n2. Dê **o mesmo nome de rede** ao Roteador e aos Receptores.\n3. Ligue **Manter o chunk carregado** para que tudo funcione mesmo sem ninguém por perto.\n\nAs redes são da guilda de quem colocou o bloco: só os membros mexem nelas.",
-            "en": "The **Light Router** sits against batteries or generators and takes in their energy. The **Light Receiver** sits against machines, on **any planet**, and delivers that energy.\n\n1. Click the block to open its screen.\n2. Give the Router and Receivers **the same network name**.\n3. Turn on **Keep chunk loaded** so everything works with nobody nearby.\n\nNetworks belong to the guild of whoever placed the block: only its members can change them."
+            "pt": "O **Roteador de Luz** fica encostado nas baterias ou geradores e recebe a energia. O **Receptor de Luz** fica encostado nas máquinas, em **qualquer planeta**, e entrega essa energia. Os dois têm forma de cabo e ligam um braço a cada bloco de energia encostado.\n\n1. Clique no bloco para abrir a tela.\n2. Escreva um nome e, se quiser, uma **senha**, e clique em **Criar rede**.\n3. Nos outros blocos, escolha a rede na lista, digite a senha e clique em **Conectar**.\n4. Ligue **Chunk ativo** para que tudo funcione sem ninguém por perto.\n\nRede sem senha fica aberta para todos. Só quem criou a rede pode apagá-la.",
+            "en": "The **Light Router** sits against batteries or generators and takes in their energy. The **Light Receiver** sits against machines, on **any planet**, and delivers it. Both are cable-shaped and reach an arm to every energy block they touch.\n\n1. Click the block to open its screen.\n2. Type a name and, if you like, a **password**, then click **Create network**.\n3. On the other blocks, pick the network from the list, type the password and click **Connect**.\n4. Turn on **Keep chunk** so everything works with nobody around.\n\nA network without a password is open to everyone. Only its creator can delete it."
           },
           "itens": [
             "lanterna:roteador_luz",
@@ -730,8 +730,8 @@
             "en": "The Linked Chest"
           },
           "texto": {
-            "pt": "Leva itens de um planeta para outro.\n\n- Clique para abrir os itens; **agachado + clique** abre a configuração.\n- Escolha o nome da rede e o papel: **Central** (recebe) ou **Ponto** (envia).\n- Tudo o que entra num **Ponto** vai sozinho para o **Central** da mesma rede. Uma rede tem **um só Central**, e os Pontos não trocam itens entre si.\n- Funciona com os cabos do Mekanism, e também tem a opção de manter o chunk carregado.",
-            "en": "Moves items from one planet to another.\n\n- Click to open its items; **sneak + click** opens the settings.\n- Pick the network name and the role: **Central** (receives) or **Point** (sends).\n- Anything that enters a **Point** goes by itself to the **Central** of the same network. A network has **only one Central**, and Points don't exchange items with each other.\n- Works with Mekanism cables, and also has the keep-chunk-loaded option."
+            "pt": "Leva itens de um planeta para outro.\n\n- Clique para abrir os itens; **agachado + clique** abre a configuração.\n- Crie uma rede (com senha, se quiser) ou conecte numa da lista, como no Roteador.\n- Escolha o papel: **Central** (recebe) ou **Ponto** (envia).\n- Tudo o que entra num **Ponto** vai sozinho para o **Central** da mesma rede. Uma rede tem **um só Central**, e os Pontos não trocam itens entre si.\n- Funciona com os cabos do Mekanism e também pode manter o chunk ativo.",
+            "en": "Moves items from one planet to another.\n\n- Click to open its items; **sneak + click** opens the settings.\n- Create a network (with a password if you like) or connect to one from the list, like the Router.\n- Pick the role: **Central** (receives) or **Point** (sends).\n- Anything that enters a **Point** goes by itself to the network's **Central**. A network has **only one Central**, and Points never trade items with each other.\n- Works with Mekanism cables and can keep its chunk active."
           },
           "itens": [
             "lanterna:bau_interligado"
@@ -742,6 +742,16 @@
           "dica": {
             "pt": "O Central precisa estar com o chunk carregado para receber.",
             "en": "The Central needs its chunk loaded to receive."
+          }
+        },
+        {
+          "titulo": {
+            "pt": "Melhorar a base (níveis 1 a 5)",
+            "en": "Upgrading the base (levels 1 to 5)"
+          },
+          "texto": {
+            "pt": "Clique com o botão direito na **bandeira** da base para ver o que falta. Para subir de nível:\n\n- tropas de **defesa e ataque no máximo**;\n- **essência** da Tropa do líder da guilda: 2 Núcleos (nível 2), 2 Corações (nível 3), 1 bloco maciço (nível 4), 3 maciços (nível 5);\n- a **área nova livre**: o contorno aparece no chão por 10 segundos, e o que for seu fica em vermelho. Nada seu é destruído: tire do caminho e clique de novo.\n\nCada nível aumenta a base (até 73x73), traz **guardas** que matam monstros em volta (2 a 8) e deixa o Minerador e o General mais fortes. Os NPCs da base nunca saem dela.",
+            "en": "Right-click the base **flag** to see what's missing. To level up:\n\n- **defence and attack** troops at max;\n- **essence** of the guild leader's Corps: 2 Cores (level 2), 2 Hearts (level 3), 1 solid block (level 4), 3 solid blocks (level 5);\n- the **new area clear**: the outline shows on the ground for 10 seconds, and anything of yours turns red. Nothing of yours is destroyed: move it and click again.\n\nEach level enlarges the base (up to 73x73), adds **guards** that kill monsters around it (2 to 8), and makes the Miner and General stronger. Base NPCs never leave it."
           }
         }
       ]

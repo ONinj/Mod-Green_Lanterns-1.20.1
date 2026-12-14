@@ -11809,16 +11809,17 @@ public final class DevAutoTest {
                 if (lvl.getBlockEntity(q) instanceof com.lanterna.rede.LigacaoBE be) be.dono = sp.getUUID();
             }
             var rs = com.lanterna.rede.Redes.get(sp.server);
-            rs.apagar(sp, "Mina Norte");
-            var erroCriar = rs.criar(sp, "Mina Norte", "abc123", com.lanterna.rede.Redes.TIPO_ITENS);
+            String NR = "Mina " + (System.currentTimeMillis() / 1000 % 100000);
+            rs.apagar(sp, NR);
+            var erroCriar = rs.criar(sp, NR, "abc123", com.lanterna.rede.Redes.TIPO_ITENS);
             var central = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[0]);
             var ponto = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[1]);
-            var e1 = central.conectar(sp, "Mina Norte", "abc123", true, false);
+            var e1 = central.conectar(sp, NR, "abc123", true, false);
             // outro jogador simulado: tira o dono da rede para testar a senha
-            var r = rs.rede("Mina Norte");
-            rs.redes().put("mina norte", new com.lanterna.rede.Redes.Rede(r.nome(), java.util.UUID.randomUUID(), "Outro", r.senha(), r.tipo()));
-            var e2 = ponto.conectar(sp, "Mina Norte", "errada", false, false);
-            var e3 = ponto.conectar(sp, "Mina Norte", "abc123", false, false);
+            var r = rs.rede(NR);
+            rs.redes().put(com.lanterna.rede.Redes.id(NR), new com.lanterna.rede.Redes.Rede(r.nome(), java.util.UUID.randomUUID(), "Outro", r.senha(), r.tipo()));
+            var e2 = ponto.conectar(sp, NR, "errada", false, false);
+            var e3 = ponto.conectar(sp, NR, "abc123", false, false);
             ponto.inv.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 20));
             glog("rede: criar=" + erroCriar + " central=" + (e1 == null ? "ok" : e1.getString()) + " senha_errada=" + (e2 == null ? "ENTROU" : e2.getString())
                     + " senha_certa=" + (e3 == null ? "ok" : e3.getString()) + " chave=" + ponto.chave());

@@ -2587,3 +2587,15 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Guia (F9): no capítulo "O Anel e a Bateria", páginas novas do Baú do Anel (Alt+E) e da bolha ao morrer.
 - Guia (F9): capítulo novo "Guildas e Logística": menu da guilda (Alt+U), pontos de poder e ranking, baú da guilda e tropas de ataque, Localizador de Bandeira, Rede de Luz (Roteador e Receptor) e Baú Interligado, com receitas.
 - JEI: as peças de uniforme e traje (que só existem por dentro, para o anel desenhar o uniforme) não aparecem mais na lista.
+
+## 2.13.0 — Níveis da base, redes com senha, antenas em cabo
+
+- **Níveis da base da guilda (1 a 5):** clique direito na bandeira mostra os requisitos (tropas de defesa e ataque no máximo + essência da Tropa do líder: 2 Núcleos, 2 Corações, 1 maciço, 3 maciços) e o contorno da área nova. Segundo clique em até 10 s melhora.
+  - Tamanhos 41/49/57/65/73; guardas 0/2/4/6/8 (matam monstros, no máximo 20 blocos além da muralha); torres a partir do nível 3, muralha alta a partir do 4.
+  - Minerador mais rápido e com mais anéis por ciclo; General treina mais rápido; mais vagas de defesa (+5) e ataque (+3) por nível.
+  - Proteção (modelo A): qualquer bloco do jogador (com conteúdo ou não natural) na área nova bloqueia a melhoria e fica marcado em vermelho. Baús dentro das cabanas nunca são tocados.
+  - Os NPCs da base ficam presos a ela.
+  - Correção: os NPCs da base não nasciam em mundos com a Bateria da Tropa quebrada (Dominar Tudo); agora recebem a marca de guilda antes de nascer.
+- **Roteador e Receptor de Luz** em forma de cabo (Roteador maior), com braço até cada bloco de energia ou antena encostado.
+- **Redes do servidor com senha** para Roteador, Receptor e Baú Interligado: criar, conectar, desligar, apagar (só o dono). Rede sem senha é aberta.
+- **Baú Interligado** com modelo e textura novos (metal escuro, energia violeta, runa no tampo).
