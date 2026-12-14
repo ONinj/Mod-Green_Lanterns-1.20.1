@@ -5115,7 +5115,7 @@
   "dominio.lanterna.portal_quebrado": "The Battery is broken. There is no light to pass through.",
   "arauto.lanterna.olhos": "Aura eye height: %s px",
   "block.lanterna.compactador_emocional": "Emotional Compactor",
-  "block.lanterna.compactador_emocional.desc": "Turns Power Essence into the essence of an emotion and packs essences 4 into 1, five times, up to the solid block. Sneak with an empty hand to change the emotion.",
+  "block.lanterna.compactador_emocional.desc": "Turns Power Essence into the essence of an emotion and packs essences 4 into 1, five times, up to the solid block. Sneak with an empty hand to change the emotion. Sneak-click the top: choose where the press stops (Core, Heart or solid block).",
   "item.lanterna.essencia_emocional_0": "Essence of %s",
   "item.lanterna.essencia_emocional_1": "Condensed Essence of %s",
   "item.lanterna.essencia_emocional_2": "Crystal of %s",
@@ -5270,5 +5270,9 @@
   "nivel.lanterna.definido": "An operator changed your level: %s → %s.",
   "guilda.lanterna.bonus": "Bonus: +%s❤ · +%s%% damage · +%s%% defence",
   "guilda.lanterna.bonus.mudou": "Your guild's power changed. %s",
-  "guilda.lanterna.bonus.perdeu": "You lost the guild bonus."
+  "guilda.lanterna.bonus.perdeu": "You lost the guild bonus.",
+  "compactador.lanterna.alvo": "The press stops at: %s (sneak + click the top to change)",
+  "compactador.lanterna.nivel.3": "Core",
+  "compactador.lanterna.nivel.4": "Heart",
+  "compactador.lanterna.nivel.5": "solid block"
 }

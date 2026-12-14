@@ -756,6 +756,22 @@
         },
         {
           "titulo": {
+            "pt": "Essências e o Compactador",
+            "en": "Essences and the Compactor"
+          },
+          "texto": {
+            "pt": "1. As **Mineradoras** dos planetas da guilda produzem **Essência de Poder**.\n2. Clique no **Compactador Emocional** com ela: cada uma vira a essência da emoção escolhida. **Agachado de mão vazia** troca a emoção (Vontade, Medo...).\n3. A prensa junta sozinha, **de 4 em 4**: Condensada (4), Cristal (16), **Núcleo (64)**, **Coração (256)** e o **bloco maciço** (1.024).\n4. **Agachado clicando no topo** escolhe onde ela para: Núcleo, Coração ou bloco maciço.\n5. **Clique de mão vazia** tira o que está pronto nesse nível.\n\nFunis e canos também colocam e tiram.",
+            "en": "1. The **Miners** on your guild's planets produce **Power Essence**.\n2. Click the **Emotional Compactor** with it: each one turns into the chosen emotion's essence. **Sneak with an empty hand** to change the emotion (Will, Fear...).\n3. The press packs on its own, **4 into 1**: Condensed (4), Crystal (16), **Core (64)**, **Heart (256)** and the **solid block** (1,024).\n4. **Sneak-click the top** to choose where it stops: Core, Heart or solid block.\n5. **Click with an empty hand** to take what is ready at that level.\n\nHoppers and pipes can also insert and extract."
+          },
+          "itens": [
+            "lanterna:compactador_emocional"
+          ],
+          "receitas": [
+            "lanterna:compactador_emocional"
+          ]
+        },
+        {
+          "titulo": {
             "pt": "Melhorar a base (níveis 1 a 5)",
             "en": "Upgrading the base (levels 1 to 5)"
           },

@@ -46,6 +46,8 @@ import org.joml.Vector3f;
  *  · Clique com qualquer essência de emoção: entra na câmara. A prensa junta sozinha, de 4 em 4, até o bloco maciço.
  *  · Clique de mão vazia: pega os blocos maciços prontos (ou vê o que tem dentro).
  *  · Agachado de mão vazia: troca a emoção que a Essência de Poder vira.
+ *  · 2.13.5: agachado de mão vazia clicando no TOPO: troca onde a prensa para (Núcleo, Coração ou bloco maciço).
+ *    Clique de mão vazia tira o que está pronto nesse nível (até 64).
  * Funis e canos também colocam (por cima/lados) e tiram os blocos prontos (por baixo).
  */
 public class CompactadorBlock extends BaseEntityBlock {
@@ -81,6 +83,14 @@ public class CompactadorBlock extends BaseEntityBlock {
         if (!(l.getBlockEntity(pos) instanceof BE be)) return InteractionResult.PASS;
         ItemStack na = p.getItemInHand(mao);
         if (na.isEmpty()) {
+            if (p.isShiftKeyDown() && hit.getDirection() == Direction.UP) {
+                be.alvo = be.alvo >= 5 ? 3 : be.alvo + 1;
+                be.setChanged();
+                p.displayClientMessage(Component.translatable("compactador.lanterna.alvo", Component.translatable("compactador.lanterna.nivel." + be.alvo))
+                        .withStyle(ChatFormatting.AQUA), true);
+                l.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6f, 0.9f);
+                return InteractionResult.CONSUME;
+            }
             if (p.isShiftKeyDown()) {
                 be.emocao = (be.emocao + 1) % Tropa.values().length;
                 be.setChanged();
@@ -127,6 +137,8 @@ public class CompactadorBlock extends BaseEntityBlock {
 
         public long[] estoque(Tropa t) { return estoque[t.ordinal()].clone(); }
         int emocao = Tropa.AMARELO.ordinal();
+        /** 2.13.5: até que nível a prensa junta (3 Núcleo, 4 Coração, 5 bloco maciço); é o nível que sai. */
+        int alvo = 5;
         private int batida;
         private final LazyOptional<IItemHandler> cap = LazyOptional.of(() -> new Funil(this));
 
@@ -149,11 +161,12 @@ public class CompactadorBlock extends BaseEntityBlock {
 
         ItemStack tirarPronto(int max) {
             for (Tropa t : Tropa.values()) {
-                long q = estoque[t.ordinal()][5];
+                long q = estoque[t.ordinal()][alvo];
                 if (q > 0) {
-                    estoque[t.ordinal()][5] -= 1;
+                    int k = (int) Math.min(q, Math.min(max, alvo >= 5 ? 1 : 64));
+                    estoque[t.ordinal()][alvo] -= k;
                     setChanged();
-                    return Essencias.de(5, t, 1);
+                    return Essencias.de(alvo, t, k);
                 }
             }
             return ItemStack.EMPTY;
@@ -161,6 +174,7 @@ public class CompactadorBlock extends BaseEntityBlock {
 
         Component estado() {
             MutableComponent m = Component.translatable("compactador.lanterna.estado", Essencias.emocao(Tropa.values()[emocao])).withStyle(ChatFormatting.GOLD);
+            m.append(Component.literal("\n  ").append(Component.translatable("compactador.lanterna.alvo", Component.translatable("compactador.lanterna.nivel." + alvo))).withStyle(ChatFormatting.AQUA));
             boolean vazio = true;
             for (Tropa t : Tropa.values()) {
                 long[] e = estoque[t.ordinal()];
@@ -182,7 +196,7 @@ public class CompactadorBlock extends BaseEntityBlock {
             Tropa cor = null;
             for (Tropa t : Tropa.values()) {
                 long[] e = estoque[t.ordinal()];
-                for (int n = 0; n < 5; n++) {
+                for (int n = 0; n < alvo; n++) {
                     if (e[n] >= Essencias.JUNTA) {
                         long k = e[n] / Essencias.JUNTA;
                         e[n] -= k * Essencias.JUNTA;
@@ -205,6 +219,7 @@ public class CompactadorBlock extends BaseEntityBlock {
         protected void saveAdditional(CompoundTag tag) {
             super.saveAdditional(tag);
             tag.putInt("emocao", emocao);
+            tag.putInt("alvo", alvo);
             for (Tropa t : Tropa.values()) tag.putLongArray(t.nome, estoque[t.ordinal()]);
         }
 
@@ -212,6 +227,7 @@ public class CompactadorBlock extends BaseEntityBlock {
         public void load(CompoundTag tag) {
             super.load(tag);
             emocao = Math.floorMod(tag.getInt("emocao"), Tropa.values().length);
+            alvo = tag.contains("alvo") ? Math.max(3, Math.min(5, tag.getInt("alvo"))) : 5;
             for (Tropa t : Tropa.values()) {
                 long[] a = tag.getLongArray(t.nome);
                 for (int n = 0; n < Essencias.NIVEIS && n < a.length; n++) estoque[t.ordinal()][n] = a[n];
@@ -237,7 +253,10 @@ public class CompactadorBlock extends BaseEntityBlock {
 
         public @NotNull ItemStack getStackInSlot(int s) {
             if (s != 1) return ItemStack.EMPTY;
-            for (Tropa t : Tropa.values()) if (be.estoque[t.ordinal()][5] > 0) return Essencias.de(5, t, 1);
+            for (Tropa t : Tropa.values()) {
+                long q = be.estoque[t.ordinal()][be.alvo];
+                if (q > 0) return Essencias.de(be.alvo, t, (int) Math.min(q, be.alvo >= 5 ? 1 : 64));
+            }
             return ItemStack.EMPTY;
         }
 
@@ -250,7 +269,9 @@ public class CompactadorBlock extends BaseEntityBlock {
         public @NotNull ItemStack extractItem(int s, int q, boolean sim) {
             if (s != 1 || q <= 0) return ItemStack.EMPTY;
             ItemStack x = getStackInSlot(1);
-            if (!x.isEmpty() && !sim) be.tirarPronto(1);
+            if (x.isEmpty()) return ItemStack.EMPTY;
+            x.setCount(Math.min(x.getCount(), q));
+            if (!sim) be.tirarPronto(x.getCount());
             return x;
         }
 

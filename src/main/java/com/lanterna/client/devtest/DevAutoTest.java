@@ -11736,15 +11736,28 @@ public final class DevAutoTest {
             cp[0] = sp.blockPosition().offset(2, 0, 2);
             l.setBlockAndUpdate(cp[0], com.lanterna.essencia.Essencias.COMPACTADOR.get().defaultBlockState());
             var u = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cp[0]), net.minecraft.core.Direction.UP, cp[0], false);
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             for (int i = 0; i < 16; i++) {
                 sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.lanterna.essencia.Essencias.de(0, com.lanterna.baterias.Tropa.VERDE, 64));
                 l.getBlockState(cp[0]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
             }
             sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            // agachado + topo: 5 -> 3 (Núcleo)
+            sp.setShiftKeyDown(true);
+            l.getBlockState(cp[0]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+            sp.setShiftKeyDown(false);
         }));
         at(260, () -> server(sp -> {
-            if (sp.serverLevel().getBlockEntity(cp[0]) instanceof com.lanterna.essencia.CompactadorBlock.BE be)
-                glog("junta4: 1024 essencias -> estoque=" + java.util.Arrays.toString(be.estoque(com.lanterna.baterias.Tropa.VERDE)));
+            var l = sp.serverLevel();
+            if (l.getBlockEntity(cp[0]) instanceof com.lanterna.essencia.CompactadorBlock.BE be) {
+                glog("junta4: 1024 essencias, parar no Nucleo -> estoque=" + java.util.Arrays.toString(be.estoque(com.lanterna.baterias.Tropa.VERDE)));
+                sp.getInventory().clearContent();
+                var u = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cp[0]), net.minecraft.core.Direction.NORTH, cp[0], false);
+                l.getBlockState(cp[0]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+                int n = 0; String nome = "";
+                for (int i = 0; i < sp.getInventory().getContainerSize(); i++) { var it = sp.getInventory().getItem(i); if (!it.isEmpty()) { n += it.getCount(); nome = it.getHoverName().getString(); } }
+                glog("junta4: tirou " + n + "x " + nome + " estoque=" + java.util.Arrays.toString(be.estoque(com.lanterna.baterias.Tropa.VERDE)));
+            }
         }));
         at(280, () -> Minecraft.getInstance().stop());
     }

@@ -2622,3 +2622,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - O Compactador Emocional junta de 4 em 4 (era 9): Condensada 4, Cristal 16, Núcleo 64, Coração 256, bloco maciço 1.024 essências (era 59.049).
 - Melhoria da base passa a custar: nível 2 = 128, nível 3 = 512, nível 4 = 1.024, nível 5 = 3.072 essências (mesmos itens de antes).
+
+## 2.13.5 — Compactador: escolher onde a prensa para
+
+- Agachado + clique no topo do Compactador troca o ponto de parada: Núcleo, Coração ou bloco maciço (padrão). Clique de mão vazia (e funis por baixo) tiram o que está pronto nesse nível, até 64 por vez.
+- Antes só saía o bloco maciço, e não havia como pegar Núcleos e Corações para melhorar a base.
+- Página nova no guia: "Essências e o Compactador".
