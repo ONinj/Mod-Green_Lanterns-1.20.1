@@ -5115,7 +5115,7 @@
   "dominio.lanterna.portal_quebrado": "A Bateria está quebrada. Não há luz para atravessar.",
   "arauto.lanterna.olhos": "Altura dos olhos da aura: %s px",
   "block.lanterna.compactador_emocional": "Compactador Emocional",
-  "block.lanterna.compactador_emocional.desc": "Transforma Essência de Poder na essência de uma emoção e junta as essências de 9 em 9, cinco vezes, até o bloco maciço. Agachado de mão vazia troca a emoção.",
+  "block.lanterna.compactador_emocional.desc": "Transforma Essência de Poder na essência de uma emoção e junta as essências de 4 em 4, cinco vezes, até o bloco maciço. Agachado de mão vazia troca a emoção.",
   "item.lanterna.essencia_emocional_0": "Essência de %s",
   "item.lanterna.essencia_emocional_1": "Essência Condensada de %s",
   "item.lanterna.essencia_emocional_2": "Cristal de %s",

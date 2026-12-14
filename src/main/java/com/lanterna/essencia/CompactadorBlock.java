@@ -43,7 +43,7 @@ import org.joml.Vector3f;
 /**
  * 2.8.0: Compactador Emocional. Uma prensa com uma câmara de vidro no meio.
  *  · Clique com Essência de Poder: ela vira Essência da emoção escolhida (1 por 1).
- *  · Clique com qualquer essência de emoção: entra na câmara. A prensa junta sozinha, de 9 em 9, até o bloco maciço.
+ *  · Clique com qualquer essência de emoção: entra na câmara. A prensa junta sozinha, de 4 em 4, até o bloco maciço.
  *  · Clique de mão vazia: pega os blocos maciços prontos (ou vê o que tem dentro).
  *  · Agachado de mão vazia: troca a emoção que a Essência de Poder vira.
  * Funis e canos também colocam (por cima/lados) e tiram os blocos prontos (por baixo).
@@ -124,6 +124,8 @@ public class CompactadorBlock extends BaseEntityBlock {
     public static class BE extends BlockEntity {
         /** Quantas essências de cada emoção e nível estão dentro. */
         final long[][] estoque = new long[Tropa.values().length][Essencias.NIVEIS];
+
+        public long[] estoque(Tropa t) { return estoque[t.ordinal()].clone(); }
         int emocao = Tropa.AMARELO.ordinal();
         private int batida;
         private final LazyOptional<IItemHandler> cap = LazyOptional.of(() -> new Funil(this));
@@ -173,7 +175,7 @@ public class CompactadorBlock extends BaseEntityBlock {
             return m;
         }
 
-        /** A prensa bate a cada segundo: junta de 9 em 9 em todos os níveis. */
+        /** A prensa bate a cada segundo: junta de 4 em 4 (2.13.4; era 9) em todos os níveis. */
         void tick(ServerLevel l) {
             if (++batida % 20 != 0) return;
             boolean fez = false;
@@ -181,9 +183,9 @@ public class CompactadorBlock extends BaseEntityBlock {
             for (Tropa t : Tropa.values()) {
                 long[] e = estoque[t.ordinal()];
                 for (int n = 0; n < 5; n++) {
-                    if (e[n] >= 9) {
-                        long k = e[n] / 9;
-                        e[n] -= k * 9;
+                    if (e[n] >= Essencias.JUNTA) {
+                        long k = e[n] / Essencias.JUNTA;
+                        e[n] -= k * Essencias.JUNTA;
                         e[n + 1] += k;
                         fez = true;
                         cor = t;

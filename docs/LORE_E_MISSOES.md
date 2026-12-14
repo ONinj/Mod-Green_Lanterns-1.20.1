@@ -2617,3 +2617,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Pelos pontos de poder da guilda: fração = raiz(pontos / 10 milhões), no máximo 1.
 - Líder: até +50 corações, +20% de dano causado, +20% de defesa (redução do dano recebido). Membros: 60% disso.
 - Revisto a cada 2 s (sair da guilda tira o bônus); o poder de cada guilda é recalculado a cada 30 s. Aviso no chat quando muda; linha "Bônus" na aba Membros do menu; página nova no guia.
+
+## 2.13.4 — Compactação de 4 em 4
+
+- O Compactador Emocional junta de 4 em 4 (era 9): Condensada 4, Cristal 16, Núcleo 64, Coração 256, bloco maciço 1.024 essências (era 59.049).
+- Melhoria da base passa a custar: nível 2 = 128, nível 3 = 512, nível 4 = 1.024, nível 5 = 3.072 essências (mesmos itens de antes).

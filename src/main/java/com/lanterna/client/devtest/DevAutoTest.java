@@ -11729,6 +11729,26 @@ public final class DevAutoTest {
         at(260, () -> Minecraft.getInstance().stop());
     }
 
+    private static void sceneJunta4() {
+        final net.minecraft.core.BlockPos[] cp = new net.minecraft.core.BlockPos[1];
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel();
+            cp[0] = sp.blockPosition().offset(2, 0, 2);
+            l.setBlockAndUpdate(cp[0], com.lanterna.essencia.Essencias.COMPACTADOR.get().defaultBlockState());
+            var u = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cp[0]), net.minecraft.core.Direction.UP, cp[0], false);
+            for (int i = 0; i < 16; i++) {
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.lanterna.essencia.Essencias.de(0, com.lanterna.baterias.Tropa.VERDE, 64));
+                l.getBlockState(cp[0]).use(l, sp, net.minecraft.world.InteractionHand.MAIN_HAND, u);
+            }
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }));
+        at(260, () -> server(sp -> {
+            if (sp.serverLevel().getBlockEntity(cp[0]) instanceof com.lanterna.essencia.CompactadorBlock.BE be)
+                glog("junta4: 1024 essencias -> estoque=" + java.util.Arrays.toString(be.estoque(com.lanterna.baterias.Tropa.VERDE)));
+        }));
+        at(280, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneNivelCmd() {
         at(60, () -> server(sp -> glog("nivelcmd: antes=" + com.lanterna.tropa.Nivel.nivel(sp))));
         at(80, () -> cmd("lantern level set @s 80"));
@@ -13411,6 +13431,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("guia")) sceneGuia();
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
+        else if (ENABLED && SCENE.equals("junta4")) sceneJunta4();
         else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();
         else if (ENABLED && SCENE.equals("conversao")) sceneConversao();

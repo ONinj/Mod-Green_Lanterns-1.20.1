@@ -26,18 +26,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 2.8.0: as essências de cada emoção e a compactação (no estilo da matéria vermelha: 9 viram 1, cinco vezes).
+ * 2.8.0: as essências de cada emoção e a compactação (no estilo da matéria vermelha: 4 viram 1, cinco vezes; até a 2.13.3 eram 9).
  *
  *  nível 0  Essência de <emoção>             (sai do Compactador, trocando Essência de Poder 1 por 1)
- *  nível 1  Essência Condensada de <emoção>  9 × nível 0
- *  nível 2  Cristal de <emoção>              9 × nível 1
- *  nível 3  Núcleo de <emoção>               9 × nível 2
- *  nível 4  Coração de <emoção>              9 × nível 3
- *  nível 5  <Emoção>                         9 × nível 4 — o bloco maciço (ex.: "Medo"), que reconstrói a Bateria
+ *  nível 1  Essência Condensada de <emoção>  4 × nível 0
+ *  nível 2  Cristal de <emoção>              4 × nível 1
+ *  nível 3  Núcleo de <emoção>               4 × nível 2
+ *  nível 4  Coração de <emoção>              4 × nível 3
+ *  nível 5  <Emoção>                         4 × nível 4 — o bloco maciço (ex.: "Medo"), que reconstrói a Bateria
  *
  * A emoção fica no item (NBT "emocao" = nome da Tropa em português) e pinta o item na cor dela.
  */
 public final class Essencias {
+    /** 2.13.4: quantas essências de um nível viram 1 do nível seguinte (bloco maciço = 4^5 = 1024 essências). */
+    public static final int JUNTA = 4;
+
     public static final int NIVEIS = 6;
     public static final String NBT = "emocao";
 
