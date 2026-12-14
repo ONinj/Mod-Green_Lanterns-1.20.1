@@ -559,7 +559,7 @@ public class OficinaScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0xE0080A0E);
+        com.lanterna.client.ui.EstiloOa.fundo(g, width, height);
         int cor = cor();
         Hud.panel(g, 2, 2, width - 4, 16, cor, 1f);
         g.drawString(font, Hud.title(title.copy()), 8, 6, Hud.argb(cor, 255), false);

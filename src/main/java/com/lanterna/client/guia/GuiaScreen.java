@@ -131,10 +131,9 @@ public class GuiaScreen extends Screen {
 
     /** O céu atrás do guia: escurece o jogo, estrelas piscando e um brilho da cor da Tropa embaixo. */
     private void fundo(GuiGraphics g, float t) {
-        g.fill(0, 0, width, height, 0xC8040608);
+        com.lanterna.client.ui.EstiloOa.fundo(g, width, height);
         int cor = caps.isEmpty() ? 0x2BFF4A : cor();
         boolean spoiler = !caps.isEmpty() && caps.get(cap).spoiler();
-        g.fillGradient(0, height / 2, width, height, Hud.argb(cor, 0), Hud.argb(cor, spoiler ? 0x30 : 0x22));
         for (int i = 0; i < 90; i++) {
             long h = i * 2654435761L;
             int sx = (int) ((h >>> 3) % Math.max(1, width));

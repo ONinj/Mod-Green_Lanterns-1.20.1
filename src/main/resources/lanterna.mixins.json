@@ -24,7 +24,8 @@
     "PlayerRendererMixin",
     "CameraMixin",
     "ItemInHandLayerMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "AbstractButtonMixin"
   ],
   "injectors": {
     "defaultRequire": 1

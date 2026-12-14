@@ -39,6 +39,9 @@ public class StarMapScreen extends Screen {
     private String query = "";
     private static final int SEARCH_SECTORS = 12;
     private static final int SEARCH_H = 20;
+    private static final int INFO_W = 168, INFO_Y = 30, INFO_H = 104;
+    private static boolean mostrarFiltros;
+    private int infoX() { return width - INFO_W - 12; }
 
     public StarMapScreen() {
         super(Component.translatable("starmap.lanterna.title"));
@@ -47,16 +50,17 @@ public class StarMapScreen extends Screen {
     @Override
     protected void init() {
         com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.naves.ChamadoNave.MapaPedido());
-        panelW = Math.min(440, width - 20);
-        panelH = Math.min(260, height - 20);
-        left = (width - panelW) / 2;
-        top = (height - panelH) / 2;
-        mapX = left + 8;
-        mapY = top + 36;   // em cima do mapa: a fileira de filtros
-        mapW = panelW - LIST_W - 24;
-        mapH = panelH - 68;
+        // 2.11.0: o mapa ocupa a tela toda; busca em cima à esquerda, painel do planeta à direita
+        panelW = width;
+        panelH = height;
+        left = 0;
+        top = 0;
+        mapX = 0;
+        mapY = 32;
+        mapW = width;
+        mapH = height - 64;
         if (minecraft != null) minecraft.getToasts().clear();   // nada de notificações por cima do mapa
-        listX = mapX + mapW + 8;
+        listX = 12;
 
         destinations = Destinations.all();
         Vec3 here = here();
@@ -81,7 +85,7 @@ public class StarMapScreen extends Screen {
             if (Autopilot.active() && Autopilot.target() != null) selected = Autopilot.target().id();
         }
 
-        search = new net.minecraft.client.gui.components.EditBox(font, listX + 1, mapY + 1, LIST_W - 2, 14,
+        search = new net.minecraft.client.gui.components.EditBox(font, 12, 12, LIST_W, 14,
                 Component.translatable("starmap.lanterna.search"));
         search.setHint(com.lanterna.client.hud.Hud.fit(Component.translatable("starmap.lanterna.search"), LIST_W - 12).copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         search.setMaxLength(40);
@@ -90,18 +94,19 @@ public class StarMapScreen extends Screen {
         addRenderableWidget(search);
         filtrar(query);
 
-        int by = top + panelH - 26;
+        int by = height - 28;
         goButton = addRenderableWidget(Button.builder(Component.translatable("starmap.lanterna.go"), b -> go())
-                .bounds(listX, by, LIST_W, 20).build());
+                .bounds(infoX() + 8, INFO_Y + INFO_H - 28, INFO_W - 16, 20).build());
         stopButton = addRenderableWidget(Button.builder(Component.translatable("starmap.lanterna.stop"), b -> {
             Autopilot.stop(Component.translatable("autopilot.lanterna.cancelled"));
             onClose();
-        }).bounds(mapX, by, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(mapX + mapW - 70, by, 70, 20).build());
+        }).bounds(width - 162, by - 24, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("\u2715"), b -> onClose()).bounds(width - 24, 8, 16, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("starmap.lanterna.filtros"), b -> mostrarFiltros = !mostrarFiltros)
+                .bounds(12 + LIST_W + 4, 11, 50, 16).build());
         // 1.3.1: seguir um jogador: quando ele entrar no hiperespaço, você entra junto e sai atrás dele
-        if (mapW > 280) addRenderableWidget(Button.builder(rotuloSeguir(), b -> { proximoSeguir(); b.setMessage(rotuloSeguir()); })
-                .bounds(mapX + 104, by, Math.min(150, mapW - 178), 20).build());
+        addRenderableWidget(Button.builder(rotuloSeguir(), b -> { proximoSeguir(); b.setMessage(rotuloSeguir()); })
+                .bounds(width - 162, by, 150, 20).build());
         updateButtons();
     }
 
@@ -251,7 +256,7 @@ public class StarMapScreen extends Screen {
     private int[][] chips() {
         Filtro[] fs = Filtro.values();
         int[][] r = new int[fs.length][2];
-        int x = mapX;
+        int x = 12;
         for (int i = 0; i < fs.length; i++) {
             int w = (int) Math.ceil(font.width(fs[i].nome()) * 0.75) + 14;
             r[i][0] = x; r[i][1] = x + w;
@@ -261,9 +266,10 @@ public class StarMapScreen extends Screen {
     }
 
     private void renderChips(GuiGraphics g, int mouseX, int mouseY) {
+        if (!mostrarFiltros) return;
         Filtro[] fs = Filtro.values();
         int[][] r = chips();
-        int y = mapY - CHIP_H - 3;
+        int y = 31 + (query.isEmpty() ? 0 : resultadosH());
         for (int i = 0; i < fs.length; i++) {
             boolean on = ATIVOS.contains(fs[i]);
             boolean hover = mouseX >= r[i][0] && mouseX < r[i][1] && mouseY >= y && mouseY < y + CHIP_H;
@@ -280,7 +286,8 @@ public class StarMapScreen extends Screen {
     }
 
     private boolean clicouChip(double mx, double my) {
-        int y = mapY - CHIP_H - 3;
+        if (!mostrarFiltros) return false;
+        int y = 31 + (query.isEmpty() ? 0 : resultadosH());
         if (my < y || my >= y + CHIP_H) return false;
         Filtro[] fs = Filtro.values();
         int[][] r = chips();
@@ -344,6 +351,7 @@ public class StarMapScreen extends Screen {
                 && ClientRingData.hasRing && ClientRingData.active));
         goButton.setMessage(Component.translatable(naNave ? "starmap.lanterna.go_ship" : montado ? (pilotando ? "starmap.lanterna.go_hiper" : "starmap.lanterna.so_piloto") : "starmap.lanterna.go"));
         stopButton.visible = Autopilot.active();
+        goButton.visible = d != null;
     }
 
     /** Pilotando uma nave no espaço? */
@@ -380,16 +388,12 @@ public class StarMapScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int accent = 0xFF000000 | ClientRingData.color;
-        g.fill(left - 1, top - 1, left + panelW + 1, top + panelH + 1, accent);
-        g.fill(left, top, left + panelW, top + panelH, 0xF0080B14);
-        g.drawString(font, title, left + 8, top + 7, accent, false);
-        Component hint = Component.translatable("starmap.lanterna.hint");
-        g.drawString(font, hint, left + panelW - 8 - font.width(hint), top + 7, 0xFF7A8499, false);
-
-        renderChips(g, mouseX, mouseY);
         renderMap(g, mouseX, mouseY);
+        renderChips(g, mouseX, mouseY);
         renderList(g, mouseX, mouseY);
+        renderInfo(g);
+        Component hint = Component.translatable("starmap.lanterna.hint");
+        g.drawString(font, com.lanterna.client.hud.Hud.fit(hint, width - 190), 12, height - 14, 0x907A8499, false);
         updateButtons();
         super.render(g, mouseX, mouseY, partialTick);
     }
@@ -413,12 +417,14 @@ public class StarMapScreen extends Screen {
         int ty = ey > cy ? ey - 12 : ey + 6;
         // sem encavalar com os nomes de outros planetas na borda: desce (ou sobe) até achar lugar
         int passo = ey > cy ? -9 : 9;
-        for (int i = 0; i < 12; i++) {
+        boolean achou = false;
+        for (int i = 0; i < 3; i++) {
             boolean livre = true;
             for (int[] o : usados) if (tx < o[2] && tx + w > o[0] && ty < o[3] && ty + 8 > o[1]) { livre = false; break; }
-            if (livre) break;
+            if (livre) { achou = true; break; }
             ty += passo;
         }
+        if (!achou) return;   // 2.11.0: sem lugar, fica só o ponto na borda (nada de nome solto no meio do mapa)
         usados.add(new int[]{tx, ty, tx + w, ty + 8});
         g.pose().pushPose();
         g.pose().translate(tx, ty, 0);
@@ -431,22 +437,14 @@ public class StarMapScreen extends Screen {
     private int sy(double z) { return mapY + mapH / 2 + (int) Math.round((z - viewZ) / zoom); }
 
     private void renderMap(GuiGraphics g, int mouseX, int mouseY) {
-        g.fill(mapX, mapY, mapX + mapW, mapY + mapH, 0xFF02040A);
         g.enableScissor(mapX, mapY, mapX + mapW, mapY + mapH);
-
-        // Estrelas de fundo (fixas na tela)
-        for (int i = 0; i < 90; i++) {
-            int x = mapX + (int) (hash(i * 3 + 1) * mapW), y = mapY + (int) (hash(i * 7 + 2) * mapH);
-            int b = 60 + (int) (hash(i * 11 + 5) * 120);
-            g.fill(x, y, x + 1, y + 1, 0xFF000000 | (b << 16) | (b << 8) | Math.min(255, b + 30));
-        }
 
         // Grade
         double step = gridStep();
         double x0 = Math.floor((viewX - mapW / 2.0 * zoom) / step) * step;
-        for (double x = x0; sx(x) < mapX + mapW; x += step) g.fill(sx(x), mapY, sx(x) + 1, mapY + mapH, 0x18FFFFFF);
+        for (double x = x0; sx(x) < mapX + mapW; x += step) g.fill(sx(x), mapY, sx(x) + 1, mapY + mapH, 0x08FFFFFF);
         double z0 = Math.floor((viewZ - mapH / 2.0 * zoom) / step) * step;
-        for (double z = z0; sy(z) < mapY + mapH; z += step) g.fill(mapX, sy(z), mapX + mapW, sy(z) + 1, 0x18FFFFFF);
+        for (double z = z0; sy(z) < mapY + mapH; z += step) g.fill(mapX, sy(z), mapX + mapW, sy(z) + 1, 0x08FFFFFF);
 
         Vec3 here = here();
         Destinations.Destination sel = selected == null ? null : Destinations.byId(selected);
@@ -464,6 +462,9 @@ public class StarMapScreen extends Screen {
 
         // Planetas (primeiro as bolinhas, depois os nomes que couberem sem encavalar)
         java.util.List<int[]> labels = new java.util.ArrayList<>();
+        // os nomes do mapa não passam por baixo do painel do planeta nem dos resultados da busca
+        if (selected != null) labels.add(new int[]{infoX() - 4, INFO_Y - 4, infoX() + INFO_W + 4, INFO_Y + INFO_H + 4});
+        if (!query.isEmpty()) labels.add(new int[]{listX - 4, 26, listX + LIST_W + 4, 34 + resultadosH()});
         String hoverId = null;
         java.util.List<Destinations.Destination> desenhar = new java.util.ArrayList<>(destinations);
         desenhar.removeIf(d -> !visivel(d));
@@ -477,11 +478,17 @@ public class StarMapScreen extends Screen {
                 if (com.lanterna.space.ProceduralPlanets.byId(d.id()) == null) fora.add(d);
                 continue;
             }
-            int r = Math.max(2, (int) (d.radius() / zoom));
-            disc(g, x, y, r, 0xFF000000 | darken(d.color(), match ? 0.55f : 0.18f));
-            disc(g, x - r / 4, y - r / 4, Math.max(1, r * 2 / 3), 0xFF000000 | (match ? d.color() : darken(d.color(), 0.3f)));
+            int r = Math.max(3, (int) (d.radius() / zoom));
+            int hv = d.id().hashCode();
+            // 2.11.0: planeta em 3D, girando devagar, com o brilho da atmosfera
+            com.lanterna.client.ui.EstiloOa.esfera(g, x, y, r, match ? d.color() : darken(d.color(), 0.35f), hv,
+                    com.lanterna.client.ui.EstiloOa.tempo() * 0.04f + (hv & 15) / 16f, r >= 4);
             if (match && !query.isEmpty()) ring(g, x, y, r + 5, 0xAA000000 | ClientRingData.color);
-            if (d.id().equals(selected)) ring(g, x, y, r + 3, 0xFFFFFFFF);
+            if (d.id().equals(selected)) {
+                ring(g, x, y, r + 3, 0xFFFFFFFF);
+                float pulso = (float) Math.sin(com.lanterna.client.ui.EstiloOa.tempo() * 3) * 1.5f;
+                ring(g, x, y, r + 8 + (int) pulso, 0x99000000 | (com.lanterna.client.ui.EstiloOa.cor() & 0xFFFFFF));
+            }
             if (Math.hypot(mouseX - x, mouseY - y) <= r + 3) {
                 hoverId = d.id();
                 if (!d.id().equals(selected)) ring(g, x, y, r + 3, 0x88FFFFFF);
@@ -490,8 +497,11 @@ public class StarMapScreen extends Screen {
         // os planetas das Tropas fora da tela primeiro (eles sempre aparecem), depois os nomes que couberem
         for (var d : fora) bordaPlaneta(g, d, sx(d.center().x), sy(d.center().z), labels);
         // Nomes: escolhido e o do mouse primeiro, depois os planetas das Tropas, depois os gerados
+        final String[] hov2 = {hoverId};
         java.util.List<Destinations.Destination> order = new java.util.ArrayList<>(desenhar);
         order.removeIf(d -> !bate(d) && !d.id().equals(selected));
+        order.removeIf(d -> !d.id().equals(selected) && !d.id().equals(hov2[0]) && com.lanterna.space.ProceduralPlanets.byId(d.id()) != null
+                && d.radius() / zoom < 7 && query.isEmpty());
         final String hov = hoverId;
         order.sort(Comparator.comparingInt(d -> d.id().equals(selected) || d.id().equals(hov) ? 0
                 : com.lanterna.space.ProceduralPlanets.byId(d.id()) == null ? 1 : 2));
@@ -567,8 +577,8 @@ public class StarMapScreen extends Screen {
 
         // Escala
         String scale = FlightHud.formatDistance(step);
-        g.fill(mapX + 6, mapY + mapH - 8, mapX + 6 + (int) (step / zoom), mapY + mapH - 7, 0xAAFFFFFF);
-        g.drawString(font, scale, mapX + 6, mapY + mapH - 18, 0xAAFFFFFF, false);
+        g.fill(mapX + 12, mapY + mapH - 22, mapX + 12 + (int) (step / zoom), mapY + mapH - 21, 0x88FFFFFF);
+        g.drawString(font, scale, mapX + 12, mapY + mapH - 32, 0x88FFFFFF, false);
     }
 
     private double gridStep() {
@@ -578,41 +588,60 @@ public class StarMapScreen extends Screen {
         return 250000;
     }
 
+    private static final int RES_ROW = 13, RES_MAX = 8;
+
+    private int resultadosH() {
+        return query.isEmpty() ? 0 : Math.max(1, Math.min(RES_MAX, shown.size())) * RES_ROW + 4;
+    }
+
+    /** 2.11.0: os resultados da busca aparecem embaixo da caixa (só enquanto se busca). */
     private void renderList(GuiGraphics g, int mouseX, int mouseY) {
-        int y = mapY + SEARCH_H;
-        int rowH = 24;
-        int visible = Math.max(1, (mapH - SEARCH_H) / rowH);
-        List<Destinations.Destination> destinations = shown;
-        listScroll = Mth.clamp(listScroll, 0, Math.max(0, destinations.size() - visible));
-        if (destinations.isEmpty()) {
-            g.drawString(font, Component.translatable("starmap.lanterna.search_none"), listX + 4, y + 4, 0xFF8C96AA, false);
+        if (query.isEmpty()) return;
+        int y = 30, h = resultadosH();
+        com.lanterna.client.ui.EstiloOa.painel(g, listX, y, LIST_W, h, com.lanterna.client.ui.EstiloOa.cor(), 1f);
+        if (shown.isEmpty()) {
+            g.drawString(font, Component.translatable("starmap.lanterna.search_none"), listX + 6, y + 4, 0xFF8C96AA, false);
             return;
         }
-        Vec3 here = here();
-        var player = Minecraft.getInstance().player;
-        g.enableScissor(listX, mapY + SEARCH_H, listX + LIST_W, mapY + mapH);
-        for (int i = listScroll; i < destinations.size() && i < listScroll + visible; i++) {
-            var d = destinations.get(i);
-            boolean sel = d.id().equals(selected);
-            boolean hover = mouseX >= listX && mouseX < listX + LIST_W && mouseY >= y && mouseY < y + rowH - 2;
-            g.fill(listX, y, listX + LIST_W, y + rowH - 2, sel ? 0x55FFFFFF : hover ? 0x2AFFFFFF : 0x14FFFFFF);
-            disc(g, listX + 8, y + 7, 4, 0xFF000000 | d.color());
-            g.drawString(font, d.name(), listX + 16, y + 3, 0xFFFFFFFF, false);
-            boolean isHere = player != null && Destinations.isHere(player, d);
-            Component info;
-            if (naSala()) {
-                info = Component.translatable("starmap.lanterna.ship_dest");
-            } else if (isHere) {
-                info = Component.translatable("starmap.lanterna.here");
-            } else {
-                double dist = Math.max(0, d.center().distanceTo(here) - d.radius());
-                info = Component.literal(FlightHud.formatDistance(dist) + " · ")
-                        .append(Component.translatable("starmap.lanterna.eta", eta(dist, player)));
-            }
-            g.drawString(font, info, listX + 16, y + 13, 0xFF8C96AA, false);
-            y += rowH;
+        for (int i = 0; i < shown.size() && i < RES_MAX; i++) {
+            var d = shown.get(i);
+            int ry = y + 2 + i * RES_ROW;
+            boolean hover = mouseX >= listX && mouseX < listX + LIST_W && mouseY >= ry && mouseY < ry + RES_ROW;
+            if (hover || d.id().equals(selected)) g.fill(listX + 2, ry, listX + LIST_W - 2, ry + RES_ROW - 1, 0x26FFFFFF);
+            com.lanterna.client.ui.EstiloOa.esfera(g, listX + 9, ry + 6, 4, d.color(), d.id().hashCode(), 0, false);
+            g.drawString(font, com.lanterna.client.hud.Hud.fit(d.name(), LIST_W - 24), listX + 18, ry + 2, 0xFFE8F0F8, false);
         }
-        g.disableScissor();
+    }
+
+    /** 2.11.0: o painel do planeta escolhido (nome, tipo, distância, viagem e o botão de voar). */
+    private void renderInfo(GuiGraphics g) {
+        Destinations.Destination d = selected == null ? null : Destinations.byId(selected);
+        if (d == null) return;
+        int x = infoX(), y = INFO_Y;
+        com.lanterna.client.ui.EstiloOa.painel(g, x, y, INFO_W, INFO_H, d.color(), 1f);
+        com.lanterna.client.ui.EstiloOa.esfera(g, x + 20, y + 20, 11, d.color(), d.id().hashCode(), com.lanterna.client.ui.EstiloOa.tempo() * 0.06f, true);
+        g.drawString(font, com.lanterna.client.hud.Hud.fit(d.name().copy().withStyle(net.minecraft.ChatFormatting.BOLD), INFO_W - 44), x + 38, y + 10, 0xFF000000 | d.color(), false);
+        g.drawString(font, com.lanterna.client.hud.Hud.fit(tipo(d), INFO_W - 44), x + 38, y + 22, 0xFFA8B8B0, false);
+        var player = Minecraft.getInstance().player;
+        Component info;
+        if (naSala()) info = Component.translatable("starmap.lanterna.ship_dest");
+        else if (player != null && Destinations.isHere(player, d)) info = Component.translatable("starmap.lanterna.here");
+        else {
+            double dist = Math.max(0, d.center().distanceTo(here()) - d.radius());
+            info = Component.literal(FlightHud.formatDistance(dist) + " · ").append(Component.translatable("starmap.lanterna.eta", eta(dist, player)));
+        }
+        g.fill(x + 8, y + 40, x + INFO_W - 8, y + 41, 0x20FFFFFF);
+        g.drawString(font, com.lanterna.client.hud.Hud.fit(info, INFO_W - 16), x + 8, y + 48, 0xFFE8F0F8, false);
+        Component cat = categoria(d).nome();
+        g.drawString(font, com.lanterna.client.hud.Hud.fit(cat, INFO_W - 16), x + 8, y + 60, 0xFF000000 | categoria(d).cor, false);
+    }
+
+    private static Component tipo(Destinations.Destination d) {
+        var lore = com.lanterna.lore.PlanetLore.byPlanet(d.id());
+        if (lore != null) return Component.translatable("corps.lanterna." + lore.corps.id().getPath());
+        var body = SpaceBodies.byId(d.id());
+        if (body != null && body.procedural() != null) return Component.translatable(body.procedural().type().nameKey());
+        return categoria(d).nome();
     }
 
     /** Tempo estimado de viagem, em segundos. */
@@ -632,9 +661,11 @@ public class StarMapScreen extends Screen {
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
         if (clicouChip(mx, my)) return true;
-        // Lista
-        if (mx >= listX && mx < listX + LIST_W && my >= mapY + SEARCH_H && my < mapY + mapH) {
-            int idx = listScroll + (int) ((my - mapY - SEARCH_H) / 24);
+        // painel do planeta: não arrasta o mapa
+        if (selected != null && mx >= infoX() && mx < infoX() + INFO_W && my >= INFO_Y && my < INFO_Y + INFO_H) return true;
+        // Resultados da busca
+        if (!query.isEmpty() && mx >= listX && mx < listX + LIST_W && my >= 30 && my < 30 + resultadosH()) {
+            int idx = (int) ((my - 32) / RES_ROW);
             if (idx >= 0 && idx < shown.size()) {
                 select(shown.get(idx));
                 centralizar(shown.get(idx));
@@ -693,10 +724,6 @@ public class StarMapScreen extends Screen {
             zoom = Mth.clamp(zoom * (delta > 0 ? 0.8 : 1.25), 0.5, 6000);
             viewX = wx - (mx - mapX - mapW / 2.0) * zoom;
             viewZ = wz - (my - mapY - mapH / 2.0) * zoom;
-            return true;
-        }
-        if (mx >= listX && mx < listX + LIST_W) {
-            listScroll -= (int) Math.signum(delta);
             return true;
         }
         return super.mouseScrolled(mx, my, delta);

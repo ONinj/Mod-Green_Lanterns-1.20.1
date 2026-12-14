@@ -2565,3 +2565,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - **Baú Interligado**: clique abre os 27 espaços; agachado + clique abre a configuração. Papel Central (recebe) ou Ponto (manda tudo para o Central). Uma rede tem um só Central; os Pontos não conversam entre si. Aceita cabos (Mekanism etc.).
 - As redes têm nome e são da guilda do dono (ou do jogador sem guilda). Só a guilda mexe nos blocos.
 - Os três têm a opção "Manter chunk carregado": o chunk fica ativo sem ninguém por perto.
+
+## 2.11.0: menus no estilo Cidadela de Oa
+
+- Todas as telas do mod ganham o fundo animado: nebulosa na cor da Tropa do jogador se movendo, o símbolo da Tropa girando devagar e estrelas piscando.
+- Os painéis viram vidro escuro com borda clara fina; os botões comuns das telas do mod viram botões de vidro que acendem na cor da Tropa.
+- Mapa estelar (J) limpo: ocupa a tela toda, planetas em 3D girando com brilho de atmosfera, nomes só nos planetas grandes, das Tropas, no escolhido ou sob o mouse. A lista saiu: a busca mostra os resultados embaixo da caixa, os filtros ficam no botão "Filtros" e o planeta escolhido abre um painel com nome, tipo, distância, viagem e o botão de voar.

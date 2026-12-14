@@ -62,6 +62,7 @@ public final class Hud {
 
     /** Painel escuro translúcido com um filete de cor à esquerda e cantos chanfrados. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int color, float alpha) {
+        if (com.lanterna.client.ui.EstiloOa.ativo()) { com.lanterna.client.ui.EstiloOa.painel(g, x, y, w, h, color, alpha); return; }
         int a = (int) (alpha * 255);
         int bg = argb(0x0A0E12, (int) (a * 0.72f));
         g.fill(x + 1, y, x + w - 1, y + h, bg);

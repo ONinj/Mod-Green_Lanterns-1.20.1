@@ -146,7 +146,7 @@
   "space.lanterna.hud.oxygen_none": "SEM OXIGÊNIO",
   "key.lanterna.star_map": "Mapa estelar / piloto automático",
   "starmap.lanterna.title": "Mapa estelar",
-  "starmap.lanterna.hint": "roda: zoom · arrastar: mover",
+  "starmap.lanterna.hint": "roda: zoom · arrastar: mover · Esc: fechar",
   "starmap.lanterna.go": "Voo automático",
   "starmap.lanterna.stop": "Parar piloto",
   "starmap.lanterna.filtro.tropas": "Tropas",
@@ -5225,5 +5225,6 @@
   "rede.lanterna.info.sem_nome": "Dê um nome à rede para ligar este baú.",
   "rede.lanterna.info.central": "Central da rede · Pontos ligados agora: %s",
   "rede.lanterna.info.ponto_sem": "Ponto · nenhum Central carregado nesta rede.",
-  "rede.lanterna.info.ponto": "Ponto · enviando ao Central em %s (%s, %s, %s)"
+  "rede.lanterna.info.ponto": "Ponto · enviando ao Central em %s (%s, %s, %s)",
+  "starmap.lanterna.filtros": "Filtros"
 }

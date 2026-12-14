@@ -146,7 +146,7 @@
   "space.lanterna.hud.oxygen_none": "NO OXYGEN",
   "key.lanterna.star_map": "Star map / autopilot",
   "starmap.lanterna.title": "Star map",
-  "starmap.lanterna.hint": "wheel: zoom · drag: pan",
+  "starmap.lanterna.hint": "wheel: zoom · drag: move · Esc: close",
   "starmap.lanterna.go": "Autopilot",
   "starmap.lanterna.stop": "Stop autopilot",
   "starmap.lanterna.filtro.tropas": "Corps",
@@ -5225,5 +5225,6 @@
   "rede.lanterna.info.sem_nome": "Name the network to link this chest.",
   "rede.lanterna.info.central": "Network Hub · Points linked now: %s",
   "rede.lanterna.info.ponto_sem": "Point · no loaded Hub on this network.",
-  "rede.lanterna.info.ponto": "Point · sending to the Hub in %s (%s, %s, %s)"
+  "rede.lanterna.info.ponto": "Point · sending to the Hub in %s (%s, %s, %s)",
+  "starmap.lanterna.filtros": "Filters"
 }

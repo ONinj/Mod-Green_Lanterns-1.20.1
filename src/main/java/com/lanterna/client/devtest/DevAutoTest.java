@@ -11658,6 +11658,30 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+    private static void sceneMenusOa() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green");
+            mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); });
+        at(20, () -> server(sp -> { sp.teleportTo(sp.server.getLevel(com.lanterna.space.SpaceBodies.SPACE), 200, 300, 200, 0, 0); sp.getAbilities().flying = true; sp.onUpdateAbilities(); }));
+        at(60, () -> mc.setScreen(new com.lanterna.client.screen.StarMapScreen()));
+        at(30, () -> shot("oa_mapa"));
+        at(5, () -> { try { var f = com.lanterna.client.screen.StarMapScreen.class.getDeclaredField("selected"); f.setAccessible(true); f.set(mc.screen, "oa"); } catch (Exception e) { glog("menusOa: " + e); } });
+        at(20, () -> shot("oa_mapa_sel"));
+        at(5, () -> { if (mc.screen != null) mc.screen.charTyped('o', 0); });
+        at(5, () -> { try { var f = com.lanterna.client.screen.StarMapScreen.class.getDeclaredField("search"); f.setAccessible(true);
+            ((net.minecraft.client.gui.components.EditBox) f.get(mc.screen)).setValue("oka"); } catch (Exception e) { glog("menusOa: " + e); } });
+        at(20, () -> shot("oa_mapa_busca"));
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.guilda.GuildaMenu.Pedido(0)));
+        at(30, () -> shot("oa_guilda"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.guia.GuiaScreen()));
+        at(30, () -> shot("oa_guia"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.entidades.EntidadesScreen()));
+        at(30, () -> shot("oa_entidades"));
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.portal.PortalPackets.Pedido("")));
+        at(30, () -> shot("oa_portal"));
+        at(10, () -> mc.stop());
+    }
+
     private static void scenePorta5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
@@ -13115,6 +13139,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
         else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
         else if (ENABLED && SCENE.equals("redeluz")) sceneRedeLuz();
+        else if (ENABLED && SCENE.equals("menusOa")) sceneMenusOa();
         else if (ENABLED && SCENE.equals("guildaMenu")) sceneGuildaMenu();
         else if (ENABLED && SCENE.equals("v296")) sceneV296();
         else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();
