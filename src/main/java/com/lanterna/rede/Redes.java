@@ -33,7 +33,7 @@ public final class Redes extends SavedData {
         return s.overworld().getDataStorage().computeIfAbsent(Redes::load, Redes::new, "lanterna_redes");
     }
 
-    static String id(String nome) { return nome.trim().toLowerCase(Locale.ROOT); }
+    public static String id(String nome) { return nome.trim().toLowerCase(Locale.ROOT); }
 
     static String resumo(String nome, String senha) {
         if (senha == null || senha.isEmpty()) return "";
