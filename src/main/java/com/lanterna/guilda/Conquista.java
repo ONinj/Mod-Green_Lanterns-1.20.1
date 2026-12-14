@@ -32,6 +32,20 @@ public final class Conquista {
     public long conquistado;
     /** Nível do Minerador (1 a 4). */
     public int minerador = 1;
+    /** 2.13.0: nível da base (1 a 5): tamanho, guardas, Minerador e General mais fortes. */
+    public int nivelBase = 1;
+
+    /** Meia-largura da base (do centro até a muralha) neste nível. */
+    public int raioBase() { return raioBase(nivelBase); }
+    public static int raioBase(int nivel) { return BaseGuilda.R + 4 * (Math.max(1, nivel) - 1); }
+    /** Máximo de tropas de defesa neste planeta (+5 por nível de base). */
+    public int maxDefesa() { return com.lanterna.LanternaConfig.GUILDA_MAX_DEFESA.get() + 5 * (nivelBase - 1); }
+    /** Máximo de tropas de ataque que este planeta soma para a guilda (+3 por nível de base). */
+    public int maxAtaque() { return com.lanterna.LanternaConfig.GUILDA_MAX_ATAQUE.get() + 3 * (nivelBase - 1); }
+    /** Tempo de treino de uma tropa (o General treina 15% mais rápido por nível de base). */
+    public long segTreino() { return Math.max(5L, Math.round(com.lanterna.LanternaConfig.GUILDA_SEG_TREINO.get() * (1 - 0.15 * (nivelBase - 1)))); }
+    /** Essências para forjar um anel (o Minerador gasta 10% menos por nível de base). */
+    public int custoAnel() { return Math.max(1, (int) Math.round(com.lanterna.LanternaConfig.GUILDA_ESSENCIA_ANEL.get() * (1 - 0.1 * (nivelBase - 1)))); }
     /** Planeta de uma Tropa NPC (sem jogadores): a defesa se recompõe sozinha. */
     public boolean daTropa;
     /** A base já foi construída no mundo? (os planetas das Tropas NPC só constroem quando alguém chega perto) */
@@ -44,15 +58,15 @@ public final class Conquista {
     public static final int[] MIN_DEPOSITO = {64, 128, 192, 256};
 
     public long passoMinerador(long base) {
-        return Math.max(1000L, (long) (base * MIN_TEMPO[Math.max(0, Math.min(3, minerador - 1))]));
+        return Math.max(1000L, (long) (base * MIN_TEMPO[Math.max(0, Math.min(3, minerador - 1))] * (1 - 0.1 * (nivelBase - 1))));
     }
 
     public int qtdMinerador() {
-        return MIN_QTD[Math.max(0, Math.min(3, minerador - 1))];
+        return MIN_QTD[Math.max(0, Math.min(3, minerador - 1))] + (nivelBase - 1);
     }
 
     public int depositoMinerador() {
-        return MIN_DEPOSITO[Math.max(0, Math.min(3, minerador - 1))];
+        return MIN_DEPOSITO[Math.max(0, Math.min(3, minerador - 1))] + 64 * (nivelBase - 1);
     }
 
     public Conquista(String planeta, UUID guilda, ResourceKey<Level> mundo, BlockPos bandeira) {
@@ -82,6 +96,7 @@ public final class Conquista {
         t.putLong("proxima", proximaTropa);
         t.putLong("conquistado", conquistado);
         t.putInt("minerador", minerador);
+        t.putInt("nivelBase", nivelBase);
         t.putBoolean("daTropa", daTropa);
         t.putBoolean("construida", construida);
         t.putLong("recomposicao", ultimaRecomposicao);
@@ -99,6 +114,7 @@ public final class Conquista {
         c.proximaTropa = t.getLong("proxima");
         c.conquistado = t.getLong("conquistado");
         c.minerador = Math.max(1, t.getInt("minerador"));
+        c.nivelBase = Math.max(1, Math.min(5, t.getInt("nivelBase")));
         c.daTropa = t.getBoolean("daTropa");
         c.construida = !t.contains("construida") || t.getBoolean("construida");
         c.ultimaRecomposicao = t.getLong("recomposicao");

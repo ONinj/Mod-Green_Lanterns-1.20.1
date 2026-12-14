@@ -5231,5 +5231,18 @@
   "bolha.lanterna.morte": "Your items were sealed in a construct bubble at %s, %s, %s. It never despawns: only you (or whoever holds your ring) can open it.",
   "bolha.lanterna.aberta": "The bubble dissolves and the items return to you.",
   "bolha.lanterna.trancada": "%s's bubble won't open for you.",
-  "bolha.lanterna.pegou_anel": "You took %s's ring. With it, the bubble opens."
+  "bolha.lanterna.pegou_anel": "You took %s's ring. With it, the bubble opens.",
+  "cidade.lanterna.npc.base_guarda": "Base Guard",
+  "base.lanterna.nao_membro": "Only guild members can upgrade this base.",
+  "base.lanterna.maximo": "This base is already at the max level (%s).",
+  "base.lanterna.titulo": "Guild base: level %s → %s",
+  "base.lanterna.req_defesa": "Defence troops at max (%s/%s)",
+  "base.lanterna.req_ataque": "Attack troops at max (%s/%s)",
+  "base.lanterna.req_itens": "%s× %s in your inventory (you have %s)",
+  "base.lanterna.req_livre": "New area clear: nothing of yours will be touched",
+  "base.lanterna.req_ocupado": "%s of your blocks are in the new area (shown in red). Move them to be able to upgrade:",
+  "base.lanterna.ganhos": "Level %s: a %s-block base, %s guards, stronger Miner and General.",
+  "base.lanterna.previa": "The new base outline shows for 10 seconds.",
+  "base.lanterna.confirme": "All set! Click the flag again within 10 seconds to upgrade the base.",
+  "base.lanterna.subiu": "The base on %s reached level %s!"
 }

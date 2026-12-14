@@ -406,6 +406,9 @@ public class LanternaEntity extends AbstractVillager implements GeoEntity, TemEs
     /** Tropas de guilda: a defesa briga com quem não é da guilda; o ataque, com a guilda dona do planeta. */
     private boolean hostilGuilda(LivingEntity e, String guilda) {
         if (funcao().startsWith("guilda_")) return false; // minerador e general não brigam
+        // 2.13.0: os guardas da base caçam monstros (e piratas), nunca jogadores
+        if (com.lanterna.guilda.MelhoriaBase.FUNCAO_GUARDA.equals(funcao()))
+            return e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof LanternaEntity) || e instanceof LanternaEntity o && o.isPirata();
         if (e instanceof LanternaEntity o && o.funcao().startsWith("guilda_")) return false;
         String alvo = getPersistentData().getString(com.lanterna.guilda.Invasao.TAG_ALVO);
         java.util.UUID minha = java.util.UUID.fromString(guilda);

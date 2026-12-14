@@ -5231,5 +5231,18 @@
   "bolha.lanterna.morte": "Seus itens ficaram numa bolha de construto em %s, %s, %s. Ela não some: só você (ou quem estiver com o seu anel) consegue abrir.",
   "bolha.lanterna.aberta": "A bolha se desfaz e os itens voltam para você.",
   "bolha.lanterna.trancada": "A bolha de %s não se abre para você.",
-  "bolha.lanterna.pegou_anel": "Você pegou o anel de %s. Com ele, a bolha se abre."
+  "bolha.lanterna.pegou_anel": "Você pegou o anel de %s. Com ele, a bolha se abre.",
+  "cidade.lanterna.npc.base_guarda": "Guarda da Base",
+  "base.lanterna.nao_membro": "Só os membros da guilda podem melhorar esta base.",
+  "base.lanterna.maximo": "Esta base já está no nível máximo (%s).",
+  "base.lanterna.titulo": "Base da guilda: nível %s → %s",
+  "base.lanterna.req_defesa": "Tropas de defesa no máximo (%s/%s)",
+  "base.lanterna.req_ataque": "Tropas de ataque no máximo (%s/%s)",
+  "base.lanterna.req_itens": "%s× %s no inventário (você tem %s)",
+  "base.lanterna.req_livre": "Área nova livre: nada seu será tocado",
+  "base.lanterna.req_ocupado": "%s blocos seus estão na área nova (em vermelho). Tire-os de lá para poder melhorar:",
+  "base.lanterna.ganhos": "Nível %s: base de %s blocos, %s guardas, Minerador e General mais fortes.",
+  "base.lanterna.previa": "O contorno da base nova aparece por 10 segundos.",
+  "base.lanterna.confirme": "Tudo pronto! Clique de novo na bandeira em até 10 segundos para melhorar a base.",
+  "base.lanterna.subiu": "A base de %s subiu para o nível %s!"
 }

@@ -165,7 +165,7 @@ public final class Invasao {
         Guilda dona = gs.guildas.get(c.guilda);
         if (dona == null) return;
         level.getChunk(c.bandeira.getX() >> 4, c.bandeira.getZ() >> 4);
-        int nDef = Math.min(c.defesa, LanternaConfig.GUILDA_MAX_DEFESA.get());
+        int nDef = Math.min(c.defesa, c.maxDefesa());
         Invasao inv = new Invasao(c, level, minha.id, nDef);
         ATIVAS.put(c.planeta, inv);
         // Defesa sai da praça da bandeira

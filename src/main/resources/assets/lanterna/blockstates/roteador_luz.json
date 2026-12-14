@@ -1,7 +1,62 @@
 {
-  "variants": {
-    "": {
-      "model": "lanterna:block/roteador_luz"
+  "multipart": [
+    {
+      "apply": {
+        "model": "lanterna:block/roteador_luz"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "lanterna:block/roteador_luz_braco",
+        "x": 90
+      }
     }
-  }
+  ]
 }

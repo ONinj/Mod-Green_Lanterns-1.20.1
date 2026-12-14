@@ -43,9 +43,9 @@ public final class RedeLuz {
     }
 
     public static final RegistryObject<Block> ROTEADOR = ModBlocks.BLOCKS.register("roteador_luz",
-            () -> new LigacaoBlock(props(), () -> RedeLuz.ROTEADOR_BE.get()));
+            () -> new AntenaBlock(props(), () -> RedeLuz.ROTEADOR_BE.get(), 3));
     public static final RegistryObject<Block> RECEPTOR = ModBlocks.BLOCKS.register("receptor_luz",
-            () -> new LigacaoBlock(props(), () -> RedeLuz.RECEPTOR_BE.get()));
+            () -> new AntenaBlock(props(), () -> RedeLuz.RECEPTOR_BE.get(), 2));
     public static final RegistryObject<Block> BAU = ModBlocks.BLOCKS.register("bau_interligado",
             () -> new LigacaoBlock(props().lightLevel(s -> 4), () -> RedeLuz.BAU_BE.get()));
 

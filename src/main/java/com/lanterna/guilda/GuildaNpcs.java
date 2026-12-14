@@ -48,7 +48,7 @@ public final class GuildaNpcs {
         List<String> acoes = new ArrayList<>();
         List<Component> rot = new ArrayList<>();
         List<Boolean> at = new ArrayList<>();
-        int custo = LanternaConfig.GUILDA_ESSENCIA_ANEL.get();
+        int custo = c.custoAnel();
         int aneis = conta(p, GuildaItems.ANEL_RECRUTA.get().getDefaultInstance());
         Component titulo;
         if (!general) {
@@ -71,14 +71,14 @@ public final class GuildaNpcs {
             }
         } else {
             titulo = Component.translatable("cidade.lanterna.npc.guilda_general");
-            int maxD = LanternaConfig.GUILDA_MAX_DEFESA.get(), maxA = gs.maxAtaque(g);
+            int maxD = c.maxDefesa(), maxA = gs.maxAtaque(g);
             long filaD = c.fila.stream().filter(b -> b).count(), filaA = c.fila.size() - filaD;
             linhas.add(Component.translatable("guilda.lanterna.gen.defesa", c.defesa, maxD));
             linhas.add(Component.translatable("guilda.lanterna.gen.ataque", g.ataque, maxA));
             linhas.add(c.fila.isEmpty() ? Component.translatable("guilda.lanterna.gen.sem_fila")
                     : Component.translatable("guilda.lanterna.gen.fila", c.fila.size(), Invasao.tempo(Math.max(0, c.proximaTropa - agora))));
             linhas.add(Component.translatable("guilda.lanterna.gen.aneis", aneis));
-            linhas.add(Component.translatable("guilda.lanterna.gen.dica", LanternaConfig.GUILDA_SEG_TREINO.get()).withStyle(ChatFormatting.GRAY));
+            linhas.add(Component.translatable("guilda.lanterna.gen.dica", c.segTreino()).withStyle(ChatFormatting.GRAY));
             acoes.add("treinar_defesa"); rot.add(Component.translatable("guilda.lanterna.gen.treinar_defesa")); at.add(aneis > 0 && c.defesa + filaD < maxD);
             acoes.add("treinar_ataque"); rot.add(Component.translatable("guilda.lanterna.gen.treinar_ataque")); at.add(aneis > 0 && g.ataque + filaA < maxA);
         }
@@ -92,7 +92,7 @@ public final class GuildaNpcs {
         if (c == null || !Guildas.membro(c.guilda, p) || !p.level().dimension().equals(c.mundo)
                 || p.blockPosition().distSqr(c.bandeira) > 40 * 40) return;
         Guilda g = gs.guildas.get(c.guilda);
-        int custo = LanternaConfig.GUILDA_ESSENCIA_ANEL.get();
+        int custo = c.custoAnel();
         long agora = System.currentTimeMillis();
         switch (acao) {
             case "coletar" -> {
@@ -130,10 +130,10 @@ public final class GuildaNpcs {
             case "treinar_defesa", "treinar_ataque" -> {
                 boolean defesa = acao.equals("treinar_defesa");
                 long filaD = c.fila.stream().filter(b -> b).count(), filaA = c.fila.size() - filaD;
-                if (defesa && c.defesa + filaD >= LanternaConfig.GUILDA_MAX_DEFESA.get()) return;
+                if (defesa && c.defesa + filaD >= c.maxDefesa()) return;
                 if (!defesa && g.ataque + filaA >= Guildas.maxAtaqueDe(g)) return;
                 if (!tirar(p, GuildaItems.ANEL_RECRUTA.get().getDefaultInstance(), 1)) return;
-                if (c.fila.isEmpty()) c.proximaTropa = agora + LanternaConfig.GUILDA_SEG_TREINO.get() * 1000L;
+                if (c.fila.isEmpty()) c.proximaTropa = agora + c.segTreino() * 1000L;
                 c.fila.add(defesa);
                 p.level().playSound(null, p.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE, SoundSource.PLAYERS, 1f, 1f);
                 p.displayClientMessage(Component.translatable(defesa ? "guilda.lanterna.gen.treinando_defesa" : "guilda.lanterna.gen.treinando_ataque")

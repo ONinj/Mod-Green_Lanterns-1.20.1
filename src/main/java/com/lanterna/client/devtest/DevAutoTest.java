@@ -11690,6 +11690,97 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+    /** 2.13.0: melhorar a base da guilda (proteção, obra, guardas, NPCs presos). */
+    private static void sceneBaseNivel() {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos[] F = new BlockPos[1];
+        at(40, () -> { if (mc.player.isDeadOrDying()) { mc.player.respawn(); mc.setScreen(null); } });
+        at(40, () -> { cmd("gamemode creative"); cmd("time set 6000"); cmd("lantern reset"); cmd("clear @s"); });
+        at(40, () -> server(sp -> sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "lantern choose lanterna:green")));
+        waitFor(() -> com.lanterna.client.ClientRingData.hasRing, 400);
+        at(20, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            for (var g : new java.util.ArrayList<>(gs.guildas.values())) { for (var c : gs.planetasDe(g.id)) com.lanterna.guilda.Conquistas.largar(sp.server, c); gs.desfazer(g); }
+            for (int r = 2; r < 6 && G_PLANETAS[0] == null; r++) for (int sx = -r; sx <= r && G_PLANETAS[0] == null; sx++) {
+                var b = com.lanterna.space.ProceduralPlanets.inSector(sx, r);
+                if (b != null && sp.server.getLevel(b.dimension()) != null) G_PLANETAS[0] = b.id();
+            }
+            gs.criar(sp, "Base Teste", "green");
+            var b = com.lanterna.space.SpaceBodies.byId(G_PLANETAS[0]);
+            var lvl = sp.server.getLevel(b.dimension());
+            int x = b.procedural().regionX() + 40, z = b.procedural().regionZ() + 40;
+            lvl.getChunk(x >> 4, z >> 4);
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            sp.teleportTo(lvl, x + 0.5, y + 1, z + 4.5, 180, 20);
+        }));
+        at(60, () -> server(sp -> {
+            var lvl = sp.serverLevel();
+            BlockPos pos = sp.blockPosition().offset(0, 0, -4);
+            pos = pos.atY(lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()));
+            var st = com.lanterna.guilda.GuildaItems.BANDEIRA.get().defaultBlockState();
+            lvl.setBlock(pos, st, 3);
+            st.getBlock().setPlacedBy(lvl, pos, st, sp, new net.minecraft.world.item.ItemStack(com.lanterna.guilda.GuildaItems.BANDEIRA_ITEM.get()));
+            glog("base: bandeira " + pos.toShortString() + " conquista=" + (com.lanterna.guilda.Guildas.get(sp.server).conquistas.get(G_PLANETAS[0]) != null));
+        }));
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 2000);
+        at(20, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            var c = gs.conquistas.get(G_PLANETAS[0]); var g = gs.guildas.get(c.guilda); F[0] = c.bandeira;
+            var lvl = sp.serverLevel();
+            // um baú do jogador DENTRO da base (com diamantes) e uma "máquina" na faixa nova
+            BlockPos dentro = c.bandeira.offset(6, 0, 6);
+            lvl.setBlock(dentro, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+            if (lvl.getBlockEntity(dentro) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity be) be.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+            BlockPos fora = c.bandeira.offset(23, 0, 6);
+            lvl.setBlock(fora, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState(), 3);
+            lvl.setBlock(fora.above(), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            c.defesa = c.maxDefesa(); g.ataque = gs.maxAtaque(g);
+            sp.getInventory().add(com.lanterna.essencia.Essencias.de(3, com.lanterna.baterias.Tropa.VERDE, 2));
+            var conf = com.lanterna.guilda.MelhoriaBase.conflitos(lvl, c, 2);
+            glog("base: conflitos=" + conf.size() + " primeiro=" + (conf.isEmpty() ? "-" : conf.get(0).toShortString()));
+            com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
+            com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
+            glog("base: depois de clicar com conflito nivel=" + c.nivelBase + " nucleos=" + sp.getInventory().items.stream().filter(x -> com.lanterna.essencia.Essencias.nivel(x) == 3).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum());
+            cmd("gamemode spectator");
+            sp.teleportTo(lvl, c.bandeira.getX() + 0.5, c.bandeira.getY() + 45, c.bandeira.getZ() + 50.5, 180, 40);
+        }));
+        at(30, () -> shot("base_previa"));
+        at(5, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server); var c = gs.conquistas.get(G_PLANETAS[0]);
+            sp.serverLevel().setBlock(F[0].offset(23, 0, 6), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            sp.serverLevel().setBlock(F[0].offset(23, 1, 6), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
+            com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
+        }));
+        waitFor(() -> !com.lanterna.cidade.Obra.ocupada(), 2000);
+        at(40, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server); var c = gs.conquistas.get(G_PLANETAS[0]);
+            var lvl = sp.serverLevel();
+            long guardas = lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(80),
+                    e -> com.lanterna.guilda.MelhoriaBase.FUNCAO_GUARDA.equals(e.funcao())).size();
+            int dia = lvl.getBlockEntity(F[0].offset(6, 0, 6)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity be ? be.getItem(0).getCount() : -1;
+            glog("base: nivel=" + c.nivelBase + " raio=" + c.raioBase() + " guardas=" + guardas + " bau_dentro_diamantes=" + dia
+                    + " muralha_nova=" + lvl.getBlockState(F[0].offset(24, 0, 10)).getBlock() + " muralha_velha=" + lvl.getBlockState(F[0].offset(20, 0, 10)).getBlock()
+                    + " nucleos=" + sp.getInventory().items.stream().filter(x -> com.lanterna.essencia.Essencias.nivel(x) == 3).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum());
+            // o General foge: tem que voltar
+            var gen = lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(40), e -> "guilda_general".equals(e.funcao()));
+            if (!gen.isEmpty()) gen.get(0).teleportTo(F[0].getX() + 70, F[0].getY() + 2, F[0].getZ());
+            // um zumbi perto de um guarda
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+            z.moveTo(F[0].getX() + 18, F[0].getY() + 1, F[0].getZ() + 18); lvl.addFreshEntity(z);
+            G_PLANETAS[1] = z.getStringUUID();
+        }));
+        at(40, () -> shot("base_nivel2"));
+        at(200, () -> server(sp -> {
+            var lvl = sp.serverLevel();
+            var gen = lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(120), e -> "guilda_general".equals(e.funcao()));
+            var z = lvl.getEntity(java.util.UUID.fromString(G_PLANETAS[1]));
+            glog("base: general_dist=" + (gen.isEmpty() ? -1 : (int) Math.sqrt(gen.get(0).distanceToSqr(F[0].getX(), F[0].getY(), F[0].getZ())))
+                    + " zumbi_vivo=" + (z != null && z.isAlive()));
+        }));
+        at(10, () -> mc.stop());
+    }
+
     private static void sceneBolha() {
         Minecraft mc = Minecraft.getInstance();
         double[] pos = new double[3];
@@ -13209,6 +13300,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("v4812")) sceneV4812();
         else if (ENABLED && SCENE.equals("luzagua")) sceneLuzAgua();
         else if (ENABLED && SCENE.equals("guia")) sceneGuia();
+        else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();
         else if (ENABLED && SCENE.equals("conversao")) sceneConversao();
         else if (ENABLED && SCENE.equals("pvpnivel")) scenePvpNivel();

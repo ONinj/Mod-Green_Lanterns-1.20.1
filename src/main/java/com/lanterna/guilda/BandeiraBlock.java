@@ -57,6 +57,14 @@ public class BandeiraBlock extends BaseEntityBlock {
     }
 
     @Override
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                                     net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) MelhoriaBase.clique(sp, pos);
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
         if (level.isClientSide || !(by instanceof ServerPlayer p)) return;
         Component erro = Conquistas.fincar(p, (ServerLevel) level, pos);

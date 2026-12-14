@@ -58,8 +58,14 @@ public final class BaseGuilda {
 
     /** Chão plano em volta (e ar em cima), sem mexer na bandeira. */
     private static void terreno(Kit k, BlockPos c, int x0, int x1) {
+        terreno(k, c, x0, x1, R, -1);
+    }
+
+    /** 2.13.0: o chão até o raio r; pula as colunas de dentro do raio "pular" (a base antiga, que não é tocada). */
+    static void terreno(Kit k, BlockPos c, int x0, int x1, int R, int pular) {
         int y = c.getY();
         for (int dx = x0; dx <= x1; dx++) for (int dz = -R - 1; dz <= R + 1; dz++) {
+            if (pular >= 0 && Math.max(Math.abs(dx), Math.abs(dz)) <= pular + 1) continue;
             int x = c.getX() + dx, z = c.getZ() + dz;
             k.L.getChunk(x >> 4, z >> 4);
             for (int h = 0; h <= 30; h++) {
@@ -137,14 +143,21 @@ public final class BaseGuilda {
 
     /** Muralha baixa com postes e 4 portões. */
     private static void muralha(Kit k, BlockPos c) {
+        muralha(k, c, R, 1);
+    }
+
+    /** 2.13.0: muralha no raio R; nível 3+ ganha torres nos cantos, nível 4+ é mais alta. */
+    static void muralha(Kit k, BlockPos c, int R, int nivel) {
+        int alto = nivel >= 4 ? 1 : 0;
         for (int i = -R; i <= R; i++) {
             for (int[] q : new int[][]{{i, -R}, {i, R}, {-R, i}, {R, i}}) {
                 int dx = q[0], dz = q[1];
                 if (Math.abs(dx) <= 2 && Math.abs(dz) == R || Math.abs(dz) <= 2 && Math.abs(dx) == R) continue; // portões
                 boolean poste = Math.floorMod(i, 5) == 0;
                 k.s(c.offset(dx, 0, dz), poste ? k.p.pilar() : k.p.parede());
-                k.s(c.offset(dx, 1, dz), poste ? k.p.pilar() : k.p.faixa());
-                if (poste) k.s(c.offset(dx, 2, dz), k.p.luz());
+                if (alto > 0) k.s(c.offset(dx, 1, dz), poste ? k.p.pilar() : k.p.parede());
+                k.s(c.offset(dx, 1 + alto, dz), poste ? k.p.pilar() : k.p.faixa());
+                if (poste) k.s(c.offset(dx, 2 + alto, dz), k.p.luz());
             }
         }
         for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -157,6 +170,18 @@ public final class BaseGuilda {
                 k.s(g.relative(lado, w).above(3), k.p.luz());
             }
             for (int w = -3; w <= 3; w++) k.s(g.relative(lado, w).above(4), k.p.faixa());
+        }
+        if (nivel >= 3) for (int[] q : new int[][]{{-R, -R}, {R, -R}, {-R, R}, {R, R}}) torre(k, c.offset(q[0], 0, q[1]), nivel);
+    }
+
+    /** Torre de vigia de canto (3x3, com ameias e luz no alto). */
+    private static void torre(Kit k, BlockPos b, int nivel) {
+        int h = 5 + nivel;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            boolean canto = Math.abs(dx) == 1 && Math.abs(dz) == 1;
+            for (int y = 0; y < h; y++) k.s(b.offset(dx, y, dz), canto ? k.p.pilar() : (y % 3 == 2 ? k.p.faixa() : k.p.parede()));
+            k.s(b.offset(dx, h, dz), k.p.chao());
+            if (canto) { k.s(b.offset(dx, h + 1, dz), k.p.pilar()); k.s(b.offset(dx, h + 2, dz), k.p.luz()); }
         }
     }
 
