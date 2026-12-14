@@ -88,7 +88,8 @@ public final class GuildaMenu {
         }
         ranking.sort(Comparator.comparingLong(Pacote.Linha::pontos).reversed());
         ModNetwork.sendTo(p, new Pacote(aba, g == null ? "" : g.nome, g == null ? 0x8A98A4 : g.cor(), g == null ? 0 : poder(s, gs, g),
-                g == null ? 0 : gs.planetasDe(g.id).size(), g == null ? 0 : g.ataque, g == null ? 0 : gs.maxAtaque(g), membros, ranking));
+                g == null ? 0 : gs.planetasDe(g.id).size(), g == null ? 0 : g.ataque, g == null ? 0 : gs.maxAtaque(g),
+                g == null ? "" : Component.Serializer.toJson(GuildaBonus.texto(GuildaBonus.fator(s, p))), membros, ranking));
     }
 
     public static void abrirBau(ServerPlayer p) {
@@ -138,13 +139,13 @@ public final class GuildaMenu {
         }
     }
 
-    public record Pacote(int aba, String nome, int cor, long pontos, int planetas, int ataque, int maxAtaque, List<Membro> membros, List<Linha> ranking) {
+    public record Pacote(int aba, String nome, int cor, long pontos, int planetas, int ataque, int maxAtaque, String bonusJson, List<Membro> membros, List<Linha> ranking) {
         public record Membro(String nome, boolean dono, boolean online, long tempo, String ondeJson) {}
         public record Linha(String nome, int cor, long pontos, int membros, int online, int planetas, boolean minha) {}
 
         public static void encode(Pacote m, FriendlyByteBuf b) {
             b.writeVarInt(m.aba); b.writeUtf(m.nome); b.writeInt(m.cor); b.writeVarLong(m.pontos); b.writeVarInt(m.planetas);
-            b.writeVarInt(m.ataque); b.writeVarInt(m.maxAtaque);
+            b.writeVarInt(m.ataque); b.writeVarInt(m.maxAtaque); b.writeUtf(m.bonusJson, 4096);
             b.writeVarInt(m.membros.size());
             for (Membro x : m.membros) { b.writeUtf(x.nome); b.writeBoolean(x.dono); b.writeBoolean(x.online); b.writeLong(x.tempo); b.writeUtf(x.ondeJson, 4096); }
             b.writeVarInt(m.ranking.size());
@@ -153,14 +154,14 @@ public final class GuildaMenu {
 
         public static Pacote decode(FriendlyByteBuf b) {
             int aba = b.readVarInt(); String nome = b.readUtf(); int cor = b.readInt(); long pts = b.readVarLong(); int pl = b.readVarInt();
-            int at = b.readVarInt(), mx = b.readVarInt();
+            int at = b.readVarInt(), mx = b.readVarInt(); String bj = b.readUtf(4096);
             int n = b.readVarInt();
             List<Membro> ms = new ArrayList<>();
             for (int i = 0; i < n; i++) ms.add(new Membro(b.readUtf(), b.readBoolean(), b.readBoolean(), b.readLong(), b.readUtf(4096)));
             int k = b.readVarInt();
             List<Linha> rk = new ArrayList<>();
             for (int i = 0; i < k; i++) rk.add(new Linha(b.readUtf(), b.readInt(), b.readVarLong(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean()));
-            return new Pacote(aba, nome, cor, pts, pl, at, mx, ms, rk);
+            return new Pacote(aba, nome, cor, pts, pl, at, mx, bj, ms, rk);
         }
 
         public static void handle(Pacote m, Supplier<NetworkEvent.Context> ctx) {

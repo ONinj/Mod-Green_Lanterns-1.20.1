@@ -11691,6 +11691,44 @@ public final class DevAutoTest {
     }
 
     /** 2.13.0: melhorar a base da guilda (proteção, obra, guardas, NPCs presos). */
+    private static void sceneGuildaBonus() {
+        final float[] vida = new float[4];
+        at(60, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            for (var g : new java.util.ArrayList<>(gs.guildas.values())) if (!g.npc) gs.guildas.remove(g.id);
+            gs.criar(sp, "Bonus Teste", "green");
+            var g = gs.daJogador(sp.getUUID());
+            com.lanterna.guilda.GuildaBonus.fixar(g.id, 10_000_000L);
+            glog("bonus: sem bonus vida_max=" + sp.getMaxHealth());
+        }));
+        at(110, () -> server(sp -> {
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            sp.invulnerableTime = 0;
+            sp.setHealth(sp.getMaxHealth());
+            vida[0] = sp.getMaxHealth();
+            float h = sp.getHealth();
+            sp.hurt(sp.damageSources().cactus(), 20f);
+            vida[1] = h - sp.getHealth();
+            glog("bonus: lider fator=" + com.lanterna.guilda.GuildaBonus.fatorAtual(sp) + " vida_max=" + vida[0] + " dano_levado_de_20=" + vida[1]);
+        }));
+        at(130, () -> cmd("guild menu"));
+        at(160, () -> shot("guilda_bonus"));
+        at(170, () -> Minecraft.getInstance().setScreen(null));
+        at(180, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            var g = gs.daJogador(sp.getUUID());
+            gs.guildas.remove(g.id); gs.setDirty();
+        }));
+        at(240, () -> server(sp -> {
+            sp.setHealth(sp.getMaxHealth());
+            sp.invulnerableTime = 0;
+            float h = sp.getHealth();
+            sp.hurt(sp.damageSources().cactus(), 20f);
+            glog("bonus: sem guilda fator=" + com.lanterna.guilda.GuildaBonus.fatorAtual(sp) + " vida_max=" + sp.getMaxHealth() + " dano_levado_de_20=" + (h - sp.getHealth()));
+        }));
+        at(260, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneNivelCmd() {
         at(60, () -> server(sp -> glog("nivelcmd: antes=" + com.lanterna.tropa.Nivel.nivel(sp))));
         at(80, () -> cmd("lantern level set @s 80"));
@@ -13373,6 +13411,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("guia")) sceneGuia();
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
+        else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();
         else if (ENABLED && SCENE.equals("conversao")) sceneConversao();
         else if (ENABLED && SCENE.equals("pvpnivel")) scenePvpNivel();

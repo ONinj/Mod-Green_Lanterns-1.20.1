@@ -79,6 +79,10 @@ public class GuildaMenuScreen extends Screen {
         }
         Hud.textRight(g, Hud.body(Component.translatable("guilda.lanterna.menu.info", d.membros().size(), d.planetas(), d.ataque(), d.maxAtaque())),
                 l + W - 12, y0, 0xFFB8C4CC);
+        if (!d.bonusJson().isEmpty()) {
+            Component bonus = Component.Serializer.fromJson(d.bonusJson());
+            if (bonus != null) g.drawString(font, Hud.body(bonus), l + 12, y0, 0xFF7CFFB0, false);
+        }
         int y = y0 + 14;
         var lista = d.membros();
         for (int i = rolagem; i < Math.min(lista.size(), rolagem + LINHAS); i++) {

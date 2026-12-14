@@ -5267,5 +5267,8 @@
   "rede.lanterna.erro.nao_existe": "Não existe rede chamada \"%s\".",
   "rede.lanterna.erro.tipo": "Essa rede é de outro tipo (energia × itens).",
   "rede.lanterna.erro.senha": "Senha errada.",
-  "nivel.lanterna.definido": "Seu nível foi alterado por um operador: %s → %s."
+  "nivel.lanterna.definido": "Seu nível foi alterado por um operador: %s → %s.",
+  "guilda.lanterna.bonus": "Bônus: +%s❤ · +%s%% dano · +%s%% defesa",
+  "guilda.lanterna.bonus.mudou": "O poder da sua guilda mudou. %s",
+  "guilda.lanterna.bonus.perdeu": "Você perdeu o bônus da guilda."
 }

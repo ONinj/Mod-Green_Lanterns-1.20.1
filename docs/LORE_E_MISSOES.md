@@ -2611,3 +2611,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - `/lantern nivel definir|remover` → `/lantern level set|remove`.
 - `/lantern hiper sair` → `/lantern hyper exit`; `/lantern seguir` → `/lantern follow`; `/lantern saga pular` → `/lantern saga skip`; `/lantern parallax escolher redencao|dominar` → `/lantern parallax choose redemption|dominate`.
 - `/lantern entity <name> <size> skin|energy`. Nomes dos argumentos em inglês. Textos clicáveis e guia atualizados.
+
+## 2.13.3 — Bônus da guilda
+
+- Pelos pontos de poder da guilda: fração = raiz(pontos / 10 milhões), no máximo 1.
+- Líder: até +50 corações, +20% de dano causado, +20% de defesa (redução do dano recebido). Membros: 60% disso.
+- Revisto a cada 2 s (sair da guilda tira o bônus); o poder de cada guilda é recalculado a cada 30 s. Aviso no chat quando muda; linha "Bônus" na aba Membros do menu; página nova no guia.

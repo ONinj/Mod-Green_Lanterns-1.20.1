@@ -5267,5 +5267,8 @@
   "rede.lanterna.erro.nao_existe": "There's no network named \"%s\".",
   "rede.lanterna.erro.tipo": "That network is of another kind (energy × items).",
   "rede.lanterna.erro.senha": "Wrong password.",
-  "nivel.lanterna.definido": "An operator changed your level: %s → %s."
+  "nivel.lanterna.definido": "An operator changed your level: %s → %s.",
+  "guilda.lanterna.bonus": "Bonus: +%s❤ · +%s%% damage · +%s%% defence",
+  "guilda.lanterna.bonus.mudou": "Your guild's power changed. %s",
+  "guilda.lanterna.bonus.perdeu": "You lost the guild bonus."
 }

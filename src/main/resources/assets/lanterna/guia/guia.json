@@ -682,6 +682,16 @@
         },
         {
           "titulo": {
+            "pt": "O bônus da guilda",
+            "en": "The guild bonus"
+          },
+          "texto": {
+            "pt": "Quanto mais **pontos de poder** a guilda tem, mais forte fica quem está nela:\n\n- o **líder** recebe o bônus inteiro: no máximo **+50 corações, +20% de dano e +20% de defesa**;\n- os **membros** recebem **60%** disso.\n\nO máximo chega com **10 milhões de pontos** (uns 10 planetas cheios), mas o primeiro planeta já rende bastante: 1 milhão de pontos dá cerca de um terço do bônus.\n\nO bônus aparece na aba **Membros** do menu. Quem sai da guilda perde o bônus na hora.",
+            "en": "The more **power points** a guild has, the stronger its people get:\n\n- the **leader** gets the full bonus: up to **+50 hearts, +20% damage and +20% defence**;\n- **members** get **60%** of that.\n\nThe maximum comes at **10 million points** (about 10 full planets), but the first planet already pays off: 1 million points gives about a third of the bonus.\n\nThe bonus shows on the menu's **Members** tab. Leaving the guild removes it at once."
+          }
+        },
+        {
+          "titulo": {
             "pt": "Baú da guilda e tropas de ataque",
             "en": "Guild chest and attack troops"
           },
