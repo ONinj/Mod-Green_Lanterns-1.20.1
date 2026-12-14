@@ -1,7 +1,94 @@
 {
-  "parent": "minecraft:block/cube_column",
+  "parent": "minecraft:block/block",
   "textures": {
-    "side": "lanterna:block/bau_interligado_lado",
-    "end": "lanterna:block/bau_interligado_topo"
+    "particle": "lanterna:block/bau_interligado_lado",
+    "frente": "lanterna:block/bau_interligado_frente",
+    "lado": "lanterna:block/bau_interligado_lado",
+    "topo": "lanterna:block/bau_interligado_topo",
+    "fundo": "lanterna:block/bau_interligado_fundo"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frente",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#lado",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#lado",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#lado",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#topo",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fundo",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
   }
 }

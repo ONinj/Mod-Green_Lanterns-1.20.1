@@ -52,6 +52,12 @@ public final class CidadeNpcs {
 
     /** Cria um NPC da cidade/palácio no lugar dado, preso num raio pequeno em volta. */
     public static LanternaEntity npc(ServerLevel level, BlockPos at, String funcao, BuiltinCorps corps, boolean oficial, float yaw, int raio) {
+        return npc(level, at, funcao, corps, oficial, yaw, raio, null);
+    }
+
+    /** Com "antes": ajusta o NPC (etiquetas, por exemplo) antes de ele entrar no mundo. */
+    public static LanternaEntity npc(ServerLevel level, BlockPos at, String funcao, BuiltinCorps corps, boolean oficial, float yaw, int raio,
+                                     @org.jetbrains.annotations.Nullable java.util.function.Consumer<LanternaEntity> antes) {
         if (Moradores.censo()) {
             Moradores.anotar(new Moradores.Morador("npc", at, funcao, corps, oficial, yaw, raio));
             return null;
@@ -70,6 +76,7 @@ public final class CidadeNpcs {
         e.setPersistenceRequired();
         e.setCustomName(nome(funcao));
         e.setCustomNameVisible(true);
+        if (antes != null) antes.accept(e);
         level.addFreshEntity(e);
         return e;
     }

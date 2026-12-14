@@ -312,11 +312,11 @@ public final class MelhoriaBase {
             double ang = Math.PI * 2 * i / quer + Math.PI / 4;
             int x = f.getX() + (int) Math.round(Math.cos(ang) * (r - 4)), z = f.getZ() + (int) Math.round(Math.sin(ang) * (r - 4));
             BlockPos at = new BlockPos(x, f.getY(), z);
-            LanternaEntity e = CidadeNpcs.npc(l, at, FUNCAO_GUARDA, BaseGuilda.corps(g), i % 4 == 0, (float) Math.toDegrees(ang), r);
-            if (e == null) continue;
-            e.restrictTo(f, r + 10);
-            e.getPersistentData().putString(Conquistas.TAG_GUILDA, g.id.toString());
-            e.getPersistentData().putString(Conquistas.TAG_BASE, c.planeta);
+            CidadeNpcs.npc(l, at, FUNCAO_GUARDA, BaseGuilda.corps(g), i % 4 == 0, (float) Math.toDegrees(ang), r, e -> {
+                e.getPersistentData().putString(Conquistas.TAG_GUILDA, g.id.toString());
+                e.getPersistentData().putString(Conquistas.TAG_BASE, c.planeta);
+                e.restrictTo(f, r + 10);
+            });
         }
     }
 

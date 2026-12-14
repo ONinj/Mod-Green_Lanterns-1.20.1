@@ -81,8 +81,11 @@ public class LigacaoBlock extends BaseEntityBlock {
 
     public static void abrirConfig(ServerPlayer sp, LigacaoBE be, @Nullable Component erro) {
         Component info = erro != null ? erro : be.info();
+        java.util.List<RedePackets.Item> lista = new java.util.ArrayList<>();
+        for (Redes.Rede r : Redes.get(sp.server).lista(be.tipoRede()))
+            lista.add(new RedePackets.Item(r.nome(), r.donoNome(), r.temSenha(), r.dono().equals(sp.getUUID())));
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
-                new RedePackets.Abrir(be.getBlockPos(), be.tipo(), be.nome, be.central, be.carregar, Component.Serializer.toJson(info)));
+                new RedePackets.Abrir(be.getBlockPos(), be.tipo(), be.nome, be.global, be.central, be.carregar, Component.Serializer.toJson(info), lista));
     }
 
     @Override

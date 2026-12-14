@@ -11708,7 +11708,7 @@ public final class DevAutoTest {
             gs.criar(sp, "Base Teste", "green");
             var b = com.lanterna.space.SpaceBodies.byId(G_PLANETAS[0]);
             var lvl = sp.server.getLevel(b.dimension());
-            int x = b.procedural().regionX() + 40, z = b.procedural().regionZ() + 40;
+            int x = b.procedural().regionX() + 40 + (int) (System.currentTimeMillis() / 1000 % 30) * 120, z = b.procedural().regionZ() + 40;
             lvl.getChunk(x >> 4, z >> 4);
             int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             sp.teleportTo(lvl, x + 0.5, y + 1, z + 4.5, 180, 20);
@@ -11727,6 +11727,9 @@ public final class DevAutoTest {
             var gs = com.lanterna.guilda.Guildas.get(sp.server);
             var c = gs.conquistas.get(G_PLANETAS[0]); var g = gs.guildas.get(c.guilda); F[0] = c.bandeira;
             var lvl = sp.serverLevel();
+            int tot = 0; for (var en : lvl.getAllEntities()) tot++;
+            glog("base: npcs apos obra=" + lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(100)).size() + " entidades no mundo=" + tot
+                    + " nivel do jogador=" + lvl.dimension().location());
             // um baú do jogador DENTRO da base (com diamantes) e uma "máquina" na faixa nova
             BlockPos dentro = c.bandeira.offset(6, 0, 6);
             lvl.setBlock(dentro, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
@@ -11737,7 +11740,7 @@ public final class DevAutoTest {
             c.defesa = c.maxDefesa(); g.ataque = gs.maxAtaque(g);
             sp.getInventory().add(com.lanterna.essencia.Essencias.de(3, com.lanterna.baterias.Tropa.VERDE, 2));
             var conf = com.lanterna.guilda.MelhoriaBase.conflitos(lvl, c, 2);
-            glog("base: conflitos=" + conf.size() + " primeiro=" + (conf.isEmpty() ? "-" : conf.get(0).toShortString()));
+            glog("base: conflitos=" + conf.size() + " blocos=" + conf.stream().limit(400).map(q -> net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(lvl.getBlockState(q).getBlock()).getPath()).distinct().toList());
             com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
             com.lanterna.guilda.MelhoriaBase.clique(sp, c.bandeira);
             glog("base: depois de clicar com conflito nivel=" + c.nivelBase + " nucleos=" + sp.getInventory().items.stream().filter(x -> com.lanterna.essencia.Essencias.nivel(x) == 3).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum());
@@ -11795,6 +11798,41 @@ public final class DevAutoTest {
             sp.teleportTo(lvl, a.getX() + 0.5, a.getY() + 1.2, a.getZ() + 3.2, 180, 25);
         }));
         at(40, () -> shot("cabo_antenas"));
+        // ---- redes com senha (baús) ----
+        BlockPos[] BA = new BlockPos[2];
+        at(5, () -> server(sp -> {
+            var lvl = sp.serverLevel();
+            BA[0] = F[0].offset(-4, 0, 10); BA[1] = F[0].offset(-2, 0, 10);
+            for (BlockPos q : BA) {
+                var st = com.lanterna.rede.RedeLuz.BAU.get().defaultBlockState().setValue(com.lanterna.rede.BauLigadoBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                lvl.setBlock(q, st, 3);
+                if (lvl.getBlockEntity(q) instanceof com.lanterna.rede.LigacaoBE be) be.dono = sp.getUUID();
+            }
+            var rs = com.lanterna.rede.Redes.get(sp.server);
+            rs.apagar(sp, "Mina Norte");
+            var erroCriar = rs.criar(sp, "Mina Norte", "abc123", com.lanterna.rede.Redes.TIPO_ITENS);
+            var central = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[0]);
+            var ponto = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[1]);
+            var e1 = central.conectar(sp, "Mina Norte", "abc123", true, false);
+            // outro jogador simulado: tira o dono da rede para testar a senha
+            var r = rs.rede("Mina Norte");
+            rs.redes().put("mina norte", new com.lanterna.rede.Redes.Rede(r.nome(), java.util.UUID.randomUUID(), "Outro", r.senha(), r.tipo()));
+            var e2 = ponto.conectar(sp, "Mina Norte", "errada", false, false);
+            var e3 = ponto.conectar(sp, "Mina Norte", "abc123", false, false);
+            ponto.inv.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 20));
+            glog("rede: criar=" + erroCriar + " central=" + (e1 == null ? "ok" : e1.getString()) + " senha_errada=" + (e2 == null ? "ENTROU" : e2.getString())
+                    + " senha_certa=" + (e3 == null ? "ok" : e3.getString()) + " chave=" + ponto.chave());
+            com.lanterna.rede.LigacaoBlock.abrirConfig(sp, ponto, null);
+        }));
+        at(30, () -> shot("rede_menu"));
+        at(5, () -> server(sp -> {
+            var lvl = sp.serverLevel();
+            var central = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[0]);
+            var ponto = (com.lanterna.rede.BauLigadoBE) lvl.getBlockEntity(BA[1]);
+            glog("rede: ouro no central=" + central.inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT) + " no ponto=" + ponto.inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT));
+        }));
+        at(5, () -> { mc.setScreen(null); server(sp -> sp.teleportTo(sp.serverLevel(), BA[0].getX() + 1.5, BA[0].getY() + 1.6, BA[0].getZ() + 3.6, 180, 25)); });
+        at(40, () -> shot("rede_baus"));
         at(10, () -> mc.stop());
     }
 

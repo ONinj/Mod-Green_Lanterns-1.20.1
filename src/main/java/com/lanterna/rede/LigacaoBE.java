@@ -24,6 +24,8 @@ public abstract class LigacaoBE extends BlockEntity {
     @Nullable public UUID dono;
     public boolean carregar;
     public boolean central;
+    /** 2.13.0: ligado a uma rede criada no menu (vale para todo o servidor, com senha se ela tiver). */
+    public boolean global;
     private String escopo;
     private int escopoIdade = 999;
     private boolean descarregando;
@@ -43,7 +45,9 @@ public abstract class LigacaoBE extends BlockEntity {
     /** dono/guilda + nome: só blocos com a mesma chave conversam. */
     @Nullable
     public String chave() {
-        if (nome.isEmpty() || dono == null) return null;
+        if (nome.isEmpty()) return null;
+        if (global) return "r:" + Redes.id(nome);
+        if (dono == null) return null;
         if (escopo == null || escopoIdade++ > 100) {
             escopoIdade = 0;
             Guildas gs = Guildas.get();
@@ -63,6 +67,7 @@ public abstract class LigacaoBE extends BlockEntity {
     /** Aplica o que veio da tela. Devolve a mensagem de erro, ou null. */
     @Nullable
     public Component aplicar(ServerPlayer p, String novoNome, boolean novoCentral, boolean novoCarregar) {
+        if (!novoNome.trim().equals(nome)) global = false;
         nome = novoNome.trim();
         escopo = null;
         if (tipo() == 2 && novoCentral && !nome.isEmpty()) {
@@ -78,6 +83,34 @@ public abstract class LigacaoBE extends BlockEntity {
         carregar = novoCarregar;
         mudou();
         return null;
+    }
+
+    public int tipoRede() { return tipo() == 2 ? Redes.TIPO_ITENS : Redes.TIPO_ENERGIA; }
+
+    /** Liga este bloco numa rede criada no menu (pede a senha, se ela tiver). Devolve o erro, ou null. */
+    @Nullable
+    public Component conectar(ServerPlayer p, String nomeRede, String senha, boolean novoCentral, boolean novoCarregar) {
+        Redes rs = Redes.get(p.server);
+        Redes.Rede r = rs.rede(nomeRede);
+        if (r == null) return Component.translatable("rede.lanterna.erro.nao_existe", nomeRede.trim());
+        if (r.tipo() != tipoRede()) return Component.translatable("rede.lanterna.erro.tipo");
+        if (!rs.entra(p, r, senha)) return Component.translatable("rede.lanterna.erro.senha");
+        String antesNome = nome; boolean antesGlobal = global;
+        nome = r.nome();
+        global = true;
+        escopo = null;
+        Component erro = aplicar(p, nome, novoCentral, novoCarregar);
+        if (erro != null && tipo() != 2) { nome = antesNome; global = antesGlobal; }
+        mudou();
+        return erro;
+    }
+
+    public void desligar() {
+        nome = "";
+        global = false;
+        central = false;
+        escopo = null;
+        mudou();
     }
 
     protected void mudou() {
@@ -115,6 +148,7 @@ public abstract class LigacaoBE extends BlockEntity {
         if (dono != null) t.putUUID("dono", dono);
         t.putBoolean("carregar", carregar);
         t.putBoolean("central", central);
+        t.putBoolean("global", global);
     }
 
     @Override
@@ -124,6 +158,7 @@ public abstract class LigacaoBE extends BlockEntity {
         dono = t.hasUUID("dono") ? t.getUUID("dono") : null;
         carregar = t.getBoolean("carregar");
         central = t.getBoolean("central");
+        global = t.getBoolean("global");
         escopo = null;
     }
 

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "lanterna:block/bau_interligado"
+    },
+    "facing=east": {
+      "model": "lanterna:block/bau_interligado",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lanterna:block/bau_interligado",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lanterna:block/bau_interligado",
+      "y": 270
     }
   }
 }

@@ -188,13 +188,14 @@ public final class BaseGuilda {
     /** Minerador e General (invulneráveis, presos perto das cabanas). */
     public static void npcs(ServerLevel l, BlockPos flag, Guilda g, String planeta) {
         BuiltinCorps c = corps(g);
-        LanternaEntity m = CidadeNpcs.npc(l, flag.offset(10, 0, 1), "guilda_minerador", c, false, 90, 2);
-        LanternaEntity gen = CidadeNpcs.npc(l, flag.offset(-10, 0, 1), "guilda_general", c, true, 270, 2);
-        for (LanternaEntity e : new LanternaEntity[]{m, gen}) {
+        // 2.13.0: as etiquetas vão antes de entrar no mundo (com a Bateria quebrada, um Lanterna sem guilda é barrado)
+        java.util.function.Consumer<LanternaEntity> marcar = e -> {
             e.setInvulnerable(true);
             e.getPersistentData().putString(Conquistas.TAG_GUILDA, g.id.toString());
             e.getPersistentData().putString(Conquistas.TAG_BASE, planeta);
-        }
+        };
+        CidadeNpcs.npc(l, flag.offset(10, 0, 1), "guilda_minerador", c, false, 90, 2, marcar);
+        CidadeNpcs.npc(l, flag.offset(-10, 0, 1), "guilda_general", c, true, 270, 2, marcar);
     }
 
     private BaseGuilda() {}
