@@ -11569,6 +11569,25 @@ public final class DevAutoTest {
         at(5, () -> mc.stop());
     }
 
+    private static void sceneGuildaMenu() {
+        Minecraft mc = Minecraft.getInstance();
+        at(40, () -> { cmd("time set 6000"); cmd("lantern ring green"); cmd("guild create Lanternas do Norte"); });
+        at(40, () -> server(sp -> {
+            var gs = com.lanterna.guilda.Guildas.get(sp.server);
+            var g = gs.daJogador(sp.getUUID());
+            glog("guildaMenu: guilda=" + (g == null ? null : g.nome) + " maxAtaque=" + (g == null ? -1 : gs.maxAtaque(g)));
+            if (g != null) { g.membros.put(java.util.UUID.randomUUID(), "Kaykezudo"); g.ataque = 9; gs.setDirty(); }
+            var g2 = gs.criar(sp.server.getPlayerList().getPlayers().get(0), "Rival Vermelho", "red");
+        }));
+        at(10, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.guilda.GuildaMenu.Pedido(0)));
+        at(20, () -> shot("guilda_membros"));
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.guilda.GuildaMenu.Pedido(1)));
+        at(20, () -> shot("guilda_ranking"));
+        at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.guilda.GuildaMenu.Pedido(2)));
+        at(20, () -> { glog("guildaMenu: tela=" + (mc.screen == null ? null : mc.screen.getClass().getSimpleName())); shot("guilda_bau"); });
+        at(10, () -> mc.stop());
+    }
+
     private static void scenePorta5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
@@ -13025,6 +13044,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("antesParallax")) sceneAntesParallax();
         else if (ENABLED && SCENE.equals("bauAnel")) sceneBauAnel();
         else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
+        else if (ENABLED && SCENE.equals("guildaMenu")) sceneGuildaMenu();
         else if (ENABLED && SCENE.equals("v296")) sceneV296();
         else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();
         else if (ENABLED && SCENE.equals("pele2")) scenePele2();

@@ -2550,3 +2550,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Quando um jogador vira o Parallax (Libertação, ou quem escolheu Dominar Tudo), a linha do herói chama o Arauto do Parallax pelo nome dele em vez de Dario (Porto Celeste antes da queda continua com o Dario). Volta ao Dario se ele escolher a Redenção.
 - Corrompidos (Tropa da Morte e quem terminou a saga do Necron corrompido) não recebem "O Chamado de Oa".
 - Tropa da Morte: a Porta Estelar já vem liberada; as técnicas dos Capitães de Oa ficam bloqueadas.
+
+## 2.10.0 — Menu da guilda, ranking, baú compartilhado
+- Alt+U (ou /guild menu) abre o menu da guilda. Membros: online há quanto tempo e o planeta atual (no hiperespaço: "indefinido"; no espaço: "espaço"), ou visto há quanto tempo. Baú da guilda: 54 espaços compartilhados por todos os membros.
+- Ranking (aba ou /guild ranking, para todos): pontos de poder de cada guilda e quantos membros estão online. Pontos: planeta conquistado 50 mil; Conversor de Luz 15 mil, Gerador Emocional 40 mil e Mineradora 30 mil nos planetas da guilda; cada tropa de defesa ou de ataque 2 mil. As máquinas ficam registradas no mundo (contam mesmo longe de todos).
+- Tropas de ataque: 15 por planeta conquistado (configuração max_ataque_planeta). Na invasão vão todas as guardadas.
+- Mapa estelar: os planetas da sua guilda aparecem sempre.

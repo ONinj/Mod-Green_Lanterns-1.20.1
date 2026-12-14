@@ -1,5 +1,7 @@
 package com.lanterna.guilda;
 
+import java.util.HashMap;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -28,6 +30,10 @@ public final class Guilda {
     public long criada;
     /** Guilda de mentira que representa uma Tropa NPC (dona dos planetas das Tropas). */
     public boolean npc;
+    /** 2.10.0: a última vez que cada membro esteve online (ms). */
+    public final Map<UUID, Long> visto = new HashMap<>();
+    /** 2.10.0: o baú compartilhado da guilda (6 fileiras). */
+    public final net.minecraft.world.SimpleContainer bau = new net.minecraft.world.SimpleContainer(54);
 
     public Guilda(UUID id, String nome, UUID dono, String donoNome, String tropa) {
         this.id = id;
@@ -84,6 +90,18 @@ public final class Guilda {
             l.add(m);
         }
         t.put("membros", l);
+        CompoundTag v = new CompoundTag();
+        for (var e : visto.entrySet()) v.putLong(e.getKey().toString(), e.getValue());
+        t.put("visto", v);
+        ListTag b = new ListTag();
+        for (int i = 0; i < bau.getContainerSize(); i++) {
+            var st = bau.getItem(i);
+            if (st.isEmpty()) continue;
+            CompoundTag it = st.save(new CompoundTag());
+            it.putByte("S", (byte) i);
+            b.add(it);
+        }
+        t.put("bau", b);
         return t;
     }
 
@@ -99,6 +117,13 @@ public final class Guilda {
         g.ataque = t.getInt("ataque");
         g.criada = t.getLong("criada");
         g.npc = t.getBoolean("npc");
+        CompoundTag v = t.getCompound("visto");
+        for (String k : v.getAllKeys()) { try { g.visto.put(UUID.fromString(k), v.getLong(k)); } catch (IllegalArgumentException ignored) {} }
+        for (Tag x : t.getList("bau", Tag.TAG_COMPOUND)) {
+            CompoundTag it = (CompoundTag) x;
+            int s0 = it.getByte("S") & 255;
+            if (s0 < g.bau.getContainerSize()) g.bau.setItem(s0, net.minecraft.world.item.ItemStack.of(it));
+        }
         return g;
     }
 }

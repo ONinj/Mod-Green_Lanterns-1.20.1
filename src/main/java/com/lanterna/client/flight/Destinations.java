@@ -35,6 +35,12 @@ public final class Destinations {
             if ("ryut".equals(b.id()) && com.lanterna.client.necron.ClientSaga.ryutPartida) continue;   // partida: não dá para ir
             list.add(new Destination(b.id(), b.displayName(), b.dimension(), b.center(), b.radius(), b.atmosphere()));
         }
+        // 2.10.0: os planetas da minha guilda aparecem no mapa, mesmo longe
+        for (String id : com.lanterna.client.guilda.ClientGuildas.planetasDaMinha()) {
+            if (list.stream().anyMatch(d -> d.id().equals(id))) continue;
+            Destination d = byId(id);
+            if (d != null) list.add(d);
+        }
         Destination p = proibido();
         if (p != null) list.add(p);
         return list;

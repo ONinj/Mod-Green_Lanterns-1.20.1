@@ -133,6 +133,10 @@ public final class KeyBindings {
     public static final KeyMapping BAU_ANEL = new KeyMapping("key.lanterna.bau_anel", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_E, CATEGORY);
 
+    /** 2.10.0: o menu da guilda. */
+    public static final KeyMapping GUILDA_MENU = new KeyMapping("key.lanterna.guilda_menu", KeyConflictContext.IN_GAME,
+            net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, CATEGORY);
+
     public static final KeyMapping ARAUTO_ATIVAR = new KeyMapping("key.lanterna.arauto_ativar", KeyConflictContext.IN_GAME,
             net.minecraftforge.client.settings.KeyModifier.ALT, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 

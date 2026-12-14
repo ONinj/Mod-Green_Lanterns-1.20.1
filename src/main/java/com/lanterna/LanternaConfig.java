@@ -180,7 +180,7 @@ public final class LanternaConfig {
         GUILDA_MAX_PLANETAS = b.comment("How many planets a guild can own at the same time", "Quantos planetas uma guilda pode ter ao mesmo tempo").defineInRange("max_planetas", 3, 1, 50);
         GUILDA_MAX_MEMBROS = b.comment("Max players in a guild", "Máximo de jogadores numa guilda").defineInRange("max_membros", 20, 1, 500);
         GUILDA_MAX_DEFESA = b.comment("Max defense troops on each planet", "Máximo de tropas de defesa em cada planeta").defineInRange("max_defesa", 20, 1, 200);
-        GUILDA_MAX_ATAQUE = b.comment("Max attack troops stored by the guild", "Máximo de tropas de ataque guardadas pela guilda").defineInRange("max_ataque", 30, 1, 300);
+        GUILDA_MAX_ATAQUE = b.comment("Max attack troops per conquered planet (the guild stores this times its planets)", "Máximo de tropas de ataque por planeta conquistado (a guilda guarda isso vezes os planetas dela)").defineInRange("max_ataque_planeta", 15, 1, 300);
         GUILDA_MIN_ESSENCIA = b.comment("Minutes of work (with energy) for the Planetary Miner to extract a batch of Power Essence", "Minutos de trabalho (com energia) para a Mineradora Planetária extrair uma leva de Essência de Poder").defineInRange("minutos_por_essencia", 3, 1, 1440);
         GUILDA_ESSENCIA_ANEL = b.comment("Essences to forge 1 Recruit Ring", "Essências para forjar 1 Anel de Recruta").defineInRange("essencias_por_anel", 8, 1, 640);
         GUILDA_SEG_TREINO = b.comment("Seconds (real time) for the general to train 1 troop", "Segundos (tempo real) para o general treinar 1 tropa").defineInRange("segundos_treino", 60, 1, 86400);

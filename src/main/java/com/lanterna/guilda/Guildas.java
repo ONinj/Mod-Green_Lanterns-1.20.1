@@ -48,6 +48,16 @@ public final class Guildas extends SavedData {
 
     // ===================== Consultas =====================
 
+    /** 2.10.0: as tropas de ataque se acumulam por planeta (15 por planeta conquistado; sem planeta, 15). */
+    public int maxAtaque(Guilda g) {
+        return LanternaConfig.GUILDA_MAX_ATAQUE.get() * Math.max(1, planetasDe(g.id).size());
+    }
+
+    public static int maxAtaqueDe(Guilda g) {
+        Guildas gs = get();
+        return gs == null ? LanternaConfig.GUILDA_MAX_ATAQUE.get() : gs.maxAtaque(g);
+    }
+
     @Nullable
     public Guilda daJogador(UUID jogador) {
         for (Guilda g : guildas.values()) if (g.membros.containsKey(jogador)) return g;
@@ -132,7 +142,7 @@ public final class Guildas extends SavedData {
             while (!c.fila.isEmpty() && agora >= c.proximaTropa && g != null) {
                 boolean defesa = c.fila.poll();
                 if (defesa) c.defesa = Math.min(LanternaConfig.GUILDA_MAX_DEFESA.get(), c.defesa + 1);
-                else g.ataque = Math.min(LanternaConfig.GUILDA_MAX_ATAQUE.get(), g.ataque + 1);
+                else g.ataque = Math.min(maxAtaque(g), g.ataque + 1);
                 c.proximaTropa = c.proximaTropa + LanternaConfig.GUILDA_SEG_TREINO.get() * 1000L; // offline: as atrasadas saem todas
                 mudou = true;
             }

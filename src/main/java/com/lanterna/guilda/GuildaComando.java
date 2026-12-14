@@ -54,6 +54,9 @@ public final class GuildaComando {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Guildas.get(c.getSource().getServer()).guildas.values().stream().map(g -> g.nome), b))
                                 .executes(c -> info(c, StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("list").executes(GuildaComando::lista))
+                // 2.10.0: o menu da guilda e o ranking (todos podem usar)
+                .then(Commands.literal("menu").executes(c -> { GuildaMenu.abrir(c.getSource().getPlayerOrException(), 0); return 1; }))
+                .then(Commands.literal("ranking").executes(c -> { GuildaMenu.abrir(c.getSource().getPlayerOrException(), 1); return 1; }))
                 .then(Commands.literal("symbol").executes(GuildaComando::simbolo))
                 .then(Commands.literal("abandon").executes(GuildaComando::abandonar))
                 // administração (op): dá tropas de ataque, encerra o escudo de um planeta
@@ -226,7 +229,7 @@ public final class GuildaComando {
         msg(c, Component.literal("== ").append(Guilda.exibir(g.nome)).append(" ==").withStyle(s -> s.withColor(g.cor()).withBold(true)));
         msg(c, Component.translatable("guilda.lanterna.info.dono", Guilda.exibir(g.donoNome())));
         msg(c, Component.translatable("guilda.lanterna.info.membros", String.join(", ", g.membros.values())));
-        msg(c, Component.translatable("guilda.lanterna.info.ataque", g.ataque, LanternaConfig.GUILDA_MAX_ATAQUE.get()));
+        msg(c, Component.translatable("guilda.lanterna.info.ataque", g.ataque, Guildas.maxAtaqueDe(g)));
         long agora = System.currentTimeMillis();
         for (Conquista q : gs.planetasDe(g.id)) {
             SpaceBodies.Body b = SpaceBodies.byId(q.planeta);

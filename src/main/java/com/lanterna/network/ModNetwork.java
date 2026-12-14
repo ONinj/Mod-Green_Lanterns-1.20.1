@@ -433,6 +433,12 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.parallax.Devorar.Cena.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.parallax.Devorar.Cena::encode).decoder(com.lanterna.parallax.Devorar.Cena::decode)
                 .consumerMainThread(com.lanterna.parallax.Devorar.Cena::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.guilda.GuildaMenu.Pedido.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.guilda.GuildaMenu.Pedido::encode).decoder(com.lanterna.guilda.GuildaMenu.Pedido::decode)
+                .consumerMainThread(com.lanterna.guilda.GuildaMenu.Pedido::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.guilda.GuildaMenu.Pacote.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.guilda.GuildaMenu.Pacote::encode).decoder(com.lanterna.guilda.GuildaMenu.Pacote::decode)
+                .consumerMainThread(com.lanterna.guilda.GuildaMenu.Pacote::handle).add();
         CHANNEL.messageBuilder(com.lanterna.bau.BauAnel.Abrir.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.lanterna.bau.BauAnel.Abrir::encode).decoder(com.lanterna.bau.BauAnel.Abrir::decode)
                 .consumerMainThread(com.lanterna.bau.BauAnel.Abrir::handle).add();

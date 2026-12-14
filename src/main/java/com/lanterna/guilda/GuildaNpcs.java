@@ -71,7 +71,7 @@ public final class GuildaNpcs {
             }
         } else {
             titulo = Component.translatable("cidade.lanterna.npc.guilda_general");
-            int maxD = LanternaConfig.GUILDA_MAX_DEFESA.get(), maxA = LanternaConfig.GUILDA_MAX_ATAQUE.get();
+            int maxD = LanternaConfig.GUILDA_MAX_DEFESA.get(), maxA = gs.maxAtaque(g);
             long filaD = c.fila.stream().filter(b -> b).count(), filaA = c.fila.size() - filaD;
             linhas.add(Component.translatable("guilda.lanterna.gen.defesa", c.defesa, maxD));
             linhas.add(Component.translatable("guilda.lanterna.gen.ataque", g.ataque, maxA));
@@ -131,7 +131,7 @@ public final class GuildaNpcs {
                 boolean defesa = acao.equals("treinar_defesa");
                 long filaD = c.fila.stream().filter(b -> b).count(), filaA = c.fila.size() - filaD;
                 if (defesa && c.defesa + filaD >= LanternaConfig.GUILDA_MAX_DEFESA.get()) return;
-                if (!defesa && g.ataque + filaA >= LanternaConfig.GUILDA_MAX_ATAQUE.get()) return;
+                if (!defesa && g.ataque + filaA >= Guildas.maxAtaqueDe(g)) return;
                 if (!tirar(p, GuildaItems.ANEL_RECRUTA.get().getDefaultInstance(), 1)) return;
                 if (c.fila.isEmpty()) c.proximaTropa = agora + LanternaConfig.GUILDA_SEG_TREINO.get() * 1000L;
                 c.fila.add(defesa);

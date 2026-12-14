@@ -46,6 +46,15 @@ public final class ClientGuildas {
         return GUILDAS.get(id);
     }
 
+    /** 2.10.0: os planetas conquistados pela minha guilda. */
+    public static java.util.List<String> planetasDaMinha() {
+        var g = minha();
+        if (g == null) return java.util.List.of();
+        java.util.List<String> l = new java.util.ArrayList<>();
+        for (var p : PLANETAS.values()) if (g.id().equals(p.guilda())) l.add(p.planeta());
+        return l;
+    }
+
     @Nullable
     public static GuildasSyncPacket.G minha() {
         var p = Minecraft.getInstance().player;

@@ -27,6 +27,27 @@ public abstract class MaquinaBE extends BlockEntity {
 
     public abstract void tickServidor();
 
+    // 2.10.0: as máquinas que contam para o poder da guilda ficam registradas no mundo (contam mesmo descarregadas)
+    private boolean descarregando;
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) com.lanterna.guilda.Maquinas.registrar(sl, worldPosition, this);
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        descarregando = true;
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (!descarregando && level instanceof net.minecraft.server.level.ServerLevel sl) com.lanterna.guilda.Maquinas.remover(sl, worldPosition);
+    }
+
     public void tickCliente() {}
 
     public abstract InteractionResult usar(Player p, InteractionHand hand);

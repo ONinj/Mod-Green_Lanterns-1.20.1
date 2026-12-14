@@ -73,6 +73,8 @@ public final class ClientForgeEvents {
         while (KeyBindings.FRENESI.consumeClick()) {
             if (ClientRingData.hasRing) ModNetwork.sendToServer(new com.lanterna.emocao.Instabilidade.Pedido());
         }
+        while (KeyBindings.GUILDA_MENU.consumeClick())
+            if (net.minecraft.client.Minecraft.getInstance().screen == null) ModNetwork.sendToServer(new com.lanterna.guilda.GuildaMenu.Pedido(0));
         while (KeyBindings.BAU_ANEL.consumeClick())
             if (net.minecraft.client.Minecraft.getInstance().screen == null)
                 com.lanterna.network.ModNetwork.CHANNEL.sendToServer(new com.lanterna.bau.BauAnel.Abrir());

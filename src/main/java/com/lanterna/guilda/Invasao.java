@@ -176,7 +176,7 @@ public final class Invasao {
             e.setTarget(p);
         }
         // Tropas de ataque guardadas chegam junto do invasor
-        int nAtk = Math.min(minha.ataque, 20);
+        int nAtk = Math.min(minha.ataque, Guildas.maxAtaqueDe(minha));
         minha.ataque -= nAtk;
         for (int i = 0; i < nAtk; i++) {
             double a = i * Math.PI * 2 / Math.max(1, nAtk);
@@ -342,7 +342,7 @@ public final class Invasao {
             if (e != null && e.isAlive()) vivas++;
             if (e != null) e.discard();
         }
-        if (a != null) a.ataque = Math.min(LanternaConfig.GUILDA_MAX_ATAQUE.get(), a.ataque + vivas);
+        if (a != null) a.ataque = Math.min(Guildas.maxAtaqueDe(a), a.ataque + vivas);
         tropas.clear();
     }
 
@@ -380,7 +380,7 @@ public final class Invasao {
         Guildas gs = Guildas.get(event.getServer());
         for (Invasao inv : new ArrayList<>(ATIVAS.values())) {
             Guilda a = gs.guildas.get(inv.atacante);
-            if (a != null) a.ataque = Math.min(LanternaConfig.GUILDA_MAX_ATAQUE.get(), a.ataque + inv.tropas.size());
+            if (a != null) a.ataque = Math.min(Guildas.maxAtaqueDe(a), a.ataque + inv.tropas.size());
             inv.barra.removeAllPlayers();
             BlockState st = inv.level.getBlockState(inv.c.bandeira);
             if (st.is(GuildaItems.BANDEIRA.get())) inv.level.setBlock(inv.c.bandeira, st.setValue(BandeiraBlock.LIBERADA, false), 3);
