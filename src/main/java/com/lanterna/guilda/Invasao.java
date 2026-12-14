@@ -138,7 +138,7 @@ public final class Invasao {
             if (p.tickCount % 100 == 3) p.displayClientMessage(Component.translatable("guilda.lanterna.precisa_guilda").withStyle(ChatFormatting.GOLD), true);
             return;
         }
-        if (gs.planetasDe(minha.id).size() >= LanternaConfig.GUILDA_MAX_PLANETAS.get()) {
+        if (LanternaConfig.GUILDA_MAX_PLANETAS.get() > 0 && gs.planetasDe(minha.id).size() >= LanternaConfig.GUILDA_MAX_PLANETAS.get()) {
             if (p.tickCount % 100 == 3) p.displayClientMessage(Component.translatable("guilda.lanterna.erro.max_planetas",
                     LanternaConfig.GUILDA_MAX_PLANETAS.get()).withStyle(ChatFormatting.GOLD), true);
             return;

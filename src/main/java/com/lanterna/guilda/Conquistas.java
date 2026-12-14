@@ -47,7 +47,7 @@ public final class Conquistas {
             Guilda dono = gs.guildas.get(c.guilda);
             return Component.translatable("guilda.lanterna.erro.ja_tem_dono", dono == null ? "?" : Guilda.exibir(dono.nome));
         }
-        if (gs.planetasDe(g.id).size() >= LanternaConfig.GUILDA_MAX_PLANETAS.get())
+        if (LanternaConfig.GUILDA_MAX_PLANETAS.get() > 0 && gs.planetasDe(g.id).size() >= LanternaConfig.GUILDA_MAX_PLANETAS.get())
             return Component.translatable("guilda.lanterna.erro.max_planetas", LanternaConfig.GUILDA_MAX_PLANETAS.get());
         c = new Conquista(b.id(), g.id, level.dimension(), pos.immutable());
         long agora = System.currentTimeMillis();

@@ -2632,3 +2632,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.13.6 — Receptor liga nos cabos de outros mods
 
 - O Receptor de Luz agora expõe energia (só saída, puxada dos Roteadores da rede), então cabos como o Universal Cable do Mekanism se conectam nele. Ele continua empurrando energia para os blocos encostados.
+
+## 2.13.7 — Guildas sem limite de planetas
+
+- A configuração `max_planetas` (padrão 3) virou `limite_planetas` (padrão 0 = sem limite). Como a chave mudou de nome, servidores que já tinham o arquivo passam a usar o novo padrão sozinhos.

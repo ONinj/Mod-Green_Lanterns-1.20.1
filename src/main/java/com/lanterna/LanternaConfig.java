@@ -177,7 +177,7 @@ public final class LanternaConfig {
         b.pop();
 
         b.comment("Guilds and planet conquest", "Guildas e conquista de planetas").push("guildas");
-        GUILDA_MAX_PLANETAS = b.comment("How many planets a guild can own at the same time", "Quantos planetas uma guilda pode ter ao mesmo tempo").defineInRange("max_planetas", 3, 1, 50);
+        GUILDA_MAX_PLANETAS = b.comment("How many planets a guild can own at the same time (0 = no limit)", "Quantos planetas uma guilda pode ter ao mesmo tempo (0 = sem limite)").defineInRange("limite_planetas", 0, 0, 1000);
         GUILDA_MAX_MEMBROS = b.comment("Max players in a guild", "Máximo de jogadores numa guilda").defineInRange("max_membros", 20, 1, 500);
         GUILDA_MAX_DEFESA = b.comment("Max defense troops on each planet", "Máximo de tropas de defesa em cada planeta").defineInRange("max_defesa", 20, 1, 200);
         GUILDA_MAX_ATAQUE = b.comment("Max attack troops per conquered planet (the guild stores this times its planets)", "Máximo de tropas de ataque por planeta conquistado (a guilda guarda isso vezes os planetas dela)").defineInRange("max_ataque_planeta", 15, 1, 300);
