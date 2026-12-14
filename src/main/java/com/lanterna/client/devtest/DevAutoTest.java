@@ -11762,6 +11762,8 @@ public final class DevAutoTest {
             glog("base: nivel=" + c.nivelBase + " raio=" + c.raioBase() + " guardas=" + guardas + " bau_dentro_diamantes=" + dia
                     + " muralha_nova=" + lvl.getBlockState(F[0].offset(24, 0, 10)).getBlock() + " muralha_velha=" + lvl.getBlockState(F[0].offset(20, 0, 10)).getBlock()
                     + " nucleos=" + sp.getInventory().items.stream().filter(x -> com.lanterna.essencia.Essencias.nivel(x) == 3).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum());
+            glog("base: lanternas perto=" + lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(100)).stream().map(e -> e.funcao() + "@" + e.blockPosition().toShortString()).toList()
+                    + " censo=" + com.lanterna.cidade.Moradores.censo());
             // o General foge: tem que voltar
             var gen = lvl.getEntitiesOfClass(com.lanterna.especies.LanternaEntity.class, new net.minecraft.world.phys.AABB(F[0]).inflate(40), e -> "guilda_general".equals(e.funcao()));
             if (!gen.isEmpty()) gen.get(0).teleportTo(F[0].getX() + 70, F[0].getY() + 2, F[0].getZ());
@@ -11778,6 +11780,21 @@ public final class DevAutoTest {
             glog("base: general_dist=" + (gen.isEmpty() ? -1 : (int) Math.sqrt(gen.get(0).distanceToSqr(F[0].getX(), F[0].getY(), F[0].getZ())))
                     + " zumbi_vivo=" + (z != null && z.isAlive()));
         }));
+        at(5, () -> server(sp -> {
+            var lvl = sp.serverLevel();
+            BlockPos a = F[0].offset(-6, 0, 8);
+            lvl.setBlock(a, com.lanterna.rede.RedeLuz.ROTEADOR.get().defaultBlockState(), 3);
+            BlockPos b = a.east();
+            var st = com.lanterna.rede.RedeLuz.RECEPTOR.get().getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(sp, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.lanterna.rede.RedeLuz.RECEPTOR_ITEM.get()), new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(b), net.minecraft.core.Direction.UP, b, false)));
+            lvl.setBlock(b, st, 3);
+            lvl.setBlock(a.west(), com.lanterna.rede.RedeLuz.RECEPTOR.get().defaultBlockState(), 3);
+            lvl.setBlock(a.west(), lvl.getBlockState(a.west()).updateShape(net.minecraft.core.Direction.EAST, lvl.getBlockState(a), lvl, a.west(), a), 3);
+            glog("cabo: roteador=" + lvl.getBlockState(a) + " receptor_leste=" + lvl.getBlockState(b) + " receptor_oeste=" + lvl.getBlockState(a.west()));
+            cmd("gamemode spectator");
+            sp.teleportTo(lvl, a.getX() + 0.5, a.getY() + 1.2, a.getZ() + 3.2, 180, 25);
+        }));
+        at(40, () -> shot("cabo_antenas"));
         at(10, () -> mc.stop());
     }
 
