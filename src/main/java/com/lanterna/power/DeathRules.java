@@ -58,7 +58,9 @@ public final class DeathRules {
             player.sendSystemMessage(Component.translatable("message.lanterna.death_ring_returns", pct)
                     .withStyle(s -> s.withColor(color).withItalic(true)));
         } else {
-            drop(event, player, EquipmentHelper.take(player, RingData.RING_SLOT));
+            ItemStack caiu = EquipmentHelper.take(player, RingData.RING_SLOT);
+            if (!caiu.isEmpty()) caiu.getOrCreateTag().putBoolean("lanterna_caiu_dedo", true);
+            drop(event, player, caiu);
             player.sendSystemMessage(Component.translatable("message.lanterna.death_ring_lost")
                     .withStyle(s -> s.withColor(color).withItalic(true)));
         }

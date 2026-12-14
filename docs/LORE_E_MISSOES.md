@@ -2576,3 +2576,9 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 
 - Cada grupo de telas tem um elemento próprio atrás do vidro: anel (aba do anel, perfil, Baú do Anel: símbolo grande respirando), planeta (guilda, Porta Estelar, quadro, comunicador: um planeta enorme nascendo no canto), órbitas (Entidades, Emoções, Árvore, Desafios), aurora (Guia, Diário), forja (Oficina, símbolo da guilda, técnicas, Rede de Luz: grade de construto e faíscas) e Bateria (Juramento: a luz pulsando embaixo).
 - O Baú do Anel trocou a textura de baú pelo painel de vidro.
+
+## 2.12.0 — A bolha de construto ao morrer
+- Ao morrer (sem keepInventory), todos os itens que cairiam ficam numa bolha de construto na cor da Tropa, com os itens girando dentro.
+- A bolha não some nem desaparece com o tempo, não leva dano e não cai no vazio.
+- Só o dono abre (encostando ou clicando), ou quem estiver carregando o anel dele.
+- Se o anel estava fraco demais para voltar (menos de 50%), ele fica girando do lado de fora da bolha: qualquer um pode pegá-lo e, com ele, abrir a bolha.

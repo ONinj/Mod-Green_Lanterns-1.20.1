@@ -5226,5 +5226,10 @@
   "rede.lanterna.info.central": "Central da rede · Pontos ligados agora: %s",
   "rede.lanterna.info.ponto_sem": "Ponto · nenhum Central carregado nesta rede.",
   "rede.lanterna.info.ponto": "Ponto · enviando ao Central em %s (%s, %s, %s)",
-  "starmap.lanterna.filtros": "Filtros"
+  "starmap.lanterna.filtros": "Filtros",
+  "entity.lanterna.bolha_itens": "Bolha de Construto",
+  "bolha.lanterna.morte": "Seus itens ficaram numa bolha de construto em %s, %s, %s. Ela não some: só você (ou quem estiver com o seu anel) consegue abrir.",
+  "bolha.lanterna.aberta": "A bolha se desfaz e os itens voltam para você.",
+  "bolha.lanterna.trancada": "A bolha de %s não se abre para você.",
+  "bolha.lanterna.pegou_anel": "Você pegou o anel de %s. Com ele, a bolha se abre."
 }

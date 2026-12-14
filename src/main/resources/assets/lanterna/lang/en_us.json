@@ -5226,5 +5226,10 @@
   "rede.lanterna.info.central": "Network Hub · Points linked now: %s",
   "rede.lanterna.info.ponto_sem": "Point · no loaded Hub on this network.",
   "rede.lanterna.info.ponto": "Point · sending to the Hub in %s (%s, %s, %s)",
-  "starmap.lanterna.filtros": "Filters"
+  "starmap.lanterna.filtros": "Filters",
+  "entity.lanterna.bolha_itens": "Construct Bubble",
+  "bolha.lanterna.morte": "Your items were sealed in a construct bubble at %s, %s, %s. It never despawns: only you (or whoever holds your ring) can open it.",
+  "bolha.lanterna.aberta": "The bubble dissolves and the items return to you.",
+  "bolha.lanterna.trancada": "%s's bubble won't open for you.",
+  "bolha.lanterna.pegou_anel": "You took %s's ring. With it, the bubble opens."
 }

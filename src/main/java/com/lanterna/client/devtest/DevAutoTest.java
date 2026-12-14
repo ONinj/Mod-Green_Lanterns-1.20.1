@@ -11690,6 +11690,45 @@ public final class DevAutoTest {
         at(10, () -> mc.stop());
     }
 
+    private static void sceneBolha() {
+        Minecraft mc = Minecraft.getInstance();
+        double[] pos = new double[3];
+        at(40, () -> { cmd("time set 6000"); cmd("gamemode survival"); cmd("gamerule keepInventory false"); cmd("gamerule doImmediateRespawn true"); cmd("lantern ring yellow");
+            cmd("execute in minecraft:overworld run tp @s 100 120 100 0 10"); });
+        at(60, () -> server(sp -> {
+            sp.getInventory().clearContent();
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 5));
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 30));
+            var ring = com.lanterna.power.EquipmentHelper.ring(sp);
+            com.lanterna.item.PowerRingItem.setStoredCharge(ring, 5);
+            com.lanterna.capability.ModCapabilities.get(sp).ifPresent(d -> d.setCharge(5));
+            sp.getAbilities().flying = false; sp.onUpdateAbilities();
+            pos[0] = sp.getX(); pos[1] = sp.getY(); pos[2] = sp.getZ();
+            sp.kill();
+        }));
+        at(60, () -> server(sp -> {
+            var l = sp.server.overworld().getEntitiesOfClass(com.lanterna.morte.bolha.BolhaItens.class, new net.minecraft.world.phys.AABB(pos[0] - 20, pos[1] - 20, pos[2] - 20, pos[0] + 20, pos[1] + 20, pos[2] + 20));
+            glog("bolha: bolhas=" + l.size() + (l.isEmpty() ? "" : " anelFora=" + l.get(0).anelFora().getHoverName().getString() + " amostra=" + l.get(0).amostra().size() + " cor=" + Integer.toHexString(l.get(0).cor())));
+            glog("bolha: vivo=" + sp.isAlive() + " itens no inventario=" + sp.getInventory().items.stream().filter(x -> !x.isEmpty()).count());
+            if (!l.isEmpty()) { pos[1] = l.get(0).getY(); }
+            sp.getAbilities().mayfly = true; sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            glog("bolha y=" + pos[1] + " bloco=" + sp.server.overworld().getBlockState(net.minecraft.core.BlockPos.containing(pos[0], pos[1] - 1, pos[2])));
+            sp.teleportTo(sp.server.overworld(), pos[0] + 4.5, pos[1] + 0.2, pos[2], 90, 5);
+        }));
+        at(30, () -> { mc.options.hideGui = true; glog("bolha cam " + mc.player.position()); });
+        at(10, () -> { shot("bolha"); mc.options.hideGui = false; });
+        at(5, () -> server(sp -> sp.teleportTo(sp.server.overworld(), pos[0], pos[1] + 0.2, pos[2], 90, 10)));
+        at(40, () -> server(sp -> {
+            var l = sp.server.overworld().getEntitiesOfClass(com.lanterna.morte.bolha.BolhaItens.class, new net.minecraft.world.phys.AABB(pos[0] - 20, pos[1] - 20, pos[2] - 20, pos[0] + 20, pos[1] + 20, pos[2] + 20));
+            glog("bolha: depois de entrar, bolhas=" + l.size() + " diamante espada=" + sp.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND_SWORD)
+                    + " esmeraldas=" + sp.getInventory().countItem(net.minecraft.world.item.Items.EMERALD)
+                    + " anel=" + sp.getInventory().items.stream().filter(x -> x.getItem() instanceof com.lanterna.item.PowerRingItem).map(x -> x.getHoverName().getString()).toList() + " chao=" + sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, sp.getBoundingBox().inflate(10)).size()
+                    + " inv=" + sp.getInventory().items.stream().filter(x -> !x.isEmpty()).map(x -> x.getCount() + "x" + x.getItem()).toList());
+        }));
+        at(10, () -> mc.stop());
+    }
+
     private static void scenePorta5() {
         Minecraft mc = Minecraft.getInstance();
         at(40, () -> { cmd("time set 6000"); cmd("gamemode creative"); cmd("lantern ring green"); cmd("execute in minecraft:overworld run tp @s 0 120 0 0 10"); });
@@ -13148,6 +13187,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("porta5")) scenePorta5();
         else if (ENABLED && SCENE.equals("redeluz")) sceneRedeLuz();
         else if (ENABLED && SCENE.equals("menusOa")) sceneMenusOa();
+        else if (ENABLED && SCENE.equals("bolha")) sceneBolha();
         else if (ENABLED && SCENE.equals("guildaMenu")) sceneGuildaMenu();
         else if (ENABLED && SCENE.equals("v296")) sceneV296();
         else if (ENABLED && SCENE.equals("cosmicaLonge")) sceneCosmicaLonge();

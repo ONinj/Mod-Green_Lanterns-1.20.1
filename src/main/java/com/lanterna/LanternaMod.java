@@ -41,6 +41,7 @@ public class LanternaMod {
         com.lanterna.naves.bloco.NaveBlocks.init();
         com.lanterna.guilda.GuildaItems.init();
         com.lanterna.rede.RedeLuz.init();
+        com.lanterna.morte.bolha.BolhaRegistro.init();
         com.lanterna.energia.EnergiaRegistro.init(modBus);
         com.lanterna.mogo.JadeViva.init();
         com.lanterna.mogo.MogoBlocos.init();
