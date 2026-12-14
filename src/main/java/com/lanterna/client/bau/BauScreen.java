@@ -40,8 +40,14 @@ public class BauScreen extends AbstractContainerScreen<BauMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.blit(FUNDO, x, y, 0, 0, imageWidth, BauMenu.LINHAS * 18 + 17);
-        g.blit(FUNDO, x, y + BauMenu.LINHAS * 18 + 17, 0, 126, imageWidth, 96);
+        int cor = com.lanterna.client.ui.EstiloOa.cor();
+        com.lanterna.client.ui.EstiloOa.painel(g, x, y, imageWidth, imageHeight, cor, 1f);
+        for (Slot s0 : menu.slots) {
+            int sx = x + s0.x - 1, sy = y + s0.y - 1;
+            g.fill(sx, sy, sx + 18, sy + 18, 0x30FFFFFF);
+            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xC0060A08);
+        }
+        g.fill(x + 7, y + BauMenu.LINHAS * 18 + 20, x + imageWidth - 7, y + BauMenu.LINHAS * 18 + 21, com.lanterna.client.hud.Hud.argb(cor, 60));
         int base = menu.pagina() * BauAnel.PAGINA;
         for (int i = 0; i < BauAnel.PAGINA; i++) {
             if (base + i < menu.liberados()) continue;
@@ -52,10 +58,10 @@ public class BauScreen extends AbstractContainerScreen<BauMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
+        g.drawString(font, title, titleLabelX, titleLabelY, 0xDDEEE6, false);
         String info = Component.translatable("bau.lanterna.pagina", menu.pagina() + 1, BauAnel.PAGINAS, menu.liberados(), BauAnel.TOTAL).getString();
-        g.drawString(font, info, imageWidth - 8 - font.width(info), titleLabelY, 0x2E7D32, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        g.drawString(font, info, imageWidth - 8 - font.width(info), titleLabelY, 0x7CFFB0, false);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xDDEEE6, false);
     }
 
     @Override

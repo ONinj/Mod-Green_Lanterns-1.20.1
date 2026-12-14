@@ -2571,3 +2571,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Todas as telas do mod ganham o fundo animado: nebulosa na cor da Tropa do jogador se movendo, o símbolo da Tropa girando devagar e estrelas piscando.
 - Os painéis viram vidro escuro com borda clara fina; os botões comuns das telas do mod viram botões de vidro que acendem na cor da Tropa.
 - Mapa estelar (J) limpo: ocupa a tela toda, planetas em 3D girando com brilho de atmosfera, nomes só nos planetas grandes, das Tropas, no escolhido ou sob o mouse. A lista saiu: a busca mostra os resultados embaixo da caixa, os filtros ficam no botão "Filtros" e o planeta escolhido abre um painel com nome, tipo, distância, viagem e o botão de voar.
+
+## 2.11.1: variações do estilo Cidadela de Oa
+
+- Cada grupo de telas tem um elemento próprio atrás do vidro: anel (aba do anel, perfil, Baú do Anel: símbolo grande respirando), planeta (guilda, Porta Estelar, quadro, comunicador: um planeta enorme nascendo no canto), órbitas (Entidades, Emoções, Árvore, Desafios), aurora (Guia, Diário), forja (Oficina, símbolo da guilda, técnicas, Rede de Luz: grade de construto e faíscas) e Bateria (Juramento: a luz pulsando embaixo).
+- O Baú do Anel trocou a textura de baú pelo painel de vidro.

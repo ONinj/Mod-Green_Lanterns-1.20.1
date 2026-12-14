@@ -11679,6 +11679,14 @@ public final class DevAutoTest {
         at(30, () -> shot("oa_entidades"));
         at(5, () -> com.lanterna.network.ModNetwork.sendToServer(new com.lanterna.portal.PortalPackets.Pedido("")));
         at(30, () -> shot("oa_portal"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.screen.LanternScreen(new com.lanterna.menu.LanternMenu(0, mc.player.getInventory()), mc.player.getInventory(), net.minecraft.network.chat.Component.empty())));
+        at(30, () -> shot("oa_anel"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.mission.JournalScreen()));
+        at(30, () -> shot("oa_diario"));
+        at(5, () -> mc.setScreen(new com.lanterna.client.vida.EmocoesScreen(null)));
+        at(30, () -> shot("oa_emocoes"));
+        at(5, () -> server(sp -> com.lanterna.bau.BauAnel.abrir(sp)));
+        at(30, () -> shot("oa_bau"));
         at(10, () -> mc.stop());
     }
 

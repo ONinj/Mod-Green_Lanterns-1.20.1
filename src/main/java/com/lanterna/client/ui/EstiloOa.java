@@ -25,6 +25,7 @@ public final class EstiloOa {
 
     public static final ResourceLocation NEVOA = LanternaMod.id("textures/gui/oa/nevoa.png");
     public static final ResourceLocation HALO = LanternaMod.id("textures/gui/oa/halo.png");
+    public static final ResourceLocation PLANETA_GRANDE = LanternaMod.id("textures/gui/oa/planeta_grande.png");
     public static final ResourceLocation SIMBOLO = LanternaMod.id("textures/gui/oa/simbolo.png");
     public static final ResourceLocation[] ESFERAS = {LanternaMod.id("textures/gui/oa/esfera_0.png"),
             LanternaMod.id("textures/gui/oa/esfera_1.png"), LanternaMod.id("textures/gui/oa/esfera_2.png")};
@@ -51,8 +52,29 @@ public final class EstiloOa {
         return (Util.getMillis() % 3_600_000L) / 1000f;
     }
 
+    /** Variações do mesmo estilo: cada grupo de telas ganha um elemento próprio atrás do vidro. */
+    public enum Variante { NEBULOSA, ANEL, PLANETA, ORBITAS, AURORA, FORJA, BATERIA }
+
+    public static Variante variante() {
+        Screen s = Minecraft.getInstance().screen;
+        String n = s == null ? "" : s.getClass().getSimpleName();
+        return switch (n) {
+            case "LanternScreen", "PerfilScreen", "BauScreen" -> Variante.ANEL;
+            case "PortalScreen", "GuildaMenuScreen", "GuildaScreen", "QuadroScreen", "ComunicadorScreen" -> Variante.PLANETA;
+            case "EntidadesScreen", "EmocoesScreen", "ArvoreScreen", "DesafiosScreen" -> Variante.ORBITAS;
+            case "GuiaScreen", "JournalScreen" -> Variante.AURORA;
+            case "OficinaScreen", "SimboloScreen", "ClientTecnicas", "LigacaoScreen" -> Variante.FORJA;
+            case "JuramentoScreen" -> Variante.BATERIA;
+            default -> Variante.NEBULOSA;
+        };
+    }
+
     /** O fundo animado inteiro da tela. */
     public static void fundo(GuiGraphics g, int w, int h) {
+        fundo(g, w, h, variante());
+    }
+
+    public static void fundo(GuiGraphics g, int w, int h, Variante v) {
         float t = tempo();
         int c = cor();
         g.fill(0, 0, w, h, 0xF204060B);
@@ -66,20 +88,102 @@ public final class EstiloOa {
             tingir(cores[i], forca[i]);
             g.blit(NEVOA, (int) gx - s / 2, (int) gy - s / 2, s, s, 0, 0, 128, 128, 128, 128);
         }
-        // o símbolo da Tropa girando devagar
-        int sz = (int) (Math.min(w, h) * 0.55f);
-        g.pose().pushPose();
-        g.pose().translate(w * 0.8f, h * 0.64f, 0);
-        g.pose().mulPose(Axis.ZP.rotation(t * 0.15f));
-        tingir(Hud.mix(c, 0xFFFFFF, 0.55f), 0.10f);
-        g.blit(SIMBOLO, -sz / 2, -sz / 2, sz, sz, 0, 0, 128, 128, 128, 128);
-        g.pose().popPose();
         RenderSystem.setShaderColor(1, 1, 1, 1);
+        switch (v) {
+            case NEBULOSA -> simbolo(g, w * 0.8f, h * 0.64f, Math.min(w, h) * 0.55f, t * 0.15f, c, 0.10f);
+            case ANEL -> {
+                // o símbolo grande atrás do painel, com um anel de luz respirando em volta
+                simbolo(g, w * 0.5f, h * 0.5f, Math.min(w, h) * 0.95f, t * 0.05f, c, 0.07f);
+                float r = Math.min(w, h) * (0.47f + 0.015f * (float) Math.sin(t * 1.2f));
+                arco(g, w * 0.5f, h * 0.5f, r, 0, 6.2832f, Hud.argb(c, 40));
+            }
+            case PLANETA -> {
+                // um planeta enorme nascendo no canto de baixo, girando devagar
+                int r = (int) (Math.min(w, h) * 0.55f);
+                int px = (int) (w * 0.9f), py = (int) (h + r * 0.45f);
+                RenderSystem.enableBlend();
+                int hr = (int) (r * 1.5f);
+                tingir(c, 0.30f);
+                g.blit(HALO, px - hr, py - hr, hr * 2, hr * 2, 0, 0, 128, 128, 128, 128);
+                tingir(Hud.mix(c, 0x203040, 0.45f), 1f);
+                g.blit(PLANETA_GRANDE, px - r, py - r, r * 2, r * 2, 0, 0, 256, 256, 256, 256);
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+                simbolo(g, w * 0.12f, h * 0.2f, Math.min(w, h) * 0.22f, -t * 0.2f, c, 0.08f);
+            }
+            case ORBITAS -> {
+                // órbitas finas com luzes girando, como um mapa de forças
+                float cx = w * 0.5f, cy = h * 0.55f;
+                for (int i = 0; i < 4; i++) {
+                    float r = Math.min(w, h) * (0.22f + i * 0.11f);
+                    arco(g, cx, cy, r, 0, 6.2832f, Hud.argb(c, 26 - i * 4));
+                    float a = t * (0.35f - i * 0.07f) + i * 1.7f;
+                    int px = (int) (cx + Math.cos(a) * r), py = (int) (cy + Math.sin(a) * r);
+                    esfera(g, px, py, 3 + i, Hud.mix(c, 0xFFFFFF, 0.3f), i, t * 0.1f, true);
+                }
+            }
+            case AURORA -> {
+                // faixas de aurora correndo de lado
+                for (int b = 0; b < 3; b++) {
+                    int base = (int) (h * (0.2f + b * 0.27f));
+                    for (int x = 0; x < w; x += 2) {
+                        float o = (float) Math.sin(x * 0.012f + t * (0.5f + b * 0.2f) + b) * h * 0.05f;
+                        int alt = (int) (10 + 8 * Math.sin(x * 0.03f + t + b));
+                        g.fillGradient(x, base + (int) o - alt, x + 2, base + (int) o + alt, Hud.argb(c, 0), Hud.argb(b == 1 ? 0x3C78FF : c, 30));
+                    }
+                }
+            }
+            case FORJA -> {
+                // grade de construto e faíscas subindo
+                int passo = 24;
+                int off = (int) (t * 6) % passo;
+                for (int x = -passo + off; x < w; x += passo) g.fill(x, 0, x + 1, h, Hud.argb(c, 10));
+                for (int y = -passo + off; y < h; y += passo) g.fill(0, y, w, y + 1, Hud.argb(c, 10));
+                for (int i = 0; i < 40; i++) {
+                    float vel = 0.03f + (float) hash(i * 5) * 0.06f;
+                    float y = (float) (((hash(i * 9) - t * vel) % 1 + 1) % 1) * h;
+                    int x = (int) (hash(i * 13) * w);
+                    int a = (int) (40 + 160 * (1 - y / h));
+                    g.fill(x, (int) y, x + 1, (int) y + 2, Hud.argb(Hud.mix(c, 0xFFFFFF, 0.4f), a));
+                }
+            }
+            case BATERIA -> {
+                // a luz da Bateria pulsando embaixo
+                float p = 0.6f + 0.4f * (float) Math.sin(t * 2.2f);
+                RenderSystem.enableBlend();
+                int s2 = (int) (Math.max(w, h) * 0.9f);
+                tingir(c, 0.45f * p);
+                g.blit(HALO, w / 2 - s2 / 2, h - s2 / 3, s2, s2, 0, 0, 128, 128, 128, 128);
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+                simbolo(g, w * 0.5f, h * 0.5f, Math.min(w, h) * 0.6f, 0, c, 0.05f + 0.04f * p);
+            }
+        }
         // estrelas
         for (int i = 0; i < 110; i++) {
             int x = (int) (hash(i * 3 + 1) * w), y = (int) (hash(i * 7 + 2) * h);
             float a = 0.2f + 0.45f * Math.abs((float) Math.sin(t * (0.6 + hash(i) * 0.8) + i));
             g.fill(x, y, x + 1, y + 1, Hud.argb(0xFFFFFF, (int) (a * 255)));
+        }
+    }
+
+    private static void simbolo(GuiGraphics g, float x, float y, float tam, float giro, int c, float a) {
+        RenderSystem.enableBlend();
+        int sz = (int) tam;
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().mulPose(Axis.ZP.rotation(giro));
+        tingir(Hud.mix(c, 0xFFFFFF, 0.55f), a);
+        g.blit(SIMBOLO, -sz / 2, -sz / 2, sz, sz, 0, 0, 128, 128, 128, 128);
+        g.pose().popPose();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    /** Arco fino de pontos (órbitas, anéis). */
+    public static void arco(GuiGraphics g, float cx, float cy, float r, float de, float ate, int argb) {
+        int n = Math.max(24, (int) (r * (ate - de) / 2));
+        for (int i = 0; i < n; i++) {
+            double a = de + (ate - de) * i / n;
+            int x = (int) (cx + Math.cos(a) * r), y = (int) (cy + Math.sin(a) * r);
+            g.fill(x, y, x + 1, y + 1, argb);
         }
     }
 

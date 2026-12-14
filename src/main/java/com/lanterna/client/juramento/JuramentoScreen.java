@@ -180,7 +180,8 @@ public class JuramentoScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         // fundo escuro com um brilho da cor da Tropa vindo de baixo
-        g.fillGradient(0, 0, width, height, 0xC0000000, Hud.argb(cor, 0x50 + (int) (brilho * 60)));
+        com.lanterna.client.ui.EstiloOa.fundo(g, width, height, com.lanterna.client.ui.EstiloOa.Variante.BATERIA);
+        g.fillGradient(0, height / 2, width, height, 0, Hud.argb(cor, 0x20 + (int) (brilho * 40)));
         int w = Math.min(width - 40, 420), x = (width - w) / 2;
         int h = 210, y = Math.max(10, (height - h) / 2);
         Hud.panel(g, x, y, w, h, cor, 0.95f);
