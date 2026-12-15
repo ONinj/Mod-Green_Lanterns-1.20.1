@@ -22,11 +22,40 @@ public final class SemArmadura {
     @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 40 != 0) return;
-        limpar(p.getInventory());
-        limpar(p.getEnderChestInventory());
+        limpar(p.getInventory(), p);
+        limpar(p.getEnderChestInventory(), p);
+        // o que está preso no cursor (tirado de uma bancada ou baú)
+        if (!p.containerMenu.getCarried().isEmpty() && proibido(p.containerMenu.getCarried(), com.lanterna.LanternaConfig.ITENS_PROIBIDOS.get()))
+            p.containerMenu.setCarried(ItemStack.EMPTY);
     }
 
     private static void limpar(Container c) {
-        for (int i = 0; i < c.getContainerSize(); i++) if (peca(c.getItem(i))) c.setItem(i, ItemStack.EMPTY);
+        limpar(c, null);
+    }
+
+    /** 2.13.8: tira as peças antigas e os itens proibidos pela configuração do servidor. */
+    private static void limpar(Container c, @org.jetbrains.annotations.Nullable ServerPlayer avisar) {
+        java.util.List<? extends String> lista = com.lanterna.LanternaConfig.ITENS_PROIBIDOS.get();
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            ItemStack s = c.getItem(i);
+            if (s.isEmpty()) continue;
+            if (peca(s)) { c.setItem(i, ItemStack.EMPTY); continue; }
+            if (!lista.isEmpty() && proibido(s, lista)) {
+                if (avisar != null) avisar.sendSystemMessage(net.minecraft.network.chat.Component.translatable("servidor.lanterna.item_proibido", s.getHoverName())
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+                c.setItem(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    public static boolean proibido(ItemStack s, java.util.List<? extends String> lista) {
+        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+        if (id == null) return false;
+        String cheio = id.toString(), mod = id.getNamespace() + ":*";
+        for (String x : lista) {
+            String t = x.trim().toLowerCase(java.util.Locale.ROOT);
+            if (t.equals(cheio) || t.equals(mod)) return true;
+        }
+        return false;
     }
 }

@@ -38,6 +38,7 @@ public final class LanternaConfig {
     public static final ForgeConfigSpec.BooleanValue IMERSAO;
 
     public static final ForgeConfigSpec.IntValue GUILDA_MAX_PLANETAS;
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> ITENS_PROIBIDOS;
     public static final ForgeConfigSpec.IntValue GUILDA_MAX_MEMBROS;
     public static final ForgeConfigSpec.IntValue GUILDA_MAX_DEFESA;
     public static final ForgeConfigSpec.IntValue GUILDA_MAX_ATAQUE;
@@ -216,6 +217,14 @@ public final class LanternaConfig {
         b.comment("Corps activities in the Source (experimental)", "Atividades das Tropas na Fonte (experimental)").push("fonte");
         ATIVIDADES_TROPA = b.comment("Show each Corps' own activity (the stage above the arena) at the Challenge Altar. Experimental: still being tuned",
                 "Mostra a atividade própria de cada Tropa (o palco acima da arena) no Altar dos Desafios. Experimental: ainda em ajuste").define("atividades_tropa", false);
+        b.pop();
+
+        b.comment("Server rules", "Regras do servidor").push("servidor");
+        ITENS_PROIBIDOS = b.comment("Banned items: removed from every player's inventory, armour slots and ender chest within 2 seconds.",
+                        "Use the item id (mekanism:mekasuit_helmet) or a whole mod (mekanism:*).",
+                        "Itens proibidos: somem do inventário, da armadura e do baú do Ender de qualquer jogador em até 2 segundos.",
+                        "Use o id do item (mekanism:mekasuit_helmet) ou um mod inteiro (mekanism:*).")
+                .defineListAllowEmpty(java.util.List.of("itens_proibidos"), java.util.List::of, o -> o instanceof String);
         b.pop();
 
         SPEC = b.build();

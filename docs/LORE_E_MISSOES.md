@@ -2636,3 +2636,7 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.13.7 — Guildas sem limite de planetas
 
 - A configuração `max_planetas` (padrão 3) virou `limite_planetas` (padrão 0 = sem limite). Como a chave mudou de nome, servidores que já tinham o arquivo passam a usar o novo padrão sozinhos.
+
+## 2.13.8 — Itens proibidos no servidor
+
+- Configuração nova `[servidor] itens_proibidos` (lista, vazia por padrão): ids de item (`mekanism:mekasuit_helmet`) ou mods inteiros (`mekanism:*`). Os itens somem do inventário, da armadura, da segunda mão, do baú do Ender e do cursor de qualquer jogador em até 2 segundos, com aviso no chat.

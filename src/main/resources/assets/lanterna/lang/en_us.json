@@ -5274,5 +5274,6 @@
   "compactador.lanterna.alvo": "The press stops at: %s (sneak + click the top to change)",
   "compactador.lanterna.nivel.3": "Core",
   "compactador.lanterna.nivel.4": "Heart",
-  "compactador.lanterna.nivel.5": "solid block"
+  "compactador.lanterna.nivel.5": "solid block",
+  "servidor.lanterna.item_proibido": "%s is banned on this server and was removed."
 }

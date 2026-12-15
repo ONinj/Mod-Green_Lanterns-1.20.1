@@ -11753,6 +11753,29 @@ public final class DevAutoTest {
         at(100, () -> Minecraft.getInstance().stop());
     }
 
+    private static void sceneProibidos() {
+        at(60, () -> server(sp -> {
+            com.lanterna.LanternaConfig.ITENS_PROIBIDOS.set(java.util.List.of("minecraft:diamond_chestplate"));
+            sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+            var mod = java.util.List.of("minecraft:*");
+            glog("proibidos: curinga minecraft:* pega espada=" + com.lanterna.armor.SemArmadura.proibido(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), mod)
+                    + " pega item do mod=" + com.lanterna.armor.SemArmadura.proibido(new net.minecraft.world.item.ItemStack(com.lanterna.essencia.Essencias.COMPACTADOR_ITEM.get()), mod));
+        }));
+        at(140, () -> server(sp -> {
+            int peitos = 0, espadas = 0;
+            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
+                var it = sp.getInventory().getItem(i);
+                if (it.is(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE)) peitos++;
+                if (it.is(net.minecraft.world.item.Items.DIAMOND_SWORD)) espadas++;
+            }
+            glog("proibidos: peitorais restantes=" + peitos + " espadas=" + espadas + " no_corpo=" + sp.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getHoverName().getString());
+            com.lanterna.LanternaConfig.ITENS_PROIBIDOS.set(java.util.List.of());
+        }));
+        at(160, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneJunta4() {
         final net.minecraft.core.BlockPos[] cp = new net.minecraft.core.BlockPos[1];
         at(60, () -> server(sp -> {
@@ -13469,6 +13492,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
         else if (ENABLED && SCENE.equals("junta4")) sceneJunta4();
+        else if (ENABLED && SCENE.equals("proibidos")) sceneProibidos();
         else if (ENABLED && SCENE.equals("receptorCap")) sceneReceptorCap();
         else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();
         else if (ENABLED && SCENE.equals("corrupcao")) sceneCorrupcao();

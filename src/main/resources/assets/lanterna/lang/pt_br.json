@@ -5274,5 +5274,6 @@
   "compactador.lanterna.alvo": "A prensa para em: %s (agachado + clique no topo para trocar)",
   "compactador.lanterna.nivel.3": "Núcleo",
   "compactador.lanterna.nivel.4": "Coração",
-  "compactador.lanterna.nivel.5": "bloco maciço"
+  "compactador.lanterna.nivel.5": "bloco maciço",
+  "servidor.lanterna.item_proibido": "%s é proibido neste servidor e foi removido."
 }
