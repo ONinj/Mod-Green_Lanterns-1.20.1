@@ -349,7 +349,11 @@ public final class Arautos {
         UUID dono = null;
         String tropa = null;
         for (String t : e.getEntity().getTags()) {
-            if (t.startsWith(CARCEREIRO + ":")) dono = UUID.fromString(t.substring(CARCEREIRO.length() + 1));
+            // 2.13.9: o Carcereiro das ruínas (saga do Necron) também usa "lanterna_carcereiro:<planeta>"; só um código de
+            // jogador vale aqui, senão o jogo caía ao matar o das ruínas
+            if (t.startsWith(CARCEREIRO + ":")) {
+                try { dono = UUID.fromString(t.substring(CARCEREIRO.length() + 1)); } catch (IllegalArgumentException ignored) {}
+            }
             if (t.startsWith(CARCEREIRO + "_tropa:")) tropa = t.substring(CARCEREIRO.length() + 7);
         }
         if (dono == null || tropa == null || !(l.getPlayerByUUID(dono) instanceof ServerPlayer p)) return;

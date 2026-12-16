@@ -11776,6 +11776,18 @@ public final class DevAutoTest {
         at(160, () -> Minecraft.getInstance().stop());
     }
 
+    private static void sceneCarcRuina() {
+        at(60, () -> server(sp -> {
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(sp.serverLevel());
+            z.moveTo(sp.getX() + 3, sp.getY(), sp.getZ());
+            z.addTag("lanterna_carcereiro"); z.addTag("lanterna_carcereiro:odym");
+            sp.serverLevel().addFreshEntity(z);
+            z.hurt(sp.damageSources().playerAttack(sp), 1000f);
+            glog("carcruina: carcereiro com marca de planeta morreu sem cair, vivo=" + z.isAlive());
+        }));
+        at(40, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneTradutorOa() {
         at(60, () -> {
             try { Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) Class.forName("com.lanterna.tradutor.client.TelaTradutor").getConstructor().newInstance()); }
@@ -13311,6 +13323,7 @@ public final class DevAutoTest {
 
     static {
         if (ENABLED && SCENE.equals("portal")) scenePortal();
+        else if (ENABLED && SCENE.equals("carcruina")) sceneCarcRuina();
         else if (ENABLED && SCENE.equals("tradutoroa")) sceneTradutorOa();
         else if (ENABLED && SCENE.equals("v0604")) sceneV0604();
         else if (ENABLED && SCENE.equals("v0601")) sceneV0601();

@@ -2640,3 +2640,12 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 ## 2.13.8 — Itens proibidos no servidor
 
 - Configuração nova `[servidor] itens_proibidos` (lista, vazia por padrão): ids de item (`mekanism:mekasuit_helmet`) ou mods inteiros (`mekanism:*`). Os itens somem do inventário, da armadura, da segunda mão, do baú do Ender e do cursor de qualquer jogador em até 2 segundos, com aviso no chat.
+
+## 2.13.9 — Correção: o jogo caía ao matar o Carcereiro das ruínas
+
+- O Carcereiro das ruínas (saga do Necron) e o Carcereiro dos Arautos usam a mesma marca, `lanterna_carcereiro`.
+  Quando o das ruínas morria, o código dos Arautos tentava ler o nome do planeta ("odym", "zamaron") como código de
+  jogador, e o jogo caía (`IllegalArgumentException: Invalid UUID string`).
+- Agora o código dos Arautos ignora a marca que não é de um jogador. Os carcereiros que já existem nos mundos
+  continuam funcionando, e a missão das ruínas conclui e solta o núcleo normalmente.
+- Achado por outro desenvolvedor do servidor, pelos logs de queda.
