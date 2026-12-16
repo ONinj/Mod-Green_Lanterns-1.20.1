@@ -2664,3 +2664,8 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - À direita, uma grade com busca escolhe **o que farmar**: Essência de Poder (padrão), minérios e materiais do Minecraft (carvão, ferro, cobre, ouro, redstone, lápis, quartzo, ametista, esmeralda, diamante, detrito ancestral...), os coletáveis do mod (Fúria Bruta, Âmbar da Posse, Fragmento de Pavor, Jade Estelar, Pérola do Amanhã, Lágrima Índigo, Cristal Devoto, Obsidiana do Fim, Fragmento Estelar, Liga Alienígena, Cristal Bruto, Erva Taleun, Jade Viva) e minérios e gemas de outros mods (tags `forge:raw_materials` e `forge:gems`). Não depende do planeta.
 - Itens raros rendem menos por leva (diamante 1/3, detrito ancestral 1/5, coletáveis épicos 15%). Drops de chefe não entram na lista.
 - Só a guilda dona do planeta (ou um operador) muda a escolha. O subproduto aleatório de minérios continua só no modo Essência.
+
+## 2.14.1: falas da saga sem texto
+
+- Ganharam fala: Dario como Arauto do Parallax, o eco do Parallax, a memória do Dario, Toran e os Guardiões na batalha de Oa, a Guardiã Orvela, os Guardiões e os atores da Queda do Medo, a bênção do Chamado da Fonte (7 Tropas) e a volta da Prova final (8 Tropas).
+- A tela de conversa nunca mais mostra o código da fala: sem texto, ela usa a fala comum da raça (e anota no log "Fala sem texto").

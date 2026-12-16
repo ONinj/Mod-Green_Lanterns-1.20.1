@@ -11800,6 +11800,44 @@ public final class DevAutoTest {
         at(160, () -> { glog("tradutoroa: tela=" + (Minecraft.getInstance().screen == null ? "nada" : Minecraft.getInstance().screen.getClass().getSimpleName())); Minecraft.getInstance().stop(); });
     }
 
+    private static void sceneFalas() {
+        at(80, () -> {
+            java.util.List<String> falta = new java.util.ArrayList<>();
+            for (var m : com.lanterna.mission.Missions.all()) {
+                long conversas = m.objectives().stream().filter(x -> x.type() == com.lanterna.mission.Objective.Type.TALK).count();
+                for (var o : m.objectives()) {
+                    if (o.type() != com.lanterna.mission.Objective.Type.TALK) continue;
+                    String role = o.target().contains(":") ? o.target().substring(0, o.target().indexOf(':')) : o.target();
+                    String k = "mission.lanterna." + m.id() + ".talk" + (m.id().startsWith("necron_") && conversas > 1 ? "." + role : "");
+                    if (!net.minecraft.client.resources.language.I18n.exists(k)) falta.add(k);
+                }
+                if (m.id().startsWith("terra_")) for (String papel : new String[]{"cientista", "assistente", "seguranca", "morador"}) {
+                    String k = "dialog.lanterna.terrano." + papel + "." + m.id();
+                    if (!net.minecraft.client.resources.language.I18n.exists(k)) falta.add("(terra) " + k);
+                }
+            }
+            glog("falas: missoes=" + com.lanterna.mission.Missions.all().size() + " faltando=" + falta.size() + " " + falta);
+        });
+        at(10, () -> server(sp -> {
+            var e = com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.TERRANO).create(sp.serverLevel());
+            e.moveTo(sp.getX(), sp.getY(), sp.getZ() + 3, 180, 0);
+            e.setRole("dario_parallax", sp.blockPosition());
+            e.setCustomName(net.minecraft.network.chat.Component.literal("Dario Vale, o Arauto do Parallax"));
+            sp.serverLevel().addFreshEntity(e);
+            com.lanterna.lore.entity.NpcDialogs.open(sp, e);
+        }));
+        at(30, () -> shot("falas_dario"));
+        at(5, () -> server(sp -> {
+            var e = com.lanterna.lore.LoreEntities.typeOf(com.lanterna.lore.entity.Race.TERRANO).create(sp.serverLevel());
+            e.moveTo(sp.getX(), sp.getY(), sp.getZ() + 3, 180, 0);
+            e.setRole("papel_que_nao_existe", sp.blockPosition());
+            sp.serverLevel().addFreshEntity(e);
+            com.lanterna.lore.entity.NpcDialogs.open(sp, e);
+        }));
+        at(30, () -> shot("falas_sem"));
+        at(20, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneMinAlvo() {
         final net.minecraft.core.BlockPos MIN = new net.minecraft.core.BlockPos(0, 200, 6);
         at(40, () -> { cmd("gamerule doDaylightCycle false"); cmd("gamerule doMobSpawning false"); cmd("time set 6000"); cmd("gamemode creative"); });
@@ -13562,6 +13600,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
         else if (ENABLED && SCENE.equals("junta4")) sceneJunta4();
         else if (ENABLED && SCENE.equals("minalvo")) sceneMinAlvo();
+        else if (ENABLED && SCENE.equals("falas")) sceneFalas();
         else if (ENABLED && SCENE.equals("proibidos")) sceneProibidos();
         else if (ENABLED && SCENE.equals("receptorCap")) sceneReceptorCap();
         else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();

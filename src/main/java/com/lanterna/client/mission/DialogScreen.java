@@ -41,7 +41,14 @@ public class DialogScreen extends Screen {
     public DialogScreen(OpenDialogPacket msg) {
         super(Component.translatable("race.lanterna." + msg.race()));
         this.msg = msg;
-        for (String raw : msg.lines()) lines.add(line(raw));
+        // 2.14.1: uma fala sem texto nunca aparece como código; troca pela fala comum da raça ou some
+        List<String> validas = new ArrayList<>();
+        for (String raw : msg.lines()) {
+            String r = valida(raw);
+            if (r != null && !validas.contains(r)) validas.add(r);
+        }
+        if (validas.isEmpty()) validas.add("dialog.lanterna.generico");
+        for (String raw : validas) lines.add(line(raw));
         // as falas do NPC (com o áudio gravado, se houver; senão, o falatório no tom dele)
         String perfil = switch (msg.role()) {
             case "cientista" -> "mulher";
@@ -49,13 +56,28 @@ public class DialogScreen extends Screen {
             default -> "pessoa";
         };
         float tom = msg.role().equals("guardiao") ? 0.7f : perfil.equals("pessoa") ? com.lanterna.client.voz.Falas.tomDe(msg.entityId()) : 0;
-        com.lanterna.client.voz.Falas.falarFila(msg.lines(), perfil, tom);
+        com.lanterna.client.voz.Falas.falarFila(validas, perfil, tom);
     }
 
     @Override
     public void removed() {
         super.removed();
         com.lanterna.client.voz.Falas.parar();
+    }
+
+    /** A fala, se ela tem texto; se não, a fala comum de quem tem aquela raça; se nem essa, nada. */
+    @org.jetbrains.annotations.Nullable
+    private String valida(String raw) {
+        int bar = raw.indexOf('|');
+        String key = bar > 0 ? raw.substring(0, bar) : raw;
+        if (net.minecraft.client.resources.language.I18n.exists(key)) return raw;
+        com.lanterna.LanternaMod.LOGGER.warn("Fala sem texto: {}", key);
+        String[] p = key.split("\\.");
+        if (p.length == 4 && p[0].equals("dialog")) {
+            String comum = "dialog.lanterna." + p[2] + ".morador";
+            if (net.minecraft.client.resources.language.I18n.exists(comum)) return comum;
+        }
+        return null;
     }
 
     private Component line(String raw) {
