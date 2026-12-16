@@ -8,7 +8,13 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "31";
+    /**
+     * 2.13.10: a versão da conexão é a própria versão do mod. Antes ela ficou parada em "31" desde a 1.0.3, e um jogo e
+     * um servidor com versões diferentes se conectavam mas não se entendiam (o jogador ficava no limbo e caía). Agora
+     * versões diferentes são recusadas logo na entrada, com a mensagem de canal incompatível mostrando as duas versões.
+     */
+    private static final String VERSION = net.minecraftforge.fml.ModList.get().getModContainerById(LanternaMod.MODID)
+            .map(c -> c.getModInfo().getVersion().toString()).orElse("31");
     public static SimpleChannel CHANNEL;
 
     public static void register() {

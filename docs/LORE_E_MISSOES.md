@@ -2649,3 +2649,11 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
 - Agora o código dos Arautos ignora a marca que não é de um jogador. Os carcereiros que já existem nos mundos
   continuam funcionando, e a missão das ruínas conclui e solta o núcleo normalmente.
 - Achado por outro desenvolvedor do servidor, pelos logs de queda.
+
+## 2.13.10 — Versões diferentes agora são avisadas na entrada
+
+- A versão da conexão do mod estava parada em "31" desde a 1.0.3. Um jogo e um servidor com versões diferentes do
+  New Lanterns se conectavam, mas não entendiam as mensagens um do outro: o jogador ficava carregando e caía
+  ("Disconnected" ou "Timed out" no servidor).
+- Agora a versão da conexão é a própria versão do mod. Com versões diferentes, a entrada é recusada na hora, com a
+  mensagem de canal incompatível mostrando a versão do jogo e a do servidor.
