@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * normalmente (só não vê os balões).
  */
 public final class Rede {
-    private static final String VERSAO = "2";
+    private static final String VERSAO = "3";
     public static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(TradutorMod.MODID, "main"), () -> VERSAO,
             NetworkRegistry.acceptMissingOr(VERSAO), NetworkRegistry.acceptMissingOr(VERSAO));

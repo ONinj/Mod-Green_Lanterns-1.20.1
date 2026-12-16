@@ -37,14 +37,15 @@ public final class DeepL {
     public static CompletableFuture<String> traduzir(String texto, String de, String para) {
         String chave = Config.CHAVE_DEEPL.get().trim();
         if (chave.isEmpty()) return CompletableFuture.completedFuture(null);
-        String k = de + ">" + para + ":" + texto.toLowerCase();
+        String k = de + ">" + Idiomas.deeplAlvo(para) + ":" + texto.toLowerCase();
         synchronized (CACHE) {
             String c = CACHE.get(k);
             if (c != null) return CompletableFuture.completedFuture(c);
         }
         String url = chave.endsWith(":fx") ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
         String corpo = "text=" + URLEncoder.encode(texto, StandardCharsets.UTF_8)
-                + "&source_lang=" + Idiomas.deeplOrigem(de) + "&target_lang=" + Idiomas.deeplAlvo(para);
+                + (Idiomas.deeplOrigem(de) != null ? "&source_lang=" + Idiomas.deeplOrigem(de) : "")
+                + "&target_lang=" + Idiomas.deeplAlvo(para);
         HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(8))
                 .header("Authorization", "DeepL-Auth-Key " + chave)

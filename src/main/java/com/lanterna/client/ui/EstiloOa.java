@@ -59,7 +59,7 @@ public final class EstiloOa {
         Screen s = Minecraft.getInstance().screen;
         String n = s == null ? "" : s.getClass().getSimpleName();
         return switch (n) {
-            case "LanternScreen", "PerfilScreen", "BauScreen" -> Variante.ANEL;
+            case "LanternScreen", "PerfilScreen", "BauScreen", "TelaTradutor" -> Variante.ANEL;
             case "PortalScreen", "GuildaMenuScreen", "GuildaScreen", "QuadroScreen", "ComunicadorScreen" -> Variante.PLANETA;
             case "EntidadesScreen", "EmocoesScreen", "ArvoreScreen", "DesafiosScreen" -> Variante.ORBITAS;
             case "GuiaScreen", "JournalScreen" -> Variante.AURORA;

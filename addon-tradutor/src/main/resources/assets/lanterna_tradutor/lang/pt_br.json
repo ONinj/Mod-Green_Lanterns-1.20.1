@@ -1,8 +1,6 @@
 {
   "key.categories.lanterna_tradutor": "Lanterna - Tradutor do Anel",
-  "key.lanterna_tradutor.trocar": "Trocar idioma da fala (PT/EN)",
-  "tradutor.lanterna_tradutor.falando_pt": "O anel agora entende você em português",
-  "tradutor.lanterna_tradutor.falando_en": "O anel agora entende você em inglês",
+  "key.lanterna_tradutor.trocar": "Voltar ao idioma de fala anterior",
   "tradutor.lanterna_tradutor.erro": "Tradutor do Anel: o reconhecimento de voz não funcionou neste PC (%s)",
   "tradutor.lanterna_tradutor.falha.chave": "(sem tradução: o servidor não tem a chave do DeepL)",
   "tradutor.lanterna_tradutor.falha.403": "(sem tradução: a chave do DeepL está errada)",
@@ -10,7 +8,7 @@
   "tradutor.lanterna_tradutor.falha.429": "(sem tradução: DeepL ocupado, tente de novo)",
   "tradutor.lanterna_tradutor.falha.conexao": "(sem tradução: o servidor não conseguiu falar com o DeepL)",
   "tradutor.lanterna_tradutor.falha.outro": "(sem tradução: erro do DeepL, veja o log do servidor)",
-  "key.lanterna_tradutor.ligar": "Ligar/desligar o tradutor",
+  "key.lanterna_tradutor.ligar": "Abrir o tradutor (ligar e idiomas)",
   "tradutor.lanterna_tradutor.ligado": "Tradutor do Anel ligado",
   "tradutor.lanterna_tradutor.desligado": "Tradutor do Anel desligado",
   "tradutor.lanterna_tradutor.sem_servidor": "(o servidor não tem o Tradutor do Anel: sem balão)",
@@ -23,5 +21,15 @@
   "tradutor.lanterna_tradutor.estado.voz_ok": "voice chat ok",
   "tradutor.lanterna_tradutor.estado.voz_nao": "voice chat NÃO achado",
   "tradutor.lanterna_tradutor.estado.fala": "você fala: %s",
-  "tradutor.lanterna_tradutor.estado.dica_ligar": "Aperte ~ (ao lado do Ç) para ligar o tradutor."
+  "tradutor.lanterna_tradutor.estado.dica_ligar": "Aperte ~ (ao lado do Ç) para abrir o tradutor e ligar.",
+  "tradutor.lanterna_tradutor.falando": "O anel agora entende você em: %s",
+  "tradutor.lanterna_tradutor.tela.titulo": "Tradutor do Anel",
+  "tradutor.lanterna_tradutor.tela.ligado": "Tradutor: LIGADO (clique para desligar)",
+  "tradutor.lanterna_tradutor.tela.desligado": "Tradutor: DESLIGADO (clique para ligar)",
+  "tradutor.lanterna_tradutor.tela.fala": "Eu falo: %s",
+  "tradutor.lanterna_tradutor.tela.leitura": "Eu leio: %s",
+  "tradutor.lanterna_tradutor.tela.auto": "Automático (o do jogo)",
+  "tradutor.lanterna_tradutor.tela.dica_fala": "O idioma em que você fala no microfone (role com o mouse)",
+  "tradutor.lanterna_tradutor.tela.dica_leitura": "Os balões dos outros chegam traduzidos para este idioma",
+  "tradutor.lanterna_tradutor.tela.sem_deepl": "* sem tradução direta no DeepL: os balões chegam em inglês"
 }

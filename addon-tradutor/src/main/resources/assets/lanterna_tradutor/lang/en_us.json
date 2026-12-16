@@ -1,8 +1,6 @@
 {
   "key.categories.lanterna_tradutor": "Lantern - Ring Translator",
-  "key.lanterna_tradutor.trocar": "Switch speech language (PT/EN)",
-  "tradutor.lanterna_tradutor.falando_pt": "The ring now understands you in Portuguese",
-  "tradutor.lanterna_tradutor.falando_en": "The ring now understands you in English",
+  "key.lanterna_tradutor.trocar": "Switch back to previous speech language",
   "tradutor.lanterna_tradutor.erro": "Ring Translator: voice recognition didn't work on this PC (%s)",
   "tradutor.lanterna_tradutor.falha.chave": "(no translation: the server has no DeepL key)",
   "tradutor.lanterna_tradutor.falha.403": "(no translation: the DeepL key is wrong)",
@@ -10,7 +8,7 @@
   "tradutor.lanterna_tradutor.falha.429": "(no translation: DeepL busy, try again)",
   "tradutor.lanterna_tradutor.falha.conexao": "(no translation: the server couldn't reach DeepL)",
   "tradutor.lanterna_tradutor.falha.outro": "(no translation: DeepL error, see the server log)",
-  "key.lanterna_tradutor.ligar": "Turn translator on/off",
+  "key.lanterna_tradutor.ligar": "Open translator (on/off and languages)",
   "tradutor.lanterna_tradutor.ligado": "Ring Translator on",
   "tradutor.lanterna_tradutor.desligado": "Ring Translator off",
   "tradutor.lanterna_tradutor.sem_servidor": "(the server doesn't have the Ring Translator: no bubble)",
@@ -23,5 +21,15 @@
   "tradutor.lanterna_tradutor.estado.voz_ok": "voice chat ok",
   "tradutor.lanterna_tradutor.estado.voz_nao": "voice chat NOT found",
   "tradutor.lanterna_tradutor.estado.fala": "you speak: %s",
-  "tradutor.lanterna_tradutor.estado.dica_ligar": "Press ' (next to Enter) to turn the translator on."
+  "tradutor.lanterna_tradutor.estado.dica_ligar": "Press ' to open the translator and turn it on.",
+  "tradutor.lanterna_tradutor.falando": "The ring now understands you in: %s",
+  "tradutor.lanterna_tradutor.tela.titulo": "Ring Translator",
+  "tradutor.lanterna_tradutor.tela.ligado": "Translator: ON (click to turn off)",
+  "tradutor.lanterna_tradutor.tela.desligado": "Translator: OFF (click to turn on)",
+  "tradutor.lanterna_tradutor.tela.fala": "I speak: %s",
+  "tradutor.lanterna_tradutor.tela.leitura": "I read: %s",
+  "tradutor.lanterna_tradutor.tela.auto": "Automatic (game language)",
+  "tradutor.lanterna_tradutor.tela.dica_fala": "The language you speak into the microphone (scroll with the mouse)",
+  "tradutor.lanterna_tradutor.tela.dica_leitura": "Other players' bubbles arrive translated into this language",
+  "tradutor.lanterna_tradutor.tela.sem_deepl": "* not translated directly by DeepL: bubbles arrive in English"
 }

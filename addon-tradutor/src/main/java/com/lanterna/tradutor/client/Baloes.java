@@ -40,7 +40,7 @@ public final class Baloes {
         if (!com.lanterna.tradutor.Config.ATIVO.get()) return;      // tradutor desligado: não mostra balões
         String t = b.texto();
         Minecraft mc = Minecraft.getInstance();
-        if (!b.traduzido() && !b.idiomaOriginal().equals(Teclas.idiomaJogo())) t = "[" + b.idiomaOriginal().toUpperCase() + "] " + t;
+        if (!b.traduzido() && !b.idiomaOriginal().equals(Teclas.idiomaLeitura())) t = "[" + b.idiomaOriginal().toUpperCase() + "] " + t;
         long dura = Math.min(15_000, 6_000 + 60L * t.length());
         List<Balao> l = ATIVOS.computeIfAbsent(b.entidade(), k -> new CopyOnWriteArrayList<>());
         l.add(new Balao(t, b.cor(), System.currentTimeMillis() + dura));
@@ -65,10 +65,9 @@ public final class Baloes {
     public static void retorno(Rede.Retorno r) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !com.lanterna.tradutor.Config.MOSTRAR_RETORNO.get() || !com.lanterna.tradutor.Config.ATIVO.get()) return;
-        String outro = "pt".equals(r.idioma()) ? "EN" : "PT";
         Component c = Component.literal("[" + r.idioma().toUpperCase() + "] " + r.original()).withStyle(net.minecraft.ChatFormatting.GRAY);
         if (!r.traducao().isEmpty())
-            c = c.copy().append(Component.literal("  →  [" + outro + "] " + r.traducao()).withStyle(net.minecraft.ChatFormatting.AQUA));
+            c = c.copy().append(Component.literal("  →  " + r.traducao()).withStyle(net.minecraft.ChatFormatting.AQUA));
         else
             c = c.copy().append(Component.literal("  ").append(Component.translatable("tradutor.lanterna_tradutor.falha." + r.erro()))
                     .withStyle(net.minecraft.ChatFormatting.YELLOW));

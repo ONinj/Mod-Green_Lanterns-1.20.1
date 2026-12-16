@@ -57,13 +57,15 @@ public final class Traducao {
         UUID uuid = quem.getUUID();
         int id = quem.getId();
         final String original = texto;
-        String outro = Idiomas.PT.equals(idioma) ? Idiomas.EN : Idiomas.PT;
+        // o retorno de quem falou: a tradução para o idioma em que ele lê (se for outro), senão inglês/português
+        String leQuem = LEITURA.getOrDefault(uuid, Idiomas.EN);
+        String outro = !Idiomas.mesmo(idioma, leQuem) ? leQuem : (Idiomas.mesmo(idioma, Idiomas.EN) ? Idiomas.PT : Idiomas.EN);
         porIdioma.computeIfAbsent(outro, k -> new ArrayList<>());     // o retorno de quem falou usa essa tradução
         for (Map.Entry<String, List<ServerPlayer>> e : porIdioma.entrySet()) {
             String alvo = e.getKey();
             List<ServerPlayer> leitores = e.getValue();
             List<ServerPlayer> ouvintes = naLigacao.getOrDefault(alvo, List.of());
-            if (alvo.equals(idioma)) {
+            if (Idiomas.mesmo(idioma, alvo)) {
                 enviar(leitores, new Rede.Balao(id, original, cor, idioma, false));
                 enviar(ouvintes, new Rede.Legenda(uuid, original, cor));
                 continue;

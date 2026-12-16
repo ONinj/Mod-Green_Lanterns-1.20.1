@@ -11776,6 +11776,18 @@ public final class DevAutoTest {
         at(160, () -> Minecraft.getInstance().stop());
     }
 
+    private static void sceneTradutorOa() {
+        at(60, () -> {
+            try { Minecraft.getInstance().setScreen((net.minecraft.client.gui.screens.Screen) Class.forName("com.lanterna.tradutor.client.TelaTradutor").getConstructor().newInstance()); }
+            catch (Throwable t) { glog("tradutoroa: sem o tradutor " + t); }
+        });
+        at(100, () -> shot("tradutor_oa_fala"));
+        at(104, () -> { if (Minecraft.getInstance().screen != null) for (var ch : Minecraft.getInstance().screen.children())
+            if (ch instanceof net.minecraft.client.gui.components.Button bt && bt.getMessage().getString().startsWith("Eu leio")) { bt.onPress(); break; } });
+        at(140, () -> shot("tradutor_oa_leitura"));
+        at(160, () -> { glog("tradutoroa: tela=" + (Minecraft.getInstance().screen == null ? "nada" : Minecraft.getInstance().screen.getClass().getSimpleName())); Minecraft.getInstance().stop(); });
+    }
+
     private static void sceneJunta4() {
         final net.minecraft.core.BlockPos[] cp = new net.minecraft.core.BlockPos[1];
         at(60, () -> server(sp -> {
@@ -13299,6 +13311,7 @@ public final class DevAutoTest {
 
     static {
         if (ENABLED && SCENE.equals("portal")) scenePortal();
+        else if (ENABLED && SCENE.equals("tradutoroa")) sceneTradutorOa();
         else if (ENABLED && SCENE.equals("v0604")) sceneV0604();
         else if (ENABLED && SCENE.equals("v0601")) sceneV0601();
         else if (ENABLED && SCENE.equals("v0525")) sceneV0525();

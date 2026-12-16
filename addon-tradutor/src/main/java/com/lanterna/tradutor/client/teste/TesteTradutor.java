@@ -69,6 +69,27 @@ public final class TesteTradutor {
         if (t == 88) Baloes.receber(new Rede.Balao(mc.player.getId(), "E a terceira, que é a mais nova e fica embaixo.", 0x2BFF4A, "pt", false));
         if (t == 90) Rede.CANAL.sendToServer(new Rede.Fala("vem cá a gente precisa recarregar o anel", "pt"));
         if (t == 120) Screenshot.grab(mc.gameDirectory, "tradutor_baloes.png", mc.getMainRenderTarget(), m -> {});
+        if (t == 125) {
+            for (String c : new String[]{"pt_br", "es_mx", "ja_jp", "nb_no", "fil_ph", "hi_in", "en_pt", "zh_tw", "pt"})
+                TradutorMod.LOGGER.info("TESTE idioma {} -> norm={} whisper={} deeplAlvo={} traduz={}", c, com.lanterna.tradutor.Idiomas.normalizar(c),
+                        com.lanterna.tradutor.Idiomas.whisper(c), com.lanterna.tradutor.Idiomas.deeplAlvo(c), com.lanterna.tradutor.Idiomas.temTraducao(c));
+            TradutorMod.LOGGER.info("TESTE mesmo pt_br/pt_pt={} es_es/es_mx={} zh_cn/zh_tw={} pt_br/en_us={}",
+                    com.lanterna.tradutor.Idiomas.mesmo("pt_br", "pt_pt"), com.lanterna.tradutor.Idiomas.mesmo("es_es", "es_mx"),
+                    com.lanterna.tradutor.Idiomas.mesmo("zh_cn", "zh_tw"), com.lanterna.tradutor.Idiomas.mesmo("pt_br", "en_us"));
+            mc.setScreen(new com.lanterna.tradutor.client.TelaTradutor());
+        }
+        if (t == 135) Screenshot.grab(mc.gameDirectory, "tradutor_tela_fala.png", mc.getMainRenderTarget(), m -> {});
+        if (t == 140 && mc.screen != null) {
+            for (var ch : mc.screen.children())
+                if (ch instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().contains("Afrikaans")) { b.onPress(); break; }
+        }
+        if (t == 145 && mc.screen != null) {
+            for (var ch : mc.screen.children())
+                if (ch instanceof net.minecraft.client.gui.components.Button b && (b.getMessage().getString().startsWith("I read") || b.getMessage().getString().startsWith("Eu leio"))) { b.onPress(); break; }
+            TradutorMod.LOGGER.info("TESTE fala agora={} anterior={}", com.lanterna.tradutor.Config.IDIOMA_FALA.get(), com.lanterna.tradutor.Config.IDIOMA_FALA_ANTERIOR.get());
+        }
+        if (t == 150 && mc.screen != null) mc.screen.mouseScrolled(100, 100, -3);
+        if (t == 158) Screenshot.grab(mc.gameDirectory, "tradutor_tela_leitura.png", mc.getMainRenderTarget(), m -> {});
         if (t == 200) mc.stop();
     }
 

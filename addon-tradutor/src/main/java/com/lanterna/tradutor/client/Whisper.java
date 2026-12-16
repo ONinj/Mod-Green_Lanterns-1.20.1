@@ -58,7 +58,8 @@ public final class Whisper {
     public static synchronized String ouvir(float[] audio, String idioma) {
         if (ctx == null) return "";
         WhisperFullParams p = new WhisperFullParams(WhisperSamplingStrategy.GREEDY);
-        p.language = idioma.toLowerCase(Locale.ROOT);
+        String w = com.lanterna.tradutor.Idiomas.whisper(idioma);
+        p.language = w != null ? w : "auto";
         p.nThreads = Math.max(2, Math.min(6, Runtime.getRuntime().availableProcessors() / 2));
         // o Whisper sempre "olha" 30 segundos de áudio; aqui ele olha só o tamanho da frase (fica umas 5x mais rápido)
         float segundos = audio.length / 16000f;
