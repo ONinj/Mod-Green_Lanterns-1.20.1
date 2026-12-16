@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="lanterna_entrada"
+version="${file.jarVersion}"
+displayName="Lanterna - Tempo de Entrada"
+authors="ONinjaBK"
+# só o servidor precisa ter este mod; os jogadores entram com ou sem ele
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Server-side only: gives players 1 minute (instead of 30 seconds) to finish logging in, so big modpacks don't get kicked with "Took too long to log in".
+
+Só no servidor: dá 1 minuto (em vez de 30 segundos) para o jogador terminar de entrar, para modpacks grandes não caírem com "Took too long to log in".
+'''
+
+[[dependencies.lanterna_entrada]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.lanterna_entrada]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

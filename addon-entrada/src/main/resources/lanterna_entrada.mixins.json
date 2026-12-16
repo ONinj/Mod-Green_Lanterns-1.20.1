@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.lanterna.entrada.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "lanterna_entrada.refmap.json",
+  "mixins": ["ServerLoginPacketListenerImplMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
