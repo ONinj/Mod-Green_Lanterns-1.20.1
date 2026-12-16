@@ -460,6 +460,13 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(com.lanterna.arauto.Sentir.Rastro.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.lanterna.arauto.Sentir.Rastro::encode).decoder(com.lanterna.arauto.Sentir.Rastro::decode)
                 .consumerMainThread(com.lanterna.arauto.Sentir.Rastro::handle).add();
+        // 2.14.0: o menu da Mineradora
+        CHANNEL.messageBuilder(com.lanterna.energia.MineradoraPackets.Abrir.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.lanterna.energia.MineradoraPackets.Abrir::encode).decoder(com.lanterna.energia.MineradoraPackets.Abrir::decode)
+                .consumerMainThread(com.lanterna.energia.MineradoraPackets.Abrir::handle).add();
+        CHANNEL.messageBuilder(com.lanterna.energia.MineradoraPackets.Acao.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.lanterna.energia.MineradoraPackets.Acao::encode).decoder(com.lanterna.energia.MineradoraPackets.Acao::decode)
+                .consumerMainThread(com.lanterna.energia.MineradoraPackets.Acao::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {

@@ -2657,3 +2657,10 @@ Os próximos capítulos (O Vazio, A Libertação, Crepúsculo...) continuam a pa
   ("Disconnected" ou "Timed out" no servidor).
 - Agora a versão da conexão é a própria versão do mod. Com versões diferentes, a entrada é recusada na hora, com a
   mensagem de canal incompatível mostrando a versão do jogo e a do servidor.
+
+## 2.14.0: o menu da Mineradora
+
+- Clique de mão vazia na Mineradora Planetária abre um menu no estilo Cidadela de Oa: energia, próxima leva, integridade, os 9 espaços do que ela juntou e o botão **Coletar tudo**.
+- À direita, uma grade com busca escolhe **o que farmar**: Essência de Poder (padrão), minérios e materiais do Minecraft (carvão, ferro, cobre, ouro, redstone, lápis, quartzo, ametista, esmeralda, diamante, detrito ancestral...), os coletáveis do mod (Fúria Bruta, Âmbar da Posse, Fragmento de Pavor, Jade Estelar, Pérola do Amanhã, Lágrima Índigo, Cristal Devoto, Obsidiana do Fim, Fragmento Estelar, Liga Alienígena, Cristal Bruto, Erva Taleun, Jade Viva) e minérios e gemas de outros mods (tags `forge:raw_materials` e `forge:gems`). Não depende do planeta.
+- Itens raros rendem menos por leva (diamante 1/3, detrito ancestral 1/5, coletáveis épicos 15%). Drops de chefe não entram na lista.
+- Só a guilda dona do planeta (ou um operador) muda a escolha. O subproduto aleatório de minérios continua só no modo Essência.

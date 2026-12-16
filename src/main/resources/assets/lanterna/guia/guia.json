@@ -756,6 +756,16 @@
         },
         {
           "titulo": {
+            "pt": "O menu da Mineradora",
+            "en": "The Miner menu"
+          },
+          "texto": {
+            "pt": "**Clique de mão vazia** na Mineradora para abrir o menu.\n\n- À esquerda: energia, próxima leva, integridade e o que ela já juntou. **Coletar tudo** manda para o seu inventário.\n- À direita: **busque e escolha o que farmar**. Pode ser Essência de Poder, minérios (ouro, diamante, esmeralda...) ou coletáveis do mod (Lágrima Índigo, Cristal Devoto, Âmbar da Posse...), não importa o planeta.\n- Itens raros saem mais devagar: passe o mouse para ver quantos saem por hora.\n- Só a guilda dona do planeta pode mudar a escolha. Drops de chefes não podem ser farmados.",
+            "en": "**Right-click with an empty hand** on the Miner to open its menu.\n\n- Left: energy, next batch, integrity and what it has collected. **Collect all** sends it to your inventory.\n- Right: **search and pick what to mine**. Power Essence, ores (gold, diamond, emerald...) or the mod's collectibles (Indigo Tear, Devoted Crystal, Amber of Possession...), whatever the planet.\n- Rare items come out slower: hover to see how many per hour.\n- Only the guild that owns the planet can change the choice. Boss drops cannot be mined."
+          }
+        },
+        {
+          "titulo": {
             "pt": "Essências e o Compactador",
             "en": "Essences and the Compactor"
           },

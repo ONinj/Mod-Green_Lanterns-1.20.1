@@ -11800,6 +11800,49 @@ public final class DevAutoTest {
         at(160, () -> { glog("tradutoroa: tela=" + (Minecraft.getInstance().screen == null ? "nada" : Minecraft.getInstance().screen.getClass().getSimpleName())); Minecraft.getInstance().stop(); });
     }
 
+    private static void sceneMinAlvo() {
+        final net.minecraft.core.BlockPos MIN = new net.minecraft.core.BlockPos(0, 200, 6);
+        at(40, () -> { cmd("gamerule doDaylightCycle false"); cmd("gamerule doMobSpawning false"); cmd("time set 6000"); cmd("gamemode creative"); });
+        at(10, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0"));
+        at(60, () -> server(sp -> {
+            var l = sp.serverLevel();
+            for (int x = -6; x <= 6; x++) for (int z = -4; z <= 14; z++) {
+                l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, 199, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                for (int y = 200; y < 210; y++) l.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            l.setBlockAndUpdate(MIN, com.lanterna.energia.EnergiaRegistro.MINERADORA.get().defaultBlockState().setValue(com.lanterna.energia.MaquinaBlock.FACING, net.minecraft.core.Direction.NORTH));
+            if (l.getBlockEntity(MIN) instanceof com.lanterna.energia.MineradoraBE m) {
+                m.instalar("", l.getGameTime());
+                m.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY).ifPresent(e -> { for (int i = 0; i < 200; i++) e.receiveEnergy(1_000_000, false); });
+                boolean ok = m.escolher(sp, "lanterna:lagrima_indigo");
+                boolean boss = m.escolher(sp, "minecraft:nether_star");
+                glog("minalvo: escolher lagrima=" + ok + " nether_star=" + boss + " alvo=" + m.alvo + " energia=" + m.energia()
+                        + " lista=" + com.lanterna.energia.MineradoraAlvos.lista().size());
+                m.fingirAusencia(3_600_000L);
+            }
+            sp.teleportTo(l, 0.5, 200, 2.5, 180, 10);
+        }));
+        at(60, () -> server(sp -> {
+            if (sp.serverLevel().getBlockEntity(MIN) instanceof com.lanterna.energia.MineradoraBE m) {
+                var cap = m.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).orElse(null);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; cap != null && i < cap.getSlots(); i++) if (!cap.getStackInSlot(i).isEmpty()) sb.append(cap.getStackInSlot(i)).append(' ');
+                glog("minalvo: saida depois de 1h = " + sb + " essencias=" + m.essencias());
+                m.abrirMenu(sp);
+            }
+        }));
+        at(30, () -> shot("minalvo_menu"));
+        at(5, () -> { if (Minecraft.getInstance().screen instanceof com.lanterna.client.energia.MineradoraScreen s) {
+            for (var w : s.children()) if (w instanceof net.minecraft.client.gui.components.EditBox e) e.setValue("diam"); } });
+        at(20, () -> shot("minalvo_busca"));
+        at(10, () -> server(sp -> {
+            int antes = sp.getInventory().countItem(com.lanterna.lore.LoreItems.LAGRIMA_INDIGO.get());
+            if (sp.serverLevel().getBlockEntity(MIN) instanceof com.lanterna.energia.MineradoraBE m) m.coletar(sp);
+            glog("minalvo: coletou lagrimas " + antes + " -> " + sp.getInventory().countItem(com.lanterna.lore.LoreItems.LAGRIMA_INDIGO.get()));
+        }));
+        at(40, () -> Minecraft.getInstance().stop());
+    }
+
     private static void sceneJunta4() {
         final net.minecraft.core.BlockPos[] cp = new net.minecraft.core.BlockPos[1];
         at(60, () -> server(sp -> {
@@ -13518,6 +13561,7 @@ public final class DevAutoTest {
         else if (ENABLED && SCENE.equals("baseNivel")) sceneBaseNivel();
         else if (ENABLED && SCENE.equals("nivelCmd")) sceneNivelCmd();
         else if (ENABLED && SCENE.equals("junta4")) sceneJunta4();
+        else if (ENABLED && SCENE.equals("minalvo")) sceneMinAlvo();
         else if (ENABLED && SCENE.equals("proibidos")) sceneProibidos();
         else if (ENABLED && SCENE.equals("receptorCap")) sceneReceptorCap();
         else if (ENABLED && SCENE.equals("guildaBonus")) sceneGuildaBonus();

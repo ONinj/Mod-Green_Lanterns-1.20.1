@@ -5275,5 +5275,20 @@
   "compactador.lanterna.nivel.3": "Núcleo",
   "compactador.lanterna.nivel.4": "Coração",
   "compactador.lanterna.nivel.5": "bloco maciço",
-  "servidor.lanterna.item_proibido": "%s é proibido neste servidor e foi removido."
+  "servidor.lanterna.item_proibido": "%s é proibido neste servidor e foi removido.",
+  "energia.lanterna.mineradora.menu.titulo": "Mineradora da Guilda",
+  "energia.lanterna.mineradora.menu.buscar": "Buscar...",
+  "energia.lanterna.mineradora.menu.coletar": "Coletar tudo",
+  "energia.lanterna.mineradora.menu.energia": "Energia: %s / %s FE",
+  "energia.lanterna.mineradora.menu.progresso": "Próxima leva: %s%%",
+  "energia.lanterna.mineradora.menu.integridade": "Integridade: %s%%",
+  "energia.lanterna.mineradora.menu.farmando": "Farmando agora:",
+  "energia.lanterna.mineradora.menu.ritmo": "Nível %s · ~%s por hora",
+  "energia.lanterna.mineradora.menu.saida": "Já coletado:",
+  "energia.lanterna.mineradora.menu.escolher": "O que farmar",
+  "energia.lanterna.mineradora.menu.dica": "Clique num item para farmar ele",
+  "energia.lanterna.mineradora.menu.so_guilda": "Só a guilda dona pode mudar",
+  "energia.lanterna.mineradora.menu.total": "%s itens",
+  "energia.lanterna.mineradora.menu.por_hora": "~%s por hora",
+  "energia.lanterna.mineradora.sem_permissao": "Só a guilda dona deste planeta pode mudar a mineradora."
 }

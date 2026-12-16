@@ -78,6 +78,10 @@ public class MineradoraBE extends MaquinaBE {
     public int estado;
     /** Vida da estrutura (ataques); com 0 para até ser consertada. */
     public int integridade = 100;
+    /** 2.14.0: o que ela farma (id do item); vazio = Essência de Poder. */
+    public String alvo = "";
+    /** O que sobrou de uma leva de item valioso (sai 1 a cada tantas levas). */
+    private double fracao;
     /** Cliente: tempo de animação (só anda trabalhando). */
     public float anim;
     public float animAnt;
@@ -183,6 +187,8 @@ public class MineradoraBE extends MaquinaBE {
         if (levas <= 0 || level == null) return 0;
         RandomSource r = level.random;
         int ess = 0;
+        Item escolhido = itemAlvo();
+        if (escolhido != null) return produzirItem(escolhido, levas);
         for (int i = 0; i < levas; i++) {
             ItemStack e = new ItemStack(GuildaItems.ESSENCIA.get(), porLeva());
             ItemStack sobra = ItemHandlerHelper.insertItem(saida, e, false);
@@ -192,6 +198,77 @@ public class MineradoraBE extends MaquinaBE {
         }
         setChanged();
         return ess;
+    }
+
+    /** O item escolhido no menu, ou null (Essência de Poder). */
+    public Item itemAlvo() {
+        if (alvo.isEmpty()) return null;
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(alvo);
+        Item it = id == null ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(id);
+        return it == null || it == Items.AIR ? null : it;
+    }
+
+    /** Quantos deste item saem por hora, no ritmo atual. */
+    public double porHora(Item it) {
+        double levas = 72_000.0 / ciclo();
+        return levas * porLeva() * (it == null ? 1 : MineradoraAlvos.fator(it));
+    }
+
+    private int produzirItem(Item it, int levas) {
+        fracao += (double) levas * porLeva() * MineradoraAlvos.fator(it);
+        int n = (int) Math.floor(fracao);
+        int feitos = 0;
+        while (n > 0) {
+            ItemStack st = new ItemStack(it, Math.min(n, it.getMaxStackSize(new ItemStack(it))));
+            int quer = st.getCount();
+            ItemStack sobra = ItemHandlerHelper.insertItem(saida, st, false);
+            int entrou = quer - sobra.getCount();
+            feitos += entrou;
+            n -= quer;
+            if (!sobra.isEmpty()) { fracao = 0; setChanged(); return feitos; }
+        }
+        fracao -= Math.floor(fracao);
+        setChanged();
+        return feitos;
+    }
+
+    /** Escolhe o que farmar (só quem é da guilda dona do planeta). */
+    public boolean escolher(Player p, String id) {
+        Conquista c = conquista();
+        boolean pode = p.hasPermissions(2) || planeta.isEmpty() || (c != null && com.lanterna.guilda.Guildas.membro(c.guilda, p));
+        if (!pode) return false;
+        if (id.isEmpty()) { alvo = ""; fracao = 0; setChanged(); return true; }
+        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        Item it = rl == null ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(rl);
+        if (!MineradoraAlvos.permitido(it)) return false;
+        if (!id.equals(alvo)) { alvo = id; fracao = 0; }
+        setChanged();
+        return true;
+    }
+
+    /** Tira tudo da saída para o jogador. */
+    public boolean coletar(Player p) {
+        boolean deu = false;
+        for (int i = 0; i < saida.getSlots(); i++) {
+            ItemStack s = saida.extractItem(i, 64, false);
+            if (!s.isEmpty()) { entregar(p, s); deu = true; }
+        }
+        if (deu) level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 1f);
+        return deu;
+    }
+
+    /** Abre o menu da mineradora para o jogador. */
+    public void abrirMenu(net.minecraft.server.level.ServerPlayer p) {
+        SpaceBodies.Body b = planeta.isEmpty() ? null : SpaceBodies.byId(planeta);
+        Conquista c = conquista();
+        Component onde = b != null ? b.displayName() : Component.translatable("energia.lanterna.mineradora.modo_teste");
+        String dono = c == null ? "-" : Conquistas.nomeGuilda(c.guilda);
+        boolean pode = p.hasPermissions(2) || planeta.isEmpty() || (c != null && com.lanterna.guilda.Guildas.membro(c.guilda, p));
+        java.util.List<ItemStack> itens = new java.util.ArrayList<>();
+        for (int i = 0; i < saida.getSlots(); i++) itens.add(saida.getStackInSlot(i).copy());
+        com.lanterna.network.ModNetwork.sendTo(p, new MineradoraPackets.Abrir(worldPosition, Component.Serializer.toJson(onde), dono,
+                estado, energia.getEnergyStored(), CAPACIDADE, Producao.feMineradora(), nivel(), porLeva(), ciclo(),
+                ciclo() <= 0 ? 0 : progresso * 100 / ciclo(), integridade, alvo, pode, itens));
     }
 
     /** Minério do tipo do planeta (o que a broca traz junto). */
@@ -223,17 +300,6 @@ public class MineradoraBE extends MaquinaBE {
 
     @Override
     public InteractionResult usar(Player p, InteractionHand hand) {
-        if (!p.isShiftKeyDown() && p.getItemInHand(hand).isEmpty()) {
-            boolean deu = false;
-            for (int i = 0; i < saida.getSlots(); i++) {
-                ItemStack s = saida.extractItem(i, 64, false);
-                if (!s.isEmpty()) { entregar(p, s); deu = true; }
-            }
-            if (deu) {
-                level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 1f);
-                return InteractionResult.CONSUME;
-            }
-        }
         if (integridade < 100 && p.getItemInHand(hand).is(Items.IRON_INGOT)) {
             integridade = Math.min(100, integridade + 10);
             if (!p.getAbilities().instabuild) p.getItemInHand(hand).shrink(1);
@@ -242,7 +308,9 @@ public class MineradoraBE extends MaquinaBE {
             sincronizar();
             return InteractionResult.CONSUME;
         }
-        status(p);
+        // 2.14.0: o menu da mineradora (status, o que farmar e coletar)
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp) abrirMenu(sp);
+        else status(p);
         return InteractionResult.CONSUME;
     }
 
@@ -322,6 +390,8 @@ public class MineradoraBE extends MaquinaBE {
         t.putInt("recuperadas", recuperadas);
         t.putInt("estado", estado);
         t.putInt("integridade", integridade);
+        t.putString("alvo", alvo);
+        t.putDouble("fracao", fracao);
     }
 
     @Override
@@ -337,5 +407,7 @@ public class MineradoraBE extends MaquinaBE {
         recuperadas = t.getInt("recuperadas");
         estado = t.getInt("estado");
         integridade = t.contains("integridade") ? t.getInt("integridade") : 100;
+        alvo = t.getString("alvo");
+        fracao = t.getDouble("fracao");
     }
 }

@@ -5275,5 +5275,20 @@
   "compactador.lanterna.nivel.3": "Core",
   "compactador.lanterna.nivel.4": "Heart",
   "compactador.lanterna.nivel.5": "solid block",
-  "servidor.lanterna.item_proibido": "%s is banned on this server and was removed."
+  "servidor.lanterna.item_proibido": "%s is banned on this server and was removed.",
+  "energia.lanterna.mineradora.menu.titulo": "Guild Miner",
+  "energia.lanterna.mineradora.menu.buscar": "Search...",
+  "energia.lanterna.mineradora.menu.coletar": "Collect all",
+  "energia.lanterna.mineradora.menu.energia": "Energy: %s / %s FE",
+  "energia.lanterna.mineradora.menu.progresso": "Next batch: %s%%",
+  "energia.lanterna.mineradora.menu.integridade": "Integrity: %s%%",
+  "energia.lanterna.mineradora.menu.farmando": "Mining now:",
+  "energia.lanterna.mineradora.menu.ritmo": "Level %s · ~%s per hour",
+  "energia.lanterna.mineradora.menu.saida": "Collected:",
+  "energia.lanterna.mineradora.menu.escolher": "What to mine",
+  "energia.lanterna.mineradora.menu.dica": "Click an item to mine it",
+  "energia.lanterna.mineradora.menu.so_guilda": "Only the owning guild can change it",
+  "energia.lanterna.mineradora.menu.total": "%s items",
+  "energia.lanterna.mineradora.menu.por_hora": "~%s per hour",
+  "energia.lanterna.mineradora.sem_permissao": "Only the guild that owns this planet can change the miner."
 }
