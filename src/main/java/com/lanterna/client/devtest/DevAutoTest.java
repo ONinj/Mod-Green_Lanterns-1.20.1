@@ -13402,8 +13402,72 @@ public final class DevAutoTest {
         at(20, () -> { for (String g : GLOG) LanternaMod.LOGGER.info("AUTOTEST RES {}", g); LanternaMod.LOGGER.info("AUTOTEST done"); mc.stop(); });
     }
 
+    /** Dump de todas as missões (pt_br e en_us) para a wiki. */
+    private static void sceneMissoesDump() {
+        at(60, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
+            for (var m : com.lanterna.mission.Missions.all()) ids.add(m.id());
+            for (String k : net.minecraft.locale.Language.getInstance().getLanguageData().keySet())
+                if (k.startsWith("mission.lanterna.") && k.endsWith(".title")) ids.add(k.substring(17, k.length() - 6));
+            for (String npc : new String[]{"comandante", "engenheiro", "arquivista", "carcereiro", "medico", "instrutor"})
+                for (int n = 1; n <= 8; n++) ids.add("cid_oa_" + npc + "_" + n);
+            for (String t : new String[]{"green", "yellow", "red", "orange", "blue", "indigo", "violet"})
+                for (int n = 1; n <= 8; n++) ids.add("arauto_" + t + "_" + n);
+            java.util.List<com.lanterna.mission.Mission> ms = new java.util.ArrayList<>();
+            for (String id : ids) {
+                try { var m = com.lanterna.mission.Missions.get(id); if (m != null) ms.add(m); }
+                catch (Throwable t) { glog("dump get " + id + " " + t); }
+            }
+            net.minecraft.locale.Language orig = net.minecraft.locale.Language.getInstance();
+            com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+            for (String lg : new String[]{"pt_br", "en_us"}) {
+                var lang = net.minecraft.client.resources.language.ClientLanguage.loadFrom(mc.getResourceManager(),
+                        lg.equals("en_us") ? java.util.List.of("en_us") : java.util.List.of("en_us", lg), false);
+                net.minecraft.locale.Language.inject(lang);
+                com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+                for (var m : ms) {
+                    var o = new com.google.gson.JsonObject();
+                    o.addProperty("id", m.id());
+                    o.addProperty("line", m.line());
+                    o.addProperty("color", m.color());
+                    o.addProperty("next", m.next());
+                    o.addProperty("xp", m.affinity());
+                    try { o.addProperty("title", m.title().getString()); } catch (Throwable t) { o.addProperty("title", m.id()); }
+                    try { o.addProperty("desc", m.description().getString()); } catch (Throwable t) { o.addProperty("desc", ""); }
+                    var objs = new com.google.gson.JsonArray();
+                    for (var ob : m.objectives()) {
+                        var j = new com.google.gson.JsonObject();
+                        j.addProperty("type", ob.type().name());
+                        j.addProperty("target", ob.target());
+                        j.addProperty("count", ob.count());
+                        j.addProperty("planet", ob.planet());
+                        try { j.addProperty("tname", com.lanterna.mission.MissionText.targetName(ob).getString()); } catch (Throwable t) { }
+                        try { j.addProperty("text", ob.label(ob.count()).getString()); } catch (Throwable t) { j.addProperty("text", ob.type() + " " + ob.target()); }
+                        if (ob.planet() != null && !"space".equals(ob.planet()))
+                            j.addProperty("planetName", net.minecraft.network.chat.Component.translatable("planet.lanterna." + ob.planet()).getString());
+                        objs.add(j);
+                    }
+                    o.add("objectives", objs);
+                    var rw = new com.google.gson.JsonArray();
+                    try { for (var st : m.rewards().get()) if (!st.isEmpty()) rw.add(st.getCount() + "x " + st.getHoverName().getString()); }
+                    catch (Throwable t) { }
+                    o.add("rewards", rw);
+                    arr.add(o);
+                }
+                root.add(lg, arr);
+            }
+            net.minecraft.locale.Language.inject(orig);
+            try { java.nio.file.Files.writeString(java.nio.file.Path.of("missoes_dump.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root)); }
+            catch (Exception e) { glog("dump erro " + e); }
+            glog("dump missoes=" + ms.size());
+        });
+        at(20, () -> { for (String g : GLOG) LanternaMod.LOGGER.info("AUTOTEST RES {}", g); LanternaMod.LOGGER.info("AUTOTEST done"); Minecraft.getInstance().stop(); });
+    }
+
     static {
-        if (ENABLED && SCENE.equals("portal")) scenePortal();
+        if (ENABLED && SCENE.equals("missoesdump")) sceneMissoesDump();
+        else if (ENABLED && SCENE.equals("portal")) scenePortal();
         else if (ENABLED && SCENE.equals("carcruina")) sceneCarcRuina();
         else if (ENABLED && SCENE.equals("tradutoroa")) sceneTradutorOa();
         else if (ENABLED && SCENE.equals("v0604")) sceneV0604();
